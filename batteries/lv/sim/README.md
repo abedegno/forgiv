@@ -239,6 +239,89 @@ What the firmware does in `tests/scenarios/charge_to_full.scn` (a pack at 28.44 
   0 as before, sets HR20 bit 2 at a top cell of about 3.66 V, and opens both switches about
   25 s after that cell passes 3.70 V under the current (3.705 V at most).
 
+## The TCP port
+
+`bmssim --tcp PORT` puts the inverter port on a raw TCP socket, so that a Modbus master outside
+the simulator can talk to the battery: a bench poller, a native build of a Battery-Emulator
+battery module, or later a real bridge through a TCP to RS485 adapter. The socket carries the
+bytes of the RS485 line both ways and nothing else (`host/tcp_port.c`).
+
+    ./run.sh build/3020/bmssim --version 3020 --tcp 5020 --realtime [--scenario FILE] [--tcp-log]
+
+- It listens on 127.0.0.1 only, unless `--bind ADDR` says otherwise. Run as above, that is
+  the container's own loopback, for a client in the same container; the end of this section
+  says how a client on the host connects. Port 0 lets the system
+  choose; the first line on stderr is `bmssim: tcp listening on ADDR:PORT`.
+- One client at a time. While one is connected, a second waits in the listen queue. A client
+  that leaves leaves the battery running, and the next one may connect.
+- The scenario still runs alongside it (the pack, the temperatures, the inverter's current),
+  but a scenario with `poll gen3` is refused, since two masters would drive the bus. Without
+  `--scenario` the battery rests at 3300 mV a cell, 25 C and 0 A until SIGINT or SIGTERM, which
+  end any run with `--tcp` cleanly (and write the EEPROM back if `--eeprom` was given).
+- Bytes from the client go on the line at the battery time they are read, at 9600 baud
+  spacing (1.0417 ms a byte) however TCP splits them, after any bytes still on the line from
+  an earlier read. While more than a second of bytes is waiting on the line I read no more,
+  so a client sending faster than 9600 baud is held back by TCP.
+- A client that has just connected gets nothing of a frame the battery was already sending:
+  bytes are passed on from the first one that starts after at least 4 ms of silence on the
+  battery's side, so its first reply is whole.
+- After the firmware's boot, replies start about 14.2 s in, as on the in-process port.
+
+There are two ways to keep time.
+
+With `--realtime`, battery time follows the host's monotonic clock and is never ahead of it.
+The run moves on 1 ms at a time; once it has caught up it waits on the sockets until the
+wall clock reaches the next millisecond. A byte from the client goes on the line at the
+battery millisecond it was read in, and each byte the battery sends goes to the client in
+the millisecond its stop bit ends. Battery time starts at once, client or not.
+
+Without it, the port runs in lockstep with the client, so a test client can run faster than
+real time and never miss a reply:
+
+- Battery time stands still until the first client connects.
+- Battery time moves on in steps that end on 50 ms boundaries. Before each step I wait for
+  the client: the step starts only after 20 ms of wall time in which no byte came in, and
+  each read starts the 20 ms again. That is how I decide the client is idle.
+- Bytes read in that wait go on the line at the current battery time, which is the step's
+  boundary, so a client's request always starts on a 50 ms boundary.
+- The bytes the battery sent during a step (those whose stop bit ended in it) go to the
+  client together at the end of the step, before the wait. A step never stops for a byte.
+- So a client that sends a request and waits always gets the reply, in the steps that cover
+  its 100 ms or so; a client that sends nothing lets battery time run on in 50 ms steps.
+- The simulator reads the wall clock only to wait, so the same client bytes at the same
+  battery times give the same replies at the same battery times (`tests/test_tcp.py` plays
+  the same poll twice and compares them).
+
+The bytes carry no time, so `--tcp-log` writes the battery times to stderr, one line each:
+`bmssim: tcp rx N bytes at T ms, last ends at U us` for each read from the client (U is when
+the stop bit of its last byte ends on the line), `bmssim: tcp tx N bytes, first starts at U
+us, last ends at U us` for each write to it, and in lockstep `bmssim: tcp wait T` before each
+wait. A lockstep client that wants to pace itself in battery time reads the wait lines, and
+sends within the 20 ms after one to have its bytes start at that T. Connections and
+disconnections are logged with or without it.
+
+`tests/test_tcp.py` (`make test-tcp`, and part of `make check`) starts bmssim as a child with
+`--tcp 0`, reads the port from its stderr and stops only that child, by its pid, at the end.
+It checks a FC3 HR0 count 28 reply over TCP in real time; a client that leaves in the middle
+of a reply, or of a request, and comes back gets a clean reply to its next request once the
+firmware's 125 ms of silence have reset its parser; and in lockstep, polled as a G3 polls but
+on the 50 ms grid (every 250 ms), every reply ends 97 to 105 ms of battery time after its
+request ends (100.2 ms each time), and a second run gives the same replies at the same times.
+
+That lockstep poll runs at about 2 battery seconds a wall second: most of a step is the
+20 ms wait, as the firmware's own work for 50 ms takes about 0.1 ms. In real time a client on
+the same machine sees 108 to 112 ms from its send to the reply's last byte, of which 8.3 ms
+is its own request on the line.
+
+From outside the container, Docker forwards a published port to the container's own network
+address, so bmssim must listen there, and `run.sh` publishes the port on the host's
+127.0.0.1 only when `BMSSIM_PUBLISH` names it:
+
+    BMSSIM_PUBLISH=5020 ./run.sh build/3020/bmssim --version 3020 --tcp 5020 --bind 0.0.0.0 \
+        --realtime
+
+The `0.0.0.0` is inside the container; on the host only 127.0.0.1:5020 is open.
+
 ## Speed
 
 The simulator is meant for long runs (a day, 90 days), so it has two fast paths. Both are off
@@ -281,6 +364,7 @@ I run everything through `run.sh`, which starts the `bmssim-armel` container (bu
     ./run.sh make VERSION=3020 build    # gives build/3020/bmssim
     ./run.sh make VERSION=3022 build
     ./run.sh make VERSION=3020 test-c   # the C tests, linked with the 3020 firmware
+    ./run.sh make VERSION=3020 test-tcp # the TCP port, against build/3020/bmssim
     ./run.sh make check                 # all tests, both builds, and the unchanged-source check
     ./run.sh make probe                 # maps the fixed address ranges inside the container
     ./run.sh make VERSION=3020 speed    # one polled day in under 173 s (not in check)

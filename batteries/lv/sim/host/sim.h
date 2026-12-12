@@ -103,6 +103,12 @@ void sim_inverter_send(const uint8_t *bytes, size_t n);
    none. Returns the number copied. */
 size_t sim_inverter_recv(uint8_t *buf, size_t max, uint64_t *first_byte_ms);
 
+/* The battery time, in microseconds rounded down, at which the stop bit of the last byte put
+   on the line to the battery by sim_inverter_send ends; the current time if that line is idle.
+   An outside master uses it to log when its request ends and to hold bytes back while the
+   line is still busy with earlier ones. */
+uint64_t sim_inverter_line_free_us(void);
+
 /* The battery time of the last rise of PB2, the RS485 driver enable of USART3; UINT64_MAX if
    it has not risen since sim_boot. */
 uint64_t sim_rs485_dir_high_ms(void);

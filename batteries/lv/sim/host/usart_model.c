@@ -495,6 +495,11 @@ size_t sim_inverter_recv(uint8_t *buf, size_t max, uint64_t *first_byte_ms) {
     return n;
 }
 
+uint64_t sim_inverter_line_free_us(void) {
+    uint64_t now = now_cycles(), free = port[2].rx_line_free;
+    return (free > now ? free : now) / (CYCLES_PER_MS / 1000u);
+}
+
 uint64_t sim_rs485_dir_high_ms(void) { return port[2].dir_rise_ms; }
 
 /* ---- serial_send's busy wait ---- */

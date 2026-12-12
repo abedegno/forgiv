@@ -2,29 +2,51 @@
 
      bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] [--trace FILE.csv] [--exact]
             [--start-ms N]
+     bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] [--tcp-log]
+            [--scenario FILE] [the options above]
 
    It plays the scenario against the firmware this binary was built with (scenario.h), writes
    the trace if asked, and at the end writes the EEPROM back to its file if one was given, as
    the battery keeps its storage. --exact turns off ADC batching and quiet skipping, which give
    the same result more slowly. --start-ms sets the battery time at the start. A summary with
    the wall time goes to stderr; nothing that depends on the wall clock reaches the trace.
-   --tcp and --realtime are not built yet. */
+
+   --tcp puts the inverter port on a TCP socket for an outside Modbus master (tcp_port.c), on
+   127.0.0.1 unless --bind gives another address (run.sh says when that is needed), port 0
+   for one the system chooses. --realtime paces battery time to the wall clock; without it
+   the port runs in lockstep with the client. --tcp-log writes the port's battery times to
+   stderr. The scenario still sets the pack and the inverter's current, but a scenario with
+   "poll gen3" is refused, as two masters would drive the bus. Without --scenario the battery
+   rests at the runner's starting pack until SIGINT or SIGTERM, which end any run with
+   --tcp cleanly (the EEPROM is written back if --eeprom was given). */
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include "scenario.h"
+#include "tcp_port.h"
 
 static void usage(void) {
     fprintf(stderr, "usage: bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] "
-                    "[--trace FILE.csv] [--exact] [--start-ms N]\n");
+                    "[--trace FILE.csv] [--exact] [--start-ms N]\n"
+                    "       bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] "
+                    "[--tcp-log] [--scenario FILE] [those options]\n");
     exit(2);
+}
+
+static void on_signal(int sig) {
+    (void)sig;
+    tcp_port_stop();
 }
 
 int main(int argc, char **argv) {
     const char *scenario_path = NULL, *eeprom_path = NULL, *trace_path = NULL;
     struct scenario_options opt;
     memset(&opt, 0, sizeof opt);
+    struct tcp_port_options tcp;
+    memset(&tcp, 0, sizeof tcp);
+    int use_tcp = 0;
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
         const char *v = i + 1 < argc ? argv[i + 1] : NULL;
@@ -45,14 +67,28 @@ int main(int argc, char **argv) {
             i++;
         } else if (strcmp(a, "--exact") == 0) {
             opt.exact = 1;
-        } else if (strcmp(a, "--tcp") == 0 || strcmp(a, "--realtime") == 0) {
-            fprintf(stderr, "bmssim: %s is not built yet\n", a);
-            return 2;
+        } else if (strcmp(a, "--tcp") == 0 && v) {
+            char *end;
+            long port = strtol(v, &end, 10);
+            if (*end || port < 0 || port > 65535)
+                usage();
+            tcp.port = (int)port;
+            use_tcp = 1;
+            i++;
+        } else if (strcmp(a, "--bind") == 0 && v) {
+            tcp.bind = v;
+            i++;
+        } else if (strcmp(a, "--realtime") == 0) {
+            tcp.realtime = 1;
+        } else if (strcmp(a, "--tcp-log") == 0) {
+            tcp.log = 1;
         } else {
             usage();
         }
     }
-    if (!scenario_path || (opt.version != 3020 && opt.version != 3022))
+    if ((!scenario_path && !use_tcp) || (opt.version != 3020 && opt.version != 3022))
+        usage();
+    if (!use_tcp && (tcp.realtime || tcp.log || tcp.bind))
         usage();
     if (opt.version != SIM_FW_VERSION) {
         fprintf(stderr, "bmssim: this binary runs firmware %d; use build/%d/bmssim\n",
@@ -62,9 +98,28 @@ int main(int argc, char **argv) {
 
     struct scenario s;
     char err[512];
-    if (scenario_load(scenario_path, &s, err, sizeof err)) {
+    memset(&s, 0, sizeof s);
+    if (!scenario_path) {
+        s.end_ms = UINT64_MAX / 4; /* until a signal ends it */
+    } else if (scenario_load(scenario_path, &s, err, sizeof err)) {
         fprintf(stderr, "bmssim: %s\n", err);
         return 2;
+    }
+    if (use_tcp) {
+        for (size_t i = 0; i < s.count; i++)
+            if (s.lines[i].cmd == CMD_POLL_GEN3) {
+                fprintf(stderr, "bmssim: %s:%d: \"poll gen3\" and --tcp would both drive the "
+                                "inverter port\n", scenario_path, s.lines[i].line);
+                return 2;
+            }
+        if (tcp_port_open(&tcp))
+            return 2;
+        struct sigaction sa;
+        memset(&sa, 0, sizeof sa);
+        sa.sa_handler = on_signal; /* no SA_RESTART: the port's wait returns at once */
+        sigaction(SIGINT, &sa, NULL);
+        sigaction(SIGTERM, &sa, NULL);
+        opt.port_step = tcp_port_step;
     }
     FILE *trace = NULL;
     static char trace_buffer[1 << 20];
@@ -93,6 +148,12 @@ int main(int argc, char **argv) {
     }
     if (eeprom_path)
         sim_eeprom_flush();
+    if (use_tcp) {
+        tcp_port_close();
+        fprintf(stderr, "bmssim: tcp: %u clients, %llu bytes in, %llu bytes out\n",
+                tcp_port_stats()->clients, (unsigned long long)tcp_port_stats()->bytes_in,
+                (unsigned long long)tcp_port_stats()->bytes_out);
+    }
     double wall = (double)(t1.tv_sec - t0.tv_sec) + (double)(t1.tv_nsec - t0.tv_nsec) / 1e9;
     double battery = (double)r.battery_ms / 1000.0;
     fprintf(stderr,

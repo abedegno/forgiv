@@ -81,6 +81,13 @@ struct scenario_options {
     FILE *trace;        /* NULL for none */
     void (*on_row)(const struct trace_row *row, void *user); /* each row, as written */
     void *user;
+    /* An outside owner of the inverter port (tcp_port.c), or NULL. Called at every step of
+       the run with the battery time; returns the latest battery time the run may move on to
+       before calling it again (later than now), or 0 to end the run there. With it the
+       runner leaves the bytes the battery sends on USART3 to it, so it cannot be combined
+       with "poll gen3". */
+    uint64_t (*port_step)(uint64_t now, void *port_user);
+    void *port_user;
 };
 
 struct scenario_result {

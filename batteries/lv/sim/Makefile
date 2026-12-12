@@ -4,8 +4,9 @@
 #           checks that every RAM name sits at its comment address in it
 #   probe   checks that the container can map memory at the firmware's fixed addresses
 #   test-c  builds and runs the C tests for one version, linked with the firmware
-#   check   runs the Python tests, builds both versions with their C tests and checks that the
-#           firmware sources are unchanged
+#   check   runs the Python tests, builds both versions with their C tests and TCP tests and
+#           checks that the firmware sources are unchanged
+#   test-tcp  runs tests/test_tcp.py against one version's bmssim (the TCP port)
 #   speed   one polled battery day in under 173 s (tests/test_speed.c; not in check)
 #   ninety-days  plays tests/scenarios/ninety_days_at_rest.scn (hours; not in check)
 
@@ -86,7 +87,7 @@ C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/t
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/test_speed.o $(BUILD)/tests/helpers.o
 
-.PHONY: build check probe test-python test-c clean ninety-days speed
+.PHONY: build check probe test-python test-c test-tcp clean ninety-days speed
 .DELETE_ON_ERROR:
 
 build: $(BUILD)/bmssim
@@ -121,8 +122,10 @@ $(BUILD)/host/host_tables.o: $(BUILD)/host_tables.c host/host_tables.h
 
 # bmssim's main is host/main.c (the command line), so it links the firmware with its main
 # renamed fw_main, as the tests do.
-$(BUILD)/bmssim: $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o $(BUILD)/layout.ld
+$(BUILD)/bmssim: $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o $(BUILD)/host/tcp_port.o \
+		$(BUILD)/layout.ld
 	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o \
+		$(BUILD)/host/tcp_port.o \
 		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
@@ -163,6 +166,11 @@ $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(
 	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
 		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
+# The TCP port, with bmssim as a child of each test (tests/test_tcp.py). check runs it on its
+# own, after the C tests, as its lockstep client has 20 ms of wall time to answer.
+test-tcp: $(BUILD)/bmssim
+	BMSSIM=$(BUILD)/bmssim BMSSIM_VERSION=$(VERSION) $(PYTHON) -m pytest -q tests/test_tcp.py
+
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done
 
@@ -179,7 +187,9 @@ ninety-days: $(BUILD)/bmssim
 
 check: test-python
 	$(MAKE) VERSION=3020 build test-c
+	$(MAKE) VERSION=3020 test-tcp
 	$(MAKE) VERSION=3022 build test-c
+	$(MAKE) VERSION=3022 test-tcp
 	git diff --exit-code -- ../bms-3020/src ../bms-3022/src
 
 -include $(FW_OBJECTS:.o=.d)

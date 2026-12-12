@@ -438,7 +438,8 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
         uint64_t now = sim_now_ms();
         while (next_line < s->count && start + s->lines[next_line].at_ms <= now)
             apply(&s->lines[next_line++], &poll, now);
-        poll_service(&poll, now, &r);
+        if (!opt->port_step) /* else the port's owner takes the battery's bytes */
+            poll_service(&poll, now, &r);
         if (now >= next_row) {
             struct trace_row row;
             trace_take(&row, (now - start) / 1000);
@@ -452,6 +453,13 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
         if (now >= end)
             break;
         uint64_t wake = end;
+        if (opt->port_step) {
+            uint64_t w = opt->port_step(now, opt->port_user);
+            if (!w)
+                break;
+            if (w < wake)
+                wake = w;
+        }
         if (next_line < s->count && start + s->lines[next_line].at_ms < wake)
             wake = start + s->lines[next_line].at_ms;
         if (next_row < wake)

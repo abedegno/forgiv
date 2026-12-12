@@ -3,6 +3,13 @@
 # The forgiv tree and the StdPeriph library are mounted read-only at the same paths as on the
 # host, so nothing in the container can write into the firmware sources. Only sim/build is
 # writable. The command runs in the current directory.
+#
+# BMSSIM_PUBLISH=PORT publishes that TCP port of the container on the host's 127.0.0.1 only,
+# for a Modbus master outside the container. Docker forwards a published port to the
+# container's own network address, so bmssim inside must then listen there too:
+#   BMSSIM_PUBLISH=5020 ./run.sh build/3020/bmssim --version 3020 --tcp 5020 --bind 0.0.0.0 \
+#       --realtime
+# The 0.0.0.0 is inside the container; on the host only 127.0.0.1:5020 is open.
 set -eu
 
 SIM=$(cd "$(dirname "$0")" && pwd)
@@ -31,8 +38,15 @@ mkdir -p "$SIM/build"
 case $PWD in "$ROOT"|"$ROOT"/*) WORK=$PWD ;; *) WORK=$SIM ;; esac
 TTY=
 [ -t 0 ] && [ -t 1 ] && TTY=-t
+PUBLISH=
+if [ -n "${BMSSIM_PUBLISH:-}" ]; then
+    case $BMSSIM_PUBLISH in
+    *[!0-9]*) echo "run.sh: BMSSIM_PUBLISH must be a port number" >&2; exit 1 ;;
+    esac
+    PUBLISH="-p 127.0.0.1:$BMSSIM_PUBLISH:$BMSSIM_PUBLISH"
+fi
 
-exec docker run --rm -i $TTY --platform linux/arm/v5 \
+exec docker run --rm -i $TTY $PUBLISH --platform linux/arm/v5 \
     --user "$(id -u):$(id -g)" \
     -v "$ROOT:$ROOT:ro" \
     -v "$GITDIR:$GITDIR:ro" \
