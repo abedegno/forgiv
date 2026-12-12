@@ -99,7 +99,9 @@ static void boot_ready(void) {
 
 /* Sends n bytes from now, runs wait_ms and returns the bytes the battery sent in that time.
    *turn_us gets the time from the end of the request's last stop bit to the start of the
-   reply's first byte, in microseconds. */
+   reply's first byte, in microseconds; last_end_to_end_us the time from the end of the
+   request's last stop bit to the end of the reply's last stop bit. */
+static double last_end_to_end_us;
 static size_t transact(const uint8_t *req, size_t n, uint8_t *reply, size_t max, uint64_t wait_ms,
                        double *turn_us) {
     uint64_t t0 = sim_now_ms();
@@ -107,21 +109,30 @@ static size_t transact(const uint8_t *req, size_t n, uint8_t *reply, size_t max,
     sim_run_ms(wait_ms);
     uint64_t start_us[512];
     size_t got = sim_usart_recv(3, reply, max < 512 ? max : 512, start_us);
+    double request_end_us = (double)t0 * 1000.0 + (double)n * BYTE_US;
     if (turn_us)
-        *turn_us = got ? (double)start_us[0] - ((double)t0 * 1000.0 + (double)n * BYTE_US) : -1;
+        *turn_us = got ? (double)start_us[0] - request_end_us : -1;
+    last_end_to_end_us = got ? (double)start_us[got - 1] + BYTE_US - request_end_us : -1;
     return got;
 }
 
-/* The turnaround. control_task calls coordination_poll once a pass, every 5 ms. For a
+/* The turnaround, as the inverter captures measure it: from the end of the request's last
+   stop bit to the end of the reply's last stop bit, so it grows with the reply's length. The
+   captures give 97 to 105 ms (p50 101 ms) for FC3 count 28 and p50 84 to 88 ms for FC4
+   blocks; the simulator agrees.
+
+   Where it comes from. control_task calls coordination_poll once a pass, every 5 ms. For a
    packet it waits 5 x os_task_delay(6) and os_task_delay(5), 35 ms, before the first byte
    (pack_coordination.c:591-598, :629-632); os_task_delay(idx, first, period) waits first ticks
    (os_time.c:61-71). With no valid packet the poll waits 6 x os_task_delay(5), 30 ms
    (:1022-1030), but only once: then it sets packet_timeout and returns at once until the next
-   valid packet (:1019-1021). So a master that polls every 240 ms always finds the poll
-   returning at once and gets its reply 35 to 40 ms after its last stop bit. Only a request
-   that lands inside that one 30 ms wait, which starts a pass after the reply was queued, waits
-   for its end: up to about 71 ms. The plan's 72 to 114 ms read each delay as 10 ms; the
-   firmware's own numbers win. */
+   valid packet (:1019-1021). So a master that polls every 240 ms finds the poll returning at
+   once, and the reply's first byte starts 35 to 40 ms after the request ends; the 61 bytes of
+   an FC3 count 28 reply then take 63.5 ms, which gives 99 to 104 ms end to end. Only a request
+   that lands inside the poll's one 30 ms wait, which starts a pass after the reply was queued,
+   waits for its end, and starts its reply up to about 71 ms after it. */
+#define END_TO_END_MIN_US 97000
+#define END_TO_END_MAX_US 105000
 #define TURN_MIN_US 35000
 #define TURN_G3_MAX_US 41000
 #define TURN_MAX_US 72000
@@ -141,6 +152,7 @@ TEST(fc3_full_poll) {
     CHECK_EQ(reply[2], 0x38);
     CHECK_EQ(reg(reply, 3, 0), 0x0065);
     CHECK(crc_ok(reply, n));
+    CHECK_RANGE(last_end_to_end_us, END_TO_END_MIN_US, END_TO_END_MAX_US);
     CHECK_RANGE(turn, TURN_MIN_US, TURN_G3_MAX_US);
     CHECK(sim_rs485_dir_high_ms() > sent_at);
 }
@@ -179,6 +191,15 @@ TEST(direction_pin_frames_the_reply) {
     CHECK_RANGE(margin_us, -1000, 2000);
 }
 
+static void sort(double *v, int n) {
+    for (int i = 1; i < n; i++)
+        for (int j = i; j > 0 && v[j] < v[j - 1]; j--) {
+            double x = v[j];
+            v[j] = v[j - 1];
+            v[j - 1] = x;
+        }
+}
+
 /* The turnaround over 120 G3-like polls. A fixed 240 ms spacing meets control_task at the
    same point of its cycle every time, so I move each poll by 0 to 36 ms (13 ms steps modulo
    37) to sample the whole cycle, as a master's own jitter would. */
@@ -186,25 +207,27 @@ TEST(turnaround_over_120_polls) {
     boot_ready();
     uint8_t req[8], reply[256];
     request(req, 1, 3, 0, 28);
-    double t[120];
+    double t[120], e[120];
     int got = 0;
     for (int i = 0; i < 120; i++) {
         double turn;
         size_t n = transact(req, 8, reply, sizeof reply, 240 + (uint64_t)(i * 13 % 37), &turn);
-        if (n == 61 && crc_ok(reply, n))
+        if (n == 61 && crc_ok(reply, n)) {
+            e[got] = last_end_to_end_us;
             t[got++] = turn;
+        }
     }
     CHECK_EQ(got, 120);
     if (!got)
         return;
-    for (int i = 1; i < got; i++)
-        for (int j = i; j > 0 && t[j] < t[j - 1]; j--) {
-            double x = t[j];
-            t[j] = t[j - 1];
-            t[j - 1] = x;
-        }
-    printf("     turnaround over %d FC3 polls: min %.1f ms, median %.1f ms, max %.1f ms\n", got,
-           t[0] / 1000, t[got / 2] / 1000, t[got - 1] / 1000);
+    sort(t, got);
+    sort(e, got);
+    printf("     end to end over %d FC3 polls: min %.1f ms, median %.1f ms, max %.1f ms\n", got,
+           e[0] / 1000, e[got / 2] / 1000, e[got - 1] / 1000);
+    printf("     (first byte after: min %.1f ms, median %.1f ms, max %.1f ms)\n", t[0] / 1000,
+           t[got / 2] / 1000, t[got - 1] / 1000);
+    CHECK_RANGE(e[0], END_TO_END_MIN_US, END_TO_END_MAX_US);
+    CHECK_RANGE(e[got - 1], END_TO_END_MIN_US, END_TO_END_MAX_US);
     CHECK_RANGE(t[0], TURN_MIN_US, TURN_G3_MAX_US);
     CHECK_RANGE(t[got - 1], TURN_MIN_US, TURN_G3_MAX_US);
     CHECK(t[got - 1] - t[0] > 3000); /* the phases cover the 5 ms pass */
@@ -240,6 +263,8 @@ TEST(fc4_block1_header) {
     CHECK_EQ(reply[2], 0); /* the start address, not a byte count */
     CHECK_EQ(reply[3], 0);
     CHECK(crc_ok(reply, n));
+    /* the captures give FC4 block p50 84 to 88 ms end to end; 48 bytes take 50 ms of it */
+    CHECK_RANGE(last_end_to_end_us, 86000, 90000);
 }
 
 /* Slot 3 with one pack: the page is cleared, so every register is 0 except the seven
@@ -291,8 +316,8 @@ TEST(fc4_start_60_is_the_known_bug) {
     uint8_t req[8], reply[256];
     request(req, 1, 4, 60, 1);
     size_t n = transact(req, 8, reply, sizeof reply, 400, NULL);
-    printf("     FC4 start 60: %zu bytes back", n);
-    for (size_t i = 0; i < n && i < 16; i++)
+    printf("     FC4 start 60: %zu bytes back, header", n);
+    for (size_t i = 0; i < n && i < 4; i++)
         printf(" %02X", reply[i]);
     printf("\n");
     CHECK_EQ(n, FC4_START_60_LENGTH);
@@ -543,24 +568,38 @@ TEST(receiver_overrun) {
     CHECK_EQ(USART_ReceiveData(USART2_BASE), 0x41);
 }
 
-/* 96 bytes take 100 ms on the wire: the byte times carry their fraction of a millisecond. */
+/* 96 bytes take 100 ms on the wire: the byte times carry their fraction of a millisecond.
+   On USART2 with only its receiver's flags, I take each byte as it lands, once a millisecond:
+   byte k lands (k + 1) x 1.0417 ms after the start, so 95 have landed at the 99 ms tick and
+   the 96th lands at exactly 100 ms. A 1 ms byte would put all 96 in by 96 ms. */
 TEST(throughput_is_exact) {
-    boot_ready();
-    uint8_t junk[96];
-    memset(junk, 0xF0, sizeof junk); /* not an address: the parser sinks them */
+    set_pack();
+    sim_boot(SIM_FW_VERSION);
+    sim_run_ms(10);
+    struct usart_init init = {9600, 0, 0, 0, 0xC, 0};
+    USART_Init(USART2_BASE, &init);
+    USART_Cmd(USART2_BASE, 1);
+    uint8_t bytes[96];
+    for (int i = 0; i < 96; i++)
+        bytes[i] = (uint8_t)i;
     uint64_t t0 = sim_now_ms();
-    sim_inverter_send(junk, sizeof junk);
-    sim_run_ms(99);
-    CHECK_EQ(rx_state, 6);
-    /* the 96th byte lands at exactly 100 ms */
-    uint8_t one = 0x01;
-    sim_run_ms(140); /* silence: the parser resets at the next byte */
-    sim_inverter_send(&one, 1);
-    sim_run_ms(1);
-    CHECK_EQ(rx_state, 6);
-    sim_run_ms(1);
-    CHECK_EQ(rx_state, 1);
-    (void)t0;
+    sim_usart_send(2, bytes, sizeof bytes);
+    int landed = 0, in_order = 1;
+    uint64_t last_ms = 0;
+    while (sim_now_ms() < t0 + 110) {
+        sim_run_ms(1);
+        CHECK(!USART_GetFlagStatus(USART2_BASE, SR_ORE));
+        if (USART_GetFlagStatus(USART2_BASE, SR_RXNE)) {
+            in_order &= USART_ReceiveData(USART2_BASE) == (uint32_t)landed;
+            landed++;
+            last_ms = sim_now_ms() - t0;
+        }
+        if (sim_now_ms() == t0 + 99)
+            CHECK_EQ(landed, 95);
+    }
+    CHECK_EQ(landed, 96);
+    CHECK(in_order);
+    CHECK_EQ(last_ms, 100);
 }
 
 /* Ruling 22: serial_send spins while its port is busy (serial.c:361), and only the port's

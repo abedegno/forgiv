@@ -116,10 +116,12 @@ What the firmware does on the port (`tests/test_inverter_port.c` pins each):
 
 - Replies start about 14.2 s after a boot with a blank EEPROM: `coordination_poll` runs from
   control pass 2001, and the first pass, which writes the defaults, lasts until 4185 ms.
-- A reply starts 35 ms after the poll that sees the request (5 x 6 ms of delays, PB2 up, 5 ms
-  more). A master polling every 240 ms gets its reply 35.7 to 39.7 ms after its last stop bit.
-  A request sent as soon as a short reply ends lands in the poll's one 30 ms wait and gets its
-  reply about 47 ms later.
+- A master polling FC3 count 28 every 240 ms sees 99.2 to 103.2 ms (median 101.2 ms) from the
+  end of its request to the end of the reply, as the inverter captures do (97 to 105 ms, p50
+  101 ms); an FC4 block of 21 registers takes about 87 ms. The reply's first byte starts 35 ms
+  after the poll that sees the request (5 x 6 ms of delays, PB2 up, 5 ms more), 35.7 to
+  39.7 ms after the request ends. A request sent as soon as a short reply ends lands in the
+  poll's one 30 ms wait and its reply starts about 47 ms later.
 - The parser resets only after 125 ms of silence. Half a frame followed at once by a good one
   spoils the good one, and so does noise (a byte that is not an address sends the parser to a
   state it leaves only after the silence).
