@@ -8,7 +8,27 @@
    ADC1_2_IRQHandler runs once per scan, as on the chip. Calibration finishes at once too.
 
    The codes are set by buffer index (rank - 1), not by channel; sim_adc_set_code says which
-   pin each index is. They stay as set across sim_boot. */
+   pin each index is. They stay as set across sim_boot.
+
+   Batching (sim_adc_batching). Exact delivery costs two interrupts per scan, 4931 a second,
+   which was a third of the run time. With batching on, the timer model hands TIM3's updates
+   to periph_adc_batch_add instead of raising TIM3_IRQHandler, and the scans are owed until
+   firmware code that could look at their results runs: clock.c calls periph_adc_flush before
+   any task runs, before any interrupt handler other than SysTick's (OSTimeTick and the RS485
+   direction counters read nothing the ADC writes), at the end of a busy wait and at the end
+   of sim_run_ms, and this file calls it before any code changes. The flush does each owed
+   scan in turn: the codes as ADC_SoftwareStartConvCmd picks them (the split patterns move on
+   by one scan each time), then what ADC1_2_IRQHandler does with them (stm32f10x_it.c:294-325
+   in 3020; 3022 has the same body), written out here in C on the same globals. The handler's
+   inputs that are not codes (the calibration zero, the current zeros, the selected cell and
+   the cell count) are written only by tasks, so they are the same at the flush as at each
+   scan's own time. At the end the registers and the DMA buffer are left as the last scan and
+   its two handlers leave them. tests/test_scenario.c runs the same input both ways and
+   compares the firmware's readings every millisecond.
+
+   Batching applies only while the firmware's set-up is the one it always uses (TIM3's update
+   interrupt and ADC1's end of conversion interrupt both enabled and neither pending, 11 ranks
+   scanned into adc_dma_buf by a circular DMA); otherwise the scan is delivered exactly. */
 #include <stdio.h>
 #include <stdlib.h>
 #include "periph.h"
@@ -52,7 +72,11 @@ static struct { int index; uint16_t code, alt, alt_odd, now; int n_alt; } split[
 static int splits, split_phase, split_odd;
 
 /* The split pattern starts again with each boot, so two runs from a boot are the same. */
+static int batching;   /* sim_adc_batching */
+static uint32_t owed;  /* scans owed by the batch */
+
 void periph_adc_boot(void) {
+    owed = 0;
     split_phase = split_odd = 0;
     for (int i = 0; i < splits; i++)
         split[i].now = split[i].alt;
@@ -126,16 +150,9 @@ void ADC_ClearITPendingBit(uint32_t base, uint32_t it) {
     REG(base + SR) &= ~((it >> 8) & 0xFFu);
 }
 
-void ADC_SoftwareStartConvCmd(uint32_t base, uint32_t state) {
-    check_base(base);
-    if (!(state & 0xFFu)) {
-        REG(base + CR2) &= ~(CR2_SWSTART | CR2_EXTTRIG);
-        return;
-    }
-    REG(base + CR2) |= CR2_SWSTART | CR2_EXTTRIG;
-    if (!(REG(base + CR2) & CR2_ADON))
-        return;
-    REG(base + CR2) &= ~CR2_SWSTART; /* the hardware clears it as the scan starts */
+/* The codes of the next scan: the split indices take their code for this conversion, and
+   the split pattern moves on by one. */
+static void next_scan_codes(void) {
     for (int i = 0; i < splits; i++)
         code[split[i].index] = split_phase < split[i].n_alt ? split[i].now : split[i].code;
     if (++split_phase == SPLIT_PERIOD) {
@@ -144,6 +161,20 @@ void ADC_SoftwareStartConvCmd(uint32_t base, uint32_t state) {
         for (int i = 0; i < splits; i++)
             split[i].now = split_odd ? split[i].alt_odd : split[i].alt;
     }
+}
+
+void ADC_SoftwareStartConvCmd(uint32_t base, uint32_t state) {
+    check_base(base);
+    periph_adc_flush();
+    if (!(state & 0xFFu)) {
+        REG(base + CR2) &= ~(CR2_SWSTART | CR2_EXTTRIG);
+        return;
+    }
+    REG(base + CR2) |= CR2_SWSTART | CR2_EXTTRIG;
+    if (!(REG(base + CR2) & CR2_ADON))
+        return;
+    REG(base + CR2) &= ~CR2_SWSTART; /* the hardware clears it as the scan starts */
+    next_scan_codes();
     int n = REG(base + CR1) & CR1_SCAN ? (int)((REG(base + SQR1) >> 20) & 0xFu) + 1 : 1;
     REG(base + DR) = code[n - 1];
     if (base == ADC1_BASE && (REG(base + CR2) & CR2_DMA))
@@ -170,12 +201,14 @@ static void end_split(int index) {
 
 void sim_adc_set_code(int index, uint16_t value) {
     check_index("sim_adc_set_code", index);
+    periph_adc_flush();
     end_split(index);
     code[index] = value & 0xFFFu;
 }
 
 void periph_adc_set_split(int index, uint16_t value, uint16_t alt, uint16_t alt_odd, int n_alt) {
     check_index("periph_adc_set_split", index);
+    periph_adc_flush();
     end_split(index);
     code[index] = value & 0xFFFu;
     if (n_alt <= 0)
@@ -191,4 +224,150 @@ void periph_adc_set_split(int index, uint16_t value, uint16_t alt, uint16_t alt_
     split[splits].now = split_odd ? split[splits].alt_odd : split[splits].alt;
     split[splits].n_alt = n_alt;
     splits++;
+}
+
+/* ---- batching ---- */
+
+/* What ADC1_2_IRQHandler reads and writes (stm32f10x_it.c:261-325 gives the names it uses).
+   The link puts each name at its at comment address. */
+extern volatile uint8_t adc_avg_count;
+extern volatile uint16_t adc_ring_index;
+extern volatile int adc_avg_sum;
+extern volatile uint8_t g_2000008D, g_2000008E, g_20000162;
+extern volatile uint16_t g_200000CC, g_200000D0, g_20000120, g_20000128, g_20000158, g_2000015A,
+    g_20000160;
+extern volatile int g_2000110C[];
+extern volatile uint16_t g_200011A8[], g_200011B2[], g_20001342[];
+extern volatile uint16_t g_20003BBA[];
+
+#define TIM3_BASE 0x40000400u
+#define TIM_SR 0x10u
+#define TIM_DIER 0x0Cu
+#define TIM_UIF 1u
+#define TIM3_IRQ 29
+#define NVIC_ISER0 0xE000E100u
+#define DMA1_CH1_CCR 0x40020008u
+#define DMA1_CH1_CNDTR 0x4002000Cu
+#define DMA1_CH1_CPAR 0x40020010u
+#define DMA1_CH1_CMAR 0x40020014u
+#define SCAN_RANKS 11
+
+/* ADC1_2_IRQHandler on the codes of one scan, line by line (the DMA has just put c[0] to
+   c[10] in adc_dma_buf, which is what the handler reads). */
+static void handler_on(const uint16_t *c) {
+    g_200011B2[adc_ring_index] = (uint16_t)(g_200000CC - c[4] - g_2000015A);
+    g_20001342[adc_ring_index] = (uint16_t)(0x800 - c[6] - g_20000158);
+    adc_ring_index++;
+    if (adc_ring_index >= 200)
+        adc_ring_index = 0;
+    g_20000120 = c[7];
+    g_20000128 = (uint16_t)(c[8] - 0x800);
+    g_200011A8[3] = c[0];
+    g_200011A8[0] = c[1];
+    g_200011A8[1] = c[2];
+    g_200011A8[2] = c[3];
+    g_200011A8[4] = c[9];
+    if (g_2000008D == g_2000008E && g_2000008D < 16 && g_2000008D < g_20000162) {
+        if (g_200000D0 == 0) {
+            if (adc_avg_count < 50)
+                adc_avg_sum += c[5];
+            adc_avg_count++;
+            if (adc_avg_count >= 50) {
+                adc_avg_count = 50;
+                g_2000110C[g_2000008D] = adc_avg_sum;
+            }
+        }
+    } else if (g_2000008E != g_2000008D) {
+        adc_avg_sum = 0;
+        adc_avg_count = 0;
+    }
+    g_20000160 = c[10];
+    g_2000008E = g_2000008D;
+}
+
+void sim_adc_batching(int on) {
+    periph_adc_flush();
+    batching = on != 0;
+}
+
+int periph_adc_batch_add(uint32_t scans) {
+    uint32_t iser = REG(NVIC_ISER0);
+    if (!batching || !(iser & (1u << TIM3_IRQ)) || !(iser & (1u << ADC1_2_IRQ)) ||
+        !(REG(TIM3_BASE + TIM_DIER) & TIM_UIF) || (REG(TIM3_BASE + TIM_SR) & TIM_UIF) ||
+        clock_irq_pending(TIM3_IRQ) || clock_irq_pending(ADC1_2_IRQ))
+        return 0;
+    uint32_t cr1 = REG(ADC1_BASE + CR1), cr2 = REG(ADC1_BASE + CR2);
+    uint32_t ccr = REG(DMA1_CH1_CCR);
+    if (!(cr1 & CR1_EOCIE) || !(cr1 & CR1_SCAN) || (cr2 & (CR2_ADON | CR2_DMA)) != (CR2_ADON | CR2_DMA) ||
+        ((REG(ADC1_BASE + SQR1) >> 20) & 0xFu) + 1 != SCAN_RANKS || (ccr & 0x21u) != 0x21u ||
+        REG(DMA1_CH1_CPAR) != ADC1_BASE + DR ||
+        REG(DMA1_CH1_CMAR) != (uint32_t)(uintptr_t)g_20003BBA ||
+        (REG(DMA1_CH1_CNDTR) & 0xFFFFu) < SCAN_RANKS)
+        return 0;
+    owed += scans;
+    return 1;
+}
+
+void periph_adc_flush(void) {
+    if (!owed)
+        return;
+    uint32_t n = owed;
+    owed = 0;
+    /* While no split moves the cell output (index 5), every scan of the batch after the first
+       does the same to the cell sum, so I do the first with the handler as written and keep
+       the rest in locals: the current rings get each scan's samples, and what the handler
+       copies or sums from the other indices comes out the same (tests/test_scenario.c checks
+       it all against exact delivery). */
+    int cell_split = 0;
+    for (int i = 0; i < splits; i++)
+        cell_split |= split[i].index == 5;
+    next_scan_codes();
+    handler_on(code);
+    if (n > 1 && (cell_split || adc_ring_index >= 200 || adc_avg_count > 50)) {
+        for (uint32_t k = 1; k < n; k++) {
+            next_scan_codes();
+            handler_on(code);
+        }
+    } else if (n > 1) {
+        unsigned idx = adc_ring_index;
+        uint16_t zero = g_200000CC, primary_zero = g_2000015A, secondary_zero = g_20000158;
+        for (uint32_t k = 1; k < n; k++) {
+            next_scan_codes();
+            g_200011B2[idx] = (uint16_t)(zero - code[4] - primary_zero);
+            g_20001342[idx] = (uint16_t)(0x800 - code[6] - secondary_zero);
+            if (++idx >= 200)
+                idx = 0;
+        }
+        adc_ring_index = (uint16_t)idx;
+        /* the copies take the last scan's codes */
+        g_20000120 = code[7];
+        g_20000128 = (uint16_t)(code[8] - 0x800);
+        g_200011A8[3] = code[0];
+        g_200011A8[0] = code[1];
+        g_200011A8[1] = code[2];
+        g_200011A8[2] = code[3];
+        g_200011A8[4] = code[9];
+        g_20000160 = code[10];
+        /* after the first scan the selected cell is the last one, so each scan sums until 50
+           and then stores the sum */
+        uint8_t cell = g_2000008D;
+        if (cell < 16 && cell < g_20000162 && g_200000D0 == 0) {
+            uint32_t more = n - 1, count = adc_avg_count;
+            uint32_t add = count < 50 ? (50 - count < more ? 50 - count : more) : 0;
+            adc_avg_sum = (int)((uint32_t)adc_avg_sum + add * code[5]);
+            count += more > add ? 50 - count : add;
+            if (count > 50)
+                count = 50;
+            adc_avg_count = (uint8_t)count;
+            if (count >= 50)
+                g_2000110C[cell] = adc_avg_sum;
+        }
+    }
+    /* what the last scan and its two handlers leave: TIM3's flag cleared by its handler, the
+       start and data registers of the scan, EOC cleared by the ADC handler, the buffer */
+    REG(TIM3_BASE + TIM_SR) &= ~TIM_UIF;
+    REG(ADC1_BASE + CR2) |= CR2_EXTTRIG;
+    REG(ADC1_BASE + DR) = code[SCAN_RANKS - 1];
+    periph_dma_adc_store(code, SCAN_RANKS);
+    REG(ADC1_BASE + SR) = (REG(ADC1_BASE + SR) | SR_STRT) & ~SR_EOC;
 }

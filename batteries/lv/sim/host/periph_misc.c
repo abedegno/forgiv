@@ -279,6 +279,7 @@ void sim_bkp_set(int reg, uint16_t v) {
 static uint32_t rtc_start_count; /* the counter at rtc_start_ms */
 static uint64_t rtc_start_ms;
 static uint32_t rtc_last;       /* the counter at the last tick, for the alarm */
+static uint64_t rtc_next_ms;    /* when the counter next moves on, so the tick need not divide */
 
 static uint32_t rtc_now(void) {
     return rtc_start_count + (uint32_t)((sim_now_ms() - rtc_start_ms) / 1000u);
@@ -292,6 +293,7 @@ static void rtc_mirror(uint32_t count) {
 static void rtc_restart(uint32_t count) {
     rtc_start_count = count;
     rtc_start_ms = sim_now_ms();
+    rtc_next_ms = rtc_start_ms + 1000u;
     rtc_last = count;
     rtc_mirror(count);
 }
@@ -456,6 +458,7 @@ void periph_misc_boot(uint64_t now_ms) {
     REG(RTC_ALRL) = 0xFFFFu;
     rtc_start_count = (uint32_t)(now_ms / 1000u);
     rtc_start_ms = now_ms - now_ms % 1000u;
+    rtc_next_ms = rtc_start_ms + 1000u;
     rtc_last = rtc_start_count;
     rtc_mirror(rtc_start_count);
     REG(0x40013000u + SPI_SR) = SPI_SR_TXE;
@@ -466,8 +469,10 @@ void periph_misc_boot(uint64_t now_ms) {
 /* The RTC: on each new second the counter registers follow, and the alarm fires when the
    counter reaches it (EXTI line 17, rising, which the firmware routes to RTCAlarm). */
 void periph_misc_tick_ms(uint64_t now_ms) {
-    (void)now_ms;
+    if (now_ms < rtc_next_ms)
+        return;
     uint32_t count = rtc_now();
+    rtc_next_ms = rtc_start_ms + 1000u * ((uint64_t)(count - rtc_start_count) + 1u);
     if (count == rtc_last)
         return;
     rtc_last = count;
@@ -478,6 +483,12 @@ void periph_misc_tick_ms(uint64_t now_ms) {
         if (REG(EXTI_RTSR) & EXTI_RTC_ALARM_LINE)
             exti_trigger(EXTI_RTC_ALARM_LINE, RTC_ALARM_IRQ);
     }
+}
+
+/* Quiet milliseconds (clock.c's skipping): the RTC counter moves on, and its alarm may fire,
+   only at the next second. */
+uint64_t periph_misc_quiet_ms(uint64_t now_ms) {
+    return rtc_next_ms > now_ms ? rtc_next_ms - now_ms - 1 : 0;
 }
 
 void periph_boot(uint64_t now_ms) {

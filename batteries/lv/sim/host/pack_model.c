@@ -204,3 +204,11 @@ void pack_outputs_changed(void) {
     pack.charge_on = (uint8_t)(sim_gpio_out('C', 8) | sim_gpio_out('D', 2));
     pack.discharge_on = (uint8_t)sim_gpio_out('B', 3);
 }
+
+/* For now the pack's values stay as set. */
+void pack_tick_ms(uint64_t now_ms) { (void)now_ms; }
+uint64_t pack_quiet_ms(uint64_t now_ms) {
+    (void)now_ms;
+    return UINT64_MAX;
+}
+void pack_skip_ms(uint64_t ms) { (void)ms; }

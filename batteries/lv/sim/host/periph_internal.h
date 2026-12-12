@@ -73,6 +73,22 @@ void periph_dma_adc_store(const uint16_t *codes, int n);
    the place of alt (the same code for a plain split). sim_adc_set_code on the index ends it. */
 void periph_adc_set_split(int index, uint16_t code, uint16_t alt, uint16_t alt_odd, int n_alt);
 
+/* Quiet milliseconds (clock.c's skipping): how many milliseconds after now_ms each model
+   would pass without an event (UINT64_MAX for none due), and moving the timers on by that
+   many at once. */
+uint64_t periph_timer_quiet_ms(void);
+void periph_timer_skip(uint64_t ms);
+uint64_t periph_usart_quiet_ms(uint64_t now_ms);
+uint64_t periph_misc_quiet_ms(uint64_t now_ms);
+
+/* ADC batching (periph_adc.c, sim_adc_batching). periph_adc_batch_add owes scans TIM3's
+   updates would start, and returns 1, if batching is on and the firmware's ADC set-up is the
+   usual one; else it returns 0 and the updates are raised as interrupts. With scans 0 it
+   only says whether batching applies. periph_adc_flush does
+   the owed scans: clock.c calls it before any firmware code that could read their results. */
+int periph_adc_batch_add(uint32_t scans);
+void periph_adc_flush(void);
+
 /* The measuring chip and the pack (afe_model.c, pack_model.c). */
 void afe_model_boot(void);
 /* A 16-bit SPI1 frame clocked in with the chip selected: addr << 9 | rw << 8 | data. */
@@ -87,6 +103,12 @@ void pack_amplifier_output(uint16_t *code, uint16_t *alt, uint16_t *alt_odd, int
 void pack_set_balance_mask(uint16_t mask);
 /* The output pins changed (periph_gpio.c, ports B to D): PB3 discharge, PC8 or PD2 charge. */
 void pack_outputs_changed(void);
+/* The pack's physics, a millisecond at a time (clock.c calls pack_tick_ms at the start of each
+   millisecond, before the other models), and for a stretch of quiet milliseconds: how many
+   after now_ms leave the ADC codes as they are, and the effect of that many. */
+void pack_tick_ms(uint64_t now_ms);
+uint64_t pack_quiet_ms(uint64_t now_ms);
+void pack_skip_ms(uint64_t ms);
 
 /* The I2C EEPROM (eeprom_model.c). eeprom_model_boot puts the bus state back to power-on (the
    memory stays). eeprom_model_bus takes the levels the chip leaves on SCL (PB6) and SDA (PB7),

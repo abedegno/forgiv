@@ -44,6 +44,14 @@ void sim_run_ms(uint64_t ms);
    where the chip would take it once interrupts are unmasked. */
 void sim_irq_raise(int irqn);
 
+/* Quiet millisecond skipping: off (the default) or on. On, sim_run_ms passes over a stretch of
+   milliseconds in which only SysTick and the idle task would run, and nothing would change but
+   the tick counts, at once (clock.c says when). The firmware's RAM, its registers and every
+   byte on the ports are the same as without it; sim_stats counts the skipped ticks and idle
+   passes too. It pays off with ADC batching on (sim_adc_batching), since TIM3's interrupts
+   would otherwise make every millisecond busy. */
+void sim_quiet_skipping(int on);
+
 /* Why the last run ended early: "aircr" (SYSRESETREQ written to SCB AIRCR), "wwdg" (the
    window watchdog switched on), "bootloader" (the firmware asked to write the boot-loader
    word in flash) or "standby" (PWR_EnterSTANDBYMode). NULL if no reset happened since the
@@ -72,6 +80,7 @@ void sim_on_task_switch(void (*cb)(int from, int to));
 struct sim_stats {
     uint64_t task_passes[5]; /* times each task (TCB 0 to 4) came back from its main wait */
     uint64_t systicks;       /* SysTick interrupts delivered since the boot */
+    uint64_t skipped_ms;     /* of them, those in quiet stretches passed over at once */
 };
 const struct sim_stats *sim_stats(void);
 
@@ -134,6 +143,14 @@ void sim_on_gpio_write(void (*cb)(char port, uint16_t pins, int level));
    model sets 4 and 5 whenever the firmware changes its cell or mode register; a code set
    here lasts until then. */
 void sim_adc_set_code(int index, uint16_t code);
+
+/* ADC batching: off (exact delivery, the default) or on. Off, each of TIM3's 4931.5 updates a
+   second raises TIM3_IRQHandler, which starts a scan whose end raises ADC1_2_IRQHandler. On,
+   the scans are owed and done in a batch just before any firmware code that could read their
+   results runs, with what ADC1_2_IRQHandler does written out in the simulator (periph_adc.c).
+   The firmware's readings are the same either way (tests/test_scenario.c compares them every
+   millisecond); only the handlers' call counts differ. */
+void sim_adc_batching(int on);
 
 /* Sets a backup register, now and for the next sim_boot (after that boot the registers
    start at 0 again). reg is the value the firmware passes to BKP_ReadBackupRegister: ST's

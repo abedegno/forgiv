@@ -9,7 +9,7 @@
 
 VERSION ?= 3020
 SRC := ../bms-$(VERSION)/src
-BUILD := build/$(VERSION)
+BUILD := build/$(VERSION)$(if $(PROFILE),-prof)
 STDPERIPH35 ?= /opt/stdperiph35
 
 SHELL := /bin/bash
@@ -24,6 +24,11 @@ FW_CFLAGS := -O1 -funsigned-char -fwrapv -fno-strict-aliasing -fno-builtin -marc
 # The host glue and the C tests use the firmware's code generation too, so a test sees the same
 # char, overflow and soft-float behaviour.
 TARGET_CFLAGS := $(FW_CFLAGS)
+# PROFILE=1 builds into build/<version>-prof and links with gprof's -pg, for finding where time
+# goes. Only the link has -pg: the PC samples need no mcount calls, which would distort them.
+ifneq ($(PROFILE),)
+PROF_LDFLAGS := -pg
+endif
 # One section per global, so the layout can place each defined RAM global at its address.
 FW_CFLAGS += -fdata-sections -fno-common -fno-pie
 # The prototypes disagree between files, a few calls have no prototype and firmware_main is a
@@ -72,7 +77,8 @@ TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tes
 FW_STARTUP := $(BUILD)/fw/app/system/startup.o
 TEST_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/tests/fw_startup.o
 C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/test_periph \
-	$(BUILD)/tests/test_measurement $(BUILD)/tests/test_eeprom $(BUILD)/tests/test_inverter_port
+	$(BUILD)/tests/test_measurement $(BUILD)/tests/test_eeprom $(BUILD)/tests/test_inverter_port \
+	$(BUILD)/tests/test_scenario
 # The test links also wrap the firmware functions count_calls counts (tests/helpers.c), and
 # OSCtxSw for the hook a test can put there (sim_test_on_ctxsw).
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
@@ -112,7 +118,7 @@ $(BUILD)/host/host_tables.o: $(BUILD)/host_tables.c host/host_tables.h
 	$(CC) $(HOST_CFLAGS) -c $< -o $@
 
 $(BUILD)/bmssim: $(FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/layout.ld
-	$(CC) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm \
+	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
 	$(PYTHON) tools/gen_layout.py --verify $(SRC) $@
@@ -149,7 +155,7 @@ $(BUILD)/tests/fw_startup.o: $(FW_STARTUP)
 
 $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
 		$(BUILD)/layout.ld
-	$(CC) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
+	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
 		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
 test-c: $(C_TESTS)

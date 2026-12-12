@@ -105,6 +105,12 @@ static int raise_next(void) {
     return raised;
 }
 
+/* The whole updates and the remainder of clocks that one millisecond brings, for the last
+   period and clock seen, so the run loop divides only when they change (armv5te has no divide
+   instruction, and a 64-bit one is a library call). */
+static uint64_t step_period[TIMERS];
+static uint32_t step_clocks[TIMERS], step_updates[TIMERS], step_rest[TIMERS];
+
 void periph_timer_tick_ms(void) {
     uint32_t per_ms = SystemCoreClock / 1000u;
     for (int i = 0; i < TIMERS; i++) {
@@ -113,11 +119,73 @@ void periph_timer_tick_ms(void) {
             continue;
         uint64_t period = (uint64_t)((REG(base + PSC) & 0xFFFFu) + 1u) *
                           ((REG(base + ARR) & 0xFFFFu) + 1u);
-        clocks[i] += per_ms;
-        due[i] += (uint32_t)(clocks[i] / period);
-        clocks[i] %= period;
+        if (period != step_period[i] || per_ms != step_clocks[i]) {
+            step_period[i] = period;
+            step_clocks[i] = per_ms;
+            step_updates[i] = (uint32_t)(per_ms / period);
+            step_rest[i] = (uint32_t)(per_ms % period);
+            clocks[i] %= period;
+        }
+        clocks[i] += step_rest[i];
+        due[i] += step_updates[i];
+        if (clocks[i] >= period) {
+            clocks[i] -= period;
+            due[i]++;
+        }
+        /* TIM3 starts the ADC scans; with batching on they are owed, not raised */
+        if (i == 1 && due[i] && periph_adc_batch_add(due[i]))
+            due[i] = 0;
     }
     raise_next();
 }
 
 int periph_timer_drain(void) { return raise_next(); }
+
+/* Quiet milliseconds (clock.c's skipping): how many milliseconds from now bring no update of
+   any running timer, TIM3's apart if they can go to the ADC batch (UINT64_MAX if none runs);
+   0 if an update is still owed this millisecond or a timer's period changed since its last
+   tick. periph_timer_skip moves the timers on by that many: the clocks, and TIM3's updates to
+   the batch. */
+uint64_t periph_timer_quiet_ms(void) {
+    uint32_t per_ms = SystemCoreClock / 1000u;
+    uint64_t quiet = UINT64_MAX;
+    for (int i = 0; i < TIMERS; i++) {
+        uint32_t base = base_of(i);
+        if (due[i])
+            return 0;
+        if (!(REG(base + CR1) & CR1_CEN))
+            continue;
+        uint64_t period = (uint64_t)((REG(base + PSC) & 0xFFFFu) + 1u) *
+                          ((REG(base + ARR) & 0xFFFFu) + 1u);
+        if (period != step_period[i] || per_ms != step_clocks[i] || clocks[i] >= period)
+            return 0;
+        if (i == 1) {
+            if (!periph_adc_batch_add(0))
+                return 0;
+            continue;
+        }
+        uint64_t gap = period - clocks[i] + per_ms - 1;
+        uint64_t left = (gap >> 32 ? gap / per_ms : (uint32_t)gap / per_ms) - 1;
+        if (left < quiet)
+            quiet = left;
+    }
+    return quiet;
+}
+
+void periph_timer_skip(uint64_t ms) {
+    uint32_t per_ms = SystemCoreClock / 1000u;
+    for (int i = 0; i < TIMERS; i++) {
+        if (!(REG(base_of(i) + CR1) & CR1_CEN))
+            continue;
+        uint64_t total = clocks[i] + ms * per_ms, period = step_period[i], updates;
+        if (!(total >> 32) && !(period >> 32)) { /* a 32-bit division is much cheaper here */
+            updates = (uint32_t)total / (uint32_t)period;
+            clocks[i] = (uint32_t)total - (uint32_t)updates * (uint32_t)period;
+        } else {
+            updates = total / period;
+            clocks[i] = total % period;
+        }
+        if (i == 1)
+            (void)periph_adc_batch_add((uint32_t)updates);
+    }
+}

@@ -29,9 +29,20 @@ void port_new_ms(void);
    (port_run_tasks returns); anywhere else it returns at once. */
 void port_leave_task(void);
 
+/* Quiet milliseconds (clock.c): how many SysTicks from now would make no task but the idle
+   task ready and leave everything as it is, apart from the other tasks' tick counts (0 if the
+   tasks are not in that state, UINT64_MAX if no task has a period); and the effect of that
+   many: the counts and the idle task's passes. */
+uint64_t port_quiet_ticks(void);
+void port_skip_ticks(uint64_t ticks);
+
+/* The idle task's passes done by the port instead of its code (rtos_port.c), with skipping. */
+void port_idle_fast(int on);
+
 /* What the port needs from clock.c: interrupt delivery at __enable_irq, and the reset
    registers looked at there. */
 void clock_deliver_irqs(void);
 void clock_check_reset_registers(void);
+int clock_irq_any_pending(void);
 
 #endif

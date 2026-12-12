@@ -179,6 +179,14 @@ static void systick_handler(void) {
     SysTick_Handler();
 }
 
+/* The handlers that read nothing ADC1_2_IRQHandler writes, so owed ADC scans can wait past
+   them: SysTick's (OSTimeTick and the RS485 direction counters) and the serial ports', which
+   only move bytes between the line and the comms buffers (serial.c, pack_coordination.c,
+   ascii_protocol.c). */
+static int quiet_for_adc(int slot) {
+    return slot == SYSTICK_SLOT || slot == 37 || slot == 38 || slot == 39 || slot == 52;
+}
+
 /* Takes the pending interrupts the NVIC lets through, highest priority first, until none is
    left. Does nothing while interrupts are masked, inside a handler, or after a reset. */
 void clock_deliver_irqs(void) {
@@ -197,6 +205,8 @@ void clock_deliver_irqs(void) {
         int slot = pending_list[best];
         pending_list[best] = pending_list[--pending_count];
         pending[slot] = 0;
+        if (!quiet_for_adc(slot))
+            periph_adc_flush(); /* the handler may read what the owed scans write */
         in_handler = 1;
         current_slot = slot;
         if (slot == SYSTICK_SLOT)
@@ -211,6 +221,8 @@ void clock_deliver_irqs(void) {
 }
 
 int clock_in_handler(void) { return in_handler; }
+int clock_irq_pending(int irqn) { return irqn >= 0 && irqn <= IRQ_COUNT && pending[irqn]; }
+int clock_irq_any_pending(void) { return pending_count != 0; }
 int clock_current_irq(void) { return current_slot; }
 
 static void raise_systick(void) {
@@ -258,6 +270,7 @@ static void run_until_all_wait(void) {
         clock_deliver_irqs();
         if (reset_reason || !port_task_ready())
             return;
+        periph_adc_flush();
         port_run_tasks();
         periph_usart_sync();
         clock_check_reset_registers();
@@ -270,6 +283,7 @@ static void run_until_all_wait(void) {
 static void advance_one_ms(void) {
     now_ms++;
     port_new_ms();
+    pack_tick_ms(now_ms);
     periph_tick_ms(now_ms);
     raise_systick();
     do
@@ -303,7 +317,58 @@ int clock_spin_ms(const char *what, unsigned spun) {
         port_leave_task(); /* inside a task: back to the run loop for good */
         return 0;
     }
+    periph_adc_flush(); /* the waiting task goes on from here */
     return 1;
+}
+
+/* ---- quiet milliseconds ----
+
+   With skipping on (sim_quiet_skipping), the run loop passes over a stretch of quiet
+   milliseconds at once. A quiet millisecond is one in which, run one at a time, SysTick would
+   make only the idle task ready and its pass would change nothing (rtos_port.c says when that
+   holds), no other interrupt would be raised (no timer update other than TIM3's, which go to
+   the ADC batch; no USART byte event; the RTC still in the same second; nothing pending), the
+   RS485 direction counters of SysTick_Handler are idle and the pack has nothing to change.
+   Then the stretch only moves the clocks on, adds the tick counts of the other tasks and the
+   idle task's passes, and owes TIM3's scans to the batch: the firmware's RAM and registers
+   end as they would one millisecond at a time. tests/test_scenario.c checks that against a
+   run without skipping. */
+extern volatile uint8_t g_2000004D, g_2000004E; /* SysTick_Handler's direction pin counters */
+static int skipping;
+
+void sim_quiet_skipping(int on) {
+    skipping = on != 0;
+    port_idle_fast(on);
+}
+
+static uint64_t min64(uint64_t a, uint64_t b) { return a < b ? a : b; }
+
+/* How many milliseconds after now are quiet, up to limit. */
+static uint64_t quiet_ms(uint64_t limit) {
+    volatile uint32_t *ctrl = sim_reg(SYSTICK_CTRL);
+    if (pending_count || in_handler || reset_reason || g_2000004D || g_2000004E ||
+        (*ctrl & SYSTICK_ENABLE_AND_INTERRUPT) != SYSTICK_ENABLE_AND_INTERRUPT)
+        return 0;
+    uint64_t k = min64(limit, port_quiet_ticks());
+    if (k)
+        k = min64(k, periph_misc_quiet_ms(now_ms));
+    if (k)
+        k = min64(k, periph_usart_quiet_ms(now_ms));
+    if (k)
+        k = min64(k, periph_timer_quiet_ms());
+    if (k)
+        k = min64(k, pack_quiet_ms(now_ms));
+    return k;
+}
+
+static void skip_quiet(uint64_t k) {
+    now_ms += k;
+    port_new_ms();
+    periph_timer_skip(k);
+    port_skip_ticks(k);
+    pack_skip_ms(k);
+    sim_stats_data.systicks += k;
+    sim_stats_data.skipped_ms += k;
 }
 
 void sim_run_ms(uint64_t ms) {
@@ -318,9 +383,17 @@ void sim_run_ms(uint64_t ms) {
         clock_check_reset_registers();
         if (reset_reason)
             break;
+        if (skipping) {
+            uint64_t k = quiet_ms(end - now_ms);
+            if (k) {
+                skip_quiet(k);
+                continue;
+            }
+        }
         advance_one_ms();
         run_until_all_wait();
     }
+    periph_adc_flush(); /* so what a test reads is up to date */
 }
 
 void *sim_code_address(uint32_t thumb_addr) {

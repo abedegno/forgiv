@@ -32,7 +32,8 @@ firmware only ever sees its 1 ms tick.
 
 `host/rtos_port.c` replaces `os_cpu_a.s`, which is not built. The scheduler is cooperative: a
 task gives up the CPU only when it waits in `os_flags_pend`, often deep in a call chain (the
-EEPROM byte reads wait 5 ms each), so every task runs on its own host stack (a ucontext). The
+EEPROM byte reads wait 5 ms each), so every task runs on its own host stack (made with a
+ucontext; later switches use `_setjmp` and `_longjmp`, which make no system call). The
 USB task, which on the battery doubles as the idle loop, is replaced by an idle task with the
 same priority and period; the USB, FatFs and boot-loader entry points the rest of the firmware
 calls are empty stubs in `host/stubs.c`, except the boot-loader's flash write, which ends the
@@ -173,6 +174,36 @@ lasts until 4185 ms (`host/periph.h` has the interface).
 `host/fw_readers.h` reads back what the firmware measured (`fw_cell_mV`, `fw_current_mA`,
 `fw_temp_dC` and others) from its named globals; the link puts each name at its at comment
 address.
+
+## Speed
+
+The simulator is meant for long runs (a day, 90 days), so it has two fast paths. Both are off
+by default, so the tests of the models above see every interrupt; a long run turns both
+on. Neither changes anything the firmware can see, and `tests/test_scenario.c` runs the
+same input with and without each and compares the results.
+
+- ADC batching (`sim_adc_batching`). Exact delivery runs TIM3_IRQHandler and
+  ADC1_2_IRQHandler 4931 times a battery second. With batching, TIM3's updates are owed and
+  done in a batch just before firmware code that could read their results runs (any task,
+  any interrupt handler but SysTick's and the serial ports'), with what ADC1_2_IRQHandler does
+  written out in `host/periph_adc.c`. The test compares the cell, current and temperature
+  readings, the cell sums and both current rings every millisecond for 65 s, and all of RAM
+  every second.
+- Quiet skipping (`sim_quiet_skipping`). A millisecond in which only SysTick and the idle task
+  would run, and no other interrupt, byte or pack change is due, changes nothing but the tick
+  counts, so the run loop passes over a stretch of them at once (`host/clock.c`). The idle
+  task's own passes are done by the port too (`host/rtos_port.c`). The test runs 96 s with an
+  inverter polling and compares all of RAM after every poll, every byte on the inverter port
+  with its time, and the task and tick counts.
+
+Where the time went (sampled with `PROFILE=1`, which links with gprof's `-pg`): at first a
+battery second polled every 240 ms took about 7.7 ms of wall time (130 times real time). A
+third of it was the two ADC interrupts per scan; much of the rest was `swapcontext`, which
+makes a system call for the signal mask at every task switch, and the per-millisecond work of
+the models (64-bit divisions, the five data registers, every GPIO write). With the cheaper
+switch, batching, skipping and those trims, the same run takes about 1.9 ms (about 530 times
+real time). What is left is mostly the firmware's own work (`measurement_update_current` alone
+is about a sixth of it) and the milliseconds that carry bytes on the inverter port.
 
 ## Running it
 

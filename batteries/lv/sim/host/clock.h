@@ -17,6 +17,8 @@ void *sim_code_address(uint32_t thumb_addr);
    or -1. */
 int clock_in_handler(void);
 int clock_current_irq(void);
+/* 1 if interrupt irqn (a vector number, or 68 for SysTick) is pending. */
+int clock_irq_pending(int irqn);
 
 /* One millisecond of a busy wait: battery time moves on 1 ms, the models tick and raised
    interrupts are taken, but no task runs, as on the chip while a task spins with interrupts

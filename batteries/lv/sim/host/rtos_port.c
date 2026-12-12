@@ -3,9 +3,10 @@
    The firmware's scheduler is cooperative. An interrupt only marks a task ready; the switch
    happens when the running task waits in os_flags_pend, which calls OS_Sched, which calls
    OSCtxSw. On the chip OSCtxSw pends PendSV, and PendSV_Handler swaps the stacks once
-   OS_EXIT_CRITICAL unmasks interrupts. Here each task has its own host stack (a ucontext), and
-   the switch happens at the same moment: OSCtxSw marks a switch pending, and it is done at once
-   if interrupts are unmasked, or else when __enable_irq unmasks them. A task waits deep inside
+   OS_EXIT_CRITICAL unmasks interrupts. Here each task has its own host stack (made with a
+   ucontext, switched with _setjmp and _longjmp), and the switch happens at the same moment:
+   OSCtxSw marks a switch pending, and it is done at once if interrupts are unmasked, or else
+   when __enable_irq unmasks them. A task waits deep inside
    call chains (os_task_delay has 24 callers), so it needs its own stack, not a function that
    returns.
 
@@ -56,7 +57,9 @@ uint os_flags_pend(ushort flags);
 struct sim_stats sim_stats_data;
 
 static unsigned char stacks[MAX_TASKS][TASK_STACK] __attribute__((aligned(16)));
-static ucontext_t loop_context, task_context[MAX_TASKS];
+static ucontext_t task_context[MAX_TASKS]; /* each task's first entry */
+static jmp_buf loop_jb, task_jb[MAX_TASKS];   /* where each side left off */
+static int task_begun[MAX_TASKS];
 static void (*task_entry[MAX_TASKS])(void);
 static int task_created[MAX_TASKS];
 static int delay_depth[MAX_TASKS]; /* inside os_task_delay: its wait is not a task pass */
@@ -125,6 +128,81 @@ int __enable_irq(void) {
 /* FAULTMASK on the chip. Only the system reset paths use it; I treat it as PRIMASK. */
 int __disable_fiq(void) { return __disable_irq(); }
 
+/* Leaves the code that runs now, keeping its place in *save, for task target or the run loop
+   (LOOP); returns when something jumps back to *save. A task's first entry goes through its
+   ucontext (makecontext gave it its own stack); every later switch is _setjmp and _longjmp,
+   which, unlike swapcontext, make no system call to save and restore the signal mask. Under
+   qemu a system call is expensive, and there are a few thousand switches a battery second. */
+#define LOOP (-1)
+static void jump(jmp_buf *save, int target) {
+    if (_setjmp(*save))
+        return;
+    if (target == LOOP)
+        _longjmp(loop_jb, 1);
+    if (!task_begun[target]) {
+        task_begun[target] = 1;
+        setcontext(&task_context[target]);
+        die("setcontext failed");
+    }
+    _longjmp(task_jb[target], 1);
+}
+
+/* ---- the idle task's pass, done here ----
+
+   With quiet skipping on (sim_quiet_skipping), the idle task's code runs only until it first
+   waits. After that, each time it would run, the port does what its pass does instead: the
+   end of its os_flags_pend (the flags it was posted cleared, a pass counted), its loop (count
+   0, period 1), and its next os_flags_pend up to the switch, which clears its ready bit and
+   lets OS_Sched pick the next task. A task that switches to the idle task then goes straight
+   on to that pick, and the run loop, when the idle task is current, starts that pick's task
+   itself. The idle task's own context stays where it waited, inside OS_Sched in its
+   os_flags_pend, which is where the pass would leave it again, so it is ready to run for real
+   whenever the conditions below do not hold. The firmware's RAM is the same either way
+   (tests/test_scenario.c compares it); only the OSCtxSw calls of the pass are not made. */
+static int idle_fast;    /* sim_quiet_skipping */
+static int idle_waiting; /* the idle task's code waits inside its os_flags_pend */
+
+void port_idle_fast(int on) { idle_fast = on != 0; }
+
+/* Nothing an interrupt could do in the pass, and the idle task waits where its pass starts. */
+static int idle_can_pass(void) {
+    return idle_fast && idle_waiting && task_begun[IDLE_PRIO] && delay_depth[IDLE_PRIO] == 0 &&
+           !clock_irq_any_pending();
+}
+
+/* One pass of the idle task. Returns the TCB index OS_Sched picks at its end. */
+static int idle_pass(void) {
+    OS_TCB *idle = &task_tbl[IDLE_PRIO];
+    /* os_flags_pend's end: rdy = FlagsRdy, FlagsRdy &= flags (0), and the wrap counts it */
+    idle->FlagsRdy = 0;
+    guard();
+    sim_stats_data.task_passes[IDLE_PRIO]++;
+    /* idle_task's loop */
+    idle->count = 0;
+    idle->period = 1;
+    /* os_flags_pend(0) with nothing posted: the ready bit goes and OS_Sched picks */
+    idle->FlagsWait = 0;
+    OSRdyGrp &= (ushort)~(1u << os_task_dly_idx);
+    OSPrioHighRdy = (ushort)OS_SchedNew();
+    os_task_dly_idx = OSPrioHighRdy;
+    OSTCBHighRdy = &task_tbl[OSPrioHighRdy];
+    /* OSCtxSw, taken at OS_EXIT_CRITICAL: do_context_switch's bookkeeping */
+    os_task_dly_idx = OSPrioHighRdy;
+    OSTCBCur = OSTCBHighRdy;
+    guard();
+    return tcb_index(OSTCBHighRdy);
+}
+
+/* Passes until one picks another task, or none is ready (the idle task switching to itself
+   with something ready makes another pass, as its code would). */
+static int idle_passes(void) {
+    int next;
+    do
+        next = idle_pass();
+    while (next == IDLE_PRIO && OSRdyGrp != 0);
+    return next;
+}
+
 /* What PendSV_Handler does: OSPrioCur = OSPrioHighRdy, OSTCBCur = OSTCBHighRdy, then the new
    task's registers. */
 static void do_context_switch(void) {
@@ -140,15 +218,33 @@ static void do_context_switch(void) {
     if (target == running) {
         /* Only the idle task can switch to itself. With nothing ready it would spin until an
            interrupt; the run loop takes that turn and comes back here when a task is ready. */
-        if (OSRdyGrp == 0)
-            swapcontext(&task_context[target], &loop_context);
+        if (OSRdyGrp == 0) {
+            idle_waiting = 1;
+            jump(&task_jb[target], LOOP);
+            idle_waiting = 0;
+        }
         return;
     }
     int from = running;
     if (switch_cb)
         switch_cb(from, target);
     running = target;
-    swapcontext(&task_context[from], &task_context[target]);
+    if (target == IDLE_PRIO && idle_can_pass()) {
+        /* the idle task's pass, then where it would go */
+        int next = idle_passes();
+        if (next != IDLE_PRIO) {
+            if (switch_cb)
+                switch_cb(IDLE_PRIO, next);
+            running = next;
+        }
+        jump(&task_jb[from], next == IDLE_PRIO ? LOOP : next);
+        return;
+    }
+    if (from == IDLE_PRIO)
+        idle_waiting = 1;
+    jump(&task_jb[from], target);
+    if (from == IDLE_PRIO)
+        idle_waiting = 0;
 }
 
 void OSCtxSw(void) {
@@ -251,8 +347,10 @@ void port_boot(void) {
     for (int i = 0; i < MAX_TASKS; i++) {
         task_entry[i] = NULL;
         task_created[i] = 0;
+        task_begun[i] = 0;
         delay_depth[i] = 0;
     }
+    idle_waiting = 0;
     running = -1;
     masked = 0;
     switch_pending = 0;
@@ -284,7 +382,17 @@ void port_run_tasks(void) {
     running = tcb_index(OSTCBCur);
     if (!task_created[running])
         die("OSTCBCur is a task that was never created");
-    swapcontext(&loop_context, &task_context[running]);
+    if (running == IDLE_PRIO && idle_can_pass()) {
+        int next = idle_passes();
+        if (next == IDLE_PRIO) {
+            running = -1;
+            return;
+        }
+        if (switch_cb)
+            switch_cb(IDLE_PRIO, next);
+        running = next;
+    }
+    jump(&loop_jb, running);
     running = -1;
 }
 
@@ -293,8 +401,45 @@ void port_new_ms(void) { guard_count = 0; }
 void port_leave_task(void) {
     if (running < 0)
         return;
-    swapcontext(&task_context[running], &loop_context);
+    jump(&task_jb[running], LOOP);
     die("a task resumed after a reset");
 }
 
 void sim_on_task_switch(void (*cb)(int from, int to)) { switch_cb = cb; }
+
+/* ---- quiet milliseconds (clock.c's skipping) ----
+
+   A millisecond is quiet for the tasks when SysTick's OSTimeTick posts to no task but the
+   idle task, and the idle task's pass then changes nothing: it clears the flag the tick
+   posted, sets its count to 0 and its period to 1 again, and switches back to itself. That
+   holds while every task waits, the idle task is current and waiting in its os_flags_pend
+   (the only place it can wait), and its block, the ready mask and the scheduler's current
+   and next task are as that pass leaves them. Each other task with a period then only counts
+   its tick, and posts nothing while its count stays below its period. */
+uint64_t port_quiet_ticks(void) {
+    const OS_TCB *idle = &task_tbl[IDLE_PRIO];
+    if (!started || first_task_waiting || switch_pending || running >= 0 || masked ||
+        !task_begun[IDLE_PRIO] || OSTCBCur != idle || OSTCBHighRdy != idle || OSRdyGrp != 0 ||
+        OSPrioHighRdy != IDLE_PRIO || os_task_dly_idx != IDLE_PRIO || idle->period != 1 ||
+        idle->count != 0 || idle->FlagsRdy != 0 || idle->FlagsWait != 0)
+        return 0;
+    uint64_t quiet = UINT64_MAX;
+    for (int i = 0; i < MAX_TASKS; i++) {
+        const OS_TCB *t = &task_tbl[i];
+        if (i == IDLE_PRIO || t->period == 0)
+            continue;
+        uint64_t left = t->count + 1u >= t->period ? 0 : (uint64_t)(t->period - t->count - 1u);
+        if (left < quiet)
+            quiet = left;
+    }
+    return quiet;
+}
+
+/* What ticks quiet ticks do to the tasks: each other task with a period counts them, and the
+   idle task makes one pass for each. */
+void port_skip_ticks(uint64_t ticks) {
+    for (int i = 0; i < MAX_TASKS; i++)
+        if (i != IDLE_PRIO && task_tbl[i].period != 0)
+            task_tbl[i].count = (ushort)(task_tbl[i].count + ticks);
+    sim_stats_data.task_passes[IDLE_PRIO] += ticks;
+}

@@ -113,6 +113,26 @@ struct usart {
 };
 static struct usart port[USARTS];
 
+/* No byte event of any USART is due before this cycle. It is lowered whenever an event is
+   queued and worked out again after events are handled, so the run loop can pass over the
+   USARTs in the many milliseconds with nothing on any line. */
+static uint64_t earliest = NEVER;
+
+static void note_due(uint64_t t) {
+    if (t < earliest)
+        earliest = t;
+}
+
+static void find_earliest(void) {
+    earliest = NEVER;
+    for (int i = 0; i < USARTS; i++) {
+        if (port[i].rx_count)
+            note_due(port[i].rx_due[port[i].rx_head]);
+        if (port[i].shifting)
+            note_due(port[i].shift_end);
+    }
+}
+
 static int usart_index(uint32_t base) {
     for (int i = 0; i < USARTS; i++)
         if (usart_base[i] == base)
@@ -173,6 +193,7 @@ static void start_shift(int i, uint16_t value, uint64_t t) {
     u->log_start[at] = t;
     u->shifting = 1;
     u->shift_end = t + byte_cycles(i);
+    note_due(u->shift_end);
     u->log_end[at] = u->shift_end;
 }
 
@@ -206,7 +227,17 @@ static void sync_dr(int i, uint64_t t) {
     write_tdr(i, (uint16_t)(dr & 0x1FFu), t);
 }
 
+/* Called whenever interrupts are delivered, so it reads the five data registers at their
+   constant addresses, which costs a load each. */
+#define DR_WORD(i) (*(volatile uint32_t *)(uintptr_t)(USART_BASE_##i + DR))
+#define USART_BASE_0 0x40013800u
+#define USART_BASE_1 0x40004400u
+#define USART_BASE_2 0x40004800u
+#define USART_BASE_3 0x40004C00u
+#define USART_BASE_4 0x40005000u
 void periph_usart_sync(void) {
+    if ((DR_WORD(0) & DR_WORD(1) & DR_WORD(2) & DR_WORD(3) & DR_WORD(4) & 0xFFFFu) == DR_IDLE)
+        return;
     for (int i = 0; i < USARTS; i++)
         if ((REG(usart_base[i] + DR) & 0xFFFFu) != DR_IDLE)
             sync_dr(i, stamp(i));
@@ -262,23 +293,43 @@ void periph_usart_boot(void) {
         u->log_head = u->log_count = 0;
         u->dir_rise_ms = NEVER;
     }
+    earliest = NEVER;
 }
 
 void periph_usart_tick_ms(void) {
     periph_usart_sync();
-    uint64_t now = now_cycles();
-    for (int i = 0; i < USARTS; i++) {
+    for (int i = 0; i < USARTS; i++)
         port[i].livelock = 0;
+    uint64_t now = now_cycles();
+    if (now < earliest)
+        return;
+    for (int i = 0; i < USARTS; i++)
         next_event(i, now);
-    }
+    find_earliest();
 }
 
 int periph_usart_drain(void) {
     uint64_t now = now_cycles();
+    if (now < earliest)
+        return 0;
     int any = 0;
     for (int i = 0; i < USARTS; i++)
         any |= next_event(i, now);
+    find_earliest();
     return any;
+}
+
+/* The number of milliseconds after now_ms that pass with no byte event: an event at cycle T is
+   handled at the first tick at or after T. */
+uint64_t periph_usart_quiet_ms(uint64_t now_ms) {
+    static uint64_t for_earliest = NEVER, first_tick = NEVER; /* the last division's result */
+    if (earliest == NEVER)
+        return NEVER;
+    if (earliest != for_earliest) {
+        for_earliest = earliest;
+        first_tick = (earliest + CYCLES_PER_MS - 1) / CYCLES_PER_MS;
+    }
+    return first_tick > now_ms ? first_tick - now_ms - 1 : 0;
 }
 
 /* After an interrupt handler: its plain stores, and the level of the line it served. */
@@ -407,6 +458,7 @@ void sim_usart_send(int usart, const uint8_t *bytes, size_t n) {
         u->rx_byte[at] = bytes[k];
         u->rx_due[at] = t;
         u->rx_count++;
+        note_due(t);
     }
     u->rx_line_free = t;
 }

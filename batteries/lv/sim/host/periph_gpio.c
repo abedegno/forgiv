@@ -62,22 +62,37 @@ static int port_from_letter(char port) {
 
 static uint32_t port_base(int i) { return GPIO_BASE + 0x400u * (uint32_t)i; }
 
+/* The pin modes change rarely and pin writes are many, so update_inputs keeps the masks it
+   works out per port, with the configuration they came from. */
+static uint32_t seen_crl[GPIO_PORTS], seen_crh[GPIO_PORTS];
+static uint16_t seen_output[GPIO_PORTS], seen_push_pull[GPIO_PORTS], seen_pulled[GPIO_PORTS];
+static uint8_t seen[GPIO_PORTS];
+
 /* Recomputes port i's input register and passes any change to the EXTI model. */
 static void update_inputs(int i) {
     uint32_t base = port_base(i);
     uint32_t crl = REG(base + CRL), crh = REG(base + CRH);
     uint16_t odr = (uint16_t)REG(base + ODR);
-    uint16_t output = 0, push_pull = 0, pulled = 0;
-    for (int pin = 0; pin < 16; pin++) {
-        uint32_t nibble = ((pin < 8 ? crl : crh) >> (4 * (pin & 7))) & 0xFu;
-        if (nibble & 3u) {
-            output |= (uint16_t)(1u << pin);
-            if (!(nibble & 4u))
-                push_pull |= (uint16_t)(1u << pin);
-        } else if ((nibble >> 2) == 2u) {
-            pulled |= (uint16_t)(1u << pin);
+    if (!seen[i] || crl != seen_crl[i] || crh != seen_crh[i]) {
+        uint16_t output = 0, push_pull = 0, pulled = 0;
+        for (int pin = 0; pin < 16; pin++) {
+            uint32_t nibble = ((pin < 8 ? crl : crh) >> (4 * (pin & 7))) & 0xFu;
+            if (nibble & 3u) {
+                output |= (uint16_t)(1u << pin);
+                if (!(nibble & 4u))
+                    push_pull |= (uint16_t)(1u << pin);
+            } else if ((nibble >> 2) == 2u) {
+                pulled |= (uint16_t)(1u << pin);
+            }
         }
+        seen[i] = 1;
+        seen_crl[i] = crl;
+        seen_crh[i] = crh;
+        seen_output[i] = output;
+        seen_push_pull[i] = push_pull;
+        seen_pulled[i] = pulled;
     }
+    uint16_t output = seen_output[i], push_pull = seen_push_pull[i], pulled = seen_pulled[i];
     uint16_t idr = (uint16_t)((odr & output) | (~output & driven[i] & driven_level[i]) |
                               (~output & ~driven[i] & pulled & odr));
     idr &= (uint16_t)~(board_low[i] & ~push_pull);
@@ -117,9 +132,13 @@ static void write_odr(uint32_t base, uint16_t set, uint16_t clear) {
     int i = port_index(base);
     uint16_t before = (uint16_t)REG(base + ODR);
     REG(base + ODR) = (REG(base + ODR) & ~(uint32_t)clear) | set;
-    periph_usart_pins(i, before, (uint16_t)REG(base + ODR));
+    uint16_t after = (uint16_t)REG(base + ODR);
     if (i == I2C_PORT && ((set | clear) & (I2C_SCL | I2C_SDA)))
         i2c_bus_changed();
+    else if (after == before && seen[i] && REG(base + CRL) == seen_crl[i] &&
+             REG(base + CRH) == seen_crh[i])
+        return; /* the firmware drives most of its outputs to the level they have */
+    periph_usart_pins(i, before, after);
     update_inputs(i);
     if (i >= 1 && i <= 3) /* B to D: the charge and discharge switches */
         pack_outputs_changed();
