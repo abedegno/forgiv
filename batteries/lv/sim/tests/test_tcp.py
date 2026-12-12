@@ -55,13 +55,17 @@ class Sim:
         self.killer = threading.Timer(CHILD_LIMIT_S, self._kill)
         self.killer.daemon = True
         self.killer.start()
-        self.lines = queue.Queue()
-        self.log = []
-        threading.Thread(target=self._read, daemon=True).start()
-        self.ready = False
-        self.port = None
-        line = self.expect(r"bmssim: tcp listening on 127\.0\.0\.1:(\d+)", 60)
-        self.port = int(re.search(r":(\d+)$", line).group(1))
+        try:
+            self.lines = queue.Queue()
+            self.log = []
+            threading.Thread(target=self._read, daemon=True).start()
+            self.ready = False
+            self.port = None
+            line = self.expect(r"bmssim: tcp listening on 127\.0\.0\.1:(\d+)", 60)
+            self.port = int(re.search(r":(\d+)$", line).group(1))
+        except BaseException:
+            self.close()  # the child never outlives a failed start
+            raise
 
     def _read(self):
         for line in self.proc.stderr:
@@ -144,11 +148,21 @@ def sim_process():
         sim.close()
 
 
-def check_fc3_reply(reply):
-    assert len(reply) == FC3_REPLY
-    assert reply[0] == 1 and reply[1] == 3 and reply[2] == 0x38
-    assert reply[3:5] == b"\x00\x65"
-    assert crc_ok(reply)
+# A failed assert shows the values inside it, and pytest's traceback shows the arguments of
+# every function on it. So no assert sees a frame (HR5 to HR9 are the serial number), and no
+# function that asserts takes one: fc3_reply_problem returns a message, and the test function
+# asserts on that.
+def fc3_reply_problem(reply):
+    """None if reply is a good answer to FC3 HR0 count 28, else what is wrong with it."""
+    if len(reply) != FC3_REPLY:
+        return "the reply is %d bytes, not %d" % (len(reply), FC3_REPLY)
+    if reply[:3] != b"\x01\x03\x38":
+        return "the reply's address, function or byte count is wrong"
+    if reply[3:5] != b"\x00\x65":
+        return "HR0 is not 0x0065"
+    if not crc_ok(reply):
+        return "the reply's CRC is wrong"
+    return None
 
 
 def test_fc3_over_tcp(sim_process):
@@ -156,8 +170,8 @@ def test_fc3_over_tcp(sim_process):
     try:
         wait_ready(sim_process, s)
         s.sendall(FC3_FRAME)
-        reply = read_frame(s, FC3_REPLY, timeout=2.0)
-        check_fc3_reply(reply)
+        problem = fc3_reply_problem(read_frame(s, FC3_REPLY, timeout=2.0))
+        assert problem is None, problem
     finally:
         s.close()
 
@@ -168,8 +182,8 @@ def test_reconnect_gets_a_clean_reply(sim_process):
         wait_ready(sim_process, s)
     # gone in the middle of a reply
     s.sendall(FC3_FRAME)
-    part = read_frame(s, 10, timeout=2.0)
-    assert len(part) == 10
+    got = len(read_frame(s, 10, timeout=2.0))
+    assert got == 10, "fewer than 10 bytes of the reply came"
     s.close()
     # back at once: the rest of the old reply is not passed on, and the next request is
     # answered once the 125 ms of silence have reset the firmware's parser (the old reply
@@ -178,9 +192,10 @@ def test_reconnect_gets_a_clean_reply(sim_process):
     try:
         time.sleep(0.3)
         s.sendall(FC3_FRAME)
-        reply = read_frame(s, FC3_REPLY, timeout=2.0)
-        check_fc3_reply(reply)
-        assert read_frame(s, 100, timeout=0.3) == b""
+        problem = fc3_reply_problem(read_frame(s, FC3_REPLY, timeout=2.0))
+        assert problem is None, problem
+        extra = len(read_frame(s, 100, timeout=0.3))
+        assert extra == 0, "bytes came after the reply"
     finally:
         s.close()
     # gone in the middle of a request
@@ -191,8 +206,8 @@ def test_reconnect_gets_a_clean_reply(sim_process):
     try:
         time.sleep(0.3)
         s.sendall(FC3_FRAME)
-        reply = read_frame(s, FC3_REPLY, timeout=2.0)
-        check_fc3_reply(reply)
+        problem = fc3_reply_problem(read_frame(s, FC3_REPLY, timeout=2.0))
+        assert problem is None, problem
     finally:
         s.close()
 
@@ -267,11 +282,13 @@ def lockstep_poll(until_ms, period_ms=240):
 
 def test_lockstep_turnaround_and_determinism():
     first, wall, battery_ms = lockstep_poll(17500)
-    assert len(first) >= 6, "fewer than 6 replies in 17.5 s of battery time"
+    answered = len(first)  # first holds frames, so only its length reaches an assert
+    assert answered >= 6, "fewer than 6 replies in 17.5 s of battery time"
     # the first answered request came while the firmware's poll was starting (about 14.2 s
     # after the boot), so its reply is late; time the rest
     for at, req_end, reply_end, reply in first[1:]:
-        check_fc3_reply(reply)
+        problem = fc3_reply_problem(reply)
+        assert problem is None, problem
         assert 97000 <= reply_end - req_end <= 105000, \
             "request at %d ms: %d us end to end" % (at, reply_end - req_end)
     # the same bytes at the same battery times give the same replies at the same times
@@ -279,7 +296,8 @@ def test_lockstep_turnaround_and_determinism():
     a = {r[0]: r for r in first}
     b = {r[0]: r for r in second}
     both = sorted(set(a) & set(b))
-    assert len(both) >= 3, "the two runs sent fewer than 3 requests at the same battery times"
+    common = len(both)
+    assert common >= 3, "the two runs sent fewer than 3 requests at the same battery times"
     for at in both:
-        same = a[at][1:3] == b[at][1:3] and a[at][3] == b[at][3]
+        same = bool(a[at][1:3] == b[at][1:3] and a[at][3] == b[at][3])
         assert same, "request at %d ms: the two runs differ" % at
