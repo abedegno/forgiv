@@ -6,7 +6,8 @@
 #   test-c  builds and runs the C tests for one version, linked with the firmware
 #   check   runs the Python tests, builds both versions with their C tests and TCP tests and
 #           checks that the firmware sources are unchanged
-#   test-tcp  runs tests/test_tcp.py against one version's bmssim (the TCP port)
+#   test-tcp  runs tests/test_tcp.py and tests/test_replay_cli.py against one version's bmssim
+#           (the TCP port, and the requests file and replies log)
 #   speed   one polled battery day in under 173 s (tests/test_speed.c; not in check)
 #   ninety-days  plays tests/scenarios/ninety_days_at_rest.scn (hours; not in check)
 
@@ -139,7 +140,7 @@ $(BUILD)/probe_map: tests/probe_map.c $(BUILD)/layout.ld
 	$(CC) -O1 -Wall -DHELD_BY_BINARY=1 -no-pie -o $@ $< -Wl,-T,$(BUILD)/layout.ld
 
 test-python:
-	$(PYTHON) -m pytest -q tests/test_gen_layout.py
+	$(PYTHON) -m pytest -q tests/test_gen_layout.py tests/test_make_eeprom.py
 
 # The tests include firmware headers, so they get the same __packed rewrite.
 $(BUILD)/tests/%.o: tests/%.c tests/testmain.h tests/helpers.h $(HOST_HEADERS) \
@@ -166,10 +167,12 @@ $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(
 	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
 		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
-# The TCP port, with bmssim as a child of each test (tests/test_tcp.py). check runs it on its
+# The TCP port, with bmssim as a child of each test (tests/test_tcp.py), and the command line's
+# requests file and replies log (tests/test_replay_cli.py). check runs it on its
 # own, after the C tests, as its lockstep client has 20 ms of wall time to answer.
 test-tcp: $(BUILD)/bmssim
-	BMSSIM=$(BUILD)/bmssim BMSSIM_VERSION=$(VERSION) $(PYTHON) -m pytest -q tests/test_tcp.py
+	BMSSIM=$(BUILD)/bmssim BMSSIM_VERSION=$(VERSION) $(PYTHON) -m pytest -q tests/test_tcp.py \
+		tests/test_replay_cli.py
 
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done

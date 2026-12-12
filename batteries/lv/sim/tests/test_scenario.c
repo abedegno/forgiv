@@ -684,3 +684,226 @@ TEST(runs_across_the_32_bit_millisecond_wrap) {
     CHECK_EQ(r.result.resets, 0);
     forget(&r);
 }
+
+/* ---- requests from a file, and the replies log ---- */
+
+#include <unistd.h>
+
+#define BYTE_US_SCN (10000000.0 / 9600.0) /* 1041.67 us */
+
+static char req_dir[64];
+
+static void req_dir_make(void) {
+    snprintf(req_dir, sizeof req_dir, "/tmp/bmssim-requests-XXXXXX");
+    if (!mkdtemp(req_dir)) {
+        perror("mkdtemp");
+        exit(2);
+    }
+}
+
+/* Writes text to name in req_dir and returns the path (a static buffer per slot). */
+static const char *req_file(int slot, const char *name, const char *text) {
+    static char path[8][128];
+    snprintf(path[slot], sizeof path[slot], "%s/%s", req_dir, name);
+    FILE *f = fopen(path[slot], "w");
+    if (!f) {
+        perror(path[slot]);
+        exit(2);
+    }
+    fputs(text, f);
+    fclose(f);
+    return path[slot];
+}
+
+static void req_dir_remove(void) {
+    static const char *names[] = {"ok.req", "hex.req", "back.req", "odd.req", "replay.req"};
+    char path[160];
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++) {
+        snprintf(path, sizeof path, "%s/%s", req_dir, names[i]);
+        unlink(path);
+    }
+    rmdir(req_dir);
+}
+
+/* A requests file has one request a line, "<ms> <hex>", the time from the start of the run and
+   in order; the scenario line that names it is checked when the file is read. */
+TEST(requests_lines_are_checked) {
+    req_dir_make();
+    const char *ok = req_file(0, "ok.req", "# FC3 HR0 to HR27\n20000 01030000001C4403\n"
+                                           "\n20240 01 03 00 00 00 1C 44 03\n");
+    const char *bad_hex = req_file(1, "hex.req", "20000 0103zz00001C4403\n");
+    const char *back = req_file(2, "back.req", "20240 01030000001C4403\n20000 01030000001C4403\n");
+    const char *odd = req_file(3, "odd.req", "20000 01030000001C440\n");
+    struct scenario s;
+    char err[512], text[512];
+
+    snprintf(text, sizeof text, "0 requests %s\n", ok);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), 0);
+    CHECK_EQ(s.count, 1);
+    CHECK_EQ(s.lines[0].cmd, CMD_REQUESTS);
+    CHECK_EQ(s.lines[0].requests.count, 2);
+    CHECK_EQ(s.lines[0].requests.at_ms[1], 20240);
+    CHECK_EQ(s.lines[0].requests.len[1], 8);
+    CHECK_EQ(s.lines[0].requests.bytes[1][5], 0x1C);
+    /* without a stop the run goes on 1 s past the last request, for its reply */
+    CHECK_EQ(s.end_ms, 21240);
+    scenario_free(&s);
+
+    snprintf(text, sizeof text, "0 requests %s/none.req\n", req_dir);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    CHECK(strstr(err, "t:1:") != NULL);
+    snprintf(text, sizeof text, "0 requests %s\n", bad_hex);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    snprintf(text, sizeof text, "0 requests %s\n", back);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    snprintf(text, sizeof text, "0 requests %s\n", odd);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    /* a request due before its line */
+    snprintf(text, sizeof text, "30s requests %s\n", ok);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    /* two masters on one port */
+    snprintf(text, sizeof text, "0 requests %s\n10s poll gen3\n", ok);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    CHECK(strstr(err, "poll gen3") != NULL);
+    snprintf(text, sizeof text, "0 poll gen3\n0 requests %s\n", ok);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    req_dir_remove();
+}
+
+/* One frame of the replies log: "<first byte start us> <last byte end us> <hex>". */
+struct logged {
+    uint64_t first_us, end_us;
+    uint8_t bytes[300];
+    size_t len;
+};
+
+static size_t read_replies(const char *text, struct logged *out, size_t max, int *comments,
+                           int *delays) {
+    size_t n = 0;
+    *comments = *delays = 0;
+    for (const char *p = text; p && *p;) {
+        const char *nl = strchr(p, '\n');
+        size_t len = nl ? (size_t)(nl - p) : strlen(p);
+        char line[1024];
+        if (len >= sizeof line)
+            len = sizeof line - 1;
+        memcpy(line, p, len);
+        line[len] = '\0';
+        if (line[0] == '#') {
+            (*comments)++;
+            if (strstr(line, "delayed"))
+                (*delays)++;
+        } else if (line[0] && n < max) {
+            unsigned long long a, b;
+            char hexs[700];
+            if (sscanf(line, "%llu %llu %699s", &a, &b, hexs) == 3) {
+                out[n].first_us = a;
+                out[n].end_us = b;
+                out[n].len = strlen(hexs) / 2;
+                for (size_t i = 0; i < out[n].len && i < sizeof out[n].bytes; i++) {
+                    unsigned v;
+                    sscanf(hexs + 2 * i, "%2x", &v);
+                    out[n].bytes[i] = (uint8_t)v;
+                }
+                n++;
+            }
+        }
+        p = nl ? nl + 1 : NULL;
+    }
+    return n;
+}
+
+/* Requests go out at their times, one in flight: one due while the last reply is still going
+   out waits for its end, and says so in the log. A request the battery does not answer (it
+   answers from about 14.2 s) ends after 500 ms, as in poll gen3. Every frame the battery sends
+   is in the log with the times of its first and last bytes. */
+TEST(requests_go_out_at_their_times_and_replies_are_logged) {
+    req_dir_make();
+    /* 1 s: no answer yet; 20 s to 20.48 s: FC3 every 240 ms; 20.72 s: FC4 block 2 of device
+       1; 20.75 s: FC3, due while that reply goes out; 21.5 s: FC4 block 1 of device 2 */
+    const char *path = req_file(4, "replay.req",
+                                "1000 01030000001C4403\n"
+                                "20000 01030000001C4403\n"
+                                "20240 01030000001C4403\n"
+                                "20480 01030000001C4403\n"
+                                "20720 010400150013A003\n"
+                                "20750 01030000001C4403\n"
+                                "21500 02040000001531F6\n");
+    char text[256];
+    snprintf(text, sizeof text, "0 requests %s\n23s stop\n", path);
+    struct scenario s;
+    char err[512];
+    if (scenario_parse(text, "inline", &s, err, sizeof err)) {
+        fprintf(stderr, "%s\n", err);
+        CHECK(0);
+        req_dir_remove();
+        return;
+    }
+    char *log = NULL;
+    size_t log_len = 0;
+    FILE *f = open_memstream(&log, &log_len);
+    struct scenario_options o;
+    memset(&o, 0, sizeof o);
+    o.version = SIM_FW_VERSION;
+    o.replies = f;
+    struct scenario_result r;
+    sim_eeprom_open(NULL);
+    scenario_run(&s, &o, &r);
+    fclose(f);
+    scenario_free(&s);
+    req_dir_remove();
+
+    struct logged all[16];
+    int comments, delays;
+    size_t n = read_replies(log, all, 16, &comments, &delays);
+    free(log);
+    printf("     %llu requests, %llu replies, %llu timeouts, %llu delayed; %zu frames logged\n",
+           (unsigned long long)r.requests, (unsigned long long)r.replies,
+           (unsigned long long)r.timeouts, (unsigned long long)r.delayed, n);
+    CHECK_EQ(r.requests, 7);
+    CHECK_EQ(r.replies, 6);
+    CHECK_EQ(r.timeouts, 1);
+    CHECK_EQ(r.delayed, 1);
+    CHECK_EQ(delays, 1);
+    /* The firmware keeps the request it got at 1 s and answers it once it answers at all,
+       at about 14.2 s, long after the request timed out: that frame is in the log too. */
+    CHECK_EQ(n, 7);
+    if (n != 7) {
+        for (size_t i = 0; i < n; i++)
+            printf("     frame %zu: %zu bytes from %llu us to %llu us\n", i, all[i].len,
+                   (unsigned long long)all[i].first_us, (unsigned long long)all[i].end_us);
+        return;
+    }
+    CHECK_EQ(all[0].len, 61);
+    CHECK_RANGE(all[0].first_us, 14000000, 15000000);
+    const struct logged *fr = all + 1;
+    static const size_t want_len[6] = {61, 61, 61, 44, 61, 48};
+    static const uint64_t due_ms[6] = {20000, 20240, 20480, 20720, 20750, 21500};
+    for (int i = 0; i < 6; i++) {
+        CHECK_EQ(fr[i].len, want_len[i]);
+        CHECK(fr[i].first_us < fr[i].end_us);
+        /* the frame's span is its bytes back to back: len byte times, to the microsecond */
+        CHECK_RANGE(fr[i].end_us - fr[i].first_us, (uint64_t)(fr[i].len * BYTE_US_SCN) - 2,
+                    (uint64_t)(fr[i].len * BYTE_US_SCN) + 2);
+        if (i)
+            CHECK(fr[i].first_us >= fr[i - 1].end_us);
+    }
+    CHECK_EQ(fr[3].bytes[1], 4);
+    CHECK_EQ(fr[3].bytes[3], 0x15);
+    CHECK_EQ(fr[5].bytes[0], 2);
+    /* request end (8 bytes after it went out) to reply end, for those sent when due: FC3 as
+       in tests/test_inverter_port.c, FC4 block 2 shorter */
+    for (int i = 0; i < 6; i++) {
+        if (i == 4)
+            continue;
+        double end_to_end = (double)fr[i].end_us - ((double)due_ms[i] * 1000.0 + 8 * BYTE_US_SCN);
+        printf("     request due %llu ms: reply ends %.1f ms after the request\n",
+               (unsigned long long)due_ms[i], end_to_end / 1000.0);
+        if (want_len[i] == 61)
+            CHECK_RANGE(end_to_end, 99000, 104000);
+        else
+            CHECK_RANGE(end_to_end, 75000, 95000);
+    }
+    /* the delayed one went after the FC4 reply ended */
+    CHECK(fr[4].first_us > fr[3].end_us + 30000);
+}

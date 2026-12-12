@@ -17,6 +17,10 @@
    due while the last is not done waits, looked at again every 5 ms, and FC4 goes first if
    both are due.
 
+   A requests file ("requests FILE", scenario.h) plays an outside master's requests at their own
+   times instead, one in flight, and the replies log (scenario_options.replies) writes every
+   frame the battery sends with its times.
+
    A reset of the firmware (sim_reset_reason) is followed at once by a boot at the same battery
    time, as the battery's own restart would be; the pack and the EEPROM stay as they are.
 
@@ -64,6 +68,122 @@ static int parse_number(const char *t, double *v) {
     char *end;
     *v = strtod(t, &end);
     return end == t || *end != '\0' || !isfinite(*v) ? -1 : 0;
+}
+
+/* ---- requests files ---- */
+
+static void requests_free(struct scenario_requests *q) {
+    free(q->at_ms);
+    free(q->len);
+    free(q->bytes);
+    memset(q, 0, sizeof *q);
+}
+
+static int hex_digit(int c) {
+    if (c >= '0' && c <= '9')
+        return c - '0';
+    c = tolower(c);
+    return c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+}
+
+/* Reads a requests file (scenario.h). Returns 0, or -1 with what went wrong in what. */
+static int requests_load(const char *path, struct scenario_requests *q, char *what,
+                         size_t what_size) {
+    memset(q, 0, sizeof *q);
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        snprintf(what, what_size, "requests: %s: cannot open", path);
+        return -1;
+    }
+    size_t cap = 0;
+    int line_no = 0;
+    char line[4 * SCENARIO_REQUEST_MAX + 64];
+    while (fgets(line, sizeof line, f)) {
+        line_no++;
+        if (!strchr(line, '\n') && !feof(f)) {
+            snprintf(what, what_size, "requests: %s:%d: line too long", path, line_no);
+            goto bad;
+        }
+        char *hash = strchr(line, '#');
+        if (hash)
+            *hash = '\0';
+        char *p = line;
+        while (isspace((unsigned char)*p))
+            p++;
+        if (!*p)
+            continue;
+        char *end;
+        if (!isdigit((unsigned char)*p)) {
+            snprintf(what, what_size, "requests: %s:%d: expected <ms> <hex>", path, line_no);
+            goto bad;
+        }
+        unsigned long long at = strtoull(p, &end, 10);
+        if (!isspace((unsigned char)*end)) {
+            snprintf(what, what_size, "requests: %s:%d: expected <ms> <hex>", path, line_no);
+            goto bad;
+        }
+        if (q->count && at < q->at_ms[q->count - 1]) {
+            snprintf(what, what_size, "requests: %s:%d: out of time order", path, line_no);
+            goto bad;
+        }
+        if (q->count == cap) {
+            cap = cap ? 2 * cap : 256;
+            uint64_t *a = realloc(q->at_ms, cap * sizeof *a);
+            if (a)
+                q->at_ms = a;
+            uint16_t *l = realloc(q->len, cap * sizeof *l);
+            if (l)
+                q->len = l;
+            uint8_t(*b)[SCENARIO_REQUEST_MAX] = realloc(q->bytes, cap * sizeof *b);
+            if (b)
+                q->bytes = b;
+            if (!a || !l || !b) {
+                snprintf(what, what_size, "requests: %s: out of memory", path);
+                goto bad;
+            }
+        }
+        size_t n = 0;
+        int high = -1;
+        for (p = end; *p; p++) {
+            if (isspace((unsigned char)*p))
+                continue;
+            int d = hex_digit((unsigned char)*p);
+            if (d < 0) {
+                snprintf(what, what_size, "requests: %s:%d: not hex", path, line_no);
+                goto bad;
+            }
+            if (high < 0) {
+                high = d;
+                continue;
+            }
+            if (n == SCENARIO_REQUEST_MAX) {
+                snprintf(what, what_size, "requests: %s:%d: more than %d bytes", path, line_no,
+                         SCENARIO_REQUEST_MAX);
+                goto bad;
+            }
+            q->bytes[q->count][n++] = (uint8_t)(high << 4 | d);
+            high = -1;
+        }
+        if (high >= 0 || n == 0) {
+            snprintf(what, what_size, "requests: %s:%d: %s", path, line_no,
+                     n ? "odd number of hex digits" : "no bytes");
+            goto bad;
+        }
+        q->at_ms[q->count] = at;
+        q->len[q->count] = (uint16_t)n;
+        q->count++;
+    }
+    fclose(f);
+    if (!q->count) {
+        snprintf(what, what_size, "requests: %s: no requests", path);
+        requests_free(q);
+        return -1;
+    }
+    return 0;
+bad:
+    fclose(f);
+    requests_free(q);
+    return -1;
 }
 
 #define MAX_WORDS 24
@@ -129,6 +249,16 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
         return 0;
     } else if (strcmp(cmd, "inverter") == 0 && n == 3 && strcmp(word[2], "off") == 0) {
         l->cmd = CMD_INVERTER_OFF;
+        return 0;
+    } else if (strcmp(cmd, "requests") == 0 && n == 3) {
+        char what[512];
+        l->cmd = CMD_REQUESTS;
+        if (requests_load(word[2], &l->requests, what, sizeof what))
+            return fail(err, err_size, name, line_no, what);
+        if (l->requests.at_ms[0] < l->at_ms) {
+            requests_free(&l->requests);
+            return fail(err, err_size, name, line_no, "a request is due before this line");
+        }
         return 0;
     } else if (strcmp(cmd, "stop") == 0 && n == 2) {
         l->cmd = CMD_STOP;
@@ -198,12 +328,39 @@ int scenario_parse(const char *text, const char *name, struct scenario *out, cha
     if (!out->count)
         return fail(err, err_size, name, line_no, "no commands");
     qsort(out->lines, out->count, sizeof out->lines[0], by_time);
+    const struct scenario_line *requests = NULL, *poll = NULL;
+    for (size_t i = 0; i < out->count; i++) {
+        const struct scenario_line *l = &out->lines[i];
+        if (l->cmd == CMD_POLL_GEN3 && !poll)
+            poll = l;
+        if (l->cmd == CMD_REQUESTS) {
+            if (requests) {
+                int at = l->line;
+                scenario_free(out);
+                return fail(err, err_size, name, at, "only one requests line");
+            }
+            requests = l;
+        }
+    }
+    if (requests && poll) {
+        int at = requests->line > poll->line ? requests->line : poll->line;
+        scenario_free(out);
+        return fail(err, err_size, name, at,
+                    "requests and poll gen3 would both drive the inverter port");
+    }
     out->end_ms = out->lines[out->count - 1].at_ms;
+    int stopped = 0;
     for (size_t i = 0; i < out->count; i++)
         if (out->lines[i].cmd == CMD_STOP) {
             out->end_ms = out->lines[i].at_ms;
+            stopped = 1;
             break;
         }
+    if (requests && !stopped) {
+        uint64_t last = requests->requests.at_ms[requests->requests.count - 1] + 1000;
+        if (last > out->end_ms)
+            out->end_ms = last;
+    }
     return 0;
 }
 
@@ -241,6 +398,9 @@ int scenario_load(const char *path, struct scenario *out, char *err, size_t err_
 }
 
 void scenario_free(struct scenario *s) {
+    for (size_t i = 0; i < s->count; i++)
+        if (s->lines[i].cmd == CMD_REQUESTS)
+            requests_free(&s->lines[i].requests);
     free(s->lines);
     s->lines = NULL;
     s->count = 0;
@@ -292,12 +452,10 @@ static void send_request(struct poll *p, uint8_t device, uint8_t fn, uint16_t st
     r->requests++;
 }
 
-/* Takes in the reply so far, ends the request if it is done, and sends what is due. */
-static void poll_service(struct poll *p, uint64_t now, struct scenario_result *r) {
-    uint8_t buf[512];
-    size_t n;
-    while ((n = sim_inverter_recv(buf, sizeof buf, NULL)) > 0)
-        p->got += n;
+/* Counts the bytes of the reply that came in (port_take), ends the request if it is done, and
+   sends what is due. */
+static void poll_service(struct poll *p, uint64_t now, size_t got, struct scenario_result *r) {
+    p->got += got;
     if (!p->on)
         return;
     if (p->busy) {
@@ -337,11 +495,124 @@ static uint64_t poll_next(const struct poll *p, uint64_t now) {
     return due < timeout ? due : timeout;
 }
 
+/* ---- the inverter port: the bytes the battery sends, and a requests file ---- */
+
+#define PORT_TAKE_MAX 4096        /* the USART model keeps the last 4096 bytes sent */
+#define BATTERY_BYTE_US 1041.6667 /* 10 bits at 9600 baud: USART3 runs at exactly 9600 */
+#define FRAME_GAP_US 2000         /* a longer silence ends a frame in the replies log */
+#define REPLY_QUIET_US 4000       /* a reply has ended once the line is this quiet */
+#define REPLY_LIMIT_MS 2000       /* a request in flight longer than this ends anyway */
+#define FRAME_LOG_MAX 1024
+
+struct port {
+    FILE *log;          /* the replies log, or NULL */
+    uint64_t base_us;   /* the start of the run */
+    uint8_t frame[FRAME_LOG_MAX];
+    size_t frame_len;
+    uint64_t frame_first_us, last_start_us;
+    int any;            /* a byte has come since the last request went out */
+};
+
+static uint64_t byte_end_us(uint64_t start_us) {
+    return start_us + (uint64_t)(BATTERY_BYTE_US + 0.5);
+}
+
+static void port_flush(struct port *p) {
+    if (!p->frame_len)
+        return;
+    if (p->log) {
+        fprintf(p->log, "%llu %llu ", (unsigned long long)(p->frame_first_us - p->base_us),
+                (unsigned long long)(byte_end_us(p->last_start_us) - p->base_us));
+        for (size_t i = 0; i < p->frame_len; i++)
+            fprintf(p->log, "%02X", p->frame[i]);
+        fputc('\n', p->log);
+    }
+    p->frame_len = 0;
+}
+
+/* Takes the bytes the battery has sent on USART3, logs them in frames and returns how many. */
+static size_t port_take(struct port *p) {
+    static uint8_t buf[PORT_TAKE_MAX];
+    static uint64_t start_us[PORT_TAKE_MAX];
+    size_t total = 0, n;
+    while ((n = sim_usart_recv(3, buf, PORT_TAKE_MAX, start_us)) > 0) {
+        for (size_t i = 0; i < n; i++) {
+            if (p->frame_len &&
+                (start_us[i] > byte_end_us(p->last_start_us) + FRAME_GAP_US ||
+                 p->frame_len == FRAME_LOG_MAX))
+                port_flush(p);
+            if (!p->frame_len)
+                p->frame_first_us = start_us[i];
+            p->frame[p->frame_len++] = buf[i];
+            p->last_start_us = start_us[i];
+        }
+        p->any = 1;
+        total += n;
+    }
+    return total;
+}
+
+struct replay {
+    const struct scenario_requests *q; /* NULL until the requests line */
+    size_t next;
+    int busy;
+    uint64_t sent_ms;
+};
+
+/* Ends the request in flight if its reply is over, and sends the next one if it is due. */
+static void replay_service(struct replay *rp, struct port *p, uint64_t start, uint64_t now,
+                           struct scenario_result *r) {
+    if (rp->busy) {
+        uint64_t now_us = now * 1000;
+        if (p->any && !sim_gpio_out('B', 2) &&
+            now_us >= byte_end_us(p->last_start_us) + REPLY_QUIET_US) {
+            rp->busy = 0;
+            r->replies++;
+        } else if (!p->any && now >= rp->sent_ms + REPLY_TIMEOUT_MS) {
+            rp->busy = 0;
+            r->timeouts++;
+        } else if (now >= rp->sent_ms + REPLY_LIMIT_MS) {
+            rp->busy = 0;
+            r->replies++;
+        }
+    }
+    if (rp->busy || !rp->q || rp->next >= rp->q->count)
+        return;
+    uint64_t due = start + rp->q->at_ms[rp->next];
+    if (due > now)
+        return;
+    if (now > due) {
+        r->delayed++;
+        FILE *f = p->log ? p->log : stderr;
+        fprintf(f, "%srequest delayed: due %llu ms, sent %llu ms\n",
+                p->log ? "# " : "bmssim: ", (unsigned long long)(due - start),
+                (unsigned long long)(now - start));
+    }
+    sim_inverter_send(rp->q->bytes[rp->next], rp->q->len[rp->next]);
+    rp->next++;
+    rp->busy = 1;
+    rp->sent_ms = now;
+    p->any = 0;
+    r->requests++;
+}
+
+/* When the requests next need to look. */
+static uint64_t replay_next(const struct replay *rp, uint64_t start, uint64_t now) {
+    uint64_t due = rp->q && rp->next < rp->q->count ? start + rp->q->at_ms[rp->next] : NEVER;
+    if (!rp->busy)
+        return due;
+    if (due <= now)
+        return now + 1;
+    uint64_t limit = rp->sent_ms + REPLY_TIMEOUT_MS;
+    return due < limit ? due : limit;
+}
+
 /* ---- the run ---- */
 
 static int32_t milli(double v) { return (int32_t)llround(v * 1000.0); }
 
-static void apply(const struct scenario_line *l, struct poll *poll, uint64_t now) {
+static void apply(const struct scenario_line *l, struct poll *poll, struct replay *rp,
+                  uint64_t now) {
     switch (l->cmd) {
     case CMD_CELLS: {
         uint16_t mV[SIM_PACK_CELLS];
@@ -392,6 +663,10 @@ static void apply(const struct scenario_line *l, struct poll *poll, uint64_t now
     case CMD_INVERTER_OFF:
         sim_pack_set_current(0);
         break;
+    case CMD_REQUESTS:
+        rp->q = &l->requests;
+        rp->next = 0;
+        break;
     case CMD_STOP:
         break;
     }
@@ -403,6 +678,15 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     memset(&r, 0, sizeof r);
     struct poll poll;
     memset(&poll, 0, sizeof poll);
+    struct replay replay;
+    memset(&replay, 0, sizeof replay);
+    static struct port port;
+    memset(&port, 0, sizeof port);
+    port.log = opt->port_step ? NULL : opt->replies;
+    port.base_us = opt->start_ms * 1000;
+    if (port.log)
+        fprintf(port.log, "# bmssim replies: first byte start and last byte end, in us of "
+                          "battery time from the start of the run, then the bytes in hex\n");
 
     /* the pack before the first lines: 3300 mV cells (half charged on the curve), 25 C, 0 A,
        160 Ah */
@@ -426,7 +710,7 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     size_t next_line = 0;
     /* the lines at time 0 set the pack the firmware boots with */
     while (next_line < s->count && s->lines[next_line].at_ms == 0)
-        apply(&s->lines[next_line++], &poll, start);
+        apply(&s->lines[next_line++], &poll, &replay, start);
     sim_clock_init(start);
     sim_boot(opt->version);
     sim_pack_update(); /* with the switches and registers of the boot */
@@ -437,9 +721,12 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     for (;;) {
         uint64_t now = sim_now_ms();
         while (next_line < s->count && start + s->lines[next_line].at_ms <= now)
-            apply(&s->lines[next_line++], &poll, now);
-        if (!opt->port_step) /* else the port's owner takes the battery's bytes */
-            poll_service(&poll, now, &r);
+            apply(&s->lines[next_line++], &poll, &replay, now);
+        if (!opt->port_step) { /* else the port's owner takes the battery's bytes */
+            size_t got = port_take(&port);
+            poll_service(&poll, now, got, &r);
+            replay_service(&replay, &port, start, now, &r);
+        }
         if (now >= next_row) {
             struct trace_row row;
             trace_take(&row, (now - start) / 1000);
@@ -467,16 +754,24 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
         uint64_t p = poll_next(&poll, now);
         if (p < wake)
             wake = p;
+        p = replay_next(&replay, start, now);
+        if (p < wake)
+            wake = p;
         sim_run_ms(wake > now ? wake - now : 1);
         if (sim_reset_reason()) {
             fprintf(stderr, "bmssim: the firmware reset (%s) at %llu s; booting again\n",
                     sim_reset_reason(), (unsigned long long)((sim_now_ms() - start) / 1000));
             r.resets++;
             poll.busy = 0;
+            replay.busy = 0;
             sim_clock_init(sim_now_ms());
             sim_boot(opt->version);
             sim_pack_update();
         }
+    }
+    if (!opt->port_step) {
+        port_take(&port);
+        port_flush(&port);
     }
     r.battery_ms = sim_now_ms() - start;
     sim_adc_batching(0);

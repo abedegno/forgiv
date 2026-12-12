@@ -16,11 +16,23 @@
      balance <mA>          what a balanced cell bleeds (50 mA until set, an assumption)
      poll gen3             the G3 inverter's poll (scenario.c says what it sends)
      poll off              no poll
+     requests <file>       a master's requests at their times (below)
      inverter cvl <V> ccl <A>   an inverter that charges at up to ccl to cvl (sim.h)
      inverter discharge <A>     an inverter that discharges at up to that current
      inverter off          no current
      stop                  the end of the run
-   Without a stop the run ends at the last line's time. */
+   Without a stop the run ends at the last line's time, or 1 s after the last request.
+
+   A requests file has one request a line, "<ms> <hex>": the time in milliseconds from the start
+   of the run, then the frame's bytes in hex (spaces between bytes allowed, CRC included, at most
+   SCENARIO_REQUEST_MAX bytes), in time order; "#" starts a comment. The file is read with the
+   scenario, so a bad line fails there. Each request goes on the inverter port at its time, one
+   in flight, as "poll gen3" does: a request is in flight from when it goes out until the
+   battery's reply has ended (some byte came back, PB2, the battery's driver enable, is low and
+   the line has been quiet for 4 ms) or 500 ms passed with no byte (a timeout). A request that
+   falls due while one is in flight waits, looked at every millisecond, and the wait is logged.
+   A scenario may have one requests line, and not with "poll gen3": two masters would drive the
+   port. */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
 #include <stdint.h>
@@ -30,6 +42,17 @@
 enum scenario_cmd {
     CMD_CELLS, CMD_CAPACITY, CMD_IMBALANCE, CMD_SOC, CMD_CURRENT, CMD_TEMP, CMD_POLL_GEN3,
     CMD_POLL_OFF, CMD_CHARGER, CMD_DISCHARGER, CMD_INVERTER_OFF, CMD_STOP, CMD_BALANCE,
+    CMD_REQUESTS,
+};
+
+#define SCENARIO_REQUEST_MAX 256
+
+/* The requests of a requests file, in time order. */
+struct scenario_requests {
+    size_t count;
+    uint64_t *at_ms;                         /* from the start of the run */
+    uint16_t *len;
+    uint8_t (*bytes)[SCENARIO_REQUEST_MAX];
 };
 
 struct scenario_line {
@@ -37,6 +60,7 @@ struct scenario_line {
     enum scenario_cmd cmd;
     int args;
     double arg[SIM_PACK_CELLS];
+    struct scenario_requests requests; /* CMD_REQUESTS only */
     int line; /* in the file, for messages */
 };
 
@@ -88,12 +112,20 @@ struct scenario_options {
        with "poll gen3". */
     uint64_t (*port_step)(uint64_t now, void *port_user);
     void *port_user;
+    /* The replies log, or NULL: every frame the battery sends on the inverter port, one a line,
+       "<first us> <end us> <hex>", the start of its first byte and the end of the stop bit of
+       its last in microseconds of battery time from the start of the run, then its bytes. A
+       frame ends where the line is quiet for more than 2 ms. Lines starting "#" are comments,
+       among them one for each request that had to wait ("# request delayed: ..."). Not with
+       port_step. */
+    FILE *replies;
 };
 
 struct scenario_result {
     uint64_t battery_ms;  /* how long the run went on */
     unsigned resets;      /* firmware resets, each followed by a boot */
     uint64_t requests, replies, timeouts;
+    uint64_t delayed; /* requests from a requests file that waited for a reply to end */
 };
 
 /* Plays a scenario from a fresh boot (the EEPROM as sim_eeprom_open left it). Returns 0. */

@@ -200,12 +200,12 @@ address.
 `bmssim` plays a scenario file against the firmware it was built with:
 
     ./run.sh build/3020/bmssim --version 3020 --scenario tests/scenarios/charge_to_full.scn \
-        --trace build/charge.csv [--eeprom FILE] [--exact] [--start-ms N]
+        --trace build/charge.csv [--eeprom FILE] [--exact] [--start-ms N] [--replies FILE]
 
 A scenario has one command a line, `<time> <command> <args>`, the time from the start as
 `90d`, `2h`, `15m`, `30s` or `500ms`: `cells`, `capacity`, `imbalance`, `soc`, `current`, `temp`,
-`poll gen3`, `poll off`, `inverter cvl <V> ccl <A>`, `inverter discharge <A>`, `inverter off`
-and `stop` (`host/scenario.h` says what each does). `poll gen3` is the G3 inverter's poll as the
+`poll gen3`, `poll off`, `requests FILE`, `inverter cvl <V> ccl <A>`, `inverter discharge <A>`,
+`inverter off` and `stop` (`host/scenario.h` says what each does). `poll gen3` is the G3 inverter's poll as the
 captures show it: FC3 HR0 to HR27 every 240 ms, and one FC4 every 10 s through blocks 1, 1, 2
 and 3 of devices 1 to 5. A request goes out only when the last reply is in or 500 ms have
 passed, since a second request cuts the reply going out. If the firmware resets (an HR4
@@ -238,6 +238,53 @@ What the firmware does in `tests/scenarios/charge_to_full.scn` (a pack at 28.44 
 - With a charger that ignores HR26 (`tests/scenarios/overcharge.scn`, 20 A), it cuts HR26 to
   0 as before, sets HR20 bit 2 at a top cell of about 3.66 V, and opens both switches about
   25 s after that cell passes 3.70 V under the current (3.705 V at most).
+
+## Replaying a master's requests
+
+`requests FILE` in a scenario plays another master's requests on the inverter port at their
+own times, in place of `poll gen3`, for instance a poll recorded on a real bus. The file has
+one request a line, `<ms> <hex>`: the battery time in milliseconds from the start of the run,
+then the frame's bytes with their CRC. The runner keeps one request in flight, as a master
+must (a second request cuts the reply going out): a request is in flight until some byte has
+come back, PB2 is low and the line has been quiet for 4 ms, or until 500 ms pass with no
+byte. A request that falls due while one is in flight waits, looked at every millisecond, and
+goes out as soon as the reply has ended; each wait is logged and counted. Without a `stop` the
+run goes on 1 s past the last request. A scenario may not have both `requests` and
+`poll gen3`, and neither goes with `--tcp`.
+
+`--replies FILE` writes every frame the battery sends on the inverter port, one a line:
+
+    <first us> <end us> <hex>
+
+the start of its first byte and the end of the stop bit of its last, in microseconds of
+battery time from the start of the run (to the microsecond: USART3 sends at exactly 9600
+baud), then the bytes. A frame ends where the line is quiet for more than 2 ms. Lines that
+start with `#` are comments; there is one for each request that had to wait. It is refused
+with `poll gen3` and with `--tcp`. The log holds the replies as the firmware sends them, so
+HR5 to HR9 and FC4 block 1 carry whatever serial number the EEPROM and the firmware give.
+
+The firmware also answers a request it got before it could answer (in its first 14.2 s or
+so) once it can: `tests/test_scenario.c` shows a request at 1 s answered at about 14.2 s,
+after the runner had given it up, and that frame is in the log like any other.
+
+## Starting from a battery's state
+
+`tools/make_eeprom.py` writes an EEPROM image for `--eeprom`, so that a run starts from a
+battery's capacity state rather than the firmware's defaults:
+
+    python3 tools/make_eeprom.py build/state.bin --remaining 12000 --full 14700 \
+        --rated 16000 --cycles 700 --cells 16
+
+The capacities are in the firmware's unit, 10 mAh (0.01 Ah, as FC4 block 2 reports them). The
+image holds the settings marker, so the firmware loads the words as given and writes no
+defaults over them, and every other settings word the firmware writes on a blank part, with
+its default value. The rest stays blank, and the firmware fills the limit banks with its
+factory limits at its first start. The tool refuses values `settings_load` would replace. The
+script's comment gives the details, and `tests/test_eeprom.c` checks both that the image with
+no options is word for word what the firmware writes on a blank part and that the firmware
+reports the values given in FC4 block 2. bmssim writes the file back only with
+`sim_eeprom_flush`, which `bmssim --eeprom` calls at the end of a run, so pass a copy if the
+image is to be used again.
 
 ## The TCP port
 

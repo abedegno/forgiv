@@ -1,14 +1,16 @@
 /* main.c: the bmssim command line.
 
      bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] [--trace FILE.csv] [--exact]
-            [--start-ms N]
+            [--start-ms N] [--replies FILE]
      bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] [--tcp-log]
             [--scenario FILE] [the options above]
 
    It plays the scenario against the firmware this binary was built with (scenario.h), writes
    the trace if asked, and at the end writes the EEPROM back to its file if one was given, as
    the battery keeps its storage. --exact turns off ADC batching and quiet skipping, which give
-   the same result more slowly. --start-ms sets the battery time at the start. A summary with
+   the same result more slowly. --start-ms sets the battery time at the start. --replies writes
+   every frame the battery sends on the inverter port, with its times (scenario.h), for a
+   scenario that plays a requests file; not with "poll gen3" or --tcp. A summary with
    the wall time goes to stderr; nothing that depends on the wall clock reaches the trace.
 
    --tcp puts the inverter port on a TCP socket for an outside Modbus master (tcp_port.c), on
@@ -16,7 +18,7 @@
    for one the system chooses. --realtime paces battery time to the wall clock; without it
    the port runs in lockstep with the client. --tcp-log writes the port's battery times to
    stderr. The scenario still sets the pack and the inverter's current, but a scenario with
-   "poll gen3" is refused, as two masters would drive the bus. Without --scenario the battery
+   "poll gen3" or "requests" is refused, as two masters would drive the bus. Without --scenario the battery
    rests at the runner's starting pack until SIGINT or SIGTERM, which end any run with
    --tcp cleanly (the EEPROM is written back if --eeprom was given). */
 #include <signal.h>
@@ -29,7 +31,7 @@
 
 static void usage(void) {
     fprintf(stderr, "usage: bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] "
-                    "[--trace FILE.csv] [--exact] [--start-ms N]\n"
+                    "[--trace FILE.csv] [--exact] [--start-ms N] [--replies FILE]\n"
                     "       bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] "
                     "[--tcp-log] [--scenario FILE] [those options]\n");
     exit(2);
@@ -42,6 +44,7 @@ static void on_signal(int sig) {
 
 int main(int argc, char **argv) {
     const char *scenario_path = NULL, *eeprom_path = NULL, *trace_path = NULL;
+    const char *replies_path = NULL;
     struct scenario_options opt;
     memset(&opt, 0, sizeof opt);
     struct tcp_port_options tcp;
@@ -61,6 +64,9 @@ int main(int argc, char **argv) {
             i++;
         } else if (strcmp(a, "--trace") == 0 && v) {
             trace_path = v;
+            i++;
+        } else if (strcmp(a, "--replies") == 0 && v) {
+            replies_path = v;
             i++;
         } else if (strcmp(a, "--start-ms") == 0 && v) {
             opt.start_ms = strtoull(v, NULL, 10);
@@ -105,13 +111,27 @@ int main(int argc, char **argv) {
         fprintf(stderr, "bmssim: %s\n", err);
         return 2;
     }
+    if (use_tcp && replies_path) {
+        fprintf(stderr, "bmssim: --replies and --tcp: the TCP client takes the battery's "
+                        "bytes\n");
+        return 2;
+    }
+    for (size_t i = 0; i < s.count; i++) {
+        const char *what = s.lines[i].cmd == CMD_POLL_GEN3 ? "\"poll gen3\""
+                           : s.lines[i].cmd == CMD_REQUESTS ? "\"requests\""
+                                                            : NULL;
+        if (what && use_tcp) {
+            fprintf(stderr, "bmssim: %s:%d: %s and --tcp would both drive the inverter port\n",
+                    scenario_path, s.lines[i].line, what);
+            return 2;
+        }
+        if (s.lines[i].cmd == CMD_POLL_GEN3 && replies_path) {
+            fprintf(stderr, "bmssim: %s:%d: --replies is for a requests file, not \"poll "
+                            "gen3\"\n", scenario_path, s.lines[i].line);
+            return 2;
+        }
+    }
     if (use_tcp) {
-        for (size_t i = 0; i < s.count; i++)
-            if (s.lines[i].cmd == CMD_POLL_GEN3) {
-                fprintf(stderr, "bmssim: %s:%d: \"poll gen3\" and --tcp would both drive the "
-                                "inverter port\n", scenario_path, s.lines[i].line);
-                return 2;
-            }
         if (tcp_port_open(&tcp))
             return 2;
         struct sigaction sa;
@@ -132,6 +152,15 @@ int main(int argc, char **argv) {
         setvbuf(trace, trace_buffer, _IOFBF, sizeof trace_buffer);
     }
     opt.trace = trace;
+    FILE *replies = NULL;
+    if (replies_path) {
+        replies = fopen(replies_path, "w");
+        if (!replies) {
+            perror(replies_path);
+            return 2;
+        }
+    }
+    opt.replies = replies;
     if (eeprom_path)
         sim_eeprom_open(eeprom_path);
     else
@@ -146,6 +175,10 @@ int main(int argc, char **argv) {
         perror(trace_path);
         return 1;
     }
+    if (replies && fclose(replies) != 0) {
+        perror(replies_path);
+        return 1;
+    }
     if (eeprom_path)
         sim_eeprom_flush();
     if (use_tcp) {
@@ -158,9 +191,11 @@ int main(int argc, char **argv) {
     double battery = (double)r.battery_ms / 1000.0;
     fprintf(stderr,
             "bmssim: %.0f s of battery time in %.1f s (%.0f times real time); %llu requests, "
-            "%llu replies, %llu timeouts, %u resets; %.0f %% of milliseconds passed over as quiet\n",
+            "%llu replies, %llu timeouts, %llu delayed, %u resets; %.0f %% of milliseconds passed "
+            "over as quiet\n",
             battery, wall, wall > 0 ? battery / wall : 0, (unsigned long long)r.requests,
-            (unsigned long long)r.replies, (unsigned long long)r.timeouts, r.resets,
+            (unsigned long long)r.replies, (unsigned long long)r.timeouts,
+            (unsigned long long)r.delayed, r.resets,
             sim_stats()->systicks ? 100.0 * (double)sim_stats()->skipped_ms /
                                         (double)sim_stats()->systicks
                                   : 0.0);

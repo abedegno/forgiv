@@ -166,3 +166,103 @@ TEST(temperature_limits_are_loaded) {
     CHECK(measurement_protection_settings[PROTECTION_DISCHARGE_OVERTEMPERATURE] > 2730 + 200);
     CHECK_EQ(sim_eeprom_word(0x7880), 0x346A);
 }
+
+/* ---- tools/make_eeprom.py ---- */
+
+static uint8_t image[EEPROM_SIZE];
+
+/* Runs tools/make_eeprom.py with args into file (the tests run from the sim folder, in the
+   container, which has python3) and reads the image back. */
+static int make_image(const char *args) {
+    char cmd[512];
+    snprintf(cmd, sizeof cmd, "python3 tools/make_eeprom.py %s %s", file, args);
+    if (system(cmd) != 0)
+        return -1;
+    FILE *f = fopen(file, "rb");
+    if (!f)
+        return -1;
+    size_t n = fread(image, 1, sizeof image, f);
+    int extra = fgetc(f) != EOF;
+    fclose(f);
+    return n == sizeof image && !extra ? 0 : -1;
+}
+
+static uint16_t image_word(uint16_t addr) { return (uint16_t)(image[addr] << 8 | image[addr + 1]); }
+
+/* The tool's image with its default values holds what settings_initialize_defaults
+   (settings_core.c:75-114, with settings_clear_counters, calibration.c:701-734) writes to a
+   blank part: every settings word the image sets is the word the firmware wrote. One word
+   moves on before I look: the firmware counts event 12 at 0x518 (pack_coordination.c:239-243)
+   once in its first seconds, after it wrote the counters' zeros. */
+TEST(make_eeprom_defaults_are_the_firmware_defaults) {
+    make_dir();
+    CHECK_EQ(make_image(""), 0);
+    sim_eeprom_open(NULL);
+    boot_with_cells(3300, 250);
+    sim_run_ms(20000);
+    int compared = 0, different = 0;
+    for (uint32_t a = 0x7800; a < EEPROM_SIZE; a += 2) {
+        if (image_word((uint16_t)a) == 0xFFFF || a == 0x7800 + 0x518)
+            continue;
+        compared++;
+        if (image_word((uint16_t)a) != sim_eeprom_word((uint16_t)a)) {
+            if (!different)
+                printf("     first difference at 0x%04X: image 0x%04X, firmware 0x%04X\n", a,
+                       image_word((uint16_t)a), sim_eeprom_word((uint16_t)a));
+            different++;
+        }
+    }
+    printf("     %d settings words in the image, %d different from the firmware's defaults\n",
+           compared, different);
+    CHECK_EQ(different, 0);
+    CHECK(compared >= 50);
+    CHECK_EQ(sim_eeprom_word(0x7800 + 0x518), 1);
+    for (uint32_t a = 0; a < 0x7800; a++)
+        if (image[a] != 0xFF) {
+            CHECK_EQ(image[a], 0xFF);
+            break;
+        }
+    remove_dir();
+}
+
+/* An image with a battery's own capacity state: the firmware keeps the marker, so it writes no
+   default over the values (settings_core.c:80), and settings_load (settings_core.c:174-384)
+   takes them as given; FC4 block 2 then reports them. */
+TEST(make_eeprom_image_is_loaded_as_given) {
+    make_dir();
+    CHECK_EQ(make_image("--remaining 12345 --full 14766 --rated 16000 --cycles 740 --cells 16"), 0);
+    CHECK_EQ(sim_eeprom_open(file), 1);
+    boot_with_cells(3300, 250);
+    sim_run_ms(20000);
+    CHECK_EQ(sim_eeprom_word(0x7800), 0x9876);
+    CHECK_EQ(sim_eeprom_word(0x7804), 1);
+    CHECK_EQ(sim_eeprom_word(0x7806), 12345);
+    CHECK_EQ(sim_eeprom_word(0x7808), 14766);
+    CHECK_EQ(sim_eeprom_word(0x780A), 740);
+    CHECK_EQ(sim_eeprom_word(0x780C), 16000);
+    CHECK_EQ(sim_eeprom_word(0x7832), 16);
+    CHECK(remaining_capacity == 12345.0f);
+    CHECK(full_capacity == 14766.0f);
+
+    /* FC4 block 2 of device 1: start 0x15, count 19 */
+    static const uint8_t req[8] = {0x01, 0x04, 0x00, 0x15, 0x00, 0x13, 0xA0, 0x03};
+    uint8_t reply[128];
+    sim_inverter_send(req, sizeof req);
+    sim_run_ms(300);
+    size_t n = sim_inverter_recv(reply, sizeof reply, NULL);
+    CHECK_EQ(n, 44);
+    if (n != 44) {
+        remove_dir();
+        return;
+    }
+    const uint8_t *d = reply + 4; /* after device, FC and the echoed start */
+#define U32(o) ((uint32_t)d[o] << 24 | (uint32_t)d[(o) + 1] << 16 | (uint32_t)d[(o) + 2] << 8 | d[(o) + 3])
+    CHECK_EQ(d[0], 16);                     /* cells */
+    CHECK_EQ(d[1] << 8 | d[2], 740);        /* cycles */
+    CHECK_EQ(U32(13), 14766);               /* calibrated capacity, 0.01 Ah */
+    CHECK_EQ(U32(17), 16000);               /* design capacity */
+    CHECK_RANGE(U32(21), 12340, 12345);     /* remaining, counted down a little at rest */
+    CHECK_RANGE(d[25], 83, 84);             /* 12345 / 14766 */
+#undef U32
+    remove_dir();
+}
