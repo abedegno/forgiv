@@ -530,7 +530,12 @@ Swapping is what a stack costs. Each switch from one pack to the next maps three
 1.5 to 3 us each under qemu in Docker on the Mac) and copies 4 KB, and the pack then takes a
 page fault of about 1 us for each page it touches, about 13 in a millisecond; a pack's own
 millisecond costs a few microseconds. `make stack-speed` runs a polled day for one, two and
-three packs and prints the speed of each.
+three packs and prints the speed of each. On the Mac in the container (3020, the three runs
+side by side), a day took 188 s for one pack (460 times real time), 3716 s for two (23 times)
+and 5916 s for three (15 times), with 52 %, 44 % and 39 % of milliseconds passed over as
+quiet. So a stack runs at about a twentieth and a thirtieth of one pack's speed, not a half
+and a third. Laying out the host variables so they share fewer pages made no measurable
+difference, and pre-faulting the mapped ranges only moves the cost.
 
 ## Running it
 
