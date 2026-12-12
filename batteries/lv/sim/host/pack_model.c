@@ -53,8 +53,16 @@
    register_protocol.c:2143-2146 in 3020), and opens every slave if one reads below -5 V
    (:2125). On one pack the terminals carry the pack's voltage while either switch is closed
    and 0 V while both are open (no inverter voltage is modelled); in a stack they carry the
-   bus (stack.c). The reading follows at the next millisecond boundary. Index 10 is not
-   modelled. */
+   bus (stack.c). The reading follows at the next millisecond boundary.
+
+   On one pack this has one effect a reading of 0 V did not have: the master's peer check
+   (register_protocol.c:2196-2209, the same in 3022) then finds the empty records 1 to 5 more
+   than 4 V from the reading, counts protocol_fault52 for each, and after 2000 passes sets
+   their flag bits, so the master sends FC6 writes to addresses 1 to 5 on USART1
+   (:1417-1426) in place of some FC3 polls, with nothing connected there. No route from this
+   to the inverter port or the charge control is known; the reading's other users are the
+   slave's reply (:570-573), ascii_protocol.c:2123 and uncalled code in stm32f10x_it.c:434-500.
+   Index 10 is not modelled. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

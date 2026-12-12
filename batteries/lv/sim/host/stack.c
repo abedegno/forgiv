@@ -65,7 +65,9 @@
    until no share is blocked. A charger puts in up to its limit and HR26 of pack 0 (in
    0.01 A), and no more than keeps V at its voltage; a discharger takes out up to its limit
    and HR27. A pack that is switched off or not connected carries nothing. The shares are worked out before
-   each millisecond from what each pack showed at the end of the one before. */
+   each millisecond from what each pack showed at the end of the one before, and before quiet
+   milliseconds are chosen: a share that changes, like a change of the bus voltage, is passed
+   on at the next millisecond, so no span is passed over then. */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -115,7 +117,7 @@ struct pack {
     /* what the pack showed at the end of its last step, for the current split */
     int32_t ocv_mV, sum_mV;
     uint8_t charge_on, discharge_on;
-    int32_t share_mA;
+    int32_t share_mA, applied_mA; /* the share worked out, and the one the pack has */
     /* the voltage given its terminals: own, or bus_mV */
     int own;
     int32_t bus_mV;
@@ -573,10 +575,14 @@ void sim_stack_run_ms(uint64_t ms) {
         }
         if (bus_voltage())
             skip = 0; /* the new voltage reaches the packs at the next millisecond */
+        if (inverter.on) {
+            split_current();
+            for (int p = 0; p < count; p++)
+                if (packs[p].running && packs[p].share_mA != packs[p].applied_mA)
+                    skip = 0; /* so does a new share of the current */
+        }
         int one = stack_now + skip < end;
         uint64_t to = stack_now + skip + (uint64_t)one;
-        if (inverter.on)
-            split_current();
         for (int p = 0; p < count; p++) {
             if (!packs[p].running)
                 continue;
@@ -591,8 +597,10 @@ void sim_stack_run_ms(uint64_t ms) {
             }
             bus_deliver(p, to);
             pack_stack_terminal(packs[p].own, packs[p].bus_mV);
-            if (inverter.on)
+            if (inverter.on) {
                 pack_stack_current(packs[p].share_mA);
+                packs[p].applied_mA = packs[p].share_mA;
+            }
             packs[p].quiet = clock_stack_step(skip, one, to == end);
             publish(p);
         }

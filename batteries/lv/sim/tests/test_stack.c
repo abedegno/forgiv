@@ -360,7 +360,10 @@ static void log_hr26(uint64_t at) {
 
 /* HR26 is combined_charge_current_limit (pack_coordination.c:148), which
    pack_aggregate_current_limits sets from the records of the packs that take part: the lowest
-   pack's own limit times their number (measurement_protection.c:2309 in 3020, :2359 in 3022).
+   pack's own limit times their number (measurement_protection.c:2309 in 3020, :2359 in 3022),
+   unless that is below the highest pack's limit while the lowest is above the capacity limit
+   (rated * 40 / 10 in 3020, :2308, rated * 40 / 100 in 3022, :2358): then it is the highest
+   (:2310-2312 in 3020, :2360-2362 in 3022). Here 2 x 50 A is above 70 A, so the product holds.
    It gets there from the limit before in steps of 1000, 10 A: once the ramp count reaches 300
    it adds 1000 and sets the count back to 290 (:2330-2340 in 3020, :2381-2387 in 3022), so a
    step comes every 11 calls (from soc_reconcile_capacity, about 11 s apart here). A pack's
@@ -418,4 +421,101 @@ TEST(stack_charge_limit_is_lowest_times_packs) {
     sim_adc_batching(0);
     sim_quiet_skipping(0);
     remove_dir();
+}
+
+/* ---- the fast paths with the stack's current ---- */
+
+#define PHYS_STEPS 250 /* of 240 ms: 60 s */
+
+struct phys_record {
+    uint64_t ram[2][PHYS_STEPS];
+    int32_t soc[2][PHYS_STEPS], mA[2][PHYS_STEPS];
+};
+
+static int32_t open_pack_mA = -1, closed_pack_mA;
+static int open_at_ms;
+
+/* Two packs of different charge on a 30 A charger, polled, for a minute. Pack 1 waits for the
+   master to let it close (README, "Stacks"), so for its first seconds its switches are open
+   and the charger's current goes through pack 0 alone; then the packs share it. */
+static void stack_charge_minute(int fast, struct phys_record *r) {
+    memset(r, 0, sizeof *r);
+    sim_eeprom_open(NULL);
+    set_cells_all(3300);
+    set_temps_all(250);
+    sim_pack_set_current(0);
+    sim_pack_physics(1);
+    sim_pack_set_soc(4000);
+    sim_adc_batching(fast);
+    sim_quiet_skipping(fast);
+    sim_stack_create(2);
+    sim_stack_select(1);
+    sim_pack_set_soc(4400);
+    sim_stack_physics(1);
+    sim_stack_set_charger(56800, 30000);
+    sim_stack_boot(SIM_FW_VERSION, 0);
+    uint8_t fc3[8], buf[512];
+    request(fc3, 1, 3, 0, 28);
+    for (int k = 0; k < PHYS_STEPS; k++) {
+        sim_stack_select(0);
+        sim_inverter_send(fc3, sizeof fc3);
+        sim_stack_run_ms(240);
+        sim_stack_select(0);
+        while (sim_inverter_recv(buf, sizeof buf, NULL))
+            ;
+        for (int p = 0; p < 2; p++) {
+            sim_stack_select(p);
+            r->ram[p][k] = fnv(FNV0, sim_ram(SIM_RAM_BASE), SIM_RAM_SIZE);
+            r->soc[p][k] = sim_pack_soc();
+            r->mA[p][k] = sim_pack()->current_mA;
+        }
+        sim_stack_select(1);
+        int open1 = !sim_pack()->charge_on && !sim_pack()->discharge_on;
+        sim_stack_select(0);
+        if (open1 && sim_pack()->current_mA > closed_pack_mA) {
+            /* pack 1 still held open while pack 0 already charges */
+            closed_pack_mA = sim_pack()->current_mA;
+            sim_stack_select(1);
+            open_pack_mA = sim_pack()->current_mA;
+            open_at_ms = (k + 1) * 240;
+        }
+    }
+    for (int p = 0; p < 2; p++) {
+        sim_stack_select(p);
+        sim_adc_batching(0);
+        sim_quiet_skipping(0);
+        sim_pack_physics(0);
+    }
+    sim_stack_destroy();
+}
+
+/* With physics on and the packs unequal, the shares change at every physics step and whenever
+   a switch or HR26 changes; the fast paths must pass them on at the same millisecond as exact
+   delivery does. */
+TEST(stack_current_fast_matches_exact) {
+    static struct phys_record exact, fast;
+    open_pack_mA = -1;
+    closed_pack_mA = 0;
+    stack_charge_minute(0, &exact);
+    printf("     at %d ms: pack 1 (switches open) %d mA, pack 0 %d mA\n", open_at_ms,
+           open_pack_mA, closed_pack_mA);
+    CHECK_EQ(open_pack_mA, 0);
+    CHECK(closed_pack_mA > 20000);
+    stack_charge_minute(1, &fast);
+    int first = -1;
+    for (int k = 0; k < PHYS_STEPS && first < 0; k++)
+        for (int p = 0; p < 2; p++)
+            if (exact.ram[p][k] != fast.ram[p][k] || exact.soc[p][k] != fast.soc[p][k] ||
+                exact.mA[p][k] != fast.mA[p][k])
+                first = k;
+    if (first >= 0)
+        printf("     first difference after %d ms: soc %d/%d %d/%d, mA %d/%d %d/%d\n",
+               (first + 1) * 240, exact.soc[0][first], fast.soc[0][first], exact.soc[1][first],
+               fast.soc[1][first], exact.mA[0][first], fast.mA[0][first], exact.mA[1][first],
+               fast.mA[1][first]);
+    printf("     at 60 s: pack 0 %d mA at %d, pack 1 %d mA at %d (0.01 %%)\n",
+           exact.mA[0][PHYS_STEPS - 1], exact.soc[0][PHYS_STEPS - 1],
+           exact.mA[1][PHYS_STEPS - 1], exact.soc[1][PHYS_STEPS - 1]);
+    CHECK_EQ(first, -1);
+    CHECK(exact.mA[1][PHYS_STEPS - 1] > 0);
 }

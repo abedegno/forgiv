@@ -156,6 +156,16 @@ while either switch is closed, else 0 V (no inverter voltage is modelled), and i
 bus. I only learnt what it measures from the stack code ("Stacks" below); a change reaches the
 ADC at the next millisecond boundary.
 
+This changes one thing a lone pack does, compared with a reading of 0 V. Once its terminals
+read about its pack voltage, the master's check of its peers (`register_protocol.c:2196-2209`,
+the same in 3022) finds every empty record 1 to 5 more than 4 V away from that reading and
+counts `protocol_fault52` for it; after 2000 passes it sets that address's flag bits, and the
+master then sends FC6 writes to addresses 1 to 5 on USART1 (`register_protocol.c:1417-1426`)
+in place of some of its FC3 polls there. Nothing is connected to USART1 on one pack. The
+review of this change found no route from it to the inverter port or to charge control: the
+reading's other users are the slave's reply (`register_protocol.c:570-573`), the ASCII
+protocol (`ascii_protocol.c:2123`), and code in `stm32f10x_it.c:434-500` that nothing calls.
+
 With the cells' physics on (`sim_pack_physics`, which the scenario runner turns on), each cell
 holds a charge, counted in mA x ms in 64-bit integers, on an LFP open-circuit curve of 21
 points (2.50 V at 0 %, the plateau at 3.25 to 3.35 V, 3.65 V at 100 %, and the end slopes
@@ -501,7 +511,12 @@ that is I / N plus (mean OCV - OCV_k) / R. A pack whose switch for the direction
 is open carries nothing; I take out the pack whose share is blocked the most and work the
 split out again, until no share is blocked. A charger puts in up to its limit and pack 0's
 HR26, and no more than keeps V at its voltage; a discharger takes out up to its limit and
-pack 0's HR27. A pack switched off or off the bus carries nothing.
+pack 0's HR27. A pack switched off or off the bus carries nothing. The shares are worked out before
+each millisecond, and a change of one, like a change of the bus voltage, is passed on at the
+next millisecond, so no quiet span is passed over then. `tests/test_stack.c` charges two packs
+of different charge at 30 A for a minute and finds every byte of both packs' RAM, their
+charge and their currents the same with the fast paths as with exact delivery; while pack 1
+waits for the master to let it close, it carries 0 A and pack 0 takes all 30 A.
 
 ### What the firmware does in a stack
 
@@ -514,7 +529,11 @@ pack 0's HR27. A pack switched off or off the bus carries nothing.
   (`register_protocol.c:1842-1899`): 260 for packs of 160 Ah and 100 Ah.
 - HR26 is the lowest pack's own charge limit times the number of packs
   (`measurement_protection.c:2309` in 3020, `:2359` in 3022), each pack's limit taken from its
-  record in 0.01 A. It climbs there in steps of 10 A, one every 11 calls: at a ramp count of 300
+  record in 0.01 A, with one exception (`:2310-2312` in 3020, `:2360-2362` in 3022): if that
+  product is below the highest pack's limit and the lowest limit is above a capacity limit,
+  HR26 is the highest pack's limit. The capacity limit is the lowest pack's rated capacity
+  times 40 / 10 in 3020 (`:2308`) and times 40 / 100 in 3022 (`:2358`). Neither holds for two
+  packs of 70 A and 50 A, since 100 A is above 70 A. It climbs there in steps of 10 A, one every 11 calls: at a ramp count of 300
   it adds 1000 and sets the count back to 290 (`:2330-2340` in 3020, `:2381-2387` in 3022).
   It is called from `soc_reconcile_capacity`, about once a second in these runs, so the steps
   come about 11 s apart. Packs of 160 Ah (70 A) and 100 Ah (50 A) give 100 A, reached
