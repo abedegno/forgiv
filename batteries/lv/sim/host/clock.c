@@ -1,25 +1,46 @@
-/* clock.c: battery time, the boot and the run loop (clock.h).
+/* clock.c: battery time, the boot, the run loop and interrupt delivery (clock.h).
 
-   Each millisecond of battery time: SysTick fires if the firmware has started it, then any
-   raised interrupt is delivered, then the tasks run until every one waits. Interrupts raised
-   while tasks run are delivered when the tasks next all wait, still in the same millisecond,
-   and tasks they make ready run straight after. So a handler never cuts into a task here,
-   where on the battery it can; the firmware's tasks do not rely on that, since a handler only
-   marks a task ready and the switch waits for the running task to wait anyway. */
+   Each millisecond of battery time: the peripheral models move on (periph_tick_ms), SysTick
+   is raised if the firmware has started it, the pending interrupts are taken, and then the
+   tasks run until every one waits. A timer that updates several times in one millisecond
+   (TIM3, 4931.5 times a second) has each update raised only after the interrupts of the one
+   before have been taken, so its handler runs once per update.
+
+   Interrupts are taken in NVIC priority order: the IP byte the firmware set with NVIC_Init,
+   then the exception number, which is how the chip breaks a tie. SysTick's priority is the
+   SHP byte SysTick_Config sets (the lowest, 0xF0), and its exception number 15 ranks it before
+   any peripheral of the same priority. An interrupt the firmware has not enabled in ISER
+   stays pending. A handler is never cut into by another here; the chip would let a higher
+   preemption priority in, but none of the firmware's handlers waits for another.
+
+   Interrupts raised while a task runs are taken at the task's next __enable_irq, which is the
+   first moment the chip could take them once the task's critical section ends. With the task
+   unmasked the chip would take them at once; here the task runs on to its next unmask, which
+   every os_flags_pend does before OS_Sched picks the next task, so a task an interrupt makes
+   ready is in that choice.
+
+   Nothing here reads the wall clock, starts a thread or draws a random number, so a run is
+   the same every time. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "host_tables.h"
 #include "memory.h"
+#include "periph_internal.h"
 #include "rtos_port.h"
 
 #define SYSTICK_CTRL 0xE000E010u
 #define SYSTICK_LOAD 0xE000E014u
 #define SYSTICK_ENABLE_AND_INTERRUPT 3u
 #define SYSTICK_COUNTFLAG (1u << 16)
+#define SCB_SHP_SYSTICK 0xE000ED23u
+#define NVIC_ISER 0xE000E100u
+#define NVIC_IP 0xE000E400u
 
-/* The interrupt vectors the firmware has handlers for, by STM32F105 vector number. */
+/* The interrupt vectors the firmware has handlers for, by STM32F105 vector number. SysTick is
+   kept as one more entry after them. */
 #define IRQ_COUNT 68
+#define SYSTICK_SLOT IRQ_COUNT
 void EXTI0_IRQHandler(void), EXTI1_IRQHandler(void), EXTI4_IRQHandler(void),
     ADC1_2_IRQHandler(void), TIM2_IRQHandler(void), TIM3_IRQHandler(void),
     TIM4_IRQHandler(void), USART1_IRQHandler(void), USART2_IRQHandler(void),
@@ -33,12 +54,18 @@ static void (*const irq_handler[IRQ_COUNT])(void) = {
     [67] = OTG_FS_IRQHandler,
 };
 
-extern unsigned int SystemCoreClock;
-
 static uint64_t now_ms;
 static int clock_set;
-static unsigned char irq_pending[IRQ_COUNT];
-static int any_irq_pending;
+static const char *reset_reason;
+static int in_handler;
+
+/* The pending interrupts: a flag per slot and a list of the pending slots, which is short. */
+static unsigned char pending[IRQ_COUNT + 1];
+static unsigned char pending_list[IRQ_COUNT + 1];
+static int pending_count;
+
+static void (*boot_hooks[8])(void);
+static int boot_hook_count;
 
 /* RAM as the binary loaded it: zero, plus each C global's initial value. sim_boot puts it
    back, as a power-on and the chip's start-up code would. The firmware globals that have no
@@ -79,6 +106,15 @@ void sim_clock_init(uint64_t start_ms) {
 
 uint64_t sim_now_ms(void) { return now_ms; }
 const struct sim_stats *sim_stats(void) { return &sim_stats_data; }
+const char *sim_reset_reason(void) { return reset_reason; }
+
+void sim_on_boot(void (*cb)(void)) {
+    if (boot_hook_count == 8) {
+        fprintf(stderr, "sim_on_boot: too many callbacks\n");
+        abort();
+    }
+    boot_hooks[boot_hook_count++] = cb;
+}
 
 void sim_boot(int version) {
     if (version != SIM_FW_VERSION) {
@@ -86,6 +122,8 @@ void sim_boot(int version) {
                 version);
         abort();
     }
+    for (int i = 0; i < boot_hook_count; i++)
+        boot_hooks[i]();
     restore_loaded_image();
     if (sim_memory_init() != 0) {
         fprintf(stderr, "sim_boot: the start-up copy table leaves RAM\n");
@@ -95,9 +133,19 @@ void sim_boot(int version) {
         sim_clock_init(0);
     clock_set = 0; /* the next boot starts from 0 unless the test sets the clock again */
     memset(&sim_stats_data, 0, sizeof sim_stats_data);
-    memset(irq_pending, 0, sizeof irq_pending);
-    any_irq_pending = 0;
+    memset(pending, 0, sizeof pending);
+    pending_count = 0;
+    in_handler = 0;
+    reset_reason = NULL;
+    periph_boot(now_ms);
     port_boot();
+}
+
+static void make_pending(int slot) {
+    if (!pending[slot]) {
+        pending[slot] = 1;
+        pending_list[pending_count++] = (unsigned char)slot;
+    }
 }
 
 void sim_irq_raise(int irqn) {
@@ -105,28 +153,53 @@ void sim_irq_raise(int irqn) {
         fprintf(stderr, "sim_irq_raise: the firmware has no handler for interrupt %d\n", irqn);
         abort();
     }
-    irq_pending[irqn] = 1;
-    any_irq_pending = 1;
+    make_pending(irqn);
 }
 
-/* Lowest vector number first, so the order never depends on anything but the raises. */
-static void deliver_irqs(void) {
-    if (port_irq_masked()) {
-        fprintf(stderr, "sim: interrupts are masked while every task waits\n");
-        abort();
-    }
-    while (any_irq_pending) {
-        any_irq_pending = 0;
-        for (int i = 0; i < IRQ_COUNT; i++) {
-            if (irq_pending[i]) {
-                irq_pending[i] = 0;
-                irq_handler[i]();
+/* The rank of a pending slot, lower first; -1 if the NVIC has it disabled. */
+static int irq_rank(int slot) {
+    if (slot == SYSTICK_SLOT)
+        return (int)(*(volatile uint8_t *)periph_reg(SCB_SHP_SYSTICK) << 8) | 15;
+    if (!(*periph_reg(NVIC_ISER + 4u * (uint32_t)(slot >> 5)) & (1u << (slot & 31))))
+        return -1;
+    return (int)(*(volatile uint8_t *)periph_reg(NVIC_IP + (uint32_t)slot) << 8) | (16 + slot);
+}
+
+static void systick_handler(void) {
+    *sim_reg(SYSTICK_CTRL) |= SYSTICK_COUNTFLAG;
+    sim_stats_data.systicks++;
+    SysTick_Handler();
+}
+
+/* Takes the pending interrupts the NVIC lets through, highest priority first, until none is
+   left. Does nothing while interrupts are masked, inside a handler, or after a reset. */
+void clock_deliver_irqs(void) {
+    while (pending_count && !in_handler && !port_irq_masked() && !reset_reason) {
+        int best = -1, best_rank = 0;
+        for (int i = 0; i < pending_count; i++) {
+            int rank = irq_rank(pending_list[i]);
+            if (rank >= 0 && (best < 0 || rank < best_rank)) {
+                best = i;
+                best_rank = rank;
             }
         }
+        if (best < 0)
+            return;
+        int slot = pending_list[best];
+        pending_list[best] = pending_list[--pending_count];
+        pending[slot] = 0;
+        in_handler = 1;
+        if (slot == SYSTICK_SLOT)
+            systick_handler();
+        else
+            irq_handler[slot]();
+        in_handler = 0;
     }
 }
 
-static void systick(void) {
+int clock_in_handler(void) { return in_handler; }
+
+static void raise_systick(void) {
     volatile uint32_t *ctrl = sim_reg(SYSTICK_CTRL);
     if ((*ctrl & SYSTICK_ENABLE_AND_INTERRUPT) != SYSTICK_ENABLE_AND_INTERRUPT)
         return;
@@ -136,17 +209,42 @@ static void systick(void) {
                 SystemCoreClock);
         abort();
     }
-    *ctrl |= SYSTICK_COUNTFLAG;
-    sim_stats_data.systicks++;
-    SysTick_Handler();
+    make_pending(SYSTICK_SLOT);
 }
+
+/* ---- resets ---- */
+
+void sim_reset(const char *reason) {
+    if (!reset_reason)
+        reset_reason = reason;
+    in_handler = 0;
+    port_leave_task(); /* inside a task: back to the run loop for good; else returns */
+}
+
+/* A write to AIRCR or WWDG_CR is a plain store; this is where the simulator looks at them. */
+void clock_check_reset_registers(void) {
+    const char *reason = periph_reset_request();
+    if (reason && !reset_reason)
+        sim_reset(reason);
+}
+
+void sim_dsb(void) { clock_check_reset_registers(); }
+
+/* ---- the run loop ---- */
 
 static void run_until_all_wait(void) {
     for (;;) {
-        deliver_irqs();
-        if (!port_task_ready())
+        if (reset_reason)
+            return;
+        if (port_irq_masked()) {
+            fprintf(stderr, "sim: interrupts are masked while every task waits\n");
+            abort();
+        }
+        clock_deliver_irqs();
+        if (reset_reason || !port_task_ready())
             return;
         port_run_tasks();
+        clock_check_reset_registers();
     }
 }
 
@@ -155,10 +253,19 @@ void sim_run_ms(uint64_t ms) {
         fprintf(stderr, "sim_run_ms: call sim_boot first\n");
         abort();
     }
+    port_new_ms();
     run_until_all_wait(); /* the first task OSStart chose, at the boot instant */
-    for (uint64_t i = 0; i < ms; i++) {
+    for (uint64_t i = 0; i < ms && !reset_reason; i++) {
+        clock_check_reset_registers();
+        if (reset_reason)
+            break;
         now_ms++;
-        systick();
+        port_new_ms();
+        periph_tick_ms(now_ms);
+        raise_systick();
+        do
+            clock_deliver_irqs();
+        while (!reset_reason && periph_timer_drain());
         run_until_all_wait();
     }
 }

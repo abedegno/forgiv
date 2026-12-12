@@ -22,4 +22,16 @@ void port_run_tasks(void);
 /* 1 while the firmware has interrupts masked (__disable_irq). */
 int port_irq_masked(void);
 
+/* A new millisecond of battery time: the run guard (SIM_GUARD_LIMIT) counts from 0 again. */
+void port_new_ms(void);
+
+/* Called by sim_reset. Inside a task it leaves the task for good and returns to the run loop
+   (port_run_tasks returns); anywhere else it returns at once. */
+void port_leave_task(void);
+
+/* What the port needs from clock.c: interrupt delivery at __enable_irq, and the reset
+   registers looked at there. */
+void clock_deliver_irqs(void);
+void clock_check_reset_registers(void);
+
 #endif

@@ -2,10 +2,12 @@
    fw_main at object level, so this main is the test binary's own. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <fcntl.h>
 #include <sys/resource.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include "clock.h"
 #include "helpers.h"
 #include "testmain.h"
 
@@ -47,6 +49,33 @@ int sim_test_dies(void (*fn)(void)) {
     waitpid(pid, &status, 0);
     return WIFSIGNALED(status) ? WTERMSIG(status) : 0;
 }
+
+/* Call counting. The test link wraps each function below (--wrap=name), so every call from
+   another firmware object, and from the simulator's interrupt table, comes here first. */
+static const char *const counted_names[] = {"runtime_timers_tick", "ADC1_2_IRQHandler"};
+#define COUNTED (sizeof counted_names / sizeof counted_names[0])
+static long long counted[COUNTED];
+
+#define COUNT_VOID_CALLS(index, fn) \
+    void __real_##fn(void);         \
+    void __wrap_##fn(void);         \
+    void __wrap_##fn(void) {        \
+        counted[index]++;           \
+        __real_##fn();              \
+    }
+COUNT_VOID_CALLS(0, runtime_timers_tick)
+COUNT_VOID_CALLS(1, ADC1_2_IRQHandler)
+
+long long count_calls(const char *name) {
+    for (unsigned i = 0; i < COUNTED; i++)
+        if (strcmp(name, counted_names[i]) == 0)
+            return counted[i];
+    fprintf(stderr, "count_calls: %s is not wrapped for counting\n", name);
+    abort();
+}
+
+static void reset_counts(void) { memset(counted, 0, sizeof counted); }
+__attribute__((constructor)) static void count_from_each_boot(void) { sim_on_boot(reset_counts); }
 
 int main(void) {
     int failed = 0;

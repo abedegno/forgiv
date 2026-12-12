@@ -14,8 +14,12 @@
    pass: 5 ms and 20 ms (control_tasks.c, spi_afe.c). A pass takes no battery time, except
    where it waits in os_task_delay. control_task does that in its first passes, while
    settings_startup reads the settings one EEPROM byte at a time with a 5 ms wait before each
-   (eeprom_log.c); that lasts about 2.2 s and depends on what the EEPROM holds. So I check the
-   first pass of each task to the millisecond, and the rates once start-up is over. */
+   (eeprom_log.c); that lasts until about 4.2 s with the EEPROM reading blank (all 1s, until
+   the EEPROM model of Task 6), because the firmware then writes its defaults. Later each
+   EEPROM byte access costs control_task one 5 ms period: 12 reads at about 9 s, and 6 waits
+   in coordination_poll at about 14 s. So I check the first pass of each task to the
+   millisecond, and the rates once start-up is over, with control_task's ranges lowered by
+   those waits. */
 static uint64_t passes(int task) { return sim_stats()->task_passes[task]; }
 
 TEST(boots_and_runs_tasks) {
@@ -36,7 +40,7 @@ TEST(boots_and_runs_tasks) {
     uint64_t control = passes(0), afe = passes(1);
     sim_run_ms(5000);
     clock_gettime(CLOCK_MONOTONIC, &t1);
-    CHECK_RANGE(passes(0) - control, 990, 1010); /* 5 s at 5 ms */
+    CHECK_RANGE(passes(0) - control, 980, 1010); /* 5 s at 5 ms, less 12 EEPROM reads */
     CHECK_RANGE(passes(1) - afe, 245, 255);      /* 5 s at 20 ms */
     CHECK_RANGE(passes(1), 495 - 5, 495 + 5);    /* 1 + (10000 - 200) / 20 in all */
     CHECK_EQ(sim_stats()->systicks, 10000);
@@ -79,7 +83,7 @@ TEST(millisecond_wrap) {
     sim_run_ms(15000);
     CHECK(sim_now_ms() > 0xFFFFFFFFull);
     CHECK_EQ(sim_now_ms(), 0xFFFFFFFFull - 5000 + 20000);
-    CHECK_RANGE(passes(0) - control, 2990, 3010); /* 15 s at 5 ms */
+    CHECK_RANGE(passes(0) - control, 2975, 3010); /* 15 s at 5 ms, less 18 waits */
     CHECK_RANGE(passes(1) - afe, 745, 755);       /* 15 s at 20 ms */
     CHECK_EQ(sim_stats()->systicks, 20000);
 }

@@ -40,8 +40,8 @@ FW_CPPFLAGS := -include include/armcc_compat.h \
 # (include/armcc_compat.h says why this is not a macro).
 PACKED_REWRITE := sed -E 's/__packed[[:space:]]+(struct|union)/\1 __attribute__((packed))/g'
 
-# Until the host glue exists the link only reports what is missing (build/<version>/unresolved.txt).
-UNRESOLVED := -Wl,--unresolved-symbols=report-all -Wl,--warn-unresolved-symbols
+# The link must resolve every symbol: the host side provides what the firmware does not build.
+UNRESOLVED := -Wl,--unresolved-symbols=report-all
 
 FW_DIRS := app board rtos cmsis data util
 FW_SOURCES := $(sort $(filter-out $(SRC)/board/usb/% $(SRC)/app/usb/%, \
@@ -50,11 +50,13 @@ FW_OBJECTS := $(patsubst $(SRC)/%.c,$(BUILD)/fw/%.o,$(FW_SOURCES))
 
 # The host side: memory image and armcc's run-time results, plus the start-up copy table that
 # gen_layout writes.
-HOST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -Wextra -Ihost -I$(SRC)/rtos -DSIM_FW_VERSION=$(VERSION)
+HOST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -Wextra -Ihost -I$(SRC)/rtos -I$(SRC)/include \
+	-DSIM_FW_VERSION=$(VERSION)
 HOST_HEADERS := $(wildcard host/*.h)
 HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/initial_ram.o \
 	$(BUILD)/host/clock.o $(BUILD)/host/rtos_port.o $(BUILD)/host/stubs.o \
-	$(BUILD)/host/periph_boot_stubs.o $(BUILD)/host/host_tables.o
+	$(BUILD)/host/periph_gpio.o $(BUILD)/host/periph_timer.o $(BUILD)/host/periph_adc.o \
+	$(BUILD)/host/periph_misc.o $(BUILD)/host/periph_usart_min.o $(BUILD)/host/host_tables.o
 # The RTOS port (host/rtos_port.c) wraps three firmware functions: OSTaskStkInit, to give each
 # task its own host stack, and os_flags_pend and os_task_delay, to count task passes.
 WRAPS := -Wl,--wrap=OSTaskStkInit -Wl,--wrap=os_flags_pend -Wl,--wrap=os_task_delay
@@ -65,7 +67,9 @@ TEST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -DSIM_FW_VERSION=$(VERSION)
 TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tests -Ihost -Itests
 FW_STARTUP := $(BUILD)/fw/app/system/startup.o
 TEST_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/tests/fw_startup.o
-C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot
+C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/test_periph
+# The test links also wrap the firmware functions count_calls counts (tests/helpers.c).
+TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/helpers.o
 
 .PHONY: build check probe test-python test-c clean
@@ -105,8 +109,6 @@ $(BUILD)/bmssim: $(FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/layout.ld
 	$(CC) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
-	sed -n "s/.*undefined reference to \`\(.*\)'/\1/p" $(BUILD)/link.log | sort -u > $(BUILD)/unresolved.txt
-	@echo "$(VERSION): $$(wc -l < $(BUILD)/unresolved.txt) unresolved symbols in $(BUILD)/unresolved.txt"
 	$(PYTHON) tools/gen_layout.py --verify $(SRC) $@
 
 # Maps RAM, peripherals and 0xE000E000 at their real addresses, linked as bmssim is.
@@ -142,7 +144,7 @@ $(BUILD)/tests/fw_startup.o: $(FW_STARTUP)
 $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
 		$(BUILD)/layout.ld
 	$(CC) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
-		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
+		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done

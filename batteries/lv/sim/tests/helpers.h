@@ -11,4 +11,8 @@
    and core file are thrown away. */
 int sim_test_dies(void (*fn)(void));
 
+/* Calls of a firmware function since the last sim_boot. Only the functions the test link wraps
+   (TEST_WRAPS in the Makefile) are counted; any other name aborts. */
+long long count_calls(const char *name);
+
 #endif

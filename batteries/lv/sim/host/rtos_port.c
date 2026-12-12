@@ -16,6 +16,13 @@
    nothing ready, the CPU has nothing to do until the next interrupt, so it gives control back
    to the run loop in clock.c, which moves battery time on.
 
+   Interrupts raised while a task runs are taken at its next __enable_irq (clock.c says why),
+   before a pending switch is done.
+
+   The run guard (SIM_GUARD_LIMIT in clock.h) counts task switches and os_flags_pend returns in
+   each millisecond and aborts the run, naming the running task, when there are too many: a
+   task whose wait never blocks would otherwise hold the run loop for ever.
+
    OSIntCtxSw and PendSV_Handler are never reached, because no handler calls OSIntExit and
    PendSV is never really pended. They abort if they are.
 
@@ -58,6 +65,13 @@ static int started;                /* OSStart reached */
 static int first_task_waiting;     /* OSStart chose a task that has not run yet */
 static int booting;
 static jmp_buf boot_return;
+static unsigned guard_count;       /* switches and os_flags_pend returns this millisecond */
+static void (*switch_cb)(int from, int to);
+
+/* By TCB index, as main creates them (startup.c). */
+static const char *const task_name[MAX_TASKS] = {
+    "control_task", "afe_measurement_task", "pack_protocol_task", "runtime_task",
+    "usb_host_task (the idle task here)"};
 
 static void die(const char *what) {
     fprintf(stderr, "rtos_port: %s\n", what);
@@ -65,10 +79,23 @@ static void die(const char *what) {
 }
 
 static int tcb_index(const OS_TCB *tcb) {
+    if (tcb == NULL)
+        die("TCB pointer outside the task table");
     int i = (int)(tcb - task_tbl);
-    if (tcb == NULL || i < 0 || i >= MAX_TASKS)
+    if (i < 0 || i >= MAX_TASKS)
         die("TCB pointer outside the task table");
     return i;
+}
+
+static void guard(void) {
+    if (++guard_count <= SIM_GUARD_LIMIT)
+        return;
+    const char *name = running >= 0 && task_name[running] ? task_name[running] : "no task";
+    fprintf(stderr,
+            "rtos_port: more than %d task switches and os_flags_pend returns in the "
+            "millisecond ending at %llu ms; the running task is %d, %s\n",
+            SIM_GUARD_LIMIT, (unsigned long long)sim_now_ms(), running, name);
+    abort();
 }
 
 /* The armcc intrinsics behind sys_irq_disable and sys_irq_enable. The return values are the
@@ -84,6 +111,8 @@ static void do_context_switch(void);
 int __enable_irq(void) {
     int was = masked;
     masked = 0;
+    clock_check_reset_registers();
+    clock_deliver_irqs();
     if (switch_pending)
         do_context_switch();
     return was;
@@ -103,6 +132,7 @@ static void do_context_switch(void) {
         die("switch to a task that was never created");
     if (running < 0)
         die("context switch outside a task");
+    guard();
     if (target == running) {
         /* Only the idle task can switch to itself. With nothing ready it would spin until an
            interrupt; the run loop takes that turn and comes back here when a task is ready. */
@@ -111,6 +141,8 @@ static void do_context_switch(void) {
         return;
     }
     int from = running;
+    if (switch_cb)
+        switch_cb(from, target);
     running = target;
     swapcontext(&task_context[from], &task_context[target]);
 }
@@ -194,6 +226,7 @@ uint __wrap_os_flags_pend(ushort flags) {
     if (me < 0)
         die("os_flags_pend outside a task");
     uint posted = __real_os_flags_pend(flags);
+    guard();
     if (me < 5 && delay_depth[me] == 0)
         sim_stats_data.task_passes[me]++;
     return posted;
@@ -219,6 +252,7 @@ void port_boot(void) {
     running = -1;
     masked = 0;
     switch_pending = 0;
+    guard_count = 0;
     started = 0;
     first_task_waiting = 0;
     booting = 1;
@@ -243,3 +277,14 @@ void port_run_tasks(void) {
     swapcontext(&loop_context, &task_context[running]);
     running = -1;
 }
+
+void port_new_ms(void) { guard_count = 0; }
+
+void port_leave_task(void) {
+    if (running < 0)
+        return;
+    swapcontext(&task_context[running], &loop_context);
+    die("a task resumed after a reset");
+}
+
+void sim_on_task_switch(void (*cb)(int from, int to)) { switch_cb = cb; }

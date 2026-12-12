@@ -1,0 +1,139 @@
+/* periph_adc.c: ADC1, converting by software start.
+
+   The firmware sets ADC1 to scan 11 channels into DMA1 channel 1 (board_initialize_adc_dma),
+   and TIM3_IRQHandler starts a scan with ADC_SoftwareStartConvCmd 4931.5 times a second. A
+   scan here finishes at once: the model's code for each rank goes to the data register and
+   through the DMA to the firmware's buffer, EOC is set and, with EOCIE on, ADC1_2 is raised.
+   The run loop takes that interrupt before TIM3's next update, so the firmware's
+   ADC1_2_IRQHandler runs once per scan, as on the chip. Calibration finishes at once too.
+
+   The codes are set by buffer index (rank - 1), not by channel; sim_adc_set_code says which
+   pin each index is. They stay as set across sim_boot. */
+#include <stdio.h>
+#include <stdlib.h>
+#include "periph.h"
+#include "periph_internal.h"
+#include "stdperiph_types.h"
+
+#define ADC1_BASE 0x40012400u
+#define ADC2_BASE 0x40012800u
+#define SR 0x00u
+#define CR1 0x04u
+#define CR2 0x08u
+#define SMPR1 0x0Cu
+#define SMPR2 0x10u
+#define SQR1 0x2Cu
+#define SQR2 0x30u
+#define SQR3 0x34u
+#define DR 0x4Cu
+
+#define SR_EOC 0x02u
+#define SR_STRT 0x10u
+#define CR1_EOCIE 0x20u
+#define CR1_SCAN 0x100u
+#define CR2_ADON 0x01u
+#define CR2_CAL 0x04u
+#define CR2_RSTCAL 0x08u
+#define CR2_DMA 0x100u
+#define CR2_SWSTART 0x400000u
+#define CR2_EXTTRIG 0x100000u
+#define CR2_TSVREFE 0x800000u
+#define ADC1_2_IRQ 18
+#define RANKS 16
+
+static uint16_t code[RANKS];
+
+static void check_base(uint32_t base) {
+    if (base != ADC1_BASE && base != ADC2_BASE) {
+        fprintf(stderr, "adc: 0x%08X is not ADC1 or ADC2\n", (unsigned)base);
+        abort();
+    }
+}
+
+void ADC_Init(uint32_t base, const ADC_InitTypeDef *init) {
+    check_base(base);
+    REG(base + CR1) = (REG(base + CR1) & ~0x000F0100u) | init->ADC_Mode |
+                      ((uint32_t)init->ADC_ScanConvMode << 8);
+    REG(base + CR2) = (REG(base + CR2) & ~0x000E0802u) | init->ADC_DataAlign |
+                      init->ADC_ExternalTrigConv | ((uint32_t)init->ADC_ContinuousConvMode << 1);
+    REG(base + SQR1) = (REG(base + SQR1) & ~0x00F00000u) |
+                       ((uint32_t)(uint8_t)(init->ADC_NbrOfChannel - 1u) << 20);
+}
+
+/* Channel channel at rank rank (1 to 16), with its sample time. */
+void ADC_RegularChannelConfig(uint32_t base, uint32_t channel, uint32_t rank, uint32_t sample) {
+    check_base(base);
+    channel &= 0x1Fu;
+    rank &= 0xFFu;
+    sample &= 7u;
+    uint32_t smpr = channel > 9 ? SMPR1 : SMPR2;
+    int s = 3 * (int)(channel > 9 ? channel - 10 : channel);
+    REG(base + smpr) = (REG(base + smpr) & ~(7u << s)) | (sample << s);
+    uint32_t sqr = rank < 7 ? SQR3 : rank < 13 ? SQR2 : SQR1;
+    int q = 5 * (int)(rank < 7 ? rank - 1 : rank < 13 ? rank - 7 : rank - 13);
+    REG(base + sqr) = (REG(base + sqr) & ~(0x1Fu << q)) | (channel << q);
+}
+
+static void set_cr2(uint32_t base, uint32_t bits, uint32_t state) {
+    check_base(base);
+    if (state & 0xFFu)
+        REG(base + CR2) |= bits;
+    else
+        REG(base + CR2) &= ~bits;
+}
+
+void ADC_Cmd(uint32_t base, uint32_t state) { set_cr2(base, CR2_ADON, state); }
+void ADC_DMACmd(uint32_t base, uint32_t state) { set_cr2(base, CR2_DMA, state); }
+void ADC_TempSensorVrefintCmd(uint32_t state) { set_cr2(ADC1_BASE, CR2_TSVREFE, state); }
+
+void ADC_ITConfig(uint32_t base, uint32_t it, uint32_t state) {
+    check_base(base);
+    if (state & 0xFFu)
+        REG(base + CR1) |= it & 0xFFu;
+    else
+        REG(base + CR1) &= ~(it & 0xFFu);
+}
+
+/* Calibration takes no time here: RSTCAL and CAL read back as done. */
+void ADC_ResetCalibration(uint32_t base) { check_base(base); }
+void ADC_StartCalibration(uint32_t base) { check_base(base); }
+uint32_t ADC_GetResetCalibrationStatus(uint32_t base) {
+    check_base(base);
+    return (REG(base + CR2) & CR2_RSTCAL) != 0;
+}
+uint32_t ADC_GetCalibrationStatus(uint32_t base) {
+    check_base(base);
+    return (REG(base + CR2) & CR2_CAL) != 0;
+}
+
+void ADC_ClearITPendingBit(uint32_t base, uint32_t it) {
+    check_base(base);
+    REG(base + SR) &= ~((it >> 8) & 0xFFu);
+}
+
+void ADC_SoftwareStartConvCmd(uint32_t base, uint32_t state) {
+    check_base(base);
+    if (!(state & 0xFFu)) {
+        REG(base + CR2) &= ~(CR2_SWSTART | CR2_EXTTRIG);
+        return;
+    }
+    REG(base + CR2) |= CR2_SWSTART | CR2_EXTTRIG;
+    if (!(REG(base + CR2) & CR2_ADON))
+        return;
+    REG(base + CR2) &= ~CR2_SWSTART; /* the hardware clears it as the scan starts */
+    int n = REG(base + CR1) & CR1_SCAN ? (int)((REG(base + SQR1) >> 20) & 0xFu) + 1 : 1;
+    REG(base + DR) = code[n - 1];
+    if (base == ADC1_BASE && (REG(base + CR2) & CR2_DMA))
+        periph_dma_adc_store(code, n);
+    REG(base + SR) |= SR_STRT | SR_EOC;
+    if (REG(base + CR1) & CR1_EOCIE)
+        sim_irq_raise(ADC1_2_IRQ);
+}
+
+void sim_adc_set_code(int index, uint16_t value) {
+    if (index < 0 || index > 10) {
+        fprintf(stderr, "sim_adc_set_code: index %d is not 0 to 10\n", index);
+        abort();
+    }
+    code[index] = value & 0xFFFu;
+}

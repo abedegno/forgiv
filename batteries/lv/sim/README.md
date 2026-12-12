@@ -6,9 +6,9 @@ battery (versions 3020 and 3022) on a computer. It compiles the unchanged C sour
 convention (Debian armel), and runs it under qemu in Docker. RAM and the peripheral registers sit
 at their real addresses, so the firmware's names and pointer arithmetic work as on the battery.
 
-At this stage the build compiles every firmware unit, writes the RAM layout and links, boots the
-firmware and runs its tasks on a simulated clock, and lists what the host side still has to
-provide. `host/memory.c` does the chip's start-up copy of the
+At this stage the build compiles every firmware unit, writes the RAM layout, links with every
+symbol resolved, boots the firmware and runs its tasks and interrupts on a simulated clock, with
+models of the chip's peripherals. `host/memory.c` does the chip's start-up copy of the
 `initial_ram_*` arrays into RAM, and `host/runtime.c` makes a division by zero give 0, as armcc's
 library does. GCC's own float to integer conversions already saturate as armcc's do (NaN gives
 0), so I do not replace them. Nothing in `src/` is ever changed: `make check` fails if
@@ -27,21 +27,53 @@ task gives up the CPU only when it waits in `os_flags_pend`, often deep in a cal
 EEPROM byte reads wait 5 ms each), so every task runs on its own host stack (a ucontext). The
 USB task, which on the battery doubles as the idle loop, is replaced by an idle task with the
 same priority and period; the USB, FatFs and boot-loader entry points the rest of the firmware
-calls are empty stubs in `host/stubs.c`, except the boot-loader's flash write, which stops the
-run. `host/periph_boot_stubs.c` holds do-nothing ST library functions until the peripheral
-models exist.
+calls are empty stubs in `host/stubs.c`, except the boot-loader's flash write, which ends the
+run.
 
 The firmware passes task entries as integer code addresses (0x08023C09). `sim_code_address`
 maps them back to functions through a table that `tools/gen_host_tables.py` writes from the
 code addresses in the at comments. `tools/code_addresses_extra.tsv` adds the one task entry no
 at comment names.
 
+## Interrupts, resets and the run guard
+
+Interrupts are taken in NVIC priority order (the priority byte the firmware set, then the vector
+number), with SysTick last, and only once the firmware has enabled them. One raised while a task
+runs is taken at the task's next `__enable_irq`, so a task it makes ready is in the scheduler's
+next choice, as on the chip.
+
+A reset ends the run: a write of SYSRESETREQ to SCB AIRCR (seen at the DSB that follows it, or
+before the next millisecond), the window watchdog switched on, the boot-loader's flash write and
+standby. `sim_run_ms` stops in that millisecond and `sim_reset_reason()` says which it was.
+
+If tasks switch, or `os_flags_pend` returns, more than 10000 times in one millisecond
+(`SIM_GUARD_LIMIT`), a task's wait never blocks; the run aborts with a message naming it.
+
+## Peripheral models
+
+`host/periph_*.c` define the ST StdPeriph functions the firmware calls, under ST's names, working
+on the register memory at the real addresses, so the firmware's direct register reads and writes
+see the same state (`host/periph.h` lists what tests can set). In short:
+
+- GPIO: inputs follow the pin's mode, its pull-up or pull-down and what a test drives with
+  `sim_gpio_in`; edges reach EXTI.
+- Timers: TIM3 (4931.5 Hz) and TIM4 (40 Hz) raise their update interrupts at the exact long-run
+  rate. Each TIM3 update starts an ADC scan that fills the firmware's DMA buffer from
+  `sim_adc_set_code` and raises ADC1_2, so the firmware's ADC handler runs once per scan, as on
+  the chip.
+- RTC: the seconds counter runs on battery time, seeded from the start time; the backup
+  registers start at 0, so the firmware's first boot sets 2017-03-01 (`sim_bkp_set` gives a
+  battery that already has its mark).
+- USART: only the status bits, one received byte at a time (`sim_usart_queue_rx`) and one sent
+  byte a millisecond. SPI: frames finish at once and read 0 until the measuring chip model
+  exists. RCC, NVIC, EXTI, PWR, BKP and DMA as the firmware uses them.
+
 ## Running it
 
 I run everything through `run.sh`, which starts the `bmssim-armel` container (built from the
 `Dockerfile` on first use) with the forgiv tree mounted read-only and only `build/` writable:
 
-    ./run.sh make VERSION=3020 build    # gives build/3020/bmssim and build/3020/unresolved.txt
+    ./run.sh make VERSION=3020 build    # gives build/3020/bmssim
     ./run.sh make VERSION=3022 build
     ./run.sh make VERSION=3020 test-c   # the C tests, linked with the 3020 firmware
     ./run.sh make check                 # all tests, both builds, and the unchanged-source check
