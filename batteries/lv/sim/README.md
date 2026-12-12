@@ -167,8 +167,9 @@ PC8 goes high; the millisecond boundary never sees that. The sources are a fixed
 inverter that charges at up to its limit and never above HR26, until the pack reaches its
 voltage, and then holds that voltage, and an inverter that discharges at up to its limit and
 never above HR27. The inverter reads HR26 and HR27 from the battery's register bank, as if it
-had just polled them. Balancing is not modelled: the firmware's balance mask is shown but
-drains nothing. A current beyond what the firmware's inputs can measure (about +111 A and
+had just polled them. Each cell the firmware's balance mask selects bleeds 50 mA (`balance
+<mA>` in a scenario changes it). The 50 mA is my assumption: I do not know the board's balance
+resistor. A current beyond what the firmware's inputs can measure (about +111 A and
 -253 A on the measuring chip, about 123 A either way on the secondary input) gives one warning
 on stderr.
 
@@ -231,8 +232,9 @@ What the firmware does in `tests/scenarios/charge_to_full.scn` (a pack at 28.44 
   a model state of charge of about 95 %.
 - At the top it cuts HR26 in steps (70 A, then 32, 8, 3.2 and 0 A) as its top cell rises from
   about 3.53 V to 3.65 V, and its count latches full on the way. HR20 bit 2 stays clear and the
-  switches stay closed. With balancing not modelled the other cells stay where the 10 mV put
-  them, so the model's mean ends near 96.7 %.
+  switches stay closed. It then balances the high cells, but at 50 mA that moves the spread
+  of the plateau cells (5 % of charge for 10 mV) only over days, so after 5 h the model's mean
+  is still near 96.7 %.
 - With a charger that ignores HR26 (`tests/scenarios/overcharge.scn`, 20 A), it cuts HR26 to
   0 as before, sets HR20 bit 2 at a top cell of about 3.66 V, and opens both switches about
   25 s after that cell passes 3.70 V under the current (3.705 V at most).
@@ -281,6 +283,7 @@ I run everything through `run.sh`, which starts the `bmssim-armel` container (bu
     ./run.sh make VERSION=3020 test-c   # the C tests, linked with the 3020 firmware
     ./run.sh make check                 # all tests, both builds, and the unchanged-source check
     ./run.sh make probe                 # maps the fixed address ranges inside the container
+    ./run.sh make VERSION=3020 speed    # one polled day in under 173 s (not in check)
     ./run.sh make VERSION=3020 ninety-days   # 90 days at rest, polled (hours; not in check)
     ./run.sh make VERSION=3020 PROFILE=1 build   # build/3020-prof/bmssim, for gprof
 

@@ -13,6 +13,7 @@
      soc <percent>         the cells' mean state of charge
      current <A>           a fixed current, positive to charge
      temp <C>              all five temperature sensors
+     balance <mA>          what a balanced cell bleeds (50 mA until set, an assumption)
      poll gen3             the G3 inverter's poll (scenario.c says what it sends)
      poll off              no poll
      inverter cvl <V> ccl <A>   an inverter that charges at up to ccl to cvl (sim.h)
@@ -28,7 +29,7 @@
 
 enum scenario_cmd {
     CMD_CELLS, CMD_CAPACITY, CMD_IMBALANCE, CMD_SOC, CMD_CURRENT, CMD_TEMP, CMD_POLL_GEN3,
-    CMD_POLL_OFF, CMD_CHARGER, CMD_DISCHARGER, CMD_INVERTER_OFF, CMD_STOP,
+    CMD_POLL_OFF, CMD_CHARGER, CMD_DISCHARGER, CMD_INVERTER_OFF, CMD_STOP, CMD_BALANCE,
 };
 
 struct scenario_line {
@@ -66,6 +67,7 @@ struct trace_row {
     uint32_t block2_remaining;  /* 0.01 Ah */
     uint32_t block2_calibrated; /* 0.01 Ah */
     uint8_t block2_soc;         /* % */
+    uint16_t balance_mask;      /* the cells the firmware balances, bit i for cell i + 1 */
 };
 
 void trace_take(struct trace_row *row, uint64_t time_s);

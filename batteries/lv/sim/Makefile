@@ -6,6 +6,7 @@
 #   test-c  builds and runs the C tests for one version, linked with the firmware
 #   check   runs the Python tests, builds both versions with their C tests and checks that the
 #           firmware sources are unchanged
+#   speed   one polled battery day in under 173 s (tests/test_speed.c; not in check)
 #   ninety-days  plays tests/scenarios/ninety_days_at_rest.scn (hours; not in check)
 
 VERSION ?= 3020
@@ -83,9 +84,9 @@ C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/t
 # The test links also wrap the firmware functions count_calls counts (tests/helpers.c), and
 # OSCtxSw for the hook a test can put there (sim_test_on_ctxsw).
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
-.SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/helpers.o
+.SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/test_speed.o $(BUILD)/tests/helpers.o
 
-.PHONY: build check probe test-python test-c clean ninety-days
+.PHONY: build check probe test-python test-c clean ninety-days speed
 .DELETE_ON_ERROR:
 
 build: $(BUILD)/bmssim
@@ -164,6 +165,11 @@ $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(
 
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done
+
+# The plan's speed check: one polled battery day in under 173 s. Not in check, since a bound on
+# wall time fails on a busy machine.
+speed: $(BUILD)/tests/test_speed
+	$(BUILD)/tests/test_speed
 
 # 90 battery days at rest, polled as a G3 polls (hours of wall time, so not in check). The trace
 # goes to build/<version>/ninety_days_at_rest.csv.

@@ -241,6 +241,15 @@ void pack_outputs_changed(void) {
    about two seconds. Discharge flows while PB3 is high (update_discharge_control, :624-640).
    A blocked direction stops the current; the other direction would still flow.
 
+   Balancing: each cell whose bit is set in the balance mask the firmware writes to the
+   measuring chip (registers 8 and 9, bit i for cell i + 1; afe_update_balancing in spi_afe.c
+   sets bits only while its current reading is under its threshold of 1000, for cells 50 mV or
+   more above the lowest, three cells apart)
+   loses bleed_mA through its resistor every millisecond. The bleed is inside the pack, so the
+   current sensor does not see it. 50 mA is my assumption; I do not know the board's resistor
+   (sim_pack_set_balance_mA changes it). Balancing is why each cell keeps its own offset: a
+   bled cell's offset falls, and the others' stay.
+
    Sources: a fixed current (sim_pack_set_current), or an inverter that charges at up to its
    current limit, never above the battery's own charge limit (HR26, in 0.01 A), until the pack
    reaches its voltage, then holds that voltage, so its current falls as the cells fill; or an
@@ -252,6 +261,7 @@ void pack_outputs_changed(void) {
    those, only the charge moves, so the run loop may pass over quiet milliseconds
    (pack_quiet_ms). */
 #define PHYS_STEP_MS 100
+#define BLEED_MA_DEFAULT 50 /* an assumption: the board's balance resistor value is not known */
 #define MILLIONTH 1000000LL
 #define OCV_POINTS 21
 #define OCV_STEP (MILLIONTH / (OCV_POINTS - 1)) /* 5 % */
@@ -278,7 +288,8 @@ static struct {
     int32_t wanted_mA;           /* what the source wants now, before the switches */
     int recompute;               /* work the voltages out at the next tick */
     int warned;
-} phys = {.capacity = 160000LL * MAS_PER_MAH};
+    int32_t bleed_mA;            /* what a balanced cell loses through its resistor */
+} phys = {.capacity = 160000LL * MAS_PER_MAH, .bleed_mA = BLEED_MA_DEFAULT};
 
 /* The battery's register bank: what it answers FC3 from (pack_coordination.c:588-589 in 3020). */
 extern volatile uint16_t g_200039A8[];
@@ -419,7 +430,19 @@ static void step_after(uint64_t now_ms) {
 
 /* Whether the next step has anything to work out: charge moving, or an inverter whose current
    follows the battery's limits. A fixed source with nothing flowing changes nothing. */
-static int steps_matter(void) { return pack.current_mA != 0 || phys.source != SOURCE_FIXED; }
+static int steps_matter(void) {
+    return pack.current_mA != 0 || phys.source != SOURCE_FIXED || pack.balance_mask != 0;
+}
+
+/* The balanced cells' loss over ms milliseconds. */
+static void bleed(uint64_t ms) {
+    uint16_t mask = pack.balance_mask;
+    if (!mask || !phys.bleed_mA)
+        return;
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        if (mask & (1u << i))
+            phys.offset[i] -= (int64_t)phys.bleed_mA * (int64_t)ms;
+}
 
 void pack_tick_ms(uint64_t now_ms) {
     if (!phys.on)
@@ -431,6 +454,7 @@ void pack_tick_ms(uint64_t now_ms) {
     if (now_ms == next_step_ms)
         next_step_ms += PHYS_STEP_MS;
     phys.common += pack.current_mA; /* this millisecond's charge */
+    bleed(1);
 }
 
 uint64_t pack_quiet_ms(uint64_t now_ms) {
@@ -445,9 +469,13 @@ uint64_t pack_quiet_ms(uint64_t now_ms) {
 }
 
 void pack_skip_ms(uint64_t ms) {
-    if (phys.on)
-        phys.common += (int64_t)pack.current_mA * (int64_t)ms;
+    if (!phys.on)
+        return;
+    phys.common += (int64_t)pack.current_mA * (int64_t)ms;
+    bleed(ms);
 }
+
+void sim_pack_set_balance_mA(int32_t mA) { phys.bleed_mA = mA < 0 ? 0 : mA; }
 
 void sim_pack_physics(int on) {
     phys.on = on != 0;

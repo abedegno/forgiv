@@ -228,13 +228,18 @@ const struct sim_pack *sim_pack(void);
    sim_pack_set_discharger one that discharges at up to limit_mA, never above HR27. A current
    past what the firmware's inputs can measure gives one warning a run on stderr.
    sim_pack_soc is the cells' mean state of charge in 0.01 %, sim_pack_wanted_mA what the
-   source asks for before the switches. */
+   source asks for before the switches.
+
+   Balancing: each cell the firmware's balance mask selects (bit i for cell i + 1) loses
+   sim_pack_set_balance_mA's current every millisecond, 50 mA until set. The 50 mA is an
+   assumption: the board's balance resistor value is not known. */
 void sim_pack_physics(int on);
 void sim_pack_set_capacity_mAh(uint32_t mAh);
 void sim_pack_set_soc(int32_t hundredths);
 void sim_pack_set_imbalance(int32_t mV);
 void sim_pack_set_charger(int32_t cvl_mV, int32_t limit_mA);
 void sim_pack_set_discharger(int32_t limit_mA);
+void sim_pack_set_balance_mA(int32_t mA);
 /* Works the voltages and the current out now rather than at the next millisecond. */
 void sim_pack_update(void);
 int32_t sim_pack_soc(void);

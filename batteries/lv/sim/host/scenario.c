@@ -105,6 +105,9 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
     } else if (strcmp(cmd, "temp") == 0) {
         l->cmd = CMD_TEMP;
         want = 1;
+    } else if (strcmp(cmd, "balance") == 0) {
+        l->cmd = CMD_BALANCE;
+        want = 1;
     } else if (strcmp(cmd, "poll") == 0 && n == 3 && strcmp(word[2], "gen3") == 0) {
         l->cmd = CMD_POLL_GEN3;
         return 0;
@@ -366,6 +369,9 @@ static void apply(const struct scenario_line *l, struct poll *poll, uint64_t now
         sim_pack_set_temps(dC);
         break;
     }
+    case CMD_BALANCE:
+        sim_pack_set_balance_mA((int32_t)llround(l->arg[0]));
+        break;
     case CMD_POLL_GEN3:
         if (!poll->on) {
             poll->on = 1;
@@ -412,6 +418,7 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     sim_pack_set_current(0);
     sim_pack_physics(1);
     sim_pack_set_capacity_mAh(160000);
+    sim_pack_set_balance_mA(50);
     sim_adc_batching(!opt->exact);
     sim_quiet_skipping(!opt->exact);
 

@@ -17,6 +17,8 @@
                         FC4 block 2 is built from (g_20003D52 bytes 65 and 57,
                         pack_coordination.c:819-829 in 3020)
      block2_soc         pack 1's state of charge in that record, % (byte 136, :834)
+     balance_mask       the cells the firmware balances (measuring chip registers 8 and 9),
+                        bit i for cell i + 1, in hex
    HR5 to HR9 and the block 1 bytes, which hold the serial number, are never written. */
 #include <stdlib.h>
 #include <string.h>
@@ -50,22 +52,23 @@ void trace_take(struct trace_row *row, uint64_t time_s) {
     row->block2_calibrated = le32(g_20003D52 + 57);
     row->block2_remaining = le32(g_20003D52 + 65);
     row->block2_soc = g_20003D52[136];
+    row->balance_mask = pack->balance_mask;
 }
 
 void trace_header(FILE *f) {
     fputs("time_s,model_soc,model_pack_mV,model_current_mA,model_cell_min_mV,model_cell_max_mV,"
           "charge_on,discharge_on,HR19,HR20,HR21,HR22,HR23,HR25,HR26,HR27,block2_remaining,"
-          "block2_calibrated,block2_soc\n",
+          "block2_calibrated,block2_soc,balance_mask\n",
           f);
 }
 
 void trace_write(FILE *f, const struct trace_row *r) {
     int32_t soc = r->model_soc;
-    fprintf(f, "%llu,%s%d.%02d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%u,%u,%u,%lu,%lu,%u\n",
+    fprintf(f, "%llu,%s%d.%02d,%d,%d,%u,%u,%u,%u,%u,%u,%u,%u,%d,%u,%u,%u,%lu,%lu,%u,%04X\n",
             (unsigned long long)r->time_s, soc < 0 ? "-" : "", abs(soc) / 100, abs(soc) % 100,
             r->model_pack_mV, r->model_current_mA, r->model_cell_min_mV, r->model_cell_max_mV,
             r->charge_on, r->discharge_on, r->hr[19], r->hr[20], r->hr[21], r->hr[22],
             (int16_t)r->hr[23], r->hr[25], r->hr[26], r->hr[27],
             (unsigned long)r->block2_remaining, (unsigned long)r->block2_calibrated,
-            r->block2_soc);
+            r->block2_soc, r->balance_mask);
 }

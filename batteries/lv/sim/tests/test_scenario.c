@@ -400,6 +400,27 @@ TEST(cells_follow_charge) {
     forget(&r);
 }
 
+/* The firmware balances a cell 50 mV or more above the lowest while its current reading is
+   small (afe_update_balancing), and the model bleeds the cells it picks. With balance.scn's strong
+   bleed only the high cell 16 falls, until it is under 50 mV above the rest, where the
+   firmware stops. */
+TEST(balancing_closes_the_spread) {
+    struct run r;
+    play("tests/scenarios/balance.scn", NULL, 0, 0, 0, &r);
+    uint16_t seen = 0;
+    for (size_t i = 0; i < r.n; i++)
+        seen |= r.rows[i].balance_mask;
+    const struct trace_row *end = at(&r, 3600);
+    printf("     cells balanced 0x%04X; spread %u mV at the start, %u mV after an hour\n", seen,
+           at(&r, 0)->model_cell_max_mV - at(&r, 0)->model_cell_min_mV,
+           end->model_cell_max_mV - end->model_cell_min_mV);
+    CHECK_EQ(seen, 0x8000);
+    CHECK_EQ(end->model_cell_min_mV, 3400);
+    CHECK_RANGE(end->model_cell_max_mV, 3446, 3450);
+    CHECK_EQ(end->balance_mask, 0);
+    forget(&r);
+}
+
 /* charge_to_full.scn, played once and kept for the tests that read it. */
 static struct run full;
 static const struct run *charge_to_full(void) {
@@ -503,6 +524,10 @@ static struct top top_of(const struct run *r) {
     return t;
 }
 
+/* Three pinned values, each a time in s or a voltage in mV, to within 3 either way. */
+#define PIN(a, a0, b, b0, c, c0) do { CHECK_RANGE(a, (a0) - 3, (a0) + 3); \
+    CHECK_RANGE(b, (b0) - 3, (b0) + 3); CHECK_RANGE(c, (c0) - 3, (c0) + 3); } while (0)
+
 static void print_top(const char *name, const struct top *t) {
     printf("     %s: switches closed at %llu s; HR26 cut from %llu s (top cell %u mV), 0 from "
            "%llu s (%u mV); count full from %llu s (%u mV); HR20 bit 2 from %llu s (%u mV); "
@@ -527,6 +552,14 @@ TEST(battery_stops_charge_at_the_top) {
     CHECK(t.latched && t.latched <= t.hr26_zero);
     CHECK_EQ(t.over_3700, 0);
     CHECK_RANGE(t.zero_mV, 3600, 3700);
+    /* the run is deterministic and the same in 3020 and 3022; the times and voltages as
+       measured (balancing at 50 mA on), to within 3 s and 3 mV */
+    PIN(t.closed, 15, t.taper, 9310, t.taper_mV, 3534);
+    PIN(t.hr26_zero, 11029, t.zero_mV, 3654, t.latched, 10277);
+    CHECK_RANGE(t.latched_mV, 3627 - 3, 3627 + 3);
+    CHECK_EQ(t.bit2, 0);
+    CHECK_EQ(t.opened, 0);
+    CHECK_RANGE(t.max_mV, 3657 - 3, 3657 + 3);
 }
 
 /* With a charger that ignores HR26, only the switches can stop the charge. The firmware sets
@@ -541,6 +574,13 @@ TEST(battery_protects_itself_from_a_charger_that_ignores_its_limits) {
     CHECK(t.opened && t.opened > t.bit2);
     CHECK_RANGE(t.opened_mV, 3650, 3720);
     CHECK(t.max_mV <= 3720);
+    /* as measured, the same in 3020 and 3022, to within 3 s and 3 mV */
+    PIN(t.closed, 15, t.taper, 1297, t.taper_mV, 3469);
+    PIN(t.hr26_zero, 2346, t.zero_mV, 3651, t.latched, 2344);
+    PIN(t.bit2, 2401, t.bit2_mV, 3661, t.opened, 2657);
+    CHECK_RANGE(t.opened_mV, 3685 - 3, 3685 + 3);
+    CHECK_RANGE(t.over_3700, 2633 - 3, 2633 + 3);
+    CHECK_RANGE(t.max_mV, 3705 - 3, 3705 + 3);
     for (uint64_t s = t.opened + 1; s < r.n; s++)
         if (r.rows[s].model_current_mA != 0) {
             CHECK_EQ(r.rows[s].model_current_mA, 0);
@@ -613,19 +653,5 @@ TEST(runs_across_the_32_bit_millisecond_wrap) {
     CHECK(r.result.replies > 1000);
     CHECK_EQ(at(&r, 269)->model_current_mA, 10000);
     CHECK_EQ(r.result.resets, 0);
-    forget(&r);
-}
-
-/* The plan's speed: one battery day polled as a G3 polls, in under 173 s (500 times real time)
-   in the container on the Mac. */
-TEST(speed) {
-    struct run r;
-    play(NULL, "0 poll gen3\n24h stop\n", 0, 0, 0, &r);
-    printf("     one day polled in %.1f s (%.0f times real time); %llu replies; %.0f %% of "
-           "milliseconds passed over as quiet\n",
-           r.wall_s, 86400.0 / r.wall_s, (unsigned long long)r.result.replies,
-           100.0 * (double)sim_stats()->skipped_ms / (double)sim_stats()->systicks);
-    CHECK(r.wall_s < 173.0);
-    CHECK_EQ(r.n, 86401);
     forget(&r);
 }

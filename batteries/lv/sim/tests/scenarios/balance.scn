@@ -1,0 +1,8 @@
+# balance.scn: a small pack at rest whose last cell is 100 mV above the others, with a strong
+# bleed so the firmware's balancing shows within the hour: 10 Ah cells and 2 A through the
+# balance resistor (the default is 50 mA, an assumption).
+0 capacity 10
+0 cells 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3500
+0 balance 2000
+0 poll gen3
+1h stop
