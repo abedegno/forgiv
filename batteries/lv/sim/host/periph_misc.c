@@ -27,8 +27,8 @@
    DMA: only the ADC's request is modelled (periph_dma_adc_store); the address the firmware
    gives DMA_Init is where the codes go, so the buffer is the firmware's own.
 
-   SPI: no device answers yet (the measuring chip comes with Task 5). A frame finishes at once
-   and reads back 0.
+   SPI: a frame finishes at once and reads back 0. SPI1 frames sent while PC5 is low go to the
+   measuring chip model (afe_model.c).
 
    WWDG and AIRCR: writes to them are plain stores to register memory. periph_reset_request
    looks at them; clock.c asks it before each millisecond, at every __enable_irq and at
@@ -417,10 +417,13 @@ void SPI_I2S_ClearFlag(uint32_t base, uint32_t flag) {
     REG(base + SPI_SR) &= ~(flag & SPI_SR_CRCERR);
 }
 
-/* The frame goes out and the answer is in at once. DR then holds what a read returns. */
+/* The frame goes out and the answer is in at once. DR then holds what a read returns: always
+   0, since the firmware never reads the measuring chip. A frame on SPI1 with PC5 (the chip
+   select) low goes to the measuring chip model. */
 void SPI_I2S_SendData(uint32_t base, uint32_t data) {
     check_spi(base);
-    (void)data;
+    if (base == 0x40013000u && !sim_gpio_out('C', 5))
+        afe_model_frame((uint16_t)data);
     REG(base + SPI_DR) = 0;
     REG(base + SPI_SR) |= SPI_SR_RXNE | SPI_SR_TXE;
 }
@@ -482,6 +485,9 @@ void periph_boot(uint64_t now_ms) {
     periph_timer_boot();
     periph_misc_boot(now_ms);
     periph_usart_boot();
+    periph_adc_boot();
+    afe_model_boot();
+    pack_outputs_changed();
 }
 
 void periph_tick_ms(uint64_t now_ms) {

@@ -8,11 +8,11 @@ at their real addresses, so the firmware's names and pointer arithmetic work as 
 
 At this stage the build compiles every firmware unit, writes the RAM layout, links with every
 symbol resolved, boots the firmware and runs its tasks and interrupts on a simulated clock, with
-models of the chip's peripherals. `host/memory.c` does the chip's start-up copy of the
-`initial_ram_*` arrays into RAM, and `host/runtime.c` makes a division by zero give 0, as armcc's
-library does. GCC's own float to integer conversions already saturate as armcc's do (NaN gives
-0), so I do not replace them. Nothing in `src/` is ever changed: `make check` fails if
-it is.
+models of the chip's peripherals, the measuring chip and the pack. `host/memory.c` does the chip's
+start-up copy of the `initial_ram_*` arrays into RAM, and `host/runtime.c` makes a division by zero
+give 0, as armcc's library does. GCC's own float to integer conversions already saturate as armcc's
+do (NaN gives 0), so I do not replace them. Nothing in `src/` is ever changed: `make check` fails
+if it is.
 
 ## Boot and the battery clock
 
@@ -65,8 +65,31 @@ see the same state (`host/periph.h` lists what tests can set). In short:
   registers start at 0, so the firmware's first boot sets 2017-03-01 (`sim_bkp_set` gives a
   battery that already has its mark).
 - USART: only the status bits, one received byte at a time (`sim_usart_queue_rx`) and one sent
-  byte a millisecond. SPI: frames finish at once and read 0 until the measuring chip model
-  exists. RCC, NVIC, EXTI, PWR, BKP and DMA as the firmware uses them.
+  byte a millisecond. SPI: frames finish at once and read 0; SPI1 frames with PC5 low go to the
+  measuring chip model. RCC, NVIC, EXTI, PWR, BKP and DMA as the firmware uses them.
+
+## The measuring chip and the pack
+
+The measuring chip (`host/afe_model.c`) has no digital readings: the firmware only writes it,
+to pick the cell it puts on ADC index 5 (register 1) and the mode of its current amplifier on
+index 4 (register 2), and to set the balance mask (registers 8 and 9). My amplifier has gain 10
+and zero 1250, and its reference outputs make the firmware's start-up calibration come out at
+exactly those values.
+
+The pack (`host/pack_model.h`) holds 16 cell voltages, the current and five temperatures, as
+the test sets them with `sim_pack_set_cells`, `sim_pack_set_current` and `sim_pack_set_temps`.
+Each value becomes the ADC code that the firmware's own conversion turns back into it, with
+the firmware's default calibration (`host/pack_model.c` gives each formula and where it is in
+the firmware); for the temperatures I invert the firmware's own thermistor curve. The firmware
+keeps its current samples in rings of 200 conversions, so I give a ring a fixed mix of two
+adjacent codes to reach steps of about 0.5 mA, and at 0 A a sum just above 0, since a sum of
+exactly 0 leaves the firmware's reading where it was. `sim_pack()` also shows the switches the
+firmware drives (PB3 discharge, PC8 or PD2 charge) and the balance mask. The current flows as
+set: what the switches do to it comes with the cell physics.
+
+`host/fw_readers.h` reads back what the firmware measured (`fw_cell_mV`, `fw_current_mA`,
+`fw_temp_dC` and others) from its named globals; the link puts each name at its at comment
+address.
 
 ## Running it
 

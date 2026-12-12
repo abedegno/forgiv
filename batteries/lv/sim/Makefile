@@ -56,7 +56,8 @@ HOST_HEADERS := $(wildcard host/*.h)
 HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/initial_ram.o \
 	$(BUILD)/host/clock.o $(BUILD)/host/rtos_port.o $(BUILD)/host/stubs.o \
 	$(BUILD)/host/periph_gpio.o $(BUILD)/host/periph_timer.o $(BUILD)/host/periph_adc.o \
-	$(BUILD)/host/periph_misc.o $(BUILD)/host/periph_usart_min.o $(BUILD)/host/host_tables.o
+	$(BUILD)/host/periph_misc.o $(BUILD)/host/periph_usart_min.o $(BUILD)/host/host_tables.o \
+	$(BUILD)/host/afe_model.o $(BUILD)/host/pack_model.o $(BUILD)/host/fw_readers.o
 # The RTOS port (host/rtos_port.c) wraps three firmware functions: OSTaskStkInit, to give each
 # task its own host stack, and os_flags_pend and os_task_delay, to count task passes.
 WRAPS := -Wl,--wrap=OSTaskStkInit -Wl,--wrap=os_flags_pend -Wl,--wrap=os_task_delay
@@ -67,7 +68,8 @@ TEST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -DSIM_FW_VERSION=$(VERSION)
 TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tests -Ihost -Itests
 FW_STARTUP := $(BUILD)/fw/app/system/startup.o
 TEST_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/tests/fw_startup.o
-C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/test_periph
+C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/test_periph \
+	$(BUILD)/tests/test_measurement
 # The test links also wrap the firmware functions count_calls counts (tests/helpers.c).
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/helpers.o
@@ -106,7 +108,7 @@ $(BUILD)/host/host_tables.o: $(BUILD)/host_tables.c host/host_tables.h
 	$(CC) $(HOST_CFLAGS) -c $< -o $@
 
 $(BUILD)/bmssim: $(FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/layout.ld
-	$(CC) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) \
+	$(CC) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
 	$(PYTHON) tools/gen_layout.py --verify $(SRC) $@

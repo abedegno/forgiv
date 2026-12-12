@@ -83,6 +83,8 @@ static void write_odr(uint32_t base, uint16_t set, uint16_t clear) {
     int i = port_index(base);
     REG(base + ODR) = (REG(base + ODR) & ~(uint32_t)clear) | set;
     update_inputs(i);
+    if (i >= 1 && i <= 3) /* B to D: the charge and discharge switches */
+        pack_outputs_changed();
 }
 
 static void notify(uint32_t base, uint16_t pins, int level) {

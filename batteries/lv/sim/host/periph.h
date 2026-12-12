@@ -26,7 +26,10 @@ void sim_on_gpio_write(void (*cb)(char port, uint16_t pins, int level));
 
 /* The code the ADC converts for DMA buffer index 0 to 10 (the rank order of
    board_initialize_adc_dma: 0 PA1, 1 PA2, 2 PA3, 3 PA4, 4 PB0, 5 PB1, 6 PC0, 7 PC1, 8 PC2,
-   9 PC3, 10 PA0). The buffer address comes from DMA_Init, so it is the firmware's own. */
+   9 PC3, 10 PA0). The buffer address comes from DMA_Init, so it is the firmware's own. The
+   pack model (pack_model.h) sets indices 0 to 3 and 6 to 9 when its values change, and the
+   measuring chip model sets 4 and 5 whenever the firmware changes its cell or mode register;
+   a code set here lasts until then. */
 void sim_adc_set_code(int index, uint16_t code);
 
 /* Sets a backup register, now and for the next sim_boot (after that boot the registers
