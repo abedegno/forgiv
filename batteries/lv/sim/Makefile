@@ -50,8 +50,14 @@ FW_OBJECTS := $(patsubst $(SRC)/%.c,$(BUILD)/fw/%.o,$(FW_SOURCES))
 
 # The host side: memory image and armcc's run-time results, plus the start-up copy table that
 # gen_layout writes.
-HOST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -Wextra -Ihost
-HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/initial_ram.o
+HOST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -Wextra -Ihost -I$(SRC)/rtos -DSIM_FW_VERSION=$(VERSION)
+HOST_HEADERS := $(wildcard host/*.h)
+HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/initial_ram.o \
+	$(BUILD)/host/clock.o $(BUILD)/host/rtos_port.o $(BUILD)/host/stubs.o \
+	$(BUILD)/host/periph_boot_stubs.o $(BUILD)/host/host_tables.o
+# The RTOS port (host/rtos_port.c) wraps three firmware functions: OSTaskStkInit, to give each
+# task its own host stack, and os_flags_pend and os_task_delay, to count task passes.
+WRAPS := -Wl,--wrap=OSTaskStkInit -Wl,--wrap=os_flags_pend -Wl,--wrap=os_task_delay
 
 # The C tests. Each binary is built for one version and links the firmware, with the firmware's
 # main renamed fw_main at object level so the runner in tests/helpers.c owns main.
@@ -59,7 +65,7 @@ TEST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -DSIM_FW_VERSION=$(VERSION)
 TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tests -Ihost -Itests
 FW_STARTUP := $(BUILD)/fw/app/system/startup.o
 TEST_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/tests/fw_startup.o
-C_TESTS := $(BUILD)/tests/test_runtime
+C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/helpers.o
 
 .PHONY: build check probe test-python test-c clean
@@ -76,7 +82,7 @@ $(BUILD)/layout.ld $(BUILD)/code_addresses.tsv $(BUILD)/misaligned.tsv $(BUILD)/
 		tools/gen_layout.py $(FW_OBJECTS)
 	$(PYTHON) tools/gen_layout.py $(SRC) $(BUILD) $(FW_OBJECTS)
 
-$(BUILD)/host/%.o: host/%.c host/memory.h
+$(BUILD)/host/%.o: host/%.c $(HOST_HEADERS)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_CFLAGS) -c $< -o $@
 
@@ -84,8 +90,19 @@ $(BUILD)/host/initial_ram.o: $(BUILD)/initial_ram.c host/memory.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_CFLAGS) -c $< -o $@
 
+# sim_code_address's table, from the code addresses in the at comments and the functions the
+# firmware objects define, and the list of the firmware's variables for sim_boot.
+$(BUILD)/host_tables.c: tools/gen_host_tables.py $(BUILD)/code_addresses.tsv \
+		tools/code_addresses_extra.tsv $(FW_OBJECTS)
+	$(PYTHON) tools/gen_host_tables.py $@ $(BUILD)/code_addresses.tsv \
+		tools/code_addresses_extra.tsv -- $(FW_OBJECTS)
+
+$(BUILD)/host/host_tables.o: $(BUILD)/host_tables.c host/host_tables.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_CFLAGS) -c $< -o $@
+
 $(BUILD)/bmssim: $(FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/layout.ld
-	$(CC) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(UNRESOLVED) \
+	$(CC) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
 	sed -n "s/.*undefined reference to \`\(.*\)'/\1/p" $(BUILD)/link.log | sort -u > $(BUILD)/unresolved.txt
@@ -103,7 +120,7 @@ test-python:
 	$(PYTHON) -m pytest -q tests/test_gen_layout.py
 
 # The tests include firmware headers, so they get the same __packed rewrite.
-$(BUILD)/tests/%.o: tests/%.c tests/testmain.h tests/helpers.h host/memory.h \
+$(BUILD)/tests/%.o: tests/%.c tests/testmain.h tests/helpers.h $(HOST_HEADERS) \
 		$(BUILD)/tests/protocol_params.h include/armcc_compat.h
 	@mkdir -p $(@D)
 	$(CC) $(TEST_CFLAGS) $(TEST_CPPFLAGS) -E $< | $(PACKED_REWRITE) > $(@:.o=.i)
@@ -125,7 +142,7 @@ $(BUILD)/tests/fw_startup.o: $(FW_STARTUP)
 $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
 		$(BUILD)/layout.ld
 	$(CC) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
-		-Wl,-T,$(BUILD)/layout.ld $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
+		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done

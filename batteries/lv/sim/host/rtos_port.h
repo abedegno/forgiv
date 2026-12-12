@@ -1,0 +1,25 @@
+/* rtos_port.h: what clock.c needs from the RTOS port (rtos_port.c). Not for the tests. */
+#ifndef SIM_RTOS_PORT_H
+#define SIM_RTOS_PORT_H
+#include "clock.h"
+
+/* The counters sim_stats returns. clock.c clears them at each boot. */
+extern struct sim_stats sim_stats_data;
+
+/* Forgets every task and runs the firmware's main until it calls OSStart. */
+void port_boot(void);
+
+/* 1 if OSStart has been reached since the last boot. */
+int port_started(void);
+
+/* 1 if a task is ready to run, or OSStart has picked the first task and it has not run yet. */
+int port_task_ready(void);
+
+/* Gives the CPU to the task OSStart or the last switch made current, and returns when every
+   task waits again. */
+void port_run_tasks(void);
+
+/* 1 while the firmware has interrupts masked (__disable_irq). */
+int port_irq_masked(void);
+
+#endif

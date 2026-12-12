@@ -2,6 +2,10 @@
    fw_main at object level, so this main is the test binary's own. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <fcntl.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include "helpers.h"
 #include "testmain.h"
 
@@ -23,6 +27,25 @@ void sim_test_register(const char *name, void (*fn)(void)) {
 void sim_test_fail(const char *file, int line, const char *what, long long a, long long b) {
     fprintf(stderr, "%s:%d: check failed: %s (got %lld and %lld)\n", file, line, what, a, b);
     failures_in_test++;
+}
+
+int sim_test_dies(void (*fn)(void)) {
+    fflush(NULL);
+    pid_t pid = fork();
+    if (pid == 0) {
+        struct rlimit none = {0, 0};
+        setrlimit(RLIMIT_CORE, &none);
+        int null = open("/dev/null", O_WRONLY);
+        if (null >= 0) {
+            dup2(null, 1);
+            dup2(null, 2);
+        }
+        fn();
+        _exit(0);
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    return WIFSIGNALED(status) ? WTERMSIG(status) : 0;
 }
 
 int main(void) {
