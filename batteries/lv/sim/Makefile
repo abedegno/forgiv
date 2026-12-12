@@ -1,6 +1,7 @@
 # The BMS simulator build. Run it in the armel container: ./run.sh make [VERSION=3020|3022] build
 #
-#   build   compiles the firmware units, writes the RAM layout and links build/<version>/bmssim
+#   build   compiles the firmware units, writes the RAM layout, links build/<version>/bmssim and
+#           checks that every RAM name sits at its comment address in it
 #   probe   checks that the container can map memory at the firmware's fixed addresses
 #   check   runs the tests, builds both versions and checks that the firmware sources are unchanged
 
@@ -52,7 +53,7 @@ $(BUILD)/fw/%.o: $(SRC)/%.c include/armcc_compat.h
 	$(CC) $(FW_CFLAGS) $(FW_CPPFLAGS) -MMD -MT $@ -MF $(@:.o=.d) -E $< | $(PACKED_REWRITE) > $(@:.o=.i)
 	$(CC) $(FW_CFLAGS) -c $(@:.o=.i) -o $@
 
-$(BUILD)/layout.ld $(BUILD)/code_addresses.tsv &: tools/gen_layout.py $(FW_OBJECTS)
+$(BUILD)/layout.ld $(BUILD)/code_addresses.tsv $(BUILD)/misaligned.tsv &: tools/gen_layout.py $(FW_OBJECTS)
 	$(PYTHON) tools/gen_layout.py $(SRC) $(BUILD) $(FW_OBJECTS)
 
 $(BUILD)/bmssim: $(FW_OBJECTS) $(BUILD)/layout.ld
@@ -60,6 +61,7 @@ $(BUILD)/bmssim: $(FW_OBJECTS) $(BUILD)/layout.ld
 		|| { cat $(BUILD)/link.log; exit 1; }
 	sed -n "s/.*undefined reference to \`\(.*\)'/\1/p" $(BUILD)/link.log | sort -u > $(BUILD)/unresolved.txt
 	@echo "$(VERSION): $$(wc -l < $(BUILD)/unresolved.txt) unresolved symbols in $(BUILD)/unresolved.txt"
+	$(PYTHON) tools/gen_layout.py --verify $(SRC) $@
 
 # Maps RAM, peripherals and 0xE000E000 at their real addresses, linked as bmssim is.
 probe: $(BUILD)/probe_map

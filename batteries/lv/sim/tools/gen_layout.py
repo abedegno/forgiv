@@ -2,14 +2,17 @@
 """Writes the simulator's RAM layout from the /* at: name 0xADDR, ... */ comments in the source.
 
     gen_layout.py <src-dir> <out-dir> [objects...]
+    gen_layout.py --verify <src-dir> <binary>
 
 The comments are the only source of addresses. A name is never read as an address: g_20000144
 lives wherever its comment says. Outputs, in <out-dir>:
 
   layout.ld           one "name = 0x2000xxxx;" line per RAM (or peripheral) name that no object
-                      defines, then a NOLOAD section .sim_ram that covers RAM 0x20000000 to
+                      defines, then a section .sim_ram that covers RAM 0x20000000 to
                       0x2000FFFF and puts each RAM global that an object does define at its
-                      address. Link it with -T layout.ld; it inserts itself after .bss.
+                      address, with its C initial value (the section is loaded, so a global
+                      written "= 1" holds 1 when the program starts). Link it with
+                      -T layout.ld; it inserts itself after .bss.
                       SUBALIGN(1) keeps GCC's wider alignment of arrays (a uchar[10] gets 4)
                       from moving a global off the address its comment gives. Two more NOLOAD
                       sections hold the peripherals (0x40000000, 0x30000 bytes) and the system
@@ -18,6 +21,13 @@ lives wherever its comment says. Outputs, in <out-dir>:
                       the shared libraries out of them; the simulator may map over them again
                       with MAP_FIXED.
   code_addresses.tsv  code address and name, one per line, for names in flash (0x08xxxxxx).
+  misaligned.tsv      the defined RAM globals whose address is below the alignment GCC gave
+                      them (its section alignment). GCC may access them with word or multi-word
+                      instructions that assume that alignment.
+
+With --verify, it checks a linked binary instead: every RAM name in the comments that the binary
+has, defined in C or placed by a symbol line, must be at its comment address. Exit status 2,
+listing the names that are not.
 
 The objects (compiled with -fdata-sections -fno-common) say which names C defines, and their
 relocations say which undefined names are used as data. Exit status 2, with the reasons on
@@ -67,18 +77,29 @@ def parse_at_comments(src):
 
 
 def read_objects(objects):
-    """Returns (defined data {name: [(object, size)]}, names used as data, all undefined)."""
+    """Returns (defined data {name: [(object, size, section, alignment)]}, names used as data,
+    all undefined names)."""
     defined, data_refs, undefined = {}, set(), set()
     for obj in objects:
+        headers = subprocess.run(["readelf", "-SW", obj], capture_output=True, text=True,
+                                 check=True).stdout
+        alignment = {}
+        for line in headers.splitlines():
+            if "]" in line and line.lstrip().startswith("["):
+                fields = line.split("]", 1)[1].split()
+                if fields and fields[-1].isdigit():
+                    alignment[fields[0]] = int(fields[-1])
         nm = subprocess.run(["nm", "-S", obj], capture_output=True, text=True, check=True).stdout
         for line in nm.splitlines():
             fields = line.split()
             if len(fields) == 2 and fields[0] == "U":
                 undefined.add(fields[1])
-            elif len(fields) == 4 and fields[2] in "bBdD":
-                defined.setdefault(fields[3], []).append((obj, int(fields[1], 16)))
-            elif len(fields) == 3 and fields[1] in "bBdD":
-                defined.setdefault(fields[2], []).append((obj, 0))
+            elif len(fields) in (3, 4) and fields[-2] in "bBdD":
+                name, size = fields[-1], int(fields[1], 16) if len(fields) == 4 else 0
+                kind = ".data." if fields[-2] in "dD" else ".bss."
+                section = kind + name
+                defined.setdefault(name, []).append((obj, size, section,
+                                                     alignment.get(section, 1)))
         relocs = subprocess.run(["readelf", "-rW", obj], capture_output=True, text=True,
                                 check=True).stdout
         for line in relocs.splitlines():
@@ -113,14 +134,14 @@ def generate(src, out, objects):
                 errors.append(f"{name} is defined in C but its address 0x{addr:08X} is not RAM")
             elif len(defined[name]) > 1:
                 errors.append(f"{name} is defined in more than one object: "
-                              + ", ".join(obj for obj, _ in defined[name]))
+                              + ", ".join(obj for obj, *_ in defined[name]))
             else:
-                placed.append((addr, name, defined[name][0][1]))
+                placed.append((addr, name) + defined[name][0][1:])
         else:
             errors.append(f"{name} at 0x{addr:08X} is neither code, RAM nor a peripheral")
 
     end, last = RAM[0], None
-    for addr, name, size in placed:
+    for addr, name, size, _, _ in placed:
         if addr < end:
             errors.append(f"{name} at 0x{addr:08X} overlaps {last}, which ends at 0x{end:08X}")
         end, last = max(end, addr + max(size, 1)), name
@@ -139,20 +160,51 @@ def generate(src, out, objects):
              "/* Names that only the at comments place. */"]
     lines += [f"{name} = 0x{addr:08X};" for addr, name in symbols]
     lines += ["", "/* RAM, with each C global at its own address. */",
-              "SECTIONS", "{", f"  .sim_ram 0x{RAM[0]:08X} (NOLOAD) : SUBALIGN(1)", "  {"]
+              "SECTIONS", "{", f"  .sim_ram 0x{RAM[0]:08X} : SUBALIGN(1)", "  {"]
     lines += [f"    . = 0x{addr - RAM[0]:04X}; *(.data.{name} .bss.{name})"
-              for addr, name, _ in placed]
+              for addr, name, *_ in placed]
     lines += [f"    . = 0x{RAM[1] - RAM[0]:X};", "  }"]
     for section, base, size in RESERVED:
         lines += [f"  {section} 0x{base:08X} (NOLOAD) : {{ . = 0x{size:X}; }}"]
     lines += ["}", "INSERT AFTER .bss;", ""]
     (out / "layout.ld").write_text("\n".join(lines))
     (out / "code_addresses.tsv").write_text("".join(f"0x{a:08X}\t{n}\n" for a, n in code))
+    rows = [f"0x{addr:08X}\t{name}\t{size}\t{align}\t{section}"
+            for addr, name, size, section, align in placed if addr % align]
+    (out / "misaligned.tsv").write_text("\n".join(["address\tname\tsize\talignment\tsection",
+                                                   *rows]) + "\n")
+    return 0
+
+
+def verify(src, binary):
+    """Checks that each RAM name in the comments sits at its comment address in the binary."""
+    at = parse_at_comments(src)
+    found = {}
+    nm = subprocess.run(["nm", binary], capture_output=True, text=True, check=True).stdout
+    for line in nm.splitlines():
+        fields = line.split()
+        if len(fields) == 3:
+            found.setdefault(fields[2], set()).add(int(fields[0], 16))
+    errors, checked = [], 0
+    for name, addrs in sorted(at.items()):
+        addr = min(addrs)
+        if not in_range(addr, RAM) or name.startswith(COPY_SOURCE_PREFIX) or name not in found:
+            continue
+        checked += 1
+        if found[name] != {addr}:
+            got = ", ".join(f"0x{a:08X}" for a in sorted(found[name]))
+            errors.append(f"{name} is at {got}, not 0x{addr:08X}")
+    if errors:
+        print("gen_layout: " + "\ngen_layout: ".join(errors), file=sys.stderr)
+        return 2
+    print(f"gen_layout: {checked} RAM names at their comment addresses in {binary}")
     return 0
 
 
 def main(argv):
-    if len(argv) < 3:
+    if len(argv) == 4 and argv[1] == "--verify":
+        return verify(argv[2], argv[3])
+    if len(argv) < 3 or argv[1].startswith("-"):
         print(__doc__, file=sys.stderr)
         return 1
     return generate(argv[1], argv[2], argv[3:])

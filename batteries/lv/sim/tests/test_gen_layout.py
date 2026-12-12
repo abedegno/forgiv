@@ -19,16 +19,26 @@ def make_tree(tmp_path, files):
     return src
 
 
-def compile_objects(src, tmp_path):
+def compile_objects(src, tmp_path, sections=("-fdata-sections",)):
     """Compiles every .c in the tree as the Makefile does, one data section per global."""
     objects = []
     for c in sorted(src.rglob("*.c")):
         obj = tmp_path / "obj" / (c.stem + ".o")
         obj.parent.mkdir(exist_ok=True)
-        subprocess.run(["gcc", "-c", "-fdata-sections", "-fno-common", "-fno-pie", "-o", str(obj), str(c)],
-                       check=True)
+        subprocess.run(["gcc", "-c", "-O1", *sections, "-fno-common", "-fno-pie", "-o", str(obj),
+                        str(c)], check=True)
         objects.append(str(obj))
     return objects
+
+
+def link(objects, out, binary):
+    subprocess.run(["gcc", "-no-pie", "-o", str(binary), *objects, f"-Wl,-T,{out}/layout.ld"],
+                   check=True)
+
+
+def verify(src, binary):
+    return subprocess.run([sys.executable, str(GEN), "--verify", str(src), str(binary)],
+                          capture_output=True, text=True)
 
 
 def run(src, out, objects=(), check=True):
@@ -117,6 +127,65 @@ def test_fixed_regions_are_reserved_in_the_binary(tmp_path):
     src = make_tree(tmp_path, {"a.c": "/* at: g_x 0x20000010 */\n"})
     run(src, tmp_path / "out")
     text = (tmp_path / "out/layout.ld").read_text()
-    assert ".sim_ram 0x20000000 (NOLOAD)" in text
+    assert ".sim_ram 0x20000000 : SUBALIGN(1)" in text
     assert ".sim_periph 0x40000000 (NOLOAD)" in text and ". = 0x30000;" in text
     assert ".sim_scs 0xE000E000 (NOLOAD)" in text and ". = 0x1000;" in text
+
+
+PROGRAM = """/* at: g_def 0x20000040, g_word 0x20000044, g_zero 0x20000048, g_free 0x2000004C */
+#include <stdio.h>
+unsigned char g_def = 1;
+unsigned int g_word = 0x12345678;
+unsigned short g_zero;
+extern unsigned int g_free;
+int main(void) {
+    printf("%p %u %p %x %p %u %p\\n", (void *)&g_def, g_def, (void *)&g_word, g_word,
+           (void *)&g_zero, g_zero, (void *)&g_free);
+    return 0;
+}
+"""
+
+
+def test_initialisers_survive_and_globals_sit_at_their_address(tmp_path):
+    src = make_tree(tmp_path, {"a.c": PROGRAM})
+    objects = compile_objects(src, tmp_path)
+    run(src, tmp_path / "out", objects)
+    link(objects, tmp_path / "out", tmp_path / "prog")
+    printed = subprocess.run([str(tmp_path / "prog")], capture_output=True, text=True,
+                             check=True).stdout.split()
+    assert printed == ["0x20000040", "1", "0x20000044", "12345678", "0x20000048", "0",
+                       "0x2000004c"]
+    result = verify(src, tmp_path / "prog")
+    assert result.returncode == 0, result.stderr
+
+
+def test_verify_catches_a_global_off_its_address(tmp_path):
+    # Without -fdata-sections the globals sit in plain .data, which the layout does not place.
+    src = make_tree(tmp_path, {"a.c": PROGRAM})
+    run(src, tmp_path / "out", compile_objects(src, tmp_path))
+    plain = compile_objects(src, tmp_path, sections=())
+    link(plain, tmp_path / "out", tmp_path / "prog")
+    result = verify(src, tmp_path / "prog")
+    assert result.returncode == 2
+    assert "g_def" in result.stderr and "g_word" in result.stderr
+    assert "g_free" not in result.stderr
+
+
+def test_globals_below_their_alignment_are_listed(tmp_path):
+    src = make_tree(tmp_path, {"a.c": "/* at: g_words 0x20000042, g_bytes 0x2000004B */\n"
+                                      "unsigned int g_words[2];\nunsigned char g_bytes[3];\n"})
+    run(src, tmp_path / "out", compile_objects(src, tmp_path))
+    rows = (tmp_path / "out/misaligned.tsv").read_text().splitlines()
+    assert rows[0] == "address\tname\tsize\talignment\tsection"
+    # GCC gives arrays word alignment at -O1 on ARM, even arrays of bytes.
+    assert rows[1:] == ["0x20000042\tg_words\t8\t4\t.bss.g_words",
+                        "0x2000004B\tg_bytes\t3\t4\t.bss.g_bytes"]
+
+
+def test_global_defined_twice_is_an_error(tmp_path):
+    src = make_tree(tmp_path, {"a.c": "/* at: g_s 0x20000010 */\nstatic int g_s = 1;\n"
+                                      "int *pa(void) { return &g_s; }\n",
+                               "b.c": "static int g_s = 2;\nint *pb(void) { return &g_s; }\n"})
+    result = run(src, tmp_path / "out", compile_objects(src, tmp_path), check=False)
+    assert result.returncode == 2
+    assert "g_s is defined in more than one object" in result.stderr
