@@ -9,6 +9,7 @@
    across sim_boot. Register state is reset by each sim_boot. */
 #ifndef SIM_PERIPH_H
 #define SIM_PERIPH_H
+#include <stddef.h>
 #include <stdint.h>
 
 /* The level the chip drives on an output pin (its ODR bit): 0 or 1. port is 'A' to 'E'. */
@@ -38,5 +39,10 @@ void sim_bkp_set(int reg, uint16_t v);
    register at once if it is empty, else one byte each millisecond, setting RXNE and raising
    the interrupt if RXNEIE is on. Task 7's byte timing builds on this. */
 void sim_usart_queue_rx(int usart, uint8_t byte);
+
+/* Copies out up to max of the bytes USART1 to UART5 (usart 1 to 5) has sent since the last call
+   or boot, oldest first, and forgets them. Keeps the first 256. A stand-in for tests until the
+   port of Task 7. */
+size_t sim_usart_take_tx(int usart, uint8_t *buf, size_t max);
 
 #endif

@@ -8,8 +8,11 @@
    (pack_coordination.c and ascii_protocol.c do). I cannot trap a direct store, so DR holds
    0xFFFF, a value no 9-bit frame has, while the transmitter is idle; at the next millisecond a
    different value means a byte went out, which sets TC. So a reply goes out at one byte a
-   millisecond, close to the 1.04 ms a byte takes at 9600 baud. The bytes themselves are not
-   kept yet. TXE always reads set.
+   millisecond, close to the 1.04 ms a byte takes at 9600 baud. sim_usart_take_tx gives the bytes
+   back for tests. TXE always reads set: it is read-only, so USART_ClearFlag and
+   USART_ClearITPendingBit clear only the bits the chip lets software clear (CTS, LBD, TC,
+   RXNE). The pace of one byte a millisecond comes from when the interrupt is raised (at the
+   millisecond tick, and when the firmware enables it), not from TXE.
 
    Each millisecond, and whenever the firmware enables an interrupt, the USART's interrupt is
    raised if an enabled source (RXNE, TXE, TC, IDLE) is set. */
@@ -27,6 +30,11 @@
 #define CR2 0x10u
 #define CR3 0x14u
 #define SR_IDLE 0x10u
+#define SR_LBD 0x100u
+#define SR_CTS 0x200u
+/* The status bits software can clear (rc_w0); TXE and the error bits are read-only. */
+#define SR_CLEARABLE (SR_CTS | SR_LBD | SR_TC | SR_RXNE)
+#define TX_LOG 256
 #define SR_RXNE 0x20u
 #define SR_TC 0x40u
 #define SR_TXE 0x80u
@@ -46,6 +54,13 @@ struct rx_queue {
 };
 static struct rx_queue rx[USARTS];
 static uint16_t rx_data[USARTS];
+
+/* The bytes sent since the last sim_usart_take_tx, for tests until Task 7's port. */
+struct tx_log {
+    uint8_t bytes[TX_LOG];
+    unsigned count;
+};
+static struct tx_log tx[USARTS];
 
 static int usart_index(uint32_t base) {
     for (int i = 0; i < USARTS; i++)
@@ -79,6 +94,7 @@ void periph_usart_boot(void) {
         REG(usart_base[i] + SR) = SR_TXE | SR_TC;
         REG(usart_base[i] + DR) = DR_IDLE;
         rx[i].head = rx[i].count = 0;
+        tx[i].count = 0;
         rx_data[i] = 0;
     }
 }
@@ -87,6 +103,8 @@ void periph_usart_tick_ms(void) {
     for (int i = 0; i < USARTS; i++) {
         uint32_t base = usart_base[i];
         if ((REG(base + DR) & 0xFFFFu) != DR_IDLE) {
+            if (tx[i].count < TX_LOG)
+                tx[i].bytes[tx[i].count++] = (uint8_t)REG(base + DR);
             REG(base + DR) = DR_IDLE; /* the byte has gone out */
             REG(base + SR) |= SR_TC | SR_TXE;
         }
@@ -146,12 +164,12 @@ uint32_t USART_GetFlagStatus(uint32_t base, uint32_t flag) {
 
 void USART_ClearFlag(uint32_t base, uint32_t flag) {
     (void)usart_index(base);
-    REG(base + SR) &= ~(flag & 0xFFFFu);
+    REG(base + SR) &= ~(flag & SR_CLEARABLE);
 }
 
 void USART_ClearITPendingBit(uint32_t base, uint32_t it) {
     (void)usart_index(base);
-    REG(base + SR) &= ~(1u << ((it >> 8) & 0x1Fu));
+    REG(base + SR) &= ~((1u << ((it >> 8) & 0x1Fu)) & SR_CLEARABLE);
 }
 
 uint32_t USART_ReceiveData(uint32_t base) {
@@ -182,4 +200,17 @@ void sim_usart_queue_rx(int usart, uint8_t byte) {
     receive_next(i);
     if (REG(usart_base[i] + CR1) & CR1_UE)
         update_irq(i);
+}
+
+size_t sim_usart_take_tx(int usart, uint8_t *buf, size_t max) {
+    if (usart < 1 || usart > USARTS) {
+        fprintf(stderr, "sim_usart_take_tx: no USART%d\n", usart);
+        abort();
+    }
+    struct tx_log *t = &tx[usart - 1];
+    size_t n = t->count < max ? t->count : max;
+    for (size_t k = 0; k < n; k++)
+        buf[k] = t->bytes[k];
+    t->count = 0;
+    return n;
 }

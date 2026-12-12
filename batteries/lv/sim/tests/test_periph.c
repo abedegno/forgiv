@@ -274,3 +274,40 @@ TEST(sixty_seconds_speed) {
            60.0 / wall);
     CHECK(sim_reset_reason() == NULL);
 }
+
+/* Sending through the TXE interrupt. USART3_IRQHandler clears TXE's pending bit and then
+   coordination_transmit_interrupt checks TXE again before it writes DR, so TXE must stay set
+   (it is read-only on the chip). A Modbus read of one register from the inverter side, once
+   coordination_poll runs (about 14 s after boot), gets a reply from address 1 with function 3
+   and a correct CRC. UART4's ASCII replies take the same path, but they wait for the AFE
+   calibration, which needs Task 5's measuring chip. */
+static uint16_t modbus_crc(const uint8_t *p, size_t n) {
+    uint16_t crc = 0xFFFF;
+    for (size_t i = 0; i < n; i++) {
+        crc ^= p[i];
+        for (int b = 0; b < 8; b++)
+            crc = (crc & 1) ? (uint16_t)((crc >> 1) ^ 0xA001) : (uint16_t)(crc >> 1);
+    }
+    return crc;
+}
+
+TEST(usart3_reply_goes_out_through_txe) {
+    uint8_t request[8] = {0x01, 0x03, 0x00, 0x00, 0x00, 0x01};
+    uint16_t crc = modbus_crc(request, 6);
+    request[6] = (uint8_t)crc;
+    request[7] = (uint8_t)(crc >> 8);
+    sim_boot(SIM_FW_VERSION);
+    sim_run_ms(16000);
+    uint8_t out[256];
+    (void)sim_usart_take_tx(3, out, sizeof out);
+    for (int i = 0; i < 8; i++)
+        sim_usart_queue_rx(3, request[i]);
+    sim_run_ms(500);
+    size_t n = sim_usart_take_tx(3, out, sizeof out);
+    CHECK_EQ(n, 7); /* address, function, byte count 2, one register, CRC */
+    CHECK_EQ(out[0], 0x01);
+    CHECK_EQ(out[1], 0x03);
+    CHECK_EQ(out[2], 2);
+    if (n >= 2)
+        CHECK_EQ(modbus_crc(out, n - 2), out[n - 2] | (out[n - 1] << 8));
+}
