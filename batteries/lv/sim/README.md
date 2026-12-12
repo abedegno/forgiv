@@ -14,9 +14,17 @@ division by zero give 0, as armcc's library does. GCC's own float to integer con
 saturate as armcc's do (NaN gives 0), so I do not replace them. Nothing in `src/` is ever changed:
 `make check` fails if it is.
 
+## The C API
+
+`host/sim.h` is the public C API: the clock, the inverter port and the other USARTs, the pins,
+the EEPROM, the pack and the firmware readers. A test or a Modbus master under test needs only
+that header. The per-module headers (`clock.h`, `periph.h`, `pack_model.h`, `fw_readers.h`,
+`memory.h`, `periph_internal.h`, `rtos_port.h`) include it and add what the models share with
+each other.
+
 ## Boot and the battery clock
 
-`sim_boot` (`host/clock.h`) resets the simulated chip and runs the firmware's `main` up to
+`sim_boot` (`host/sim.h`) resets the simulated chip and runs the firmware's `main` up to
 OSStart, so the five tasks exist. `sim_run_ms` then moves battery time on one millisecond at a
 time: SysTick fires once the firmware has started it, raised interrupts are delivered, and the
 tasks run until each of them waits again. Battery time is a 64-bit count of milliseconds; the
@@ -49,6 +57,22 @@ standby. `sim_run_ms` stops in that millisecond and `sim_reset_reason()` says wh
 If tasks switch, or `os_flags_pend` returns, more than 10000 times in one millisecond
 (`SIM_GUARD_LIMIT`), a task's wait never blocks; the run aborts with a message naming it.
 
+A handler that unmasks interrupts (an `OS_EXIT_CRITICAL` inside it) never switches tasks there:
+the switch waits until the handler has returned, as PendSV tail-chains after it on the chip.
+
+## Busy waits
+
+Interrupts reach a task only at its `__enable_irq`, so a task that spins on a flag its
+interrupt sets would spin for ever. The firmware has one such spin: `serial_send` waits while
+its port is busy (`serial.c:361`). The link wraps it (`--wrap=serial_send`, in
+`host/usart_model.c`): while the port is busy, the wrapper moves battery time on 1 ms at a time
+with `clock_spin_ms`, which ticks the models and takes interrupts but runs no other task, as on
+the chip, and then calls the real `serial_send`. So a second frame queued while the first is
+still going out starts at the first millisecond tick after the first frame's last byte, and
+the time it took is battery time like any other (`sim_run_ms` may end a little past its end if
+a spin crosses it). A spin longer than 10 s (`SIM_SPIN_LIMIT_MS`), one inside a handler or one
+with interrupts masked can never end; the run aborts with a message.
+
 ## Peripheral models
 
 `host/periph_*.c` define the ST StdPeriph functions the firmware calls, under ST's names, working
@@ -64,9 +88,47 @@ see the same state (`host/periph.h` lists what tests can set). In short:
 - RTC: the seconds counter runs on battery time, seeded from the start time; the backup
   registers start at 0, so the firmware's first boot sets 2017-03-01 (`sim_bkp_set` gives a
   battery that already has its mark).
-- USART: only the status bits, one received byte at a time (`sim_usart_queue_rx`) and one sent
-  byte a millisecond. SPI: frames finish at once and read 0; SPI1 frames with PC5 low go to the
+- USART: bytes at their real timing, with the chip's holding and shift registers (next
+  section). SPI: frames finish at once and read 0; SPI1 frames with PC5 low go to the
   measuring chip model. RCC, NVIC, EXTI, PWR, BKP and DMA as the firmware uses them.
+
+## The inverter port and the other USARTs
+
+USART3 (PB10, PB11) is the inverter's RS485 link, on which the battery is a Modbus slave at
+9600 baud; PB2 is its driver enable. `sim_inverter_send` puts bytes on the line and
+`sim_inverter_recv` takes the battery's reply, with the battery time its first byte started;
+`sim_rs485_dir_high_ms` gives the last rise of PB2. USART1 (the pack-to-pack link, PA8) and
+UART4 (the ASCII link) use the same model through `sim_usart_send` and `sim_usart_recv`, with
+nothing outside connected yet.
+
+A byte is 10 bits, 1.0417 ms at 9600 baud. `host/usart_model.c` keeps byte times in cycles of
+the 72 MHz core, so the rate is exact over a long run (96 bytes take 100 ms), while battery
+time stays in whole milliseconds: a byte lands at the first tick at or after its stop bit. The
+transmitter has the chip's holding register in front of its shift register, so TXE and TC
+behave as on the chip, a byte written while TXE is clear replaces the one waiting, and the
+bytes of a reply follow each other with no gap. A received byte that lands while the last is
+unread sets ORE and is lost. The firmware writes DR with plain stores, which the model picks
+up at every USART call, every interrupt delivery and after every handler and task run. Bytes
+written after a reset request never go out. The direction pins are recorded but do not gate
+the bytes.
+
+What the firmware does on the port (`tests/test_inverter_port.c` pins each):
+
+- Replies start about 14.2 s after a boot with a blank EEPROM: `coordination_poll` runs from
+  control pass 2001, and the first pass, which writes the defaults, lasts until 4185 ms.
+- A reply starts 35 ms after the poll that sees the request (5 x 6 ms of delays, PB2 up, 5 ms
+  more). A master polling every 240 ms gets its reply 35.7 to 39.7 ms after its last stop bit.
+  A request sent as soon as a short reply ends lands in the poll's one 30 ms wait and gets its
+  reply about 47 ms later.
+- The parser resets only after 125 ms of silence. Half a frame followed at once by a good one
+  spoils the good one, and so does noise (a byte that is not an address sends the parser to a
+  state it leaves only after the silence).
+- Two requests back to back: the first reply is cut after 6 bytes when the second is
+  dispatched, and only the second reply comes whole. A master must wait for each reply.
+- After 30 s with no valid request the current limits (HR26 charge, HR27 discharge) are capped
+  at 1600 (16 A, 0.1 C of 160 Ah); 3020 caps only HR27.
+- FC4 with a start from 60 on leaves the reply length unset in the firmware; with GCC's code
+  the battery sends 255 bytes. That is the simulator's answer, not necessarily the battery's.
 
 ## The measuring chip and the pack
 

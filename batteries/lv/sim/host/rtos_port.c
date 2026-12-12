@@ -17,7 +17,9 @@
    to the run loop in clock.c, which moves battery time on.
 
    Interrupts raised while a task runs are taken at its next __enable_irq (clock.c says why),
-   before a pending switch is done.
+   before a pending switch is done. A switch asked for inside an interrupt handler (an
+   OS_EXIT_CRITICAL there) waits until the handler has returned, as PendSV tail-chains after
+   the handler on the chip.
 
    The run guard (SIM_GUARD_LIMIT in clock.h) counts task switches and os_flags_pend returns in
    each millisecond and aborts the run, naming the running task, when there are too many: a
@@ -108,12 +110,14 @@ int __disable_irq(void) {
 
 static void do_context_switch(void);
 
+/* Inside an interrupt handler the switch waits: the chip takes PendSV only once the handler
+   returns (tail-chained), so the task's own __enable_irq that delivered the handler does it. */
 int __enable_irq(void) {
     int was = masked;
     masked = 0;
     clock_check_reset_registers();
     clock_deliver_irqs();
-    if (switch_pending)
+    if (switch_pending && !clock_in_handler())
         do_context_switch();
     return was;
 }
@@ -149,7 +153,7 @@ static void do_context_switch(void) {
 
 void OSCtxSw(void) {
     switch_pending = 1;
-    if (!masked)
+    if (!masked && !clock_in_handler())
         do_context_switch();
 }
 
@@ -271,6 +275,12 @@ void port_run_tasks(void) {
     if (!started)
         die("tasks run before sim_boot");
     first_task_waiting = 0;
+    if (switch_pending) {
+        /* a switch a handler asked for while no task ran: PendSV before the next task runs */
+        switch_pending = 0;
+        os_task_dly_idx = OSPrioHighRdy;
+        OSTCBCur = OSTCBHighRdy;
+    }
     running = tcb_index(OSTCBCur);
     if (!task_created[running])
         die("OSTCBCur is a task that was never created");

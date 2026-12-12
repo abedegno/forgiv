@@ -1,0 +1,222 @@
+/* sim.h: the simulator's public C API. A test, a scenario or a Modbus master under test needs
+   only this header.
+
+   The per-module headers (clock.h, periph.h, pack_model.h, fw_readers.h, memory.h and the
+   internal ones) include it and add what the models share with each other. */
+#ifndef SIM_H
+#define SIM_H
+#include <stddef.h>
+#include <stdint.h>
+
+/* ---- Battery time, the boot and the run (clock.c) ----
+
+   Battery time is a 64-bit count of milliseconds. The firmware never reads it: it sees only its
+   1 ms SysTick interrupt, which drives its own task periods. sim_run_ms moves battery time on
+   one millisecond at a time. In each millisecond it delivers SysTick and any raised interrupt,
+   then runs the firmware's tasks until every one of them waits again. Nothing here reads the
+   wall clock, starts a thread or draws a random number, so a run is the same every time. */
+
+/* Sets battery time to start_ms for the next sim_boot. Without it sim_boot starts at 0. The
+   firmware never sees this value: its only time base is the tick, which it counts from zero
+   in each task's 16-bit period count. */
+void sim_clock_init(uint64_t start_ms);
+
+/* Battery time in milliseconds. */
+uint64_t sim_now_ms(void);
+
+/* Resets the chip and runs the firmware's main up to OSStart: RAM back to its loaded image,
+   the start-up copy (sim_memory_init), peripherals and system control registers cleared, and
+   battery time from sim_clock_init or 0. On return the five tasks exist and no time has
+   passed. Aborts if version is not the firmware this binary was built with. */
+void sim_boot(int version);
+
+/* Moves battery time on until it is ms milliseconds later, 1 ms at a time. A task that spins
+   on a busy serial port moves time on by itself (README, "Busy waits"); if it does so past the
+   end, the run ends where the spin ended. */
+void sim_run_ms(uint64_t ms);
+
+/* Raises interrupt irqn (the STM32F105 vector number, 0 for WWDG). Aborts if the firmware has
+   no handler for it. Pending interrupts are taken in NVIC priority order (the IP byte, then
+   the vector number), and only once the firmware has enabled them in the NVIC; SysTick has
+   the lowest priority. Raised while every task waits, the handler runs before the tasks run
+   again. Raised while a task runs, it runs at the task's next __enable_irq (the
+   OS_EXIT_CRITICAL in os_flags_pend comes before OS_Sched picks the next task), which is
+   where the chip would take it once interrupts are unmasked. */
+void sim_irq_raise(int irqn);
+
+/* Why the last run ended early: "aircr" (SYSRESETREQ written to SCB AIRCR), "wwdg" (the
+   window watchdog switched on), "bootloader" (the firmware asked to write the boot-loader
+   word in flash) or "standby" (PWR_EnterSTANDBYMode). NULL if no reset happened since the
+   last sim_boot. sim_run_ms stops in the millisecond the reset happens and does nothing more
+   until the next sim_boot. */
+const char *sim_reset_reason(void);
+
+/* Called at the start of every sim_boot. Up to 8 callbacks; for test helpers. */
+void sim_on_boot(void (*cb)(void));
+
+/* Called on every task switch with the priorities (TCB indexes) of the task that leaves the
+   CPU and the one that gets it. NULL turns it off. */
+void sim_on_task_switch(void (*cb)(int from, int to));
+
+/* The run guard: a millisecond of battery time in which tasks switch, or os_flags_pend
+   returns, more than this many times in all stops the run with a message naming the task
+   (abort). Normal running needs a few dozen; a task whose wait never blocks needs more than
+   any count. */
+#define SIM_GUARD_LIMIT 10000
+
+/* The spin guard: a busy wait (serial_send on a busy port) that lasts longer than this many
+   milliseconds of battery time stops the run with a message (abort). The longest real one,
+   a 1030-byte firmware block on USART1, takes about 1.1 s. */
+#define SIM_SPIN_LIMIT_MS 10000
+
+struct sim_stats {
+    uint64_t task_passes[5]; /* times each task (TCB 0 to 4) came back from its main wait */
+    uint64_t systicks;       /* SysTick interrupts delivered since the boot */
+};
+const struct sim_stats *sim_stats(void);
+
+/* ---- The inverter port (usart_model.c) ----
+
+   USART3 is the inverter's RS485 link, on which the battery is a Modbus slave. Bytes in both
+   directions take 10 bits at 9600 baud, 1.0417 ms. The model keeps their times in cycles of
+   the 72 MHz core, so a long run keeps the exact rate: 96 bytes take 100 ms. Battery time
+   itself stays in whole milliseconds, so the firmware sees a byte land at the first
+   millisecond tick at or after the moment its stop bit ends. */
+
+/* Puts n bytes on the line to the battery, starting now, or when the bytes already queued
+   have been sent; byte k lands in the receiver (k + 1) x 1.0417 ms after the start. */
+void sim_inverter_send(const uint8_t *bytes, size_t n);
+
+/* Copies out up to max of the bytes the battery has sent on USART3 whose stop bit has ended,
+   oldest first, and forgets them. *first_byte_ms (if not NULL) gets the battery time, rounded
+   down to the millisecond, at which the first of them started; it is left alone if there is
+   none. Returns the number copied. */
+size_t sim_inverter_recv(uint8_t *buf, size_t max, uint64_t *first_byte_ms);
+
+/* The battery time of the last rise of PB2, the RS485 driver enable of USART3; UINT64_MAX if
+   it has not risen since sim_boot. */
+uint64_t sim_rs485_dir_high_ms(void);
+
+/* The same for any of USART1 to UART5 (usart 1 to 5). USART1 is the pack-to-pack link
+   (direction pin PA8), UART4 the ASCII link; nothing outside is connected to them yet.
+   sim_usart_send queues bytes as sim_inverter_send does. sim_usart_recv works as
+   sim_inverter_recv, giving each byte's start in microseconds of battery time, rounded down,
+   in start_us[i] if start_us is not NULL. Each port keeps the last 4096 bytes. A byte only
+   lands while the USART and its receiver are enabled. */
+void sim_usart_send(int usart, const uint8_t *bytes, size_t n);
+size_t sim_usart_recv(int usart, uint8_t *buf, size_t max, uint64_t *start_us);
+
+/* sim_usart_send of one byte, and sim_usart_recv without times: the names of Task 3. */
+void sim_usart_queue_rx(int usart, uint8_t byte);
+size_t sim_usart_take_tx(int usart, uint8_t *buf, size_t max);
+
+/* ---- Pins, ADC and backup registers (periph_*.c) ----
+
+   Inputs set here (pin levels, ADC codes) are the battery's surroundings: they stay as set
+   across sim_boot. Register state is reset by each sim_boot. */
+
+/* The level the chip drives on an output pin (its ODR bit): 0 or 1. port is 'A' to 'E'. */
+int sim_gpio_out(char port, int pin);
+
+/* Drives an input pin from outside: level 0 or 1, or -1 to let go of it, so that its pull-up
+   or pull-down (or 0 for a floating pin) decides. An edge on a pin routed to an EXTI line
+   raises that line's interrupt as the chip would. */
+void sim_gpio_in(char port, int pin, int level);
+
+/* Called on every GPIO_SetBits and GPIO_ResetBits (the only writes the firmware makes), with
+   the pins written and the level. NULL turns it off. One callback at a time. */
+void sim_on_gpio_write(void (*cb)(char port, uint16_t pins, int level));
+
+/* The code the ADC converts for DMA buffer index 0 to 10 (the rank order of
+   board_initialize_adc_dma: 0 PA1, 1 PA2, 2 PA3, 3 PA4, 4 PB0, 5 PB1, 6 PC0, 7 PC1, 8 PC2,
+   9 PC3, 10 PA0). The buffer address comes from DMA_Init, so it is the firmware's own. The
+   pack model sets indices 0 to 3 and 6 to 9 when its values change, and the measuring chip
+   model sets 4 and 5 whenever the firmware changes its cell or mode register; a code set
+   here lasts until then. */
+void sim_adc_set_code(int index, uint16_t code);
+
+/* Sets a backup register, now and for the next sim_boot (after that boot the registers
+   start at 0 again). reg is the value the firmware passes to BKP_ReadBackupRegister: ST's
+   BKP_DRx constant, the register's offset from the BKP base. The firmware's RTC mark uses
+   4, which is BKP_DR1. */
+void sim_bkp_set(int reg, uint16_t v);
+
+/* ---- The I2C EEPROM (eeprom_model.c) ----
+
+   32 KB, device address 0xA0, 16-bit word addresses of which a 32 KB part ignores the top
+   bit, on the firmware's bit-banged bus (PB6 SCL, PB7 SDA, both open drain). The model
+   decodes the firmware's pin writes and pulls SDA low for its ACKs and data bits, as a
+   24-series part does.
+
+   The EEPROM is the battery's own storage, so its contents survive sim_boot: a reset of the
+   chip leaves them as they were. A test that wants a particular EEPROM calls sim_eeprom_open
+   before sim_boot. The test runner (tests/helpers.c) starts every test with a blank EEPROM
+   (sim_eeprom_open(NULL)), so a test that never calls it gets a blank one in memory only.
+
+   sim_eeprom_open reads path, which must hold exactly 32 KB (0x8000 bytes). A missing,
+   short, unreadable or wrong-size file, or a NULL path, gives a blank EEPROM (every byte
+   0xFF). It returns 1 if it loaded an image from the file, else 0. It remembers path for
+   sim_eeprom_flush.
+
+   The file is only ever written by sim_eeprom_flush, which writes the whole 32 KB image to
+   the path given to sim_eeprom_open (nothing if that was NULL). Nothing flushes on its own,
+   at the end of a run or anywhere else: a run never touches the file unless asked, so runs
+   stay the same and fast. Aborts if the file cannot be written. */
+int sim_eeprom_open(const char *path);
+void sim_eeprom_flush(void);
+
+/* The 16-bit word at byte address byte_addr, high byte first, as eeprom_write_word stores it:
+   the settings word at offset n is sim_eeprom_word(0x7800 + n). The address wraps at 32 KB. */
+uint16_t sim_eeprom_word(uint16_t byte_addr);
+
+/* ---- The pack (pack_model.c) ----
+
+   The pack holds what the scenario sets: 16 cell voltages, the pack current and five
+   temperatures, which the measuring chip and the ADC give the firmware (pack_model.h says
+   how). The struct also shows what the firmware drives: the charge and discharge switches
+   (PC8 or PD2, and PB3) and the balance mask it writes to the measuring chip. The pack stays
+   as set across sim_boot. At program start every cell is 3300 mV, the current 0 and every
+   temperature 25.0 C. */
+#define SIM_PACK_CELLS 16
+#define SIM_PACK_TEMPS 5
+
+struct sim_pack {
+    uint16_t cell_mV[SIM_PACK_CELLS]; /* measuring chip input 0 to 15 */
+    int32_t current_mA;               /* as set; positive is charge */
+    int16_t temp_dC[SIM_PACK_TEMPS];  /* 0.1 C; index i is the firmware's temperature_readings[i] */
+    uint8_t charge_on, discharge_on;  /* PC8 or PD2 high; PB3 high */
+    uint16_t balance_mask;            /* measuring chip register 8 (high byte) and 9 (low byte) */
+};
+
+void sim_pack_set_cells(const uint16_t mV[SIM_PACK_CELLS]);
+void sim_pack_set_current(int32_t mA);
+void sim_pack_set_temps(const int16_t dC[SIM_PACK_TEMPS]);
+const struct sim_pack *sim_pack(void);
+
+/* ---- What the firmware measured (fw_readers.c), read from its named globals ---- */
+
+/* compensated_cell_voltages[i], the cell voltages the firmware publishes and balances on, mV. */
+uint16_t fw_cell_mV(int i);
+/* measurement_current, mA, positive is charge (truncated toward 0). */
+int32_t fw_current_mA(void);
+/* temperature_readings[i] less 2730 (the firmware keeps 0.1 K), so 0.1 C. */
+int16_t fw_temp_dC(int i);
+/* independent_pack_voltage, mV (the ADC's own pack voltage input). */
+int32_t fw_pack_mV(void);
+/* afe_calibration_ready, current_adc_gain and the zero at 0x200000CC (g_200000CC, which no
+   at comment names otherwise): the measuring chip calibration of spi_afe.c. */
+int fw_afe_ready(void);
+float fw_afe_gain(void);
+uint16_t fw_afe_zero(void);
+/* afe_balance_mask, the cells the firmware balances. */
+uint16_t fw_balance_mask(void);
+/* measurement_cell_count. */
+int fw_cell_count(void);
+
+/* ---- Registers (memory.c) ----
+
+   A peripheral or system control register by address, as the firmware sees it. Aborts for
+   an address outside those ranges. */
+volatile uint32_t *sim_reg(uint32_t addr);
+
+#endif

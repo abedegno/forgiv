@@ -4,7 +4,13 @@
    is raised if the firmware has started it, the pending interrupts are taken, and then the
    tasks run until every one waits. A timer that updates several times in one millisecond
    (TIM3, 4931.5 times a second) has each update raised only after the interrupts of the one
-   before have been taken, so its handler runs once per update.
+   before have been taken, so its handler runs once per update. USART byte events
+   (usart_model.c) are handled the same way, one per USART at a time.
+
+   A task that spins on a busy serial port moves battery time on by itself through
+   clock_spin_ms: the same millisecond step without running the tasks, as on the chip, where
+   only interrupts get in while a task spins. sim_run_ms runs until battery time reaches its
+   end, so a spin that crosses the end makes the run end a little later.
 
    Interrupts are taken in NVIC priority order: the IP byte the firmware set with NVIC_Init,
    then the exception number, which is how the chip breaks a tie. SysTick's priority is the
@@ -58,6 +64,7 @@ static uint64_t now_ms;
 static int clock_set;
 static const char *reset_reason;
 static int in_handler;
+static int current_slot = -1; /* the handler that runs, or -1 */
 
 /* The pending interrupts: a flag per slot and a list of the pending slots, which is short. */
 static unsigned char pending[IRQ_COUNT + 1];
@@ -136,6 +143,7 @@ void sim_boot(int version) {
     memset(pending, 0, sizeof pending);
     pending_count = 0;
     in_handler = 0;
+    current_slot = -1;
     reset_reason = NULL;
     periph_boot(now_ms);
     port_boot();
@@ -174,6 +182,7 @@ static void systick_handler(void) {
 /* Takes the pending interrupts the NVIC lets through, highest priority first, until none is
    left. Does nothing while interrupts are masked, inside a handler, or after a reset. */
 void clock_deliver_irqs(void) {
+    periph_usart_sync();
     while (pending_count && !in_handler && !port_irq_masked() && !reset_reason) {
         int best = -1, best_rank = 0;
         for (int i = 0; i < pending_count; i++) {
@@ -189,15 +198,20 @@ void clock_deliver_irqs(void) {
         pending_list[best] = pending_list[--pending_count];
         pending[slot] = 0;
         in_handler = 1;
+        current_slot = slot;
         if (slot == SYSTICK_SLOT)
             systick_handler();
         else
             irq_handler[slot]();
         in_handler = 0;
+        current_slot = -1;
+        if (!reset_reason)
+            periph_usart_irq_done(slot);
     }
 }
 
 int clock_in_handler(void) { return in_handler; }
+int clock_current_irq(void) { return current_slot; }
 
 static void raise_systick(void) {
     volatile uint32_t *ctrl = sim_reg(SYSTICK_CTRL);
@@ -218,6 +232,7 @@ void sim_reset(const char *reason) {
     if (!reset_reason)
         reset_reason = reason;
     in_handler = 0;
+    current_slot = -1;
     port_leave_task(); /* inside a task: back to the run loop for good; else returns */
 }
 
@@ -244,8 +259,51 @@ static void run_until_all_wait(void) {
         if (reset_reason || !port_task_ready())
             return;
         port_run_tasks();
+        periph_usart_sync();
         clock_check_reset_registers();
     }
+}
+
+/* One millisecond for the models and the interrupts, with no task run: the tick, SysTick,
+   and every interrupt and timer update or USART event due in the millisecond, each event's
+   interrupts taken before the next is raised. */
+static void advance_one_ms(void) {
+    now_ms++;
+    port_new_ms();
+    periph_tick_ms(now_ms);
+    raise_systick();
+    do
+        clock_deliver_irqs();
+    while (!reset_reason && (periph_timer_drain() || periph_usart_drain()));
+}
+
+int clock_spin_ms(const char *what, unsigned spun) {
+    if (reset_reason)
+        return 0;
+    if (in_handler) {
+        fprintf(stderr, "sim: %s waits inside an interrupt handler at %llu ms; it can never end\n",
+                what, (unsigned long long)now_ms);
+        abort();
+    }
+    if (port_irq_masked()) {
+        fprintf(stderr, "sim: %s waits with interrupts masked at %llu ms; it can never end\n",
+                what, (unsigned long long)now_ms);
+        abort();
+    }
+    if (spun > SIM_SPIN_LIMIT_MS) {
+        fprintf(stderr, "sim: %s has waited more than %d ms at %llu ms (the spin guard)\n", what,
+                SIM_SPIN_LIMIT_MS, (unsigned long long)now_ms);
+        abort();
+    }
+    clock_check_reset_registers();
+    if (reset_reason)
+        return 0;
+    advance_one_ms();
+    if (reset_reason) {
+        port_leave_task(); /* inside a task: back to the run loop for good */
+        return 0;
+    }
+    return 1;
 }
 
 void sim_run_ms(uint64_t ms) {
@@ -255,17 +313,12 @@ void sim_run_ms(uint64_t ms) {
     }
     port_new_ms();
     run_until_all_wait(); /* the first task OSStart chose, at the boot instant */
-    for (uint64_t i = 0; i < ms && !reset_reason; i++) {
+    uint64_t end = now_ms + ms;
+    while (now_ms < end && !reset_reason) {
         clock_check_reset_registers();
         if (reset_reason)
             break;
-        now_ms++;
-        port_new_ms();
-        periph_tick_ms(now_ms);
-        raise_systick();
-        do
-            clock_deliver_irqs();
-        while (!reset_reason && periph_timer_drain());
+        advance_one_ms();
         run_until_all_wait();
     }
 }

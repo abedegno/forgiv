@@ -16,22 +16,6 @@
    do. At program start every cell is 3300 mV, the current 0 and every temperature 25.0 C. */
 #ifndef SIM_PACK_MODEL_H
 #define SIM_PACK_MODEL_H
-#include <stdint.h>
-
-#define SIM_PACK_CELLS 16
-#define SIM_PACK_TEMPS 5
-
-struct sim_pack {
-    uint16_t cell_mV[SIM_PACK_CELLS]; /* measuring chip input 0 to 15 */
-    int32_t current_mA;               /* as set; positive is charge */
-    int16_t temp_dC[SIM_PACK_TEMPS];  /* 0.1 C; index i is the firmware's temperature_readings[i] */
-    uint8_t charge_on, discharge_on;  /* PC8 or PD2 high; PB3 high */
-    uint16_t balance_mask;            /* measuring chip register 8 (high byte) and 9 (low byte) */
-};
-
-void sim_pack_set_cells(const uint16_t mV[SIM_PACK_CELLS]);
-void sim_pack_set_current(int32_t mA);
-void sim_pack_set_temps(const int16_t dC[SIM_PACK_TEMPS]);
-const struct sim_pack *sim_pack(void);
-
+/* The pack's interface (struct sim_pack, sim_pack_set_cells and the rest) is in sim.h. */
+#include "sim.h"
 #endif

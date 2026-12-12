@@ -8,6 +8,7 @@
 #ifndef SIM_MEMORY_H
 #define SIM_MEMORY_H
 #include <stdint.h>
+#include "sim.h"
 
 #define SIM_RAM_BASE 0x20000000u
 #define SIM_RAM_SIZE 0x10000u
@@ -34,8 +35,6 @@ int sim_memory_init(void);
 /* A pointer to the RAM byte at addr. Aborts if addr is not in RAM. */
 uint8_t *sim_ram(uint32_t addr);
 
-/* A pointer to the peripheral or system control register at addr. Aborts for any address
-   outside those two ranges. */
-volatile uint32_t *sim_reg(uint32_t addr);
+/* sim_reg, the register at an address, is in sim.h. */
 
 #endif

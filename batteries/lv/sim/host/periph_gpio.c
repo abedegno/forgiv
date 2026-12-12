@@ -115,7 +115,9 @@ static void i2c_bus_changed(void) {
 
 static void write_odr(uint32_t base, uint16_t set, uint16_t clear) {
     int i = port_index(base);
+    uint16_t before = (uint16_t)REG(base + ODR);
     REG(base + ODR) = (REG(base + ODR) & ~(uint32_t)clear) | set;
+    periph_usart_pins(i, before, (uint16_t)REG(base + ODR));
     if (i == I2C_PORT && ((set | clear) & (I2C_SCL | I2C_SDA)))
         i2c_bus_changed();
     update_inputs(i);

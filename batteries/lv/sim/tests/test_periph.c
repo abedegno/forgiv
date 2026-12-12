@@ -81,14 +81,21 @@ TEST(adc_conversions_at_tim3_rate) {
     CHECK_RANGE(count_calls("ADC1_2_IRQHandler") - first, 98, 99);
 }
 
+/* A queued byte lands one frame time (1.04 ms) after it starts, so at the second millisecond
+   tick. USART3_IRQHandler reads SR directly before it takes the byte, and 0x7E, which is not
+   an address, sends coordination_receive_byte to state 6. */
+extern volatile unsigned short rx_state;
 TEST(usart_sr_reads_see_the_model) {
     sim_boot(SIM_FW_VERSION);
     sim_run_ms(100);
     CHECK_EQ(*sim_reg(USART3_SR) & USART_SR_RXNE, 0);
     sim_usart_queue_rx(3, 0x7E);
-    CHECK_EQ(*sim_reg(USART3_SR) & USART_SR_RXNE, USART_SR_RXNE);
+    CHECK_EQ(*sim_reg(USART3_SR) & USART_SR_RXNE, 0);
+    sim_run_ms(1);
+    CHECK_EQ(rx_state, 0);
     sim_run_ms(1); /* USART3_IRQHandler reads the byte, which clears RXNE */
     CHECK_EQ(*sim_reg(USART3_SR) & USART_SR_RXNE, 0);
+    CHECK_EQ(rx_state, 6);
 }
 
 static char writes[64];
@@ -277,8 +284,8 @@ TEST(sixty_seconds_speed) {
 }
 
 /* Sending through the TXE interrupt. USART3_IRQHandler clears TXE's pending bit and then
-   coordination_transmit_interrupt checks TXE again before it writes DR, so TXE must stay set
-   (it is read-only on the chip). A Modbus read of one register from the inverter side, once
+   coordination_transmit_interrupt checks TXE again before it writes DR, so clearing must leave
+   TXE set (it is read-only on the chip). A Modbus read of one register from the inverter side, once
    coordination_poll runs (about 14 s after boot), gets a reply from address 1 with function 3
    and a correct CRC. UART4's ASCII replies take the same path, but they wait for the AFE
    calibration, which needs Task 5's measuring chip. */

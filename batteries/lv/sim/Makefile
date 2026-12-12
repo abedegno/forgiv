@@ -56,12 +56,14 @@ HOST_HEADERS := $(wildcard host/*.h)
 HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/initial_ram.o \
 	$(BUILD)/host/clock.o $(BUILD)/host/rtos_port.o $(BUILD)/host/stubs.o \
 	$(BUILD)/host/periph_gpio.o $(BUILD)/host/periph_timer.o $(BUILD)/host/periph_adc.o \
-	$(BUILD)/host/periph_misc.o $(BUILD)/host/periph_usart_min.o $(BUILD)/host/host_tables.o \
+	$(BUILD)/host/periph_misc.o $(BUILD)/host/usart_model.o $(BUILD)/host/host_tables.o \
 	$(BUILD)/host/afe_model.o $(BUILD)/host/pack_model.o $(BUILD)/host/fw_readers.o \
 	$(BUILD)/host/eeprom_model.o
 # The RTOS port (host/rtos_port.c) wraps three firmware functions: OSTaskStkInit, to give each
-# task its own host stack, and os_flags_pend and os_task_delay, to count task passes.
-WRAPS := -Wl,--wrap=OSTaskStkInit -Wl,--wrap=os_flags_pend -Wl,--wrap=os_task_delay
+# task its own host stack, and os_flags_pend and os_task_delay, to count task passes. The USART
+# model (host/usart_model.c) wraps serial_send, to move battery time on while it spins.
+WRAPS := -Wl,--wrap=OSTaskStkInit -Wl,--wrap=os_flags_pend -Wl,--wrap=os_task_delay \
+	-Wl,--wrap=serial_send
 
 # The C tests. Each binary is built for one version and links the firmware, with the firmware's
 # main renamed fw_main at object level so the runner in tests/helpers.c owns main.
@@ -70,9 +72,10 @@ TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tes
 FW_STARTUP := $(BUILD)/fw/app/system/startup.o
 TEST_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/tests/fw_startup.o
 C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/test_periph \
-	$(BUILD)/tests/test_measurement $(BUILD)/tests/test_eeprom
-# The test links also wrap the firmware functions count_calls counts (tests/helpers.c).
-TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler
+	$(BUILD)/tests/test_measurement $(BUILD)/tests/test_eeprom $(BUILD)/tests/test_inverter_port
+# The test links also wrap the firmware functions count_calls counts (tests/helpers.c), and
+# OSCtxSw for the hook a test can put there (sim_test_on_ctxsw).
+TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/helpers.o
 
 .PHONY: build check probe test-python test-c clean

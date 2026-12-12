@@ -15,4 +15,11 @@ int sim_test_dies(void (*fn)(void));
    (TEST_WRAPS in the Makefile) are counted; any other name aborts. */
 long long count_calls(const char *name);
 
+/* Hooks a test can set (NULL turns each off; the runner clears both before every test).
+   sim_test_on_ctxsw runs inside OS_Sched, where the firmware calls OSCtxSw with interrupts
+   masked, just before the port's OSCtxSw; sim_test_in_timers_tick runs at the start of each
+   runtime_timers_tick, which TIM4_IRQHandler calls. Both rely on the test link's wraps. */
+extern void (*sim_test_on_ctxsw)(void);
+extern void (*sim_test_in_timers_tick)(void);
+
 #endif

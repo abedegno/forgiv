@@ -42,6 +42,18 @@ void periph_usart_tick_ms(void);
 /* Raises the next timer update still due in this millisecond. Returns 0 when none is left. */
 int periph_timer_drain(void);
 
+/* The USART model (usart_model.c). periph_usart_tick_ms handles each USART's first byte event
+   due by now; periph_usart_drain handles the next ones, one per USART a call, so the run loop
+   can take each interrupt in between, and returns 0 when none is left. periph_usart_sync picks
+   up the firmware's plain stores to DR; clock.c calls it whenever it delivers interrupts and
+   after the tasks run. periph_usart_irq_done follows each interrupt handler.
+   periph_usart_pins records rises of the RS485 direction pins (periph_gpio.c calls it on every
+   output write, with the port, 0 for A, and its ODR before and after). */
+int periph_usart_drain(void);
+void periph_usart_sync(void);
+void periph_usart_irq_done(int irqn);
+void periph_usart_pins(int gpio_port, uint16_t before, uint16_t after);
+
 /* "aircr" or "wwdg" if the firmware has asked for a reset through those registers, else
    NULL. */
 const char *periph_reset_request(void);

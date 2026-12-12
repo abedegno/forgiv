@@ -127,3 +127,53 @@ TEST(unknown_addresses_and_wrong_versions_abort) {
     CHECK_EQ(sim_test_dies(unknown_code_address), SIGABRT);
     CHECK_EQ(sim_test_dies(wrong_version), SIGABRT);
 }
+
+/* Ruling 21: a task switch asked for inside an interrupt handler waits until the handler
+   returns, as PendSV tail-chains after it on the chip. To get one I raise TIM4 inside OS_Sched,
+   where OSCtxSw has just asked for a switch with interrupts masked; the OS_EXIT_CRITICAL that
+   follows delivers TIM4, and inside its handler (through runtime_timers_tick) the test masks
+   and unmasks interrupts as an OS_EXIT_CRITICAL in a handler would. No task may switch there;
+   the switch happens once the handler is done. */
+int __disable_irq(void);
+int __enable_irq(void);
+static int switch_count, armed, tried, switched_in_handler;
+static void count_switch(int from, int to) {
+    (void)from;
+    (void)to;
+    switch_count++;
+}
+static void raise_tim4_in_os_sched(void) {
+    if (armed == 1) {
+        armed = 2;
+        sim_irq_raise(30);
+    }
+}
+static void unmask_in_handler(void) {
+    if (armed != 2)
+        return;
+    armed = 0;
+    int before = switch_count;
+    __disable_irq();
+    __enable_irq();
+    tried++;
+    switched_in_handler += switch_count != before;
+}
+
+TEST(no_task_switch_inside_a_handler) {
+    sim_boot(SIM_FW_VERSION);
+    sim_run_ms(5000);
+    sim_on_task_switch(count_switch);
+    sim_test_on_ctxsw = raise_tim4_in_os_sched;
+    sim_test_in_timers_tick = unmask_in_handler;
+    tried = switched_in_handler = 0;
+    for (int i = 0; i < 20; i++) {
+        armed = 1;
+        sim_run_ms(7);
+    }
+    sim_on_task_switch(NULL);
+    CHECK_EQ(tried, 20);
+    CHECK_EQ(switched_in_handler, 0);
+    uint64_t control = passes(0);
+    sim_run_ms(1000);
+    CHECK_RANGE(passes(0) - control, 198, 202); /* the tasks still run at their rate */
+}

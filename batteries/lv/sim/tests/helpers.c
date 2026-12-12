@@ -57,15 +57,29 @@ static const char *const counted_names[] = {"runtime_timers_tick", "ADC1_2_IRQHa
 #define COUNTED (sizeof counted_names / sizeof counted_names[0])
 static long long counted[COUNTED];
 
-#define COUNT_VOID_CALLS(index, fn) \
-    void __real_##fn(void);         \
-    void __wrap_##fn(void);         \
-    void __wrap_##fn(void) {        \
-        counted[index]++;           \
-        __real_##fn();              \
+void (*sim_test_on_ctxsw)(void);
+void (*sim_test_in_timers_tick)(void);
+static void (*const no_hook)(void);
+
+#define COUNT_VOID_CALLS(index, fn, hook) \
+    void __real_##fn(void);               \
+    void __wrap_##fn(void);               \
+    void __wrap_##fn(void) {              \
+        counted[index]++;                 \
+        if (hook)                         \
+            hook();                       \
+        __real_##fn();                    \
     }
-COUNT_VOID_CALLS(0, runtime_timers_tick)
-COUNT_VOID_CALLS(1, ADC1_2_IRQHandler)
+COUNT_VOID_CALLS(0, runtime_timers_tick, sim_test_in_timers_tick)
+COUNT_VOID_CALLS(1, ADC1_2_IRQHandler, no_hook)
+
+void __real_OSCtxSw(void);
+void __wrap_OSCtxSw(void);
+void __wrap_OSCtxSw(void) {
+    if (sim_test_on_ctxsw)
+        sim_test_on_ctxsw();
+    __real_OSCtxSw();
+}
 
 long long count_calls(const char *name) {
     for (unsigned i = 0; i < COUNTED; i++)
@@ -82,6 +96,8 @@ int main(void) {
     int failed = 0;
     for (int i = 0; i < test_count; i++) {
         failures_in_test = 0;
+        sim_test_on_ctxsw = NULL;
+        sim_test_in_timers_tick = NULL;
         sim_eeprom_open(NULL); /* every test starts with a blank EEPROM and no file */
         tests[i].fn();
         printf("%s %s\n", failures_in_test ? "FAIL" : "ok  ", tests[i].name);
