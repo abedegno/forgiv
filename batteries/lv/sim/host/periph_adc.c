@@ -329,16 +329,48 @@ void periph_adc_flush(void) {
             handler_on(code);
         }
     } else if (n > 1) {
-        unsigned idx = adc_ring_index;
+        /* only the two current inputs change from scan to scan, so the codes of indices 4 and
+           6 are worked out here as next_scan_codes would, and the split state is put back
+           after the last scan */
+        struct pick { uint16_t code, alt, alt_odd; unsigned n_alt; } in[2];
+        static const int in_index[2] = {4, 6};
+        for (int j = 0; j < 2; j++) {
+            in[j].code = in[j].alt = in[j].alt_odd = code[in_index[j]];
+            in[j].n_alt = 0;
+            for (int i = 0; i < splits; i++)
+                if (split[i].index == in_index[j]) {
+                    in[j].code = split[i].code;
+                    in[j].alt = split[i].alt;
+                    in[j].alt_odd = split[i].alt_odd;
+                    in[j].n_alt = (unsigned)split[i].n_alt;
+                }
+        }
+        unsigned idx = adc_ring_index, phase = (unsigned)split_phase, odd = (unsigned)split_odd;
+        unsigned last_phase = phase, last_odd = odd;
         uint16_t zero = g_200000CC, primary_zero = g_2000015A, secondary_zero = g_20000158;
         for (uint32_t k = 1; k < n; k++) {
-            next_scan_codes();
-            g_200011B2[idx] = (uint16_t)(zero - code[4] - primary_zero);
-            g_20001342[idx] = (uint16_t)(0x800 - code[6] - secondary_zero);
+            uint16_t c4 = phase < in[0].n_alt ? (odd ? in[0].alt_odd : in[0].alt) : in[0].code;
+            uint16_t c6 = phase < in[1].n_alt ? (odd ? in[1].alt_odd : in[1].alt) : in[1].code;
+            g_200011B2[idx] = (uint16_t)(zero - c4 - primary_zero);
+            g_20001342[idx] = (uint16_t)(0x800 - c6 - secondary_zero);
             if (++idx >= 200)
                 idx = 0;
+            last_phase = phase;
+            last_odd = odd;
+            if (++phase == SPLIT_PERIOD) {
+                phase = 0;
+                odd ^= 1;
+            }
         }
         adc_ring_index = (uint16_t)idx;
+        split_phase = (int)phase;
+        split_odd = (int)odd;
+        for (int i = 0; i < splits; i++) {
+            split[i].now = odd ? split[i].alt_odd : split[i].alt;
+            code[split[i].index] = last_phase < (unsigned)split[i].n_alt
+                                       ? (last_odd ? split[i].alt_odd : split[i].alt)
+                                       : split[i].code;
+        }
         /* the copies take the last scan's codes */
         g_20000120 = code[7];
         g_20000128 = (uint16_t)(code[8] - 0x800);

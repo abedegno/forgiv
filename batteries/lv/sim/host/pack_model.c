@@ -48,6 +48,7 @@
    ADC index 8 (auxiliary_voltage_adc, code - 0x800) is only reported over the ASCII protocol; I
    do not know what it measures, so it reads 0 V (0x800). Index 10 is not modelled. */
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "pack_model.h"
@@ -179,13 +180,22 @@ __attribute__((constructor)) static void pack_start(void) {
     put_current();
 }
 
+static void physics_cells(const uint16_t mV[SIM_PACK_CELLS]);
+static void physics_current(int32_t mA);
+static int phys_on(void);
+
 void sim_pack_set_cells(const uint16_t mV[SIM_PACK_CELLS]) {
     memcpy(pack.cell_mV, mV, sizeof pack.cell_mV);
     put_cells();
     afe_model_refresh();
+    physics_cells(mV);
 }
 
 void sim_pack_set_current(int32_t mA) {
+    if (phys_on()) {
+        physics_current(mA);
+        return;
+    }
     pack.current_mA = mA;
     put_current();
 }
@@ -205,10 +215,341 @@ void pack_outputs_changed(void) {
     pack.discharge_on = (uint8_t)sim_gpio_out('B', 3);
 }
 
-/* For now the pack's values stay as set. */
-void pack_tick_ms(uint64_t now_ms) { (void)now_ms; }
-uint64_t pack_quiet_ms(uint64_t now_ms) {
-    (void)now_ms;
-    return UINT64_MAX;
+/* ---- the cells' physics (sim_pack_physics) ----
+
+   Off, the values stay as set, as the tests of the measuring path want. On, each cell holds a
+   charge, its open-circuit voltage follows an LFP curve, and the current through the pack is
+   what the source asks for, if the firmware's switches let it through.
+
+   Charge is counted in mA x ms in 64-bit integers, so a run gives the same result every time
+   and a 90-day run loses nothing. All cells carry the same current (balancing is not modelled,
+   see below), so I keep one common charge and a fixed offset per cell. A cell's state of charge
+   is its charge over the capacity, in millionths.
+
+   The open-circuit curve has 21 points, 0 to 100 % in steps of 5 %, from 2.50 V to 3.65 V with
+   the plateau at 3.25 to 3.35 V. Below 0 % and above 100 % it goes on with the slope of its end
+   segments, so an overcharged cell keeps rising (50 mV a percent), as a real one does. A cell's
+   voltage is its open-circuit voltage plus 1 mOhm times the current (1 mV per amp).
+
+   The switches (sim_pack: charge_on is PC8 or PD2, discharge_on PB3) are taken at each
+   millisecond boundary, when every task waits, so the moment inside a control pass where PD2
+   is already low and PC8 not yet high is never seen (control_tasks.c:600-607 in 3022,
+   enable_charge_phase). Charge flows while either charge pin is high: PC8 alone is high for
+   the first 255 passes after the charge is allowed, then both for about 100 passes, then PD2
+   alone for as long as charge stays allowed (advance_charge_cycle, :582-598, and its caller
+   :660-683), so either pin must carry it or the battery could never charge for more than
+   about two seconds. Discharge flows while PB3 is high (update_discharge_control, :624-640).
+   A blocked direction stops the current; the other direction would still flow.
+
+   Sources: a fixed current (sim_pack_set_current), or an inverter that charges at up to its
+   current limit, never above the battery's own charge limit (HR26, in 0.01 A), until the pack
+   reaches its voltage, then holds that voltage, so its current falls as the cells fill; or an
+   inverter that discharges at up to its limit, never above HR27. The inverter reads HR26 and
+   HR27 from the battery's register bank directly, as if it had just polled them.
+
+   The voltages, the inverter's current and the ADC codes are worked out again every
+   PHYS_STEP_MS of battery time, and at once when the switches change what flows. Between
+   those, only the charge moves, so the run loop may pass over quiet milliseconds
+   (pack_quiet_ms). */
+#define PHYS_STEP_MS 100
+#define MILLIONTH 1000000LL
+#define OCV_POINTS 21
+#define OCV_STEP (MILLIONTH / (OCV_POINTS - 1)) /* 5 % */
+#define MAS_PER_MAH 3600000LL                  /* mA x ms in a mAh */
+#define CELL_MOHM 1
+#define CELL_MV_MIN 2000
+#define CELL_MV_MAX 4500
+
+static const int16_t ocv_mV[OCV_POINTS] = {
+    2500, 3000, 3200, 3250, 3260, 3270, 3280, 3285, 3290, 3295, 3300,
+    3305, 3310, 3315, 3320, 3325, 3330, 3335, 3350, 3400, 3650,
+};
+
+enum source { SOURCE_FIXED, SOURCE_CHARGER, SOURCE_DISCHARGER };
+
+static struct {
+    int on;
+    int64_t capacity;            /* mA x ms */
+    int64_t common;              /* charge every cell holds, mA x ms */
+    int64_t offset[SIM_PACK_CELLS];
+    enum source source;
+    int32_t asked_mA;            /* the fixed current, or the inverter's limit */
+    int32_t cvl_mV;              /* the inverter's voltage */
+    int32_t wanted_mA;           /* what the source wants now, before the switches */
+    int recompute;               /* work the voltages out at the next tick */
+    int warned;
+} phys = {.capacity = 160000LL * MAS_PER_MAH};
+
+/* The battery's register bank: what it answers FC3 from (pack_coordination.c:588-589 in 3020). */
+extern volatile uint16_t g_200039A8[];
+#define HR(n) (g_200039A8[n])
+
+static int32_t ocv_of(int64_t soc) {
+    int64_t v;
+    if (soc < 0)
+        v = ocv_mV[0] + soc * (ocv_mV[1] - ocv_mV[0]) / OCV_STEP;
+    else if (soc >= MILLIONTH)
+        v = ocv_mV[OCV_POINTS - 1] +
+            (soc - MILLIONTH) * (ocv_mV[OCV_POINTS - 1] - ocv_mV[OCV_POINTS - 2]) / OCV_STEP;
+    else {
+        int seg = (int)(soc / OCV_STEP);
+        int64_t frac = soc - (int64_t)seg * OCV_STEP;
+        v = ocv_mV[seg] + ((ocv_mV[seg + 1] - ocv_mV[seg]) * frac + OCV_STEP / 2) / OCV_STEP;
+    }
+    return v < CELL_MV_MIN ? CELL_MV_MIN : v > CELL_MV_MAX ? CELL_MV_MAX : (int32_t)v;
 }
-void pack_skip_ms(uint64_t ms) { (void)ms; }
+
+/* The state of charge whose open-circuit voltage is mV (the curve rises everywhere). */
+static int64_t soc_of(int32_t mV) {
+    if (mV <= ocv_mV[0])
+        return (int64_t)(mV - ocv_mV[0]) * OCV_STEP / (ocv_mV[1] - ocv_mV[0]);
+    for (int seg = 0; seg < OCV_POINTS - 1; seg++)
+        if (mV <= ocv_mV[seg + 1])
+            return (int64_t)seg * OCV_STEP +
+                   (int64_t)(mV - ocv_mV[seg]) * OCV_STEP / (ocv_mV[seg + 1] - ocv_mV[seg]);
+    return MILLIONTH + (int64_t)(mV - ocv_mV[OCV_POINTS - 1]) * OCV_STEP /
+                           (ocv_mV[OCV_POINTS - 1] - ocv_mV[OCV_POINTS - 2]);
+}
+
+static int64_t charge_of(int64_t soc) { return soc * phys.capacity / MILLIONTH; }
+static int64_t soc_of_charge(int64_t q) { return q * MILLIONTH / phys.capacity; }
+
+/* Moves the common charge so the cells' mean state of charge is soc, offsets kept. */
+static void set_mean_soc(int64_t soc) {
+    int64_t sum = 0;
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        sum += phys.offset[i];
+    phys.common = charge_of(soc) - sum / SIM_PACK_CELLS;
+}
+
+static int64_t mean_soc(void) {
+    int64_t sum = 0;
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        sum += phys.offset[i];
+    return soc_of_charge(phys.common + sum / SIM_PACK_CELLS);
+}
+
+/* The model can only show currents the firmware's ADC inputs can carry: the measuring chip's
+   amplifier saturates past about +111 A and -253 A, the secondary input past about 123 A
+   either way (pack_model.c, codes_for). */
+static void warn_range(int32_t mA) {
+    double per_primary = (double)volts_per_code() * 1150.0 / AFE_GAIN * (mA < 0 ? 0.962 : 0.961);
+    double per_secondary = (double)volts_per_code() * 970.0 / 13.0;
+    double hi = per_primary * (AFE_ZERO_CODE - 1), lo = -per_primary * (ADC_MAX - AFE_ZERO_CODE);
+    double sec = per_secondary * (SECONDARY_ZERO_CODE - 1);
+    if (phys.warned || (mA <= hi && mA >= lo && mA <= sec && mA >= -sec))
+        return;
+    phys.warned = 1;
+    fprintf(stderr,
+            "bmssim: a current of %.1f A is beyond what the model can show the firmware "
+            "(primary %.0f to %.0f A, secondary %.0f to %.0f A); its readings saturate\n",
+            mA / 1000.0, lo / 1000.0, hi / 1000.0, -sec / 1000.0, sec / 1000.0);
+}
+
+/* What flows now: what the source wants, if the switch for its direction is closed. */
+static int32_t flowing(void) {
+    int32_t want = phys.wanted_mA;
+    if ((want > 0 && !pack.charge_on) || (want < 0 && !pack.discharge_on))
+        return 0;
+    return want;
+}
+
+/* What the source wants, for the open-circuit voltages ocv[]. */
+static int32_t source_wants(const int32_t *ocv) {
+    switch (phys.source) {
+    case SOURCE_FIXED:
+        return phys.asked_mA;
+    case SOURCE_CHARGER: {
+        int64_t limit = phys.asked_mA, hr26 = (int64_t)HR(26) * 10;
+        if (hr26 < limit)
+            limit = hr26;
+        int64_t sum = 0;
+        for (int i = 0; i < SIM_PACK_CELLS; i++)
+            sum += ocv[i];
+        /* the pack is at cvl when the open-circuit sum plus 16 mOhm times I reaches it */
+        int64_t cv = (phys.cvl_mV - sum) * 1000 / (SIM_PACK_CELLS * CELL_MOHM);
+        if (cv < limit)
+            limit = cv;
+        return limit < 0 ? 0 : (int32_t)limit;
+    }
+    case SOURCE_DISCHARGER: {
+        int64_t limit = phys.asked_mA, hr27 = (int64_t)HR(27) * 10;
+        return -(int32_t)(hr27 < limit ? hr27 : limit);
+    }
+    }
+    return 0;
+}
+
+/* Works out the open-circuit voltages, what the source wants and what flows, and puts the
+   cell voltages and the current on the ADC if they changed. */
+static void recompute(void) {
+    int32_t ocv[SIM_PACK_CELLS];
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        ocv[i] = ocv_of(soc_of_charge(phys.common + phys.offset[i]));
+    phys.wanted_mA = source_wants(ocv);
+    int32_t flow = flowing();
+    if (flow != pack.current_mA) {
+        pack.current_mA = flow;
+        put_current();
+    }
+    int changed = 0;
+    for (int i = 0; i < SIM_PACK_CELLS; i++) {
+        int32_t mV = ocv[i] + flow * CELL_MOHM / 1000;
+        mV = mV < CELL_MV_MIN ? CELL_MV_MIN : mV > CELL_MV_MAX ? CELL_MV_MAX : mV;
+        if (pack.cell_mV[i] != (uint16_t)mV) {
+            pack.cell_mV[i] = (uint16_t)mV;
+            changed = 1;
+        }
+    }
+    if (changed) {
+        put_cells();
+        afe_model_refresh();
+    }
+    phys.recompute = 0;
+}
+
+/* The next millisecond that is a multiple of PHYS_STEP_MS, kept rather than worked out with a
+   64-bit division every millisecond. */
+static uint64_t next_step_ms = UINT64_MAX;
+
+static void step_after(uint64_t now_ms) {
+    if (next_step_ms == UINT64_MAX || next_step_ms > now_ms + PHYS_STEP_MS || next_step_ms <= now_ms)
+        next_step_ms = now_ms - now_ms % PHYS_STEP_MS + PHYS_STEP_MS;
+}
+
+/* Whether the next step has anything to work out: charge moving, or an inverter whose current
+   follows the battery's limits. A fixed source with nothing flowing changes nothing. */
+static int steps_matter(void) { return pack.current_mA != 0 || phys.source != SOURCE_FIXED; }
+
+void pack_tick_ms(uint64_t now_ms) {
+    if (!phys.on)
+        return;
+    step_after(now_ms - 1);
+    if (phys.recompute || (now_ms == next_step_ms && steps_matter()) ||
+        flowing() != pack.current_mA)
+        recompute();
+    if (now_ms == next_step_ms)
+        next_step_ms += PHYS_STEP_MS;
+    phys.common += pack.current_mA; /* this millisecond's charge */
+}
+
+uint64_t pack_quiet_ms(uint64_t now_ms) {
+    if (!phys.on)
+        return UINT64_MAX;
+    if (phys.recompute || flowing() != pack.current_mA)
+        return 0;
+    if (!steps_matter())
+        return UINT64_MAX;
+    step_after(now_ms);
+    return next_step_ms - now_ms - 1;
+}
+
+void pack_skip_ms(uint64_t ms) {
+    if (phys.on)
+        phys.common += (int64_t)pack.current_mA * (int64_t)ms;
+}
+
+void sim_pack_physics(int on) {
+    phys.on = on != 0;
+    if (!phys.on)
+        return;
+    /* the cells start where their voltages say, at rest */
+    int64_t q[SIM_PACK_CELLS], sum = 0;
+    for (int i = 0; i < SIM_PACK_CELLS; i++) {
+        q[i] = charge_of(soc_of(pack.cell_mV[i]));
+        sum += q[i];
+    }
+    phys.common = sum / SIM_PACK_CELLS;
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        phys.offset[i] = q[i] - phys.common;
+    phys.source = SOURCE_FIXED;
+    phys.asked_mA = pack.current_mA;
+    phys.warned = 0;
+    recompute();
+}
+
+void sim_pack_set_capacity_mAh(uint32_t mAh) {
+    int64_t soc = mean_soc(), cell_soc[SIM_PACK_CELLS];
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        cell_soc[i] = soc_of_charge(phys.common + phys.offset[i]) - soc;
+    phys.capacity = (int64_t)(mAh ? mAh : 1) * MAS_PER_MAH;
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        phys.offset[i] = charge_of(cell_soc[i]);
+    set_mean_soc(soc);
+    phys.recompute = 1;
+}
+
+void sim_pack_set_soc(int32_t hundredths) {
+    set_mean_soc((int64_t)hundredths * (MILLIONTH / 10000));
+    phys.recompute = 1;
+}
+
+/* Spreads the cells so their open-circuit voltages at the present mean state of charge run
+   from mV / 2 below to mV / 2 above it, cell 1 lowest and cell 16 highest, and keeps the
+   mean. On the plateau a few millivolts are many percent. */
+void sim_pack_set_imbalance(int32_t mV) {
+    int64_t soc = mean_soc(), sum = 0;
+    int32_t mid = ocv_of(soc);
+    for (int i = 0; i < SIM_PACK_CELLS; i++) {
+        int32_t target = mid + (int32_t)((2 * i - (SIM_PACK_CELLS - 1)) * mV /
+                                         (2 * (SIM_PACK_CELLS - 1)));
+        phys.offset[i] = charge_of(soc_of(target));
+        sum += phys.offset[i];
+    }
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        phys.offset[i] -= sum / SIM_PACK_CELLS;
+    set_mean_soc(soc);
+    phys.recompute = 1;
+}
+
+void sim_pack_set_charger(int32_t cvl_mV, int32_t limit_mA) {
+    phys.source = SOURCE_CHARGER;
+    phys.cvl_mV = cvl_mV;
+    phys.asked_mA = limit_mA < 0 ? 0 : limit_mA;
+    warn_range(phys.asked_mA);
+    phys.recompute = 1;
+}
+
+void sim_pack_set_discharger(int32_t limit_mA) {
+    phys.source = SOURCE_DISCHARGER;
+    phys.asked_mA = limit_mA < 0 ? -limit_mA : limit_mA;
+    warn_range(-phys.asked_mA);
+    phys.recompute = 1;
+}
+
+void sim_pack_update(void) {
+    if (phys.on)
+        recompute();
+}
+
+int32_t sim_pack_soc(void) { return (int32_t)(mean_soc() / (MILLIONTH / 10000)); }
+uint32_t sim_pack_capacity_mAh(void) { return (uint32_t)(phys.capacity / MAS_PER_MAH); }
+int32_t sim_pack_wanted_mA(void) { return phys.on ? phys.wanted_mA : pack.current_mA; }
+
+static int phys_on(void) { return phys.on; }
+
+/* With physics on, set cell voltages are open-circuit voltages at rest: they set each cell's
+   charge. */
+static void physics_cells(const uint16_t mV[SIM_PACK_CELLS]) {
+    if (!phys.on)
+        return;
+    int64_t q[SIM_PACK_CELLS], sum = 0;
+    for (int i = 0; i < SIM_PACK_CELLS; i++) {
+        q[i] = charge_of(soc_of(mV[i]));
+        sum += q[i];
+    }
+    phys.common = sum / SIM_PACK_CELLS;
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        phys.offset[i] = q[i] - phys.common;
+    phys.recompute = 1;
+}
+
+/* With physics on, a set current is what a fixed source asks for. */
+static void physics_current(int32_t mA) {
+    if (!phys.on)
+        return;
+    phys.source = SOURCE_FIXED;
+    phys.asked_mA = mA;
+    warn_range(mA);
+    phys.recompute = 1;
+}

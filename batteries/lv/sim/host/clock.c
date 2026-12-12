@@ -179,6 +179,10 @@ static void systick_handler(void) {
     SysTick_Handler();
 }
 
+static int skipping;   /* sim_quiet_skipping */
+static int light_tick; /* this millisecond's SysTick was counted, not taken (quiet_tick) */
+static int quiet_tick(void);
+
 /* The handlers that read nothing ADC1_2_IRQHandler writes, so owed ADC scans can wait past
    them: SysTick's (OSTimeTick and the RS485 direction counters) and the serial ports', which
    only move bytes between the line and the comms buffers (serial.c, pack_coordination.c,
@@ -205,6 +209,14 @@ void clock_deliver_irqs(void) {
         int slot = pending_list[best];
         pending_list[best] = pending_list[--pending_count];
         pending[slot] = 0;
+        if (slot == SYSTICK_SLOT && skipping && quiet_tick()) {
+            /* a quiet SysTick: counted, not taken (quiet_tick says why) */
+            port_skip_ticks(1);
+            sim_stats_data.systicks++;
+            sim_stats_data.light_ticks++;
+            light_tick = 1;
+            continue;
+        }
         if (!quiet_for_adc(slot))
             periph_adc_flush(); /* the handler may read what the owed scans write */
         in_handler = 1;
@@ -285,6 +297,7 @@ static void advance_one_ms(void) {
     port_new_ms();
     pack_tick_ms(now_ms);
     periph_tick_ms(now_ms);
+    light_tick = 0;
     raise_systick();
     do
         clock_deliver_irqs();
@@ -334,7 +347,21 @@ int clock_spin_ms(const char *what, unsigned spun) {
    end as they would one millisecond at a time. tests/test_scenario.c checks that against a
    run without skipping. */
 extern volatile uint8_t g_2000004D, g_2000004E; /* SysTick_Handler's direction pin counters */
-static int skipping;
+
+/* A millisecond that is not quiet only because some other interrupt is due (a byte, most
+   often) can still have a quiet SysTick: one that, when its turn comes in the priority order,
+   would post to no task but the idle task and find the RS485 direction counters at 0. Its
+   effect is then counted as for a skipped millisecond instead of running SysTick_Handler. The
+   decision is made at the moment the handler would run, so the counters a serial handler sets
+   before it are seen as SysTick_Handler would see them. If a handler later in the millisecond
+   makes a task ready, the tasks run as usual, and the idle pass counted for the tick comes
+   off: the idle task's pass on the way to that task is the one the tick would have caused. */
+static int quiet_tick(void) {
+    volatile uint32_t *ctrl = sim_reg(SYSTICK_CTRL);
+    return !in_handler && !reset_reason && !g_2000004D && !g_2000004E &&
+           (*ctrl & SYSTICK_ENABLE_AND_INTERRUPT) == SYSTICK_ENABLE_AND_INTERRUPT &&
+           port_quiet_ticks() >= 1;
+}
 
 void sim_quiet_skipping(int on) {
     skipping = on != 0;
@@ -349,15 +376,16 @@ static uint64_t quiet_ms(uint64_t limit) {
     if (pending_count || in_handler || reset_reason || g_2000004D || g_2000004E ||
         (*ctrl & SYSTICK_ENABLE_AND_INTERRUPT) != SYSTICK_ENABLE_AND_INTERRUPT)
         return 0;
-    uint64_t k = min64(limit, port_quiet_ticks());
+    /* the cheap questions first: most milliseconds have something due */
+    uint64_t k = min64(limit, periph_usart_quiet_ms(now_ms));
+    if (k)
+        k = min64(k, pack_quiet_ms(now_ms));
     if (k)
         k = min64(k, periph_misc_quiet_ms(now_ms));
     if (k)
-        k = min64(k, periph_usart_quiet_ms(now_ms));
+        k = min64(k, port_quiet_ticks());
     if (k)
         k = min64(k, periph_timer_quiet_ms());
-    if (k)
-        k = min64(k, pack_quiet_ms(now_ms));
     return k;
 }
 
@@ -391,6 +419,8 @@ void sim_run_ms(uint64_t ms) {
             }
         }
         advance_one_ms();
+        if (light_tick && port_task_ready())
+            sim_stats_data.task_passes[4]--;
         run_until_all_wait();
     }
     periph_adc_flush(); /* so what a test reads is up to date */

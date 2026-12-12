@@ -1,0 +1,10 @@
+# overcharge.scn: the same pack at 90 % with its cells 20 mV apart, polled as a G3 polls it,
+# and a charger that pushes a fixed 20 A and never looks at the battery's limits, so only the
+# battery's own switches can stop it.
+0 capacity 160
+0 soc 90
+0 imbalance 20
+0 temp 25
+0 poll gen3
+30s current 20
+1h stop

@@ -6,6 +6,7 @@
 #   test-c  builds and runs the C tests for one version, linked with the firmware
 #   check   runs the Python tests, builds both versions with their C tests and checks that the
 #           firmware sources are unchanged
+#   ninety-days  plays tests/scenarios/ninety_days_at_rest.scn (hours; not in check)
 
 VERSION ?= 3020
 SRC := ../bms-$(VERSION)/src
@@ -63,7 +64,7 @@ HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/ini
 	$(BUILD)/host/periph_gpio.o $(BUILD)/host/periph_timer.o $(BUILD)/host/periph_adc.o \
 	$(BUILD)/host/periph_misc.o $(BUILD)/host/usart_model.o $(BUILD)/host/host_tables.o \
 	$(BUILD)/host/afe_model.o $(BUILD)/host/pack_model.o $(BUILD)/host/fw_readers.o \
-	$(BUILD)/host/eeprom_model.o
+	$(BUILD)/host/eeprom_model.o $(BUILD)/host/scenario.o $(BUILD)/host/trace.o
 # The RTOS port (host/rtos_port.c) wraps three firmware functions: OSTaskStkInit, to give each
 # task its own host stack, and os_flags_pend and os_task_delay, to count task passes. The USART
 # model (host/usart_model.c) wraps serial_send, to move battery time on while it spins.
@@ -75,7 +76,7 @@ WRAPS := -Wl,--wrap=OSTaskStkInit -Wl,--wrap=os_flags_pend -Wl,--wrap=os_task_de
 TEST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -DSIM_FW_VERSION=$(VERSION)
 TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tests -Ihost -Itests
 FW_STARTUP := $(BUILD)/fw/app/system/startup.o
-TEST_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/tests/fw_startup.o
+SIM_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/host/fw_startup.o
 C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/test_periph \
 	$(BUILD)/tests/test_measurement $(BUILD)/tests/test_eeprom $(BUILD)/tests/test_inverter_port \
 	$(BUILD)/tests/test_scenario
@@ -84,7 +85,7 @@ C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/t
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/helpers.o
 
-.PHONY: build check probe test-python test-c clean
+.PHONY: build check probe test-python test-c clean ninety-days
 .DELETE_ON_ERROR:
 
 build: $(BUILD)/bmssim
@@ -117,8 +118,11 @@ $(BUILD)/host/host_tables.o: $(BUILD)/host_tables.c host/host_tables.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_CFLAGS) -c $< -o $@
 
-$(BUILD)/bmssim: $(FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/layout.ld
-	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm \
+# bmssim's main is host/main.c (the command line), so it links the firmware with its main
+# renamed fw_main, as the tests do.
+$(BUILD)/bmssim: $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o $(BUILD)/layout.ld
+	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o \
+		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
 	$(PYTHON) tools/gen_layout.py --verify $(SRC) $@
@@ -149,17 +153,23 @@ $(BUILD)/tests/protocol_params.h: $(SRC)/app/comm/register_protocol.c
 	       /^} ProtocolParams;/ { printf "%s", block; found = 1; exit } \
 	       END { exit !found }' $<; } > $@
 
-$(BUILD)/tests/fw_startup.o: $(FW_STARTUP)
+$(BUILD)/host/fw_startup.o: $(FW_STARTUP)
 	@mkdir -p $(@D)
 	objcopy --redefine-sym main=fw_main $< $@
 
-$(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
+$(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
 		$(BUILD)/layout.ld
-	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
+	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
 		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done
+
+# 90 battery days at rest, polled as a G3 polls (hours of wall time, so not in check). The trace
+# goes to build/<version>/ninety_days_at_rest.csv.
+ninety-days: $(BUILD)/bmssim
+	$(BUILD)/bmssim --version $(VERSION) --scenario tests/scenarios/ninety_days_at_rest.scn \
+		--trace $(BUILD)/ninety_days_at_rest.csv
 
 check: test-python
 	$(MAKE) VERSION=3020 build test-c

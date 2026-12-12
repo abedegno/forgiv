@@ -1,0 +1,8 @@
+# ninety_days_at_rest.scn: a 160 Ah pack at 50 % that rests for 90 days, polled as a G3 polls
+# it, with no current. For the question whether the battery's own count drifts. It runs past
+# 2^32 ms (49.7 days). make ninety-days plays it; it takes hours, so it is not in make check.
+0 capacity 160
+0 soc 50
+0 temp 25
+0 poll gen3
+90d stop

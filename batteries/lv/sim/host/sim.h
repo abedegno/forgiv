@@ -81,6 +81,7 @@ struct sim_stats {
     uint64_t task_passes[5]; /* times each task (TCB 0 to 4) came back from its main wait */
     uint64_t systicks;       /* SysTick interrupts delivered since the boot */
     uint64_t skipped_ms;     /* of them, those in quiet stretches passed over at once */
+    uint64_t light_ticks;    /* and those counted, not taken, in a busy millisecond */
 };
 const struct sim_stats *sim_stats(void);
 
@@ -199,7 +200,7 @@ uint16_t sim_eeprom_word(uint16_t byte_addr);
 
 struct sim_pack {
     uint16_t cell_mV[SIM_PACK_CELLS]; /* measuring chip input 0 to 15 */
-    int32_t current_mA;               /* as set; positive is charge */
+    int32_t current_mA;               /* as set, or with physics what flows; + is charge */
     int16_t temp_dC[SIM_PACK_TEMPS];  /* 0.1 C; index i is the firmware's temperature_readings[i] */
     uint8_t charge_on, discharge_on;  /* PC8 or PD2 high; PB3 high */
     uint16_t balance_mask;            /* measuring chip register 8 (high byte) and 9 (low byte) */
@@ -209,6 +210,36 @@ void sim_pack_set_cells(const uint16_t mV[SIM_PACK_CELLS]);
 void sim_pack_set_current(int32_t mA);
 void sim_pack_set_temps(const int16_t dC[SIM_PACK_TEMPS]);
 const struct sim_pack *sim_pack(void);
+
+/* The cells' physics (pack_model.c says how). Off (the default), the values above stay as set.
+   On, each cell holds a charge on an LFP open-circuit curve with 1 mOhm in series, the capacity
+   is 160 Ah until set, and the cells start where their voltages say. The current is what the
+   source asks for, taken at each millisecond boundary, and only while the firmware's switch
+   for its direction is closed: charge while PC8 or PD2 is high, discharge while PB3 is high.
+   cell_mV and current_mA in sim_pack then show the cells' voltages under that current and
+   the current that flows.
+
+   With physics on, sim_pack_set_cells sets each cell's charge from its open-circuit voltage
+   and sim_pack_set_current makes the source a fixed current. sim_pack_set_soc (0.01 %) moves
+   every cell by the same charge to that mean state of charge; sim_pack_set_imbalance spreads
+   the cells' open-circuit voltages by mV around the mean, cell 1 lowest; the capacity keeps
+   each cell's state of charge. sim_pack_set_charger is an inverter that charges at up to
+   limit_mA, never above HR26, until the pack reaches cvl_mV and then holds it there;
+   sim_pack_set_discharger one that discharges at up to limit_mA, never above HR27. A current
+   past what the firmware's inputs can measure gives one warning a run on stderr.
+   sim_pack_soc is the cells' mean state of charge in 0.01 %, sim_pack_wanted_mA what the
+   source asks for before the switches. */
+void sim_pack_physics(int on);
+void sim_pack_set_capacity_mAh(uint32_t mAh);
+void sim_pack_set_soc(int32_t hundredths);
+void sim_pack_set_imbalance(int32_t mV);
+void sim_pack_set_charger(int32_t cvl_mV, int32_t limit_mA);
+void sim_pack_set_discharger(int32_t limit_mA);
+/* Works the voltages and the current out now rather than at the next millisecond. */
+void sim_pack_update(void);
+int32_t sim_pack_soc(void);
+uint32_t sim_pack_capacity_mAh(void);
+int32_t sim_pack_wanted_mA(void);
 
 /* ---- What the firmware measured (fw_readers.c), read from its named globals ---- */
 

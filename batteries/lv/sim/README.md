@@ -149,9 +149,28 @@ the firmware); for the temperatures I invert the firmware's own thermistor curve
 keeps its current samples in rings of 200 conversions, so I give a ring a fixed mix of two
 adjacent codes to reach steps of about 0.5 mA. A sum of exactly 0 leaves the firmware's
 reading where it was, so at 0 A the sum alternates between just above and just below 0 every
-200 conversions, as noise would, and the reading moves around 0 without a bias to one sign. `sim_pack()` also shows the switches the
-firmware drives (PB3 discharge, PC8 or PD2 charge) and the balance mask. The current flows as
-set: what the switches do to it comes with the cell physics.
+200 conversions, as noise would, and the reading moves around 0 without a bias to one sign.
+`sim_pack()` also shows the switches the firmware drives (PB3 discharge, PC8 or PD2 charge) and
+the balance mask.
+
+With the cells' physics on (`sim_pack_physics`, which the scenario runner turns on), each cell
+holds a charge, counted in mA x ms in 64-bit integers, on an LFP open-circuit curve of 21
+points (2.50 V at 0 %, the plateau at 3.25 to 3.35 V, 3.65 V at 100 %, and the end slopes
+beyond), with 1 mOhm in series. The capacity is 160 Ah until a scenario sets it. The current
+is what the source asks for, taken at each millisecond boundary, and only while the switch
+for its direction is closed: charge while PC8 or PD2 is high, discharge while PB3 is high. I
+read `control_tasks.c` for which pin carries the charge: once charge is allowed, PC8 alone is
+high for 255 control passes, then both for about 100, then PD2 alone for as long as charge
+stays allowed (`advance_charge_cycle` and `enable_charge_phase`, lines 582 to 607 in 3022, and
+their caller at 660 to 683), so either pin must carry it. Inside a pass PD2 goes low just before
+PC8 goes high; the millisecond boundary never sees that. The sources are a fixed current, an
+inverter that charges at up to its limit and never above HR26, until the pack reaches its
+voltage, and then holds that voltage, and an inverter that discharges at up to its limit and
+never above HR27. The inverter reads HR26 and HR27 from the battery's register bank, as if it
+had just polled them. Balancing is not modelled: the firmware's balance mask is shown but
+drains nothing. A current beyond what the firmware's inputs can measure (about +111 A and
+-253 A on the measuring chip, about 123 A either way on the secondary input) gives one warning
+on stderr.
 
 ## The EEPROM
 
@@ -175,11 +194,54 @@ lasts until 4185 ms (`host/periph.h` has the interface).
 `fw_temp_dC` and others) from its named globals; the link puts each name at its at comment
 address.
 
+## Scenarios and the trace
+
+`bmssim` plays a scenario file against the firmware it was built with:
+
+    ./run.sh build/3020/bmssim --version 3020 --scenario tests/scenarios/charge_to_full.scn \
+        --trace build/charge.csv [--eeprom FILE] [--exact] [--start-ms N]
+
+A scenario has one command a line, `<time> <command> <args>`, the time from the start as
+`90d`, `2h`, `15m`, `30s` or `500ms`: `cells`, `capacity`, `imbalance`, `soc`, `current`, `temp`,
+`poll gen3`, `poll off`, `inverter cvl <V> ccl <A>`, `inverter discharge <A>`, `inverter off`
+and `stop` (`host/scenario.h` says what each does). `poll gen3` is the G3 inverter's poll as the
+captures show it: FC3 HR0 to HR27 every 240 ms, and one FC4 every 10 s through blocks 1, 1, 2
+and 3 of devices 1 to 5. A request goes out only when the last reply is in or 500 ms have
+passed, since a second request cuts the reply going out. If the firmware resets (an HR4
+restart, say), the runner boots it again at the same battery time.
+
+The trace has one row a battery second, with fixed column names (`host/trace.c` lists them):
+the model's state of charge, pack voltage, current and lowest and highest cell; the
+firmware's switches; HR19 to HR27 but HR24 from the register bank it answers FC3 from; and
+pack 1's remaining and calibrated capacity and state of charge from the record it answers FC4
+block 2 from. The firmware's values are read from its RAM, never polled, so a trace changes
+nothing on the bus. No serial number is ever written. A run uses no wall clock and no random
+number, so the same scenario gives the same trace to the byte (the test compares SHA-256).
+
+What the firmware does in `tests/scenarios/charge_to_full.scn` (a pack at 28.44 % with cells
+10 mV apart, an inverter at up to 50 A to 56.8 V, polled as a G3 polls), the same in 3020 and
+3022:
+
+- Its own count (block 2) stays within 0.1 % of the model while it charges. It starts at
+  45.50 Ah of 160 Ah, its default with a blank EEPROM, whatever the cells say; the scenario
+  starts the cells there.
+- HR21 is not that count: `register_protocol.c` stretches it for display (15 % shows as 4 %,
+  95 % as 100 %) and moves HR21 one point at a time towards it. So HR21 starts at 19, is up to
+  7 points behind the model at first and 4 to 5 points ahead near the top, and reads 100 from
+  a model state of charge of about 95 %.
+- At the top it cuts HR26 in steps (70 A, then 32, 8, 3.2 and 0 A) as its top cell rises from
+  about 3.53 V to 3.65 V, and its count latches full on the way. HR20 bit 2 stays clear and the
+  switches stay closed. With balancing not modelled the other cells stay where the 10 mV put
+  them, so the model's mean ends near 96.7 %.
+- With a charger that ignores HR26 (`tests/scenarios/overcharge.scn`, 20 A), it cuts HR26 to
+  0 as before, sets HR20 bit 2 at a top cell of about 3.66 V, and opens both switches about
+  25 s after that cell passes 3.70 V under the current (3.705 V at most).
+
 ## Speed
 
 The simulator is meant for long runs (a day, 90 days), so it has two fast paths. Both are off
-by default, so the tests of the models above see every interrupt; a long run turns both
-on. Neither changes anything the firmware can see, and `tests/test_scenario.c` runs the
+by default, so the tests of the models above see every interrupt; the scenario runner turns
+both on, and `--exact` turns them off again. Neither changes anything the firmware can see, and `tests/test_scenario.c` runs the
 same input with and without each and compares the results.
 
 - ADC batching (`sim_adc_batching`). Exact delivery runs TIM3_IRQHandler and
@@ -192,18 +254,22 @@ same input with and without each and compares the results.
 - Quiet skipping (`sim_quiet_skipping`). A millisecond in which only SysTick and the idle task
   would run, and no other interrupt, byte or pack change is due, changes nothing but the tick
   counts, so the run loop passes over a stretch of them at once (`host/clock.c`). The idle
-  task's own passes are done by the port too (`host/rtos_port.c`). The test runs 96 s with an
-  inverter polling and compares all of RAM after every poll, every byte on the inverter port
-  with its time, and the task and tick counts.
+  task's own passes are done by the port too (`host/rtos_port.c`), and in a millisecond that is
+  busy only with a byte, a SysTick that would wake no task is counted rather than taken. The
+  test runs 96 s with an inverter polling and compares all of RAM after every poll, every byte
+  on the inverter port with its time, and the task and tick counts; a second test compares
+  the trace of a short scenario played both ways.
 
 Where the time went (sampled with `PROFILE=1`, which links with gprof's `-pg`): at first a
 battery second polled every 240 ms took about 7.7 ms of wall time (130 times real time). A
 third of it was the two ADC interrupts per scan; much of the rest was `swapcontext`, which
 makes a system call for the signal mask at every task switch, and the per-millisecond work of
 the models (64-bit divisions, the five data registers, every GPIO write). With the cheaper
-switch, batching, skipping and those trims, the same run takes about 1.9 ms (about 530 times
-real time). What is left is mostly the firmware's own work (`measurement_update_current` alone
-is about a sixth of it) and the milliseconds that carry bytes on the inverter port.
+switch, batching, skipping and those trims, a battery second of `poll gen3` takes about 1.8 ms
+(about 550 times real time; a day in about 160 s). About half the milliseconds are passed over
+as quiet. What is left is mostly the firmware's own work (`measurement_update_current` alone is
+about a ninth of it) and the milliseconds that carry bytes on the inverter port, each of which
+runs the port's interrupt.
 
 ## Running it
 
@@ -215,6 +281,8 @@ I run everything through `run.sh`, which starts the `bmssim-armel` container (bu
     ./run.sh make VERSION=3020 test-c   # the C tests, linked with the 3020 firmware
     ./run.sh make check                 # all tests, both builds, and the unchanged-source check
     ./run.sh make probe                 # maps the fixed address ranges inside the container
+    ./run.sh make VERSION=3020 ninety-days   # 90 days at rest, polled (hours; not in check)
+    ./run.sh make VERSION=3020 PROFILE=1 build   # build/3020-prof/bmssim, for gprof
 
 `tools/gen_layout.py` reads the RAM address of every global from the `/* at: */` comments in the
 source. It never works an address out from a name.

@@ -1,0 +1,94 @@
+/* scenario.h: scenario files, the runner that plays them against the firmware, the built-in
+   inverter poll and the CSV trace (scenario.c, trace.c). main.c is the bmssim command line
+   around them; the tests call them directly.
+
+   A scenario file has one command a line: "<time> <command> <args>", where the time is from
+   the start of the run, as a number and a unit (90d, 2h, 15m, 30s, 500ms; 0 needs none), and
+   "#" starts a comment. Lines run in time order, and lines with the same time in file order.
+   Commands:
+     cells <mV>            every cell at that open-circuit voltage
+     cells <mV1> ... <mV16>   each cell at its own
+     capacity <Ah>         the cells' capacity, keeping their state of charge
+     imbalance <mV>        the cells' open-circuit voltages spread by mV, cell 1 lowest
+     soc <percent>         the cells' mean state of charge
+     current <A>           a fixed current, positive to charge
+     temp <C>              all five temperature sensors
+     poll gen3             the G3 inverter's poll (scenario.c says what it sends)
+     poll off              no poll
+     inverter cvl <V> ccl <A>   an inverter that charges at up to ccl to cvl (sim.h)
+     inverter discharge <A>     an inverter that discharges at up to that current
+     inverter off          no current
+     stop                  the end of the run
+   Without a stop the run ends at the last line's time. */
+#ifndef SIM_SCENARIO_H
+#define SIM_SCENARIO_H
+#include <stdint.h>
+#include <stdio.h>
+#include "sim.h"
+
+enum scenario_cmd {
+    CMD_CELLS, CMD_CAPACITY, CMD_IMBALANCE, CMD_SOC, CMD_CURRENT, CMD_TEMP, CMD_POLL_GEN3,
+    CMD_POLL_OFF, CMD_CHARGER, CMD_DISCHARGER, CMD_INVERTER_OFF, CMD_STOP,
+};
+
+struct scenario_line {
+    uint64_t at_ms;
+    enum scenario_cmd cmd;
+    int args;
+    double arg[SIM_PACK_CELLS];
+    int line; /* in the file, for messages */
+};
+
+struct scenario {
+    struct scenario_line *lines;
+    size_t count;
+    uint64_t end_ms;
+};
+
+/* Reads a scenario file. Returns 0, or -1 with a message (file and line) in err. */
+int scenario_load(const char *path, struct scenario *out, char *err, size_t err_size);
+/* The same from text in memory; name stands for the file in messages. */
+int scenario_parse(const char *text, const char *name, struct scenario *out, char *err,
+                   size_t err_size);
+void scenario_free(struct scenario *s);
+
+/* One trace row: the model and what the firmware publishes, once a battery second. The
+   firmware's values come from its RAM (the register bank it answers FC3 from, and pack 1's
+   record it answers FC4 block 2 from), never from the bus, so a trace changes nothing. */
+struct trace_row {
+    uint64_t time_s;
+    int32_t model_soc;          /* 0.01 % */
+    int32_t model_pack_mV;
+    int32_t model_current_mA;   /* what flows */
+    uint16_t model_cell_min_mV, model_cell_max_mV;
+    uint8_t charge_on, discharge_on;
+    uint16_t hr[28];            /* HR0 to HR27 as the bank holds them; the trace writes 19 to 27 */
+    uint32_t block2_remaining;  /* 0.01 Ah */
+    uint32_t block2_calibrated; /* 0.01 Ah */
+    uint8_t block2_soc;         /* % */
+};
+
+void trace_take(struct trace_row *row, uint64_t time_s);
+void trace_header(FILE *f);
+void trace_write(FILE *f, const struct trace_row *row);
+
+struct scenario_options {
+    int version;        /* 3020 or 3022: the firmware this binary was built with */
+    uint64_t start_ms;  /* battery time at the start (sim_clock_init) */
+    int exact;          /* 1: no ADC batching and no quiet skipping */
+    FILE *trace;        /* NULL for none */
+    void (*on_row)(const struct trace_row *row, void *user); /* each row, as written */
+    void *user;
+};
+
+struct scenario_result {
+    uint64_t battery_ms;  /* how long the run went on */
+    unsigned resets;      /* firmware resets, each followed by a boot */
+    uint64_t requests, replies, timeouts;
+};
+
+/* Plays a scenario from a fresh boot (the EEPROM as sim_eeprom_open left it). Returns 0. */
+int scenario_run(const struct scenario *s, const struct scenario_options *opt,
+                 struct scenario_result *result);
+
+#endif

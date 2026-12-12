@@ -227,3 +227,405 @@ TEST(quiet_skipping_matches_one_ms_at_a_time) {
     for (int t = 0; t < 5; t++)
         CHECK_EQ(plain.passes[t], skipped.passes[t]);
 }
+
+/* ---- the scenario runner ---- */
+
+#include "scenario.h"
+
+/* A run's rows, one a battery second from 0, and its trace text if asked for. */
+struct run {
+    struct trace_row *rows;
+    size_t n, cap;
+    char *text;
+    size_t text_len;
+    struct scenario_result result;
+    double wall_s;
+};
+
+static void keep_row(const struct trace_row *row, void *user) {
+    struct run *r = user;
+    if (r->n == r->cap) {
+        r->cap = r->cap ? 2 * r->cap : 4096;
+        r->rows = realloc(r->rows, r->cap * sizeof r->rows[0]);
+        if (!r->rows) {
+            perror("realloc");
+            exit(2);
+        }
+    }
+    r->rows[r->n++] = *row;
+}
+
+/* Plays a scenario file (or, with text, the text itself) from a blank EEPROM. */
+static void play(const char *path, const char *text, int exact, uint64_t start_ms, int want_text,
+                 struct run *out) {
+    struct scenario s;
+    char err[256];
+    memset(out, 0, sizeof *out);
+    if (text ? scenario_parse(text, "inline", &s, err, sizeof err)
+             : scenario_load(path, &s, err, sizeof err)) {
+        fprintf(stderr, "%s\n", err);
+        exit(2);
+    }
+    FILE *f = want_text ? open_memstream(&out->text, &out->text_len) : NULL;
+    struct scenario_options o = {SIM_FW_VERSION, start_ms, exact, f, keep_row, out};
+    sim_eeprom_open(NULL);
+    double t0 = wall_now();
+    scenario_run(&s, &o, &out->result);
+    out->wall_s = wall_now() - t0;
+    if (f)
+        fclose(f);
+    scenario_free(&s);
+}
+
+static void forget(struct run *r) {
+    free(r->rows);
+    free(r->text);
+    memset(r, 0, sizeof *r);
+}
+
+/* The row at a battery second; aborts if the rows are not one a second from 0. */
+static const struct trace_row *at(const struct run *r, uint64_t s) {
+    if (s >= r->n || r->rows[s].time_s != s) {
+        fprintf(stderr, "no row for %llu s\n", (unsigned long long)s);
+        abort();
+    }
+    return &r->rows[s];
+}
+
+/* SHA-256 (FIPS 180-4), for comparing traces. */
+static void sha256(const void *data, size_t len, uint8_t out[32]) {
+    static const uint32_t k[64] = {
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+        0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+        0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+        0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+        0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+        0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+        0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+        0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+        0xc67178f2};
+    uint32_t h[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                     0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
+    const uint8_t *p = data;
+    uint64_t bits = (uint64_t)len * 8;
+    size_t total = (len + 9 + 63) / 64 * 64;
+    for (size_t off = 0; off < total; off += 64) {
+        uint8_t blk[64];
+        for (int i = 0; i < 64; i++) {
+            size_t at_ = off + (size_t)i;
+            blk[i] = at_ < len ? p[at_] : at_ == len ? 0x80 : 0;
+        }
+        if (off + 64 == total)
+            for (int i = 0; i < 8; i++)
+                blk[56 + i] = (uint8_t)(bits >> (56 - 8 * i));
+        uint32_t w[64];
+        for (int i = 0; i < 16; i++)
+            w[i] = (uint32_t)blk[4 * i] << 24 | (uint32_t)blk[4 * i + 1] << 16 |
+                   (uint32_t)blk[4 * i + 2] << 8 | blk[4 * i + 3];
+#define ROR(x, n) ((x) >> (n) | (x) << (32 - (n)))
+        for (int i = 16; i < 64; i++) {
+            uint32_t s0 = ROR(w[i - 15], 7) ^ ROR(w[i - 15], 18) ^ (w[i - 15] >> 3);
+            uint32_t s1 = ROR(w[i - 2], 17) ^ ROR(w[i - 2], 19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+        }
+        uint32_t a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+        for (int i = 0; i < 64; i++) {
+            uint32_t t1 = hh + (ROR(e, 6) ^ ROR(e, 11) ^ ROR(e, 25)) + ((e & f) ^ (~e & g)) + k[i] + w[i];
+            uint32_t t2 = (ROR(a, 2) ^ ROR(a, 13) ^ ROR(a, 22)) + ((a & b) ^ (a & c) ^ (b & c));
+            hh = g;
+            g = f;
+            f = e;
+            e = d + t1;
+            d = c;
+            c = b;
+            b = a;
+            a = t1 + t2;
+        }
+#undef ROR
+        h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+    }
+    for (int i = 0; i < 8; i++)
+        for (int j = 0; j < 4; j++)
+            out[4 * i + j] = (uint8_t)(h[i] >> (24 - 8 * j));
+}
+
+static void hex(const uint8_t *d, char *out) {
+    for (int i = 0; i < 32; i++)
+        sprintf(out + 2 * i, "%02x", d[i]);
+}
+
+TEST(sha256_known_answer) {
+    uint8_t d[32];
+    char s[65];
+    sha256("abc", 3, d);
+    hex(d, s);
+    CHECK(strcmp(s, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") == 0);
+}
+
+TEST(scenario_lines_are_checked) {
+    struct scenario s;
+    char err[256];
+    CHECK_EQ(scenario_parse("0 soc 20\n5x stop\n", "t", &s, err, sizeof err), -1);
+    CHECK(strstr(err, "t:2:") != NULL);
+    CHECK_EQ(scenario_parse("0 cells 3300 3300\n", "t", &s, err, sizeof err), -1);
+    CHECK_EQ(scenario_parse("0 frobnicate\n", "t", &s, err, sizeof err), -1);
+    CHECK_EQ(scenario_parse("# only a comment\n", "t", &s, err, sizeof err), -1);
+    CHECK_EQ(scenario_parse("2h stop\n0 poll gen3 # polled\n90m current -12.5\n", "t", &s, err,
+                            sizeof err), 0);
+    CHECK_EQ(s.count, 3);
+    CHECK_EQ(s.end_ms, 7200000);
+    CHECK_EQ(s.lines[1].at_ms, 5400000);
+    CHECK(s.lines[1].arg[0] == -12.5);
+    scenario_free(&s);
+}
+
+/* 50 A for an hour is 50 Ah, 31.25 % of 160 Ah. The current is asked for from the start but
+   flows only once the firmware closes its charge switch (ruling 25), about 15 s in. */
+TEST(cells_follow_charge) {
+    struct run r;
+    play(NULL, "0 capacity 160\n0 soc 20\n0 current 50\n1h stop\n", 0, 0, 0, &r);
+    uint64_t closed = 0;
+    for (uint64_t s = 0; s <= 3600 && !closed; s++)
+        if (at(&r, s)->charge_on)
+            closed = s;
+    for (uint64_t s = 0; s < closed; s++)
+        CHECK_EQ(at(&r, s)->model_current_mA, 0);
+    CHECK_EQ(at(&r, closed + 1)->model_current_mA, 50000);
+    int rise = at(&r, 3600)->model_soc - at(&r, 0)->model_soc;
+    printf("     charge switch closed at %llu s; model SoC rose %d.%02d %% in the hour\n",
+           (unsigned long long)closed, rise / 100, rise % 100);
+    CHECK_RANGE(closed, 10, 30);
+    CHECK_RANGE(rise, 3125 - 50, 3125 + 50);
+    forget(&r);
+}
+
+/* charge_to_full.scn, played once and kept for the tests that read it. */
+static struct run full;
+static const struct run *charge_to_full(void) {
+    if (!full.n)
+        play("tests/scenarios/charge_to_full.scn", NULL, 0, 0, 1, &full);
+    return &full;
+}
+
+/* The firmware's display stretch of its own state of charge into HR21
+   (register_protocol.c:1905-1934, the same in 3020 and 3022), by the mode bits g_200000F8
+   holds. */
+extern volatile uint16_t g_200000F8;
+static int display_stretch(int soc) {
+    unsigned mode = g_200000F8;
+    if (mode & 1)
+        return soc > 9 ? (soc >= 96 ? 100 : 4 + ((soc - 9) * 283 >> 8))
+                       : soc == 0 ? 0 : 4 - ((9 - soc) * 114 >> 8);
+    if (mode & 2)
+        return soc > 15 ? (soc >= 95 ? 100 : 4 + ((soc - 15) * 307 >> 8))
+                        : soc == 0 ? 0 : 4 - ((15 - soc) * 68 >> 8);
+    if (mode & 4)
+        return soc > 4 ? (soc >= 97 ? 100 : 4 + ((soc - 4) * 264 >> 8))
+                       : soc == 0 ? 0 : 4 - ((4 - soc) * 299 >> 8);
+    return soc;
+}
+
+/* The firmware counts charge as the model does: its remaining over calibrated capacity (block
+   2) stays within a point of the model's state of charge until it latches full, and then reads
+   100 %. HR21 is not that count: register_protocol.c:1905-1934 stretches it for display (with
+   mode bit 1, which the defaults set, 15 % shows as 4 % and 95 % as 100 %) and :1939-1969 moves
+   HR21 towards that one point at a time, at most once every 1200 to 6000 passes. So HR21 lags
+   and leads the model by design (it starts at 19 for the 28 % the firmware believes, and shows
+   100 % from 95 %); I compare it with the stretch of the model's state of charge. */
+TEST(firmware_soc_tracks_model) {
+    const struct run *r = charge_to_full();
+    printf("     hour  model  block2  HR21  stretch(model)\n");
+    for (uint64_t h = 1; h <= 5; h++) {
+        const struct trace_row *row = at(r, h * 3600);
+        int model = row->model_soc, latched = row->block2_remaining >= row->block2_calibrated;
+        int count = (int)((uint64_t)row->block2_remaining * 10000 / row->block2_calibrated);
+        int stretched = display_stretch(model / 100);
+        printf("     %4llu  %3d.%02d  %3d.%02d  %4u  %3d\n", (unsigned long long)h, model / 100,
+               model % 100, count / 100, count % 100, row->hr[21], stretched);
+        if (latched)
+            CHECK_EQ(row->block2_soc, 100);
+        else
+            CHECK_RANGE(count - model, -100, 100);
+        CHECK_RANGE((int)row->hr[21] - stretched, -3, 3);
+    }
+}
+
+/* What the firmware does at the top of a charge, as rows of the trace: when it starts to cut
+   HR26, when HR26 reaches 0, when its count latches full, and whether HR20 bit 2 sets or a
+   switch opens. HR20 bit 2 is also set for the first seconds after a boot, so only what
+   happens after that start-up bit has cleared counts. Times of 0 mean never. */
+struct top {
+    uint64_t closed, taper, hr26_zero, latched, bit2, opened, over_3700;
+    uint16_t taper_mV, zero_mV, latched_mV, bit2_mV, opened_mV, max_mV;
+};
+
+static struct top top_of(const struct run *r) {
+    struct top t;
+    memset(&t, 0, sizeof t);
+    uint64_t s = 0;
+    while (s < r->n && !r->rows[s].charge_on)
+        s++;
+    t.closed = s;
+    uint16_t first_hr26 = s < r->n ? r->rows[s].hr[26] : 0;
+    uint64_t startup_bit_gone = s;
+    while (startup_bit_gone < r->n && (r->rows[startup_bit_gone].hr[20] & 4))
+        startup_bit_gone++;
+    for (; s < r->n; s++) {
+        const struct trace_row *row = &r->rows[s];
+        uint16_t mV = row->model_cell_max_mV;
+        if (mV > t.max_mV)
+            t.max_mV = mV;
+        if (!t.taper && row->hr[26] < first_hr26) {
+            t.taper = s;
+            t.taper_mV = mV;
+        }
+        if (!t.hr26_zero && t.taper && row->hr[26] == 0) {
+            t.hr26_zero = s;
+            t.zero_mV = mV;
+        }
+        if (!t.latched && row->block2_calibrated &&
+            row->block2_remaining >= row->block2_calibrated) {
+            t.latched = s;
+            t.latched_mV = mV;
+        }
+        if (!t.bit2 && s > startup_bit_gone && (row->hr[20] & 4)) {
+            t.bit2 = s;
+            t.bit2_mV = mV;
+        }
+        if (!t.opened && !row->charge_on) {
+            t.opened = s;
+            t.opened_mV = mV;
+        }
+        if (!t.over_3700 && mV > 3700)
+            t.over_3700 = s;
+    }
+    return t;
+}
+
+static void print_top(const char *name, const struct top *t) {
+    printf("     %s: switches closed at %llu s; HR26 cut from %llu s (top cell %u mV), 0 from "
+           "%llu s (%u mV); count full from %llu s (%u mV); HR20 bit 2 from %llu s (%u mV); "
+           "charge switch open from %llu s (%u mV); top cell at most %u mV, over 3700 mV from "
+           "%llu s (0: never)\n",
+           name, (unsigned long long)t->closed, (unsigned long long)t->taper, t->taper_mV,
+           (unsigned long long)t->hr26_zero, t->zero_mV, (unsigned long long)t->latched,
+           t->latched_mV, (unsigned long long)t->bit2, t->bit2_mV, (unsigned long long)t->opened,
+           t->opened_mV, t->max_mV, (unsigned long long)t->over_3700);
+}
+
+/* The brief's check: before any cell passes 3700 mV, HR20 bit 2 is set or the charge switch
+   opens. With an inverter that follows HR26, the battery stops the charge by cutting HR26 in
+   steps to 0 (measurement_protection.c's limit steps) as its top cell nears 3.65 V; no cell
+   reaches 3700 mV, HR20 bit 2 stays clear and the switches stay closed. */
+TEST(battery_stops_charge_at_the_top) {
+    struct top t = top_of(charge_to_full());
+    print_top("charge_to_full", &t);
+    if (t.over_3700)
+        CHECK((t.bit2 && t.bit2 < t.over_3700) || (t.opened && t.opened < t.over_3700));
+    CHECK(t.taper && t.hr26_zero && t.taper < t.hr26_zero);
+    CHECK(t.latched && t.latched <= t.hr26_zero);
+    CHECK_EQ(t.over_3700, 0);
+    CHECK_RANGE(t.zero_mV, 3600, 3700);
+}
+
+/* With a charger that ignores HR26, only the switches can stop the charge. The firmware sets
+   HR20 bit 2 first, then opens both switches; the top cell passes 3700 mV under the 20 A
+   (20 mV of it the cells' resistance) a few seconds before they open. */
+TEST(battery_protects_itself_from_a_charger_that_ignores_its_limits) {
+    struct run r;
+    play("tests/scenarios/overcharge.scn", NULL, 0, 0, 0, &r);
+    struct top t = top_of(&r);
+    print_top("overcharge", &t);
+    CHECK(t.bit2 && (!t.over_3700 || t.bit2 < t.over_3700));
+    CHECK(t.opened && t.opened > t.bit2);
+    CHECK_RANGE(t.opened_mV, 3650, 3720);
+    CHECK(t.max_mV <= 3720);
+    for (uint64_t s = t.opened + 1; s < r.n; s++)
+        if (r.rows[s].model_current_mA != 0) {
+            CHECK_EQ(r.rows[s].model_current_mA, 0);
+            break;
+        }
+    forget(&r);
+}
+
+/* Same scenario, same result: the trace of a second run is the same to the byte. */
+TEST(same_scenario_same_trace) {
+    const struct run *first = charge_to_full();
+    struct run second;
+    play("tests/scenarios/charge_to_full.scn", NULL, 0, 0, 1, &second);
+    uint8_t a[32], b[32];
+    char ha[65], hb[65];
+    sha256(first->text, first->text_len, a);
+    sha256(second.text, second.text_len, b);
+    hex(a, ha);
+    hex(b, hb);
+    printf("     %zu bytes of trace, SHA-256 %s and %s\n", first->text_len, ha, hb);
+    CHECK_EQ(first->text_len, second.text_len);
+    CHECK(strcmp(ha, hb) == 0);
+    printf("     5 h of battery time in %.1f s (%.0f times real time)\n", second.wall_s,
+           18000.0 / second.wall_s);
+    forget(&second);
+}
+
+/* The fast paths change nothing in the trace: a scenario with a charge, an inverter's
+   discharge (at its 40 A, under HR27's 70 A) and an inverter's charge, played exactly and
+   fast. */
+TEST(fast_paths_give_the_same_trace) {
+    static const char *text = "0 soc 50\n0 poll gen3\n20s current 30\n90s inverter discharge 40\n"
+                              "150s inverter cvl 54 ccl 60\n200s stop\n";
+    struct run exact, fast;
+    play(NULL, text, 1, 0, 0, &exact);
+    play(NULL, text, 0, 0, 0, &fast);
+    CHECK_EQ(exact.n, fast.n);
+    int first = -1;
+    for (size_t i = 0; i < exact.n && i < fast.n && first < 0; i++)
+        if (memcmp(&exact.rows[i], &fast.rows[i], sizeof exact.rows[i]) != 0)
+            first = (int)i;
+    printf("     200 s exactly in %.2f s, fast in %.2f s; first different row %d (-1: none)\n",
+           exact.wall_s, fast.wall_s, first);
+    CHECK_EQ(first, -1);
+    CHECK_EQ(at(&fast, 60)->model_current_mA, 30000);
+    CHECK_EQ(at(&fast, 120)->model_current_mA, -40000);
+    CHECK(at(&fast, 180)->model_current_mA > 0);
+    CHECK_EQ(fast.result.resets, 0);
+    forget(&exact);
+    forget(&fast);
+}
+
+/* Battery time is 64-bit; nothing in the simulator counts milliseconds in 32 bits. A run that
+   starts 90 s before 2^32 ms and goes on 3 minutes past it keeps one row a second and its
+   replies. */
+TEST(runs_across_the_32_bit_millisecond_wrap) {
+    struct run r;
+    play(NULL, "0 poll gen3\n20s current 10\n270s stop\n", 0, (1ull << 32) - 90000, 0, &r);
+    CHECK_EQ(r.n, 271);
+    for (size_t i = 0; i < r.n; i++)
+        if (r.rows[i].time_s != i) {
+            CHECK_EQ(r.rows[i].time_s, i);
+            break;
+        }
+    printf("     %llu requests, %llu replies, %llu timeouts (the battery answers from about 14 "
+           "s)\n",
+           (unsigned long long)r.result.requests, (unsigned long long)r.result.replies,
+           (unsigned long long)r.result.timeouts);
+    CHECK(r.result.timeouts <= 30);
+    CHECK(r.result.replies > 1000);
+    CHECK_EQ(at(&r, 269)->model_current_mA, 10000);
+    CHECK_EQ(r.result.resets, 0);
+    forget(&r);
+}
+
+/* The plan's speed: one battery day polled as a G3 polls, in under 173 s (500 times real time)
+   in the container on the Mac. */
+TEST(speed) {
+    struct run r;
+    play(NULL, "0 poll gen3\n24h stop\n", 0, 0, 0, &r);
+    printf("     one day polled in %.1f s (%.0f times real time); %llu replies; %.0f %% of "
+           "milliseconds passed over as quiet\n",
+           r.wall_s, 86400.0 / r.wall_s, (unsigned long long)r.result.replies,
+           100.0 * (double)sim_stats()->skipped_ms / (double)sim_stats()->systicks);
+    CHECK(r.wall_s < 173.0);
+    CHECK_EQ(r.n, 86401);
+    forget(&r);
+}

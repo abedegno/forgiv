@@ -1,0 +1,473 @@
+/* scenario.c: scenario files and the runner (scenario.h).
+
+   The runner boots the firmware once, with the pack's physics on (pack_model.c), and moves
+   battery time on in steps that end at the next scenario line, the next trace second and the
+   poll's next request, so the inverter port sees each request at its own millisecond. A step
+   is one sim_run_ms; with the fast paths on (sim_adc_batching, sim_quiet_skipping) a step
+   costs little more than the firmware's own work in it.
+
+   The G3 poll ("poll gen3"), as the September captures and the 90-hour G3 capture show it
+   (bms-analysis docs 03 and 06): FC3 to device 1 for HR0 to HR27 every 240 ms, and one FC4
+   every 10 s, going through blocks 1, 1, 2 and 3 (start 0 count 21, start 0 count 21, start
+   0x15 count 19, start 0x28 count 20) of device 1, then of devices 2 to 5, then round again.
+   The poll sends a request only when the last one is done: its whole reply is in (61 bytes
+   for FC3; this firmware answers FC4 with a 4-byte header, so 4 + 2 x count + 2), or 500 ms
+   have passed. A second request while a reply goes out would cut the reply
+   (test_inverter_port.c, two_frames_back_to_back), and a G3 waits too. A request that falls
+   due while the last is not done waits, looked at again every 5 ms, and FC4 goes first if
+   both are due.
+
+   A reset of the firmware (sim_reset_reason) is followed at once by a boot at the same battery
+   time, as the battery's own restart would be; the pack and the EEPROM stay as they are.
+
+   Nothing here reads the wall clock (main.c times the run), so a scenario gives the same trace
+   every time. */
+#include <ctype.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include "scenario.h"
+
+/* ---- the file ---- */
+
+static int fail(char *err, size_t n, const char *name, int line, const char *what) {
+    snprintf(err, n, "%s:%d: %s", name, line, what);
+    return -1;
+}
+
+/* "90d", "2h", "15m", "30s", "500ms", or "0". */
+static int parse_time(const char *t, uint64_t *ms) {
+    char *end;
+    double v = strtod(t, &end);
+    if (end == t || v < 0 || !isfinite(v))
+        return -1;
+    double unit;
+    if (strcmp(end, "d") == 0)
+        unit = 86400000.0;
+    else if (strcmp(end, "h") == 0)
+        unit = 3600000.0;
+    else if (strcmp(end, "m") == 0)
+        unit = 60000.0;
+    else if (strcmp(end, "s") == 0)
+        unit = 1000.0;
+    else if (strcmp(end, "ms") == 0)
+        unit = 1.0;
+    else if (*end == '\0' && v == 0)
+        unit = 0;
+    else
+        return -1;
+    *ms = (uint64_t)llround(v * unit);
+    return 0;
+}
+
+static int parse_number(const char *t, double *v) {
+    char *end;
+    *v = strtod(t, &end);
+    return end == t || *end != '\0' || !isfinite(*v) ? -1 : 0;
+}
+
+#define MAX_WORDS 24
+
+static int parse_line(char *text, struct scenario_line *l, const char *name, int line_no,
+                      char *err, size_t err_size) {
+    char *word[MAX_WORDS];
+    int n = 0;
+    for (char *tok = strtok(text, " \t\r\n"); tok; tok = strtok(NULL, " \t\r\n")) {
+        if (n == MAX_WORDS)
+            return fail(err, err_size, name, line_no, "too many words");
+        word[n++] = tok;
+    }
+    if (n < 2)
+        return fail(err, err_size, name, line_no, "expected <time> <command> <args>");
+    memset(l, 0, sizeof *l);
+    l->line = line_no;
+    if (parse_time(word[0], &l->at_ms))
+        return fail(err, err_size, name, line_no, "bad time (90d, 2h, 15m, 30s, 500ms)");
+    const char *cmd = word[1];
+    int want = -1; /* the number of numeric arguments from word 2 on */
+    if (strcmp(cmd, "cells") == 0) {
+        l->cmd = CMD_CELLS;
+        if (n - 2 != 1 && n - 2 != SIM_PACK_CELLS)
+            return fail(err, err_size, name, line_no, "cells takes 1 or 16 values in mV");
+        want = n - 2;
+    } else if (strcmp(cmd, "capacity") == 0) {
+        l->cmd = CMD_CAPACITY;
+        want = 1;
+    } else if (strcmp(cmd, "imbalance") == 0) {
+        l->cmd = CMD_IMBALANCE;
+        want = 1;
+    } else if (strcmp(cmd, "soc") == 0) {
+        l->cmd = CMD_SOC;
+        want = 1;
+    } else if (strcmp(cmd, "current") == 0) {
+        l->cmd = CMD_CURRENT;
+        want = 1;
+    } else if (strcmp(cmd, "temp") == 0) {
+        l->cmd = CMD_TEMP;
+        want = 1;
+    } else if (strcmp(cmd, "poll") == 0 && n == 3 && strcmp(word[2], "gen3") == 0) {
+        l->cmd = CMD_POLL_GEN3;
+        return 0;
+    } else if (strcmp(cmd, "poll") == 0 && n == 3 && strcmp(word[2], "off") == 0) {
+        l->cmd = CMD_POLL_OFF;
+        return 0;
+    } else if (strcmp(cmd, "inverter") == 0 && n == 6 && strcmp(word[2], "cvl") == 0 &&
+               strcmp(word[4], "ccl") == 0) {
+        l->cmd = CMD_CHARGER;
+        l->args = 2;
+        if (parse_number(word[3], &l->arg[0]) || parse_number(word[5], &l->arg[1]))
+            return fail(err, err_size, name, line_no, "inverter cvl <V> ccl <A>");
+        return 0;
+    } else if (strcmp(cmd, "inverter") == 0 && n == 4 && strcmp(word[2], "discharge") == 0) {
+        l->cmd = CMD_DISCHARGER;
+        l->args = 1;
+        if (parse_number(word[3], &l->arg[0]))
+            return fail(err, err_size, name, line_no, "inverter discharge <A>");
+        return 0;
+    } else if (strcmp(cmd, "inverter") == 0 && n == 3 && strcmp(word[2], "off") == 0) {
+        l->cmd = CMD_INVERTER_OFF;
+        return 0;
+    } else if (strcmp(cmd, "stop") == 0 && n == 2) {
+        l->cmd = CMD_STOP;
+        return 0;
+    } else {
+        return fail(err, err_size, name, line_no, "unknown command");
+    }
+    if (n - 2 != want)
+        return fail(err, err_size, name, line_no, "wrong number of values");
+    l->args = want;
+    for (int i = 0; i < want; i++)
+        if (parse_number(word[2 + i], &l->arg[i]))
+            return fail(err, err_size, name, line_no, "not a number");
+    return 0;
+}
+
+static int by_time(const void *a, const void *b) {
+    const struct scenario_line *x = a, *y = b;
+    if (x->at_ms != y->at_ms)
+        return x->at_ms < y->at_ms ? -1 : 1;
+    return x->line - y->line; /* file order for the same time */
+}
+
+int scenario_parse(const char *text, const char *name, struct scenario *out, char *err,
+                   size_t err_size) {
+    memset(out, 0, sizeof *out);
+    size_t cap = 0;
+    int line_no = 0;
+    const char *p = text;
+    while (*p) {
+        const char *nl = strchr(p, '\n');
+        size_t len = nl ? (size_t)(nl - p) : strlen(p);
+        line_no++;
+        char buf[1024];
+        if (len >= sizeof buf) {
+            scenario_free(out);
+            return fail(err, err_size, name, line_no, "line too long");
+        }
+        memcpy(buf, p, len);
+        buf[len] = '\0';
+        char *hash = strchr(buf, '#');
+        if (hash)
+            *hash = '\0';
+        char *q = buf;
+        while (isspace((unsigned char)*q))
+            q++;
+        if (*q) {
+            if (out->count == cap) {
+                cap = cap ? 2 * cap : 32;
+                struct scenario_line *grown = realloc(out->lines, cap * sizeof *grown);
+                if (!grown) {
+                    scenario_free(out);
+                    return fail(err, err_size, name, line_no, "out of memory");
+                }
+                out->lines = grown;
+            }
+            if (parse_line(q, &out->lines[out->count], name, line_no, err, err_size)) {
+                scenario_free(out);
+                return -1;
+            }
+            out->count++;
+        }
+        p += len;
+        if (*p == '\n')
+            p++;
+    }
+    if (!out->count)
+        return fail(err, err_size, name, line_no, "no commands");
+    qsort(out->lines, out->count, sizeof out->lines[0], by_time);
+    out->end_ms = out->lines[out->count - 1].at_ms;
+    for (size_t i = 0; i < out->count; i++)
+        if (out->lines[i].cmd == CMD_STOP) {
+            out->end_ms = out->lines[i].at_ms;
+            break;
+        }
+    return 0;
+}
+
+int scenario_load(const char *path, struct scenario *out, char *err, size_t err_size) {
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        snprintf(err, err_size, "%s: cannot open", path);
+        return -1;
+    }
+    size_t cap = 4096, len = 0;
+    char *text = malloc(cap);
+    size_t got;
+    while (text && (got = fread(text + len, 1, cap - len - 1, f)) > 0) {
+        len += got;
+        if (cap - len - 1 == 0) {
+            char *grown = realloc(text, 2 * cap);
+            if (!grown) {
+                free(text);
+                text = NULL;
+                break;
+            }
+            text = grown;
+            cap *= 2;
+        }
+    }
+    fclose(f);
+    if (!text) {
+        snprintf(err, err_size, "%s: out of memory", path);
+        return -1;
+    }
+    text[len] = '\0';
+    int r = scenario_parse(text, path, out, err, err_size);
+    free(text);
+    return r;
+}
+
+void scenario_free(struct scenario *s) {
+    free(s->lines);
+    s->lines = NULL;
+    s->count = 0;
+}
+
+/* ---- the G3 poll ---- */
+
+#define FC3_PERIOD_MS 240
+#define FC4_PERIOD_MS 10000
+#define REPLY_TIMEOUT_MS 500
+#define BLOCKED_RETRY_MS 5
+#define DEVICES 5
+#define NEVER UINT64_MAX
+
+static const struct { uint16_t start, count; } fc4_block[4] = {
+    {0x00, 21}, {0x00, 21}, {0x15, 19}, {0x28, 20}};
+
+struct poll {
+    int on;
+    uint64_t next_fc3, next_fc4;
+    unsigned fc4_step; /* 0 to 19: device step / 4 + 1, block fc4_block[step % 4] */
+    int busy;
+    uint64_t sent_ms;
+    size_t expect, got;
+};
+
+static uint16_t modbus_crc(const uint8_t *p, size_t n) {
+    uint16_t crc = 0xFFFF;
+    for (size_t i = 0; i < n; i++) {
+        crc ^= p[i];
+        for (int b = 0; b < 8; b++)
+            crc = (crc & 1) ? (uint16_t)((crc >> 1) ^ 0xA001) : (uint16_t)(crc >> 1);
+    }
+    return crc;
+}
+
+static void send_request(struct poll *p, uint8_t device, uint8_t fn, uint16_t start,
+                         uint16_t count, uint64_t now, struct scenario_result *r) {
+    uint8_t req[8] = {device, fn, (uint8_t)(start >> 8), (uint8_t)start, (uint8_t)(count >> 8),
+                      (uint8_t)count};
+    uint16_t crc = modbus_crc(req, 6);
+    req[6] = (uint8_t)crc;
+    req[7] = (uint8_t)(crc >> 8);
+    sim_inverter_send(req, sizeof req);
+    p->busy = 1;
+    p->sent_ms = now;
+    p->got = 0;
+    p->expect = fn == 3 ? 3u + 2u * count + 2u : 4u + 2u * count + 2u;
+    r->requests++;
+}
+
+/* Takes in the reply so far, ends the request if it is done, and sends what is due. */
+static void poll_service(struct poll *p, uint64_t now, struct scenario_result *r) {
+    uint8_t buf[512];
+    size_t n;
+    while ((n = sim_inverter_recv(buf, sizeof buf, NULL)) > 0)
+        p->got += n;
+    if (!p->on)
+        return;
+    if (p->busy) {
+        if (p->got >= p->expect) {
+            p->busy = 0;
+            r->replies++;
+        } else if (now >= p->sent_ms + REPLY_TIMEOUT_MS) {
+            p->busy = 0;
+            r->timeouts++;
+        } else {
+            return;
+        }
+    }
+    if (now >= p->next_fc4) {
+        unsigned step = p->fc4_step;
+        send_request(p, (uint8_t)(step / 4 + 1), 4, fc4_block[step % 4].start,
+                     fc4_block[step % 4].count, now, r);
+        p->fc4_step = (step + 1) % (4 * DEVICES);
+        p->next_fc4 += FC4_PERIOD_MS;
+    } else if (now >= p->next_fc3) {
+        send_request(p, 1, 3, 0, 28, now, r);
+        while (p->next_fc3 <= now)
+            p->next_fc3 += FC3_PERIOD_MS;
+    }
+}
+
+/* When the poll next needs to look. */
+static uint64_t poll_next(const struct poll *p, uint64_t now) {
+    if (!p->on)
+        return NEVER;
+    uint64_t due = p->next_fc3 < p->next_fc4 ? p->next_fc3 : p->next_fc4;
+    if (!p->busy)
+        return due;
+    if (due <= now)
+        return now + BLOCKED_RETRY_MS;
+    uint64_t timeout = p->sent_ms + REPLY_TIMEOUT_MS;
+    return due < timeout ? due : timeout;
+}
+
+/* ---- the run ---- */
+
+static int32_t milli(double v) { return (int32_t)llround(v * 1000.0); }
+
+static void apply(const struct scenario_line *l, struct poll *poll, uint64_t now) {
+    switch (l->cmd) {
+    case CMD_CELLS: {
+        uint16_t mV[SIM_PACK_CELLS];
+        for (int i = 0; i < SIM_PACK_CELLS; i++)
+            mV[i] = (uint16_t)llround(l->arg[l->args == 1 ? 0 : i]);
+        sim_pack_set_cells(mV);
+        break;
+    }
+    case CMD_CAPACITY:
+        sim_pack_set_capacity_mAh((uint32_t)llround(l->arg[0] * 1000.0));
+        break;
+    case CMD_IMBALANCE:
+        sim_pack_set_imbalance((int32_t)llround(l->arg[0]));
+        break;
+    case CMD_SOC:
+        sim_pack_set_soc((int32_t)llround(l->arg[0] * 100.0));
+        break;
+    case CMD_CURRENT:
+        sim_pack_set_current(milli(l->arg[0]));
+        break;
+    case CMD_TEMP: {
+        int16_t dC[SIM_PACK_TEMPS];
+        for (int i = 0; i < SIM_PACK_TEMPS; i++)
+            dC[i] = (int16_t)llround(l->arg[0] * 10.0);
+        sim_pack_set_temps(dC);
+        break;
+    }
+    case CMD_POLL_GEN3:
+        if (!poll->on) {
+            poll->on = 1;
+            poll->next_fc3 = now;
+            poll->next_fc4 = now + FC4_PERIOD_MS;
+            poll->fc4_step = 0;
+        }
+        break;
+    case CMD_POLL_OFF:
+        poll->on = 0;
+        break;
+    case CMD_CHARGER:
+        sim_pack_set_charger(milli(l->arg[0]), milli(l->arg[1]));
+        break;
+    case CMD_DISCHARGER:
+        sim_pack_set_discharger(milli(l->arg[0]));
+        break;
+    case CMD_INVERTER_OFF:
+        sim_pack_set_current(0);
+        break;
+    case CMD_STOP:
+        break;
+    }
+}
+
+int scenario_run(const struct scenario *s, const struct scenario_options *opt,
+                 struct scenario_result *result) {
+    struct scenario_result r;
+    memset(&r, 0, sizeof r);
+    struct poll poll;
+    memset(&poll, 0, sizeof poll);
+
+    /* the pack before the first lines: 3300 mV cells (half charged on the curve), 25 C, 0 A,
+       160 Ah */
+    uint16_t cells[SIM_PACK_CELLS];
+    int16_t temps[SIM_PACK_TEMPS];
+    for (int i = 0; i < SIM_PACK_CELLS; i++)
+        cells[i] = 3300;
+    for (int i = 0; i < SIM_PACK_TEMPS; i++)
+        temps[i] = 250;
+    sim_pack_physics(0);
+    sim_pack_set_cells(cells);
+    sim_pack_set_temps(temps);
+    sim_pack_set_current(0);
+    sim_pack_physics(1);
+    sim_pack_set_capacity_mAh(160000);
+    sim_adc_batching(!opt->exact);
+    sim_quiet_skipping(!opt->exact);
+
+    const uint64_t start = opt->start_ms, end = start + s->end_ms;
+    size_t next_line = 0;
+    /* the lines at time 0 set the pack the firmware boots with */
+    while (next_line < s->count && s->lines[next_line].at_ms == 0)
+        apply(&s->lines[next_line++], &poll, start);
+    sim_clock_init(start);
+    sim_boot(opt->version);
+    sim_pack_update(); /* with the switches and registers of the boot */
+
+    uint64_t next_row = start;
+    if (opt->trace)
+        trace_header(opt->trace);
+    for (;;) {
+        uint64_t now = sim_now_ms();
+        while (next_line < s->count && start + s->lines[next_line].at_ms <= now)
+            apply(&s->lines[next_line++], &poll, now);
+        poll_service(&poll, now, &r);
+        if (now >= next_row) {
+            struct trace_row row;
+            trace_take(&row, (now - start) / 1000);
+            if (opt->trace)
+                trace_write(opt->trace, &row);
+            if (opt->on_row)
+                opt->on_row(&row, opt->user);
+            while (next_row <= now)
+                next_row += 1000;
+        }
+        if (now >= end)
+            break;
+        uint64_t wake = end;
+        if (next_line < s->count && start + s->lines[next_line].at_ms < wake)
+            wake = start + s->lines[next_line].at_ms;
+        if (next_row < wake)
+            wake = next_row;
+        uint64_t p = poll_next(&poll, now);
+        if (p < wake)
+            wake = p;
+        sim_run_ms(wake > now ? wake - now : 1);
+        if (sim_reset_reason()) {
+            fprintf(stderr, "bmssim: the firmware reset (%s) at %llu s; booting again\n",
+                    sim_reset_reason(), (unsigned long long)((sim_now_ms() - start) / 1000));
+            r.resets++;
+            poll.busy = 0;
+            sim_clock_init(sim_now_ms());
+            sim_boot(opt->version);
+            sim_pack_update();
+        }
+    }
+    r.battery_ms = sim_now_ms() - start;
+    sim_adc_batching(0);
+    sim_quiet_skipping(0);
+    sim_pack_physics(0);
+    if (result)
+        *result = r;
+    return 0;
+}
