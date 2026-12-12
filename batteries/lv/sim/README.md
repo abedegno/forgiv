@@ -1,26 +1,74 @@
 # LV battery BMS simulator
 
-This folder will hold a simulator that runs the decompiled BMS firmware of the GivEnergy LV
-battery (versions 3020 and 3022) on a computer. It compiles the unchanged C source in
-`../bms-3020/src` and `../bms-3022/src` with GCC for 32-bit ARM Linux with the soft-float calling
-convention (Debian armel), and runs it under qemu in Docker. RAM and the peripheral registers sit
-at their real addresses, so the firmware's names and pointer arithmetic work as on the battery.
+This folder holds a simulator that runs the decompiled BMS firmware of the GivEnergy LV battery
+(versions 3020 and 3022) on a computer. It compiles the unchanged C source in `../bms-3020/src`
+and `../bms-3022/src` with GCC for 32-bit ARM Linux with the soft-float calling convention
+(Debian armel), and runs it under qemu in Docker. RAM and the peripheral registers sit at their
+real addresses, so the firmware's names and pointer arithmetic work as on the battery. Around
+the firmware are models of the chip's peripherals, the measuring chip, the EEPROM and the pack,
+a scenario runner with a CSV trace, a TCP port for an outside Modbus master, and stacks of up
+to five packs. Nothing in `src/` is ever changed: `make check` fails if anything there is
+edited, staged or added.
 
-At this stage the build compiles every firmware unit, writes the RAM layout, links with every
-symbol resolved, boots the firmware and runs its tasks and interrupts on a simulated clock, with
-models of the chip's peripherals, the measuring chip, the EEPROM and the pack. `host/memory.c` does
-the chip's start-up copy of the `initial_ram_*` arrays into RAM, and `host/runtime.c` makes a
-division by zero give 0, as armcc's library does. GCC's own float to integer conversions already
-saturate as armcc's do (NaN gives 0), so I do not replace them. Nothing in `src/` is ever changed:
-`make check` fails if it is.
+## Quick start
+
+Docker must be able to run `linux/arm/v5` images. Docker Desktop on a Mac has the qemu support
+for that built in. On Linux with plain Docker Engine I first install qemu's binfmt handlers,
+for example with `docker run --privileged --rm tonistiigi/binfmt --install arm` or the
+distribution's `qemu-user-static` package. ST's StdPeriph headers must be on the machine too
+("ST's StdPeriph library" at the end).
+
+    ./run.sh make -j8 check             # all tests, both builds; about 9 minutes on my Mac
+    ./run.sh make VERSION=3020 build    # gives build/3020/bmssim
+    ./run.sh build/3020/bmssim --version 3020 --scenario tests/scenarios/charge_to_full.scn \
+        --trace build/charge.csv        # one scenario, one trace row a battery second
+    ./run.sh build/3020/bmssim --version 3020 --tcp 5020 --realtime   # a Modbus RTU port
+
+The first `run.sh` builds the `bmssim-armel` image from the `Dockerfile`. "Running it" below
+lists the other targets, and "The TCP port" says how a client outside the container connects.
+
+## What is not modelled or is assumed
+
+- The cells' open-circuit curve (21 points, 2.50 V at 0 % to 3.65 V at 100 %) and their 1 mOhm
+  of series resistance are my own invention, not calibrated to real cells. Times to the top of
+  charge and the voltages on the way, in this README and in the tests, are properties of that
+  curve.
+- The 50 mA that a balanced cell bleeds is my assumption; I do not know the board's balance
+  resistor.
+- The charge and discharge limits (HR25, HR26, HR27) depend on the model words in the EEPROM. A
+  blank part gets the firmware's own model string, which gives the generic profile of 70 A; a
+  family B, variant Y pack at 160 Ah gives 90 A in HR25 and 80 A in HR26 and HR27
+  (`tools/make_eeprom.py --model`, "Starting from a battery's state").
+- ADC index 8 reads the pack's own voltage while a switch is closed, and 0 V while both are
+  open: no inverter voltage on the terminals is modelled. ADC index 10 is not modelled.
+- SPI reads give 0. The measuring chip is only written, as the firmware only writes it.
+- The RS485 direction pins (PB2 on the inverter port, PA8 on the pack link) are recorded but do
+  not gate the bytes.
+- USB and FatFs are empty stubs.
+- The EEPROM has no 5 ms write cycle: the firmware waits 5 ms before every byte access, so the
+  part would never be busy when it looks.
+- Temperatures stay where a scenario sets them: there is no thermal model.
+- With a `requests` file, a request still in flight after 2000 ms (`REPLY_LIMIT_MS`) is taken
+  as answered, so a reply that goes on longer than that overlaps the next request. The file
+  names in `requests` lines are relative to the working directory, not to the scenario file.
+- On the TCP port in lockstep, a request whose bytes come with a pause longer than the idle
+  window (20 ms unless `--tcp-idle-ms` says otherwise) goes on the line in pieces at least one
+  50 ms step apart. If the pieces end up 125 ms or more of battery time apart, the firmware's
+  parser resets between them and the request is lost.
+
+## How it runs the firmware
+
+`host/memory.c` does the chip's start-up copy of the `initial_ram_*` arrays into RAM, and
+`host/runtime.c` makes a division by zero give 0, as armcc's library does. GCC's own float to
+integer conversions already saturate as armcc's do (NaN gives 0), so I do not replace them.
 
 ## The C API
 
 `host/sim.h` is the public C API: the clock, the inverter port and the other USARTs, the pins,
 the EEPROM, the pack and the firmware readers. A test or a Modbus master under test needs only
-that header, and `host/stack.h` for a stack of packs. The per-module headers (`clock.h`, `periph.h`, `pack_model.h`, `fw_readers.h`,
-`memory.h`, `periph_internal.h`, `rtos_port.h`) include it and add what the models share with
-each other.
+that header, and `host/stack.h` for a stack of packs. The per-module headers (`clock.h`,
+`periph.h`, `pack_model.h`, `fw_readers.h`, `memory.h`, `periph_internal.h`, `rtos_port.h`)
+include it and add what the models share with each other.
 
 ## Boot and the battery clock
 
@@ -161,10 +209,10 @@ read about its pack voltage, the master's check of its peers (`register_protocol
 the same in 3022) finds every empty record 1 to 5 more than 4 V away from that reading and
 counts `protocol_fault52` for it; after 2000 passes it sets that address's flag bits, and the
 master then sends FC6 writes to addresses 1 to 5 on USART1 (`register_protocol.c:1417-1426`)
-in place of some of its FC3 polls there. Nothing is connected to USART1 on one pack. The
-review of this change found no route from it to the inverter port or to charge control: the
-reading's other users are the slave's reply (`register_protocol.c:570-573`), the ASCII
-protocol (`ascii_protocol.c:2123`), and code in `stm32f10x_it.c:434-500` that nothing calls.
+in place of some of its FC3 polls there. Nothing is connected to USART1 on one pack. I know of
+no route from it to the inverter port or to charge control: the reading's other users are the
+slave's reply (`register_protocol.c:570-573`), the ASCII protocol (`ascii_protocol.c:2123`),
+and code in `stm32f10x_it.c:434-500` that nothing calls.
 
 With the cells' physics on (`sim_pack_physics`, which the scenario runner turns on), each cell
 holds a charge, counted in mA x ms in 64-bit integers, on an LFP open-circuit curve of 21
@@ -197,12 +245,20 @@ STOP; a read sends bytes for as long as the firmware acknowledges them, so the f
 `i2c_clock_until_released` has work to do, as on the battery.
 
 The memory survives `sim_boot`, as the battery's does. A test that wants a saved EEPROM calls
-`sim_eeprom_open(path)` before `sim_boot`; the file must be exactly 32 KB, and a missing, short,
-unreadable or wrong-size file gives a blank part (all 0xFF). The test runner starts every
-test blank and with no file. The file is written only by `sim_eeprom_flush()`, never during or
-at the end of a run on its own, so runs stay deterministic and fast. On a blank part the
-firmware writes its defaults and factory limits during its first control pass, which then
-lasts until 4185 ms (`host/periph.h` has the interface).
+`sim_eeprom_open(path)` before `sim_boot`. Any file of exactly 32 KB is an image, and the
+firmware decides what to make of it (without its settings marker it writes its defaults). A
+file that does not exist gives a blank part (all 0xFF) that a flush will write there. A file
+that exists but cannot be read, or is not 32 KB, is refused: the open returns -1, the part is
+blank and the file is never written. The test runner starts every test blank and with no
+file. The file is written only by `sim_eeprom_flush()`, never during or at the end of a run on
+its own, so runs stay deterministic and fast. The flush writes a temporary file in the same
+directory and renames it over the old one, so the file always holds a whole image, the old one
+or the new one. On a blank part the firmware writes its defaults and factory limits during its
+first control pass, which then lasts until 4185 ms (`host/sim.h` has the interface).
+
+`bmssim --eeprom FILE` follows the same rules: a refused file ends the run before it starts,
+with exit status 2 and the file left alone, and a file that does not exist gives one line on
+stderr saying the EEPROM starts blank.
 
 `host/fw_readers.h` reads back what the firmware measured (`fw_cell_mV`, `fw_current_mA`,
 `fw_temp_dC` and others) from its named globals; the link puts each name at its at comment
@@ -217,12 +273,26 @@ address.
 
 A scenario has one command a line, `<time> <command> <args>`, the time from the start as
 `90d`, `2h`, `15m`, `30s` or `500ms`: `cells`, `capacity`, `imbalance`, `soc`, `current`, `temp`,
-`poll gen3`, `poll off`, `requests FILE`, `inverter cvl <V> ccl <A>`, `inverter discharge <A>`,
-`inverter off` and `stop` (`host/scenario.h` says what each does). `poll gen3` is the G3 inverter's poll as the
-captures show it: FC3 HR0 to HR27 every 240 ms, and one FC4 every 10 s through blocks 1, 1, 2
-and 3 of devices 1 to 5. A request goes out only when the last reply is in or 500 ms have
-passed, since a second request cuts the reply going out. If the firmware resets (an HR4
-restart, say), the runner boots it again at the same battery time.
+`balance`, `poll gen3`, `poll off`, `requests FILE`, `inverter cvl <V> ccl <A>`,
+`inverter discharge <A>`, `inverter off` and `stop` (`host/scenario.h` says what each does).
+`poll gen3` is the G3 inverter's poll as my captures of a G3's bus show it: FC3 HR0 to HR27
+every 240 ms, and one FC4 every 10 s through blocks 1, 1, 2 and 3 of devices 1 to 5. A request
+goes out only when the last reply is in or 500 ms have passed, since a second request cuts the
+reply going out. If the firmware resets (an HR4 restart, say), the runner boots it again at the
+same battery time.
+
+Every number in a scenario is plain decimal (no hex, no exponent), and each is checked against
+its range: a cell 100 to 6500 mV, a capacity above 0 and up to 2000 Ah, a state of charge 0 to
+100 %, a temperature -40 to 135 C (what the firmware's thermistor curve reads), a balance bleed
+0 to 10000 mA, an imbalance -1000 to 1000 mV, a cvl above 0 and up to 120 V, and a current
+within what an int32 count of milliamps holds (a current beyond what the firmware can measure
+is allowed, with a warning on stderr). Times are at most 3650d. A bad value, a wrong number of
+arguments or trailing junk stops the run before it starts with the file and line in the
+message. A line timed after the `stop` never runs; it is allowed, with a warning on stderr.
+
+SIGINT or SIGTERM ends any run cleanly at its next step, at most a battery second away: the
+trace holds every row up to there, the EEPROM is written back if `--eeprom` was given, and the
+exit status is 0.
 
 The trace has one row a battery second, with fixed column names (`host/trace.c` lists them):
 the model's state of charge, pack voltage, current and lowest and highest cell; the
@@ -299,6 +369,13 @@ reports the values given in FC4 block 2. bmssim writes the file back only with
 `sim_eeprom_flush`, which `bmssim --eeprom` calls at the end of a run, so pass a copy if the
 image is to be used again.
 
+`--model TEXT` sets the 20-byte model words at 0x783C (1 to 20 printable ASCII characters,
+padded with zero bytes; the default is the firmware's own string). The firmware chooses its
+current limit profile from the first two characters, the family and the variant, with the rated
+capacity: family B, variant Y at 160 Ah gives 90 A in HR25 and 80 A in HR26 and HR27 after
+start-up, where the default gives 70 A in all three (`tests/test_eeprom.c` checks both). I use
+only made-up model strings.
+
 ## The TCP port
 
 `bmssim --tcp PORT` puts the inverter port on a raw TCP socket, so that a Modbus master outside
@@ -342,6 +419,8 @@ real time and never miss a reply:
 - Battery time moves on in steps that end on 50 ms boundaries. Before each step I wait for
   the client: the step starts only after 20 ms of wall time in which no byte came in, and
   each read starts the 20 ms again. That is how I decide the client is idle.
+  `--tcp-idle-ms N` (1 to 60000) sets that wait to N ms, for a client that needs longer to
+  answer, as on a loaded machine; each step then takes at least that much wall time.
 - Bytes read in that wait go on the line at the current battery time, which is the step's
   boundary, so a client's request always starts on a 50 ms boundary.
 - The bytes the battery sent during a step (those whose stop bit ended in it) go to the
@@ -357,7 +436,7 @@ The bytes carry no time, so `--tcp-log` writes the battery times to stderr, one 
 the stop bit of its last byte ends on the line), `bmssim: tcp tx N bytes, first starts at U
 us, last ends at U us` for each write to it, and in lockstep `bmssim: tcp wait T` before each
 wait. A lockstep client that wants to pace itself in battery time reads the wait lines, and
-sends within the 20 ms after one to have its bytes start at that T. Connections and
+sends within the idle window after one to have its bytes start at that T. Connections and
 disconnections are logged with or without it.
 
 `tests/test_tcp.py` (`make test-tcp`, and part of `make check`) starts bmssim as a child with
@@ -365,13 +444,17 @@ disconnections are logged with or without it.
 It checks a FC3 HR0 count 28 reply over TCP in real time; a client that leaves in the middle
 of a reply, or of a request, and comes back gets a clean reply to its next request once the
 firmware's 125 ms of silence have reset its parser; and in lockstep, polled as a G3 polls but
-on the 50 ms grid (every 250 ms), every reply ends 97 to 105 ms of battery time after its
-request ends (100.2 ms each time), and a second run gives the same replies at the same times.
+on a fixed 250 ms grid of battery time, every reply ends 97 to 105 ms of battery time after
+its request ends (100.2 ms each time), and a second run gives the same replies at the same
+times. The two lockstep runs go side by side with `--tcp-idle-ms 200`, so a client slowed by a
+busy machine still sends inside the window; the replies are compared by their requests'
+battery times, so a request that missed its window in one run leaves out only that pair.
 
-That lockstep poll runs at about 2 battery seconds a wall second: most of a step is the
-20 ms wait, as the firmware's own work for 50 ms takes about 0.1 ms. In real time a client on
-the same machine sees 108 to 112 ms from its send to the reply's last byte, of which 8.3 ms
-is its own request on the line.
+The firmware's own work for a 50 ms step takes about 0.1 ms, so a lockstep run goes at the
+pace of the idle wait: about 2 battery seconds a wall second with the default 20 ms, and a
+quarter of real time with 200 ms. In real time a client on the same machine sees 108 to
+112 ms from its send to the reply's last byte, of which 8.3 ms is its own request on the
+line.
 
 From outside the container, Docker forwards a published port to the container's own network
 address, so bmssim must listen there, and `run.sh` publishes the port on the host's
@@ -386,8 +469,8 @@ The `0.0.0.0` is inside the container; on the host only 127.0.0.1:5020 is open.
 
 The simulator is meant for long runs (a day, 90 days), so it has two fast paths. Both are off
 by default, so the tests of the models above see every interrupt; the scenario runner turns
-both on, and `--exact` turns them off again. Neither changes anything the firmware can see, and `tests/test_scenario.c` runs the
-same input with and without each and compares the results.
+both on, and `--exact` turns them off again. Neither changes anything the firmware can see, and
+`tests/test_scenario.c` runs the same input with and without each and compares the results.
 
 - ADC batching (`sim_adc_batching`). Exact delivery runs TIM3_IRQHandler and
   ADC1_2_IRQHandler 4931 times a battery second. With batching, TIM3's updates are owed and
@@ -533,8 +616,9 @@ waits for the master to let it close, it carries 0 A and pack 0 takes all 30 A.
   product is below the highest pack's limit and the lowest limit is above a capacity limit,
   HR26 is the highest pack's limit. The capacity limit is the lowest pack's rated capacity
   times 40 / 10 in 3020 (`:2308`) and times 40 / 100 in 3022 (`:2358`). Neither holds for two
-  packs of 70 A and 50 A, since 100 A is above 70 A. It climbs there in steps of 10 A, one every 11 calls: at a ramp count of 300
-  it adds 1000 and sets the count back to 290 (`:2330-2340` in 3020, `:2381-2387` in 3022).
+  packs of 70 A and 50 A, since 100 A is above 70 A. It climbs there in steps of 10 A, one
+  every 11 calls: at a ramp count of 300 it adds 1000 and sets the count back to 290
+  (`:2330-2340` in 3020, `:2381-2387` in 3022).
   It is called from `soc_reconcile_capacity`, about once a second in these runs, so the steps
   come about 11 s apart. Packs of 160 Ah (70 A) and 100 Ah (50 A) give 100 A, reached
   44 s after boot.
@@ -558,19 +642,28 @@ difference, and pre-faulting the mapped ranges only moves the cost.
 
 ## Running it
 
-I run everything through `run.sh`, which starts the `bmssim-armel` container (built from the
-`Dockerfile` on first use) with the forgiv tree mounted read-only and only `build/` writable:
+I run everything through `run.sh`, which starts the `bmssim-armel` container with the forgiv
+tree mounted read-only and only `build/` writable. It builds the image from the `Dockerfile`
+on first use, and again whenever the `Dockerfile` changes (the image carries the file's hash as
+a label); the base image is pinned by its digest.
 
     ./run.sh make VERSION=3020 build    # gives build/3020/bmssim
     ./run.sh make VERSION=3022 build
     ./run.sh make VERSION=3020 test-c   # the C tests, linked with the 3020 firmware
-    ./run.sh make VERSION=3020 test-tcp # the TCP port, against build/3020/bmssim
-    ./run.sh make check                 # all tests, both builds, and the unchanged-source check
+    ./run.sh make VERSION=3020 test-tcp # the TCP port and the command line, against bmssim
+    ./run.sh make -j8 check             # all tests, both builds, and check-src
+    ./run.sh make check-src             # fails on any change, staged change or new file in src
     ./run.sh make probe                 # maps the fixed address ranges inside the container
     ./run.sh make VERSION=3020 speed    # one polled day in under 173 s (not in check)
     ./run.sh make VERSION=3020 ninety-days   # 90 days at rest, polled (hours; not in check)
-    ./run.sh make VERSION=3020 stack-speed   # a polled day for 1, 2 and 3 packs (hours; not in check)
+    ./run.sh make VERSION=3020 stack-speed   # a polled day for 1, 2 and 3 packs (hours)
     ./run.sh make VERSION=3020 PROFILE=1 build   # build/3020-prof/bmssim, for gprof
+    ./run.sh make clean                 # removes both builds, the profiling builds and build/long
+
+`SIM_TEST_ONLY=name` runs only the C tests whose names contain name, for example
+`./run.sh env SIM_TEST_ONLY=model build/3020/tests/test_eeprom`. `tests/test_cli.py` covers the
+command line: the EEPROM file's rules, a signal ending a run, a warning for lines after the
+stop, and two processes giving the same trace to the byte.
 
 `tools/gen_layout.py` reads the RAM address of every global from the `/* at: */` comments in the
 source. It never works an address out from a name.
@@ -578,7 +671,9 @@ source. It never works an address out from a name.
 ## ST's StdPeriph library
 
 The firmware includes headers from ST's StdPeriph library V3.5.0, which is not in this
-repository. I get it as described in `docs/development/toolchains.md` at the repository root, and
-`run.sh` looks for it in this order: the `STDPERIPH35` environment variable, the `stdperiph35` key
-in `toolchain.local.toml` in this folder (for example `stdperiph35 = "~/toolchains/stdperiph35"`),
-then `~/toolchains/stdperiph35`. Only the headers are used; ST's `.c` files are not compiled.
+repository. I get it as described in `docs/development/toolchains.md` at the repository root,
+and `run.sh` looks for it in this order: the `STDPERIPH35` environment variable, the
+`stdperiph35` key in `toolchain.local.toml` in this folder (for example
+`stdperiph35 = "~/toolchains/stdperiph35"`), `~/toolchains/stdperiph35`, and last
+`inverters/gen3-lv/a316/lib/stdperiph35` in this tree, where that document puts it. Only the
+headers are used; ST's `.c` files are not compiled.
