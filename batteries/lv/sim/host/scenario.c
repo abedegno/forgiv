@@ -24,6 +24,13 @@
    A reset of the firmware (sim_reset_reason) is followed at once by a boot at the same battery
    time, as the battery's own restart would be; the pack and the EEPROM stay as they are.
 
+   With scenario_options.packs above 1 the runner plays the scenario against a stack (stack.h):
+   each pack starts as the runner's starting pack and opens its own EEPROM file, the lines
+   that set the pack (cells, capacity, imbalance, soc, temp, balance) set every pack alike, the
+   inverter's current is the stack's (sim_stack_set_current and the rest), the poll and the
+   requests go to pack 0, the master, and the trace is pack 0's: its model and its registers.
+   The stack boots a pack that resets by itself.
+
    Nothing here reads the wall clock (main.c times the run), so a scenario gives the same trace
    every time. */
 #include <ctype.h>
@@ -31,6 +38,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "scenario.h"
+#include "stack.h"
 
 /* ---- the file ---- */
 
@@ -611,8 +619,51 @@ static uint64_t replay_next(const struct replay *rp, uint64_t start, uint64_t no
 
 static int32_t milli(double v) { return (int32_t)llround(v * 1000.0); }
 
+static void apply_to_pack(const struct scenario_line *l, struct poll *poll, struct replay *rp,
+                          uint64_t now);
+
+/* A line, for one battery or for a stack: what sets the pack goes to every pack, the
+   inverter's current to the stack, the rest to pack 0. */
 static void apply(const struct scenario_line *l, struct poll *poll, struct replay *rp,
                   uint64_t now) {
+    int packs = sim_stack_packs();
+    if (!packs) {
+        apply_to_pack(l, poll, rp, now);
+        return;
+    }
+    switch (l->cmd) {
+    case CMD_CELLS:
+    case CMD_CAPACITY:
+    case CMD_IMBALANCE:
+    case CMD_SOC:
+    case CMD_TEMP:
+    case CMD_BALANCE:
+        for (int p = 0; p < packs; p++) {
+            sim_stack_select(p);
+            apply_to_pack(l, poll, rp, now);
+        }
+        sim_stack_select(0);
+        break;
+    case CMD_CURRENT:
+        sim_stack_set_current(milli(l->arg[0]));
+        break;
+    case CMD_CHARGER:
+        sim_stack_set_charger(milli(l->arg[0]), milli(l->arg[1]));
+        break;
+    case CMD_DISCHARGER:
+        sim_stack_set_discharger(milli(l->arg[0]));
+        break;
+    case CMD_INVERTER_OFF:
+        sim_stack_set_current(0);
+        break;
+    default:
+        apply_to_pack(l, poll, rp, now);
+        break;
+    }
+}
+
+static void apply_to_pack(const struct scenario_line *l, struct poll *poll, struct replay *rp,
+                          uint64_t now) {
     switch (l->cmd) {
     case CMD_CELLS: {
         uint16_t mV[SIM_PACK_CELLS];
@@ -705,15 +756,35 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     sim_pack_set_balance_mA(50);
     sim_adc_batching(!opt->exact);
     sim_quiet_skipping(!opt->exact);
+    int stacked = opt->packs > 1;
+    if (stacked) {
+        sim_stack_create(opt->packs);
+        sim_stack_physics(1);
+        sim_stack_set_current(0);
+        for (int p = 0; p < opt->packs; p++) {
+            sim_stack_select(p);
+            if (opt->eeprom) {
+                char path[4096];
+                snprintf(path, sizeof path, "%s.%d", opt->eeprom, p);
+                sim_eeprom_open(path);
+            }
+        }
+        sim_stack_select(0);
+    }
 
     const uint64_t start = opt->start_ms, end = start + s->end_ms;
     size_t next_line = 0;
     /* the lines at time 0 set the pack the firmware boots with */
     while (next_line < s->count && s->lines[next_line].at_ms == 0)
         apply(&s->lines[next_line++], &poll, &replay, start);
-    sim_clock_init(start);
-    sim_boot(opt->version);
-    sim_pack_update(); /* with the switches and registers of the boot */
+    if (stacked) {
+        sim_stack_boot(opt->version, start);
+    } else {
+        sim_clock_init(start);
+        sim_boot(opt->version);
+        sim_pack_update(); /* with the switches and registers of the boot */
+    }
+    unsigned stack_resets = 0;
 
     uint64_t next_row = start;
     if (opt->trace)
@@ -757,6 +828,19 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
         p = replay_next(&replay, start, now);
         if (p < wake)
             wake = p;
+        if (stacked) {
+            sim_stack_run_ms(wake > now ? wake - now : 1);
+            unsigned resets = 0;
+            for (int k = 0; k < opt->packs; k++)
+                resets += sim_stack_resets(k);
+            if (sim_stack_resets(0) != stack_resets) { /* the master booted again */
+                poll.busy = 0;
+                replay.busy = 0;
+            }
+            stack_resets = sim_stack_resets(0);
+            r.resets = resets;
+            continue;
+        }
         sim_run_ms(wake > now ? wake - now : 1);
         if (sim_reset_reason()) {
             fprintf(stderr, "bmssim: the firmware reset (%s) at %llu s; booting again\n",
@@ -774,6 +858,17 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
         port_flush(&port);
     }
     r.battery_ms = sim_now_ms() - start;
+    if (stacked) {
+        for (int p = 0; p < opt->packs; p++) {
+            sim_stack_select(p);
+            if (opt->eeprom)
+                sim_eeprom_flush();
+            sim_adc_batching(0);
+            sim_quiet_skipping(0);
+            sim_pack_physics(0);
+        }
+        sim_stack_destroy();
+    }
     sim_adc_batching(0);
     sim_quiet_skipping(0);
     sim_pack_physics(0);

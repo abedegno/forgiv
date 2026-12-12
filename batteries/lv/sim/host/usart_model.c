@@ -180,6 +180,10 @@ static void update_irq(int i, uint64_t t) {
     }
 }
 
+/* The pack-to-pack bus of a stack (stack.c), or NULL: told of every byte USART1 starts to
+   send, with the cycles its start bit starts and its stop bit ends. */
+void (*periph_usart1_on_send)(uint8_t byte, uint64_t start, uint64_t end);
+
 static void start_shift(int i, uint16_t value, uint64_t t) {
     struct usart *u = &port[i];
     if (reset_requested())
@@ -195,6 +199,8 @@ static void start_shift(int i, uint16_t value, uint64_t t) {
     u->shift_end = t + byte_cycles(i);
     note_due(u->shift_end);
     u->log_end[at] = u->shift_end;
+    if (i == 0 && periph_usart1_on_send)
+        periph_usart1_on_send((uint8_t)value, t, u->shift_end);
 }
 
 /* A write to DR at time t. */
@@ -461,6 +467,25 @@ void sim_usart_send(int usart, const uint8_t *bytes, size_t n) {
         note_due(t);
     }
     u->rx_line_free = t;
+}
+
+/* A byte from another pack on the stack's bus (stack.c): it lands at the first tick at or
+   after due, the cycle its stop bit ends, as a byte from sim_usart_send does. The queue is
+   kept in the order bytes come, which is time order but for two packs that collide. */
+void periph_usart_rx_at(int usart, uint8_t byte, uint64_t due) {
+    struct usart *u = &port[usart_number("periph_usart_rx_at", usart)];
+    if (u->rx_count == QUEUE) {
+        fprintf(stderr, "periph_usart_rx_at: USART%d has more than %d bytes on the line\n",
+                usart, QUEUE);
+        abort();
+    }
+    unsigned at = (u->rx_head + u->rx_count) % QUEUE;
+    u->rx_byte[at] = byte;
+    u->rx_due[at] = due;
+    u->rx_count++;
+    note_due(due);
+    if (due > u->rx_line_free)
+        u->rx_line_free = due;
 }
 
 size_t sim_usart_recv(int usart, uint8_t *buf, size_t max, uint64_t *start_us) {

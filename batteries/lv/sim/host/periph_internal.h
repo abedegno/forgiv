@@ -51,6 +51,9 @@ int periph_timer_drain(void);
    output write, with the port, 0 for A, and its ODR before and after). */
 int periph_usart_drain(void);
 void periph_usart_sync(void);
+/* The pack-to-pack bus of a stack (stack.c; usart_model.c says what each does). */
+extern void (*periph_usart1_on_send)(uint8_t byte, uint64_t start, uint64_t end);
+void periph_usart_rx_at(int usart, uint8_t byte, uint64_t due);
 void periph_usart_irq_done(int irqn);
 void periph_usart_pins(int gpio_port, uint16_t before, uint16_t after);
 
@@ -109,6 +112,13 @@ void pack_outputs_changed(void);
 void pack_tick_ms(uint64_t now_ms);
 uint64_t pack_quiet_ms(uint64_t now_ms);
 void pack_skip_ms(uint64_t ms);
+/* A stack's share of the current for this pack (stack.c), and the sum of its cells'
+   open-circuit voltages as the physics last worked them out, mV (0 with physics off). */
+void pack_stack_current(int32_t mA);
+int32_t pack_ocv_mV(void);
+/* The voltage stack.c gives this pack's terminals (ADC index 8), or own 1 for the pack's own
+   rule (pack_model.c). */
+void pack_stack_terminal(int own, int32_t mV);
 
 /* The I2C EEPROM (eeprom_model.c). eeprom_model_boot puts the bus state back to power-on (the
    memory stays). eeprom_model_bus takes the levels the chip leaves on SCL (PB6) and SDA (PB7),

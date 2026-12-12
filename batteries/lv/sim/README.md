@@ -18,7 +18,7 @@ saturate as armcc's do (NaN gives 0), so I do not replace them. Nothing in `src/
 
 `host/sim.h` is the public C API: the clock, the inverter port and the other USARTs, the pins,
 the EEPROM, the pack and the firmware readers. A test or a Modbus master under test needs only
-that header. The per-module headers (`clock.h`, `periph.h`, `pack_model.h`, `fw_readers.h`,
+that header, and `host/stack.h` for a stack of packs. The per-module headers (`clock.h`, `periph.h`, `pack_model.h`, `fw_readers.h`,
 `memory.h`, `periph_internal.h`, `rtos_port.h`) include it and add what the models share with
 each other.
 
@@ -99,8 +99,8 @@ USART3 (PB10, PB11) is the inverter's RS485 link, on which the battery is a Modb
 9600 baud; PB2 is its driver enable. `sim_inverter_send` puts bytes on the line and
 `sim_inverter_recv` takes the battery's reply, with the battery time its first byte started;
 `sim_rs485_dir_high_ms` gives the last rise of PB2. USART1 (the pack-to-pack link, PA8) and
-UART4 (the ASCII link) use the same model through `sim_usart_send` and `sim_usart_recv`, with
-nothing outside connected yet.
+UART4 (the ASCII link) use the same model through `sim_usart_send` and `sim_usart_recv`; in a
+stack the packs' USART1 lines are joined on one bus ("Stacks" below).
 
 A byte is 10 bits, 1.0417 ms at 9600 baud. `host/usart_model.c` keeps byte times in cycles of
 the 72 MHz core, so the rate is exact over a long run (96 bytes take 100 ms), while battery
@@ -151,7 +151,10 @@ adjacent codes to reach steps of about 0.5 mA. A sum of exactly 0 leaves the fir
 reading where it was, so at 0 A the sum alternates between just above and just below 0 every
 200 conversions, as noise would, and the reading moves around 0 without a bias to one sign.
 `sim_pack()` also shows the switches the firmware drives (PB3 discharge, PC8 or PD2 charge) and
-the balance mask.
+the balance mask. ADC index 8 is the voltage at the pack's terminals: the pack's own voltage
+while either switch is closed, else 0 V (no inverter voltage is modelled), and in a stack the
+bus. I only learnt what it measures from the stack code ("Stacks" below); a change reaches the
+ADC at the next millisecond boundary.
 
 With the cells' physics on (`sim_pack_physics`, which the scenario runner turns on), each cell
 holds a charge, counted in mA x ms in 64-bit integers, on an LFP open-circuit curve of 21
@@ -403,6 +406,132 @@ as quiet. What is left is mostly the firmware's own work (`measurement_update_cu
 about a ninth of it) and the milliseconds that carry bytes on the inverter port, each of which
 runs the port's interrupt.
 
+## Stacks
+
+Paralleled packs work as a stack. The pack at address 0 is the master: it answers the inverter
+for every pack and polls the others over USART1, the pack-to-pack RS485 link, at 9600 baud
+(`pack_protocol_task`, `register_protocol.c`). `bmssim --packs N` runs N packs, each its own
+copy of the firmware with its own pack model and its own EEPROM file `FILE.0` to `FILE.N-1`
+when `--eeprom FILE` is given; tests use `host/stack.h`.
+
+    ./run.sh build/3020/bmssim --version 3020 --scenario FILE --packs 2 [--eeprom FILE] ...
+
+A pack's address comes from PB12 to PB15, which the firmware reads with pull-ups
+(`runtime_read_pack_address`, `runtime.c:244-270`): PB12 low gives 1, PB13 low 2, PB14 low 3,
+PB15 low 4, and none low gives 0. Pack n gets its pin low, so its address is n. Address 5
+cannot be expressed, so a stack has 1 to 5 packs, not 6.
+
+In a scenario the lines that set the pack (`cells`, `capacity`, `imbalance`, `soc`, `temp`,
+`balance`) set every pack alike; `current` and the `inverter` lines are the stack's inverter,
+whose current splits between the packs (below); the poll and a requests file go to pack 0, and
+the trace is pack 0's (its model and the registers it answers with). A pack that resets is
+booted again at the same battery time.
+
+### How the packs share one process
+
+All packs run in one process and take turns at the firmware's fixed addresses. What one pack
+owns, and the stack swaps when it selects another:
+
+- the firmware's RAM (64 KB at 0x20000000);
+- the peripheral registers (0x30000 bytes at 0x40000000) and the system control space (4 KB
+  at 0xE000E000);
+- the firmware's globals that have no at comment and live in the host's data (the five in
+  `measurement_protection.c` and the `initial_ram_*` arrays), as `sim_fw_data_table` lists
+  them;
+- every per-pack host model: `clock.c` (battery time, pending interrupts, the reset reason,
+  quiet skipping, the pack's driver coroutine and its host stack), `rtos_port.c` (the five
+  task contexts and their host stacks, the scheduler state, `sim_stats`), `periph_gpio.c`,
+  `periph_timer.c`, `periph_adc.c` (the ADC codes and the batching state), `periph_misc.c`
+  (RTC, backup registers, EXTI, DMA), `usart_model.c` (all five USARTs with their queues and
+  logs, and the inverter's side of USART3), `afe_model.c`, `pack_model.c` (cells, current,
+  physics), `eeprom_model.c` (the memory and its file name) and `stubs.c`.
+
+`host/pack_state.ld` gathers the data of those host objects into one range of whole pages,
+so everything in them is per pack by construction, including anything added to them later.
+Everything else is shared: the stack itself, the scenario runner, the trace, the TCP port,
+the command line, the tests and the C library. Each pack has one memory file (memfd) with its
+copy of RAM, the peripherals and the host range, and selecting a pack maps its file over the
+three with `MAP_FIXED`; the system control space and the outside globals are copied. The
+addresses stay the same, so the firmware's pointers and the task contexts' stack pointers
+stay right for each pack. `tests/test_stack.c` checks it: two packs, where pack 1 has other
+cells, temperatures and current, a slave's address, and no bus, leave pack 0 byte for byte
+as it is alone, over a polled minute (all of its RAM, its register ranges, its outside
+globals, every byte on the inverter port with its time, and its task and tick counts), once
+with exact delivery and once with the fast paths.
+
+### Lockstep
+
+`sim_stack_run_ms` moves every running pack on one battery millisecond at a time, in pack
+order: each pack is selected and runs its millisecond (the models, the interrupts and the
+tasks) on its own driver coroutine, whose host stack is in the pack's own pages. A task that
+spins in `serial_send` ("Busy waits" above) does not move time on by itself as on one
+battery: it waits for its pack's next turn, while the others have theirs. Quiet milliseconds
+are passed over at once only when every running pack would be quiet for the whole span and no
+byte on the bus lands in it.
+
+### The bus
+
+A byte a pack starts on USART1 reaches every other pack on the bus, landing in its receiver at
+the first millisecond tick at or after its stop bit ends, the timing of the inverter port. A
+byte always ends after the millisecond its sender started it in, so no receiver misses it
+whatever the pack order. The sender does not hear itself (the driver and receiver enables tied
+together, as I assume the board has them), and the direction pin PA8 is not looked at.
+
+When two packs drive the line at once (a byte starts before another pack's byte has ended),
+both bytes reach every receiver as the bitwise AND of the two, a line that any driver pulls
+low. That is my choice; two RS485 drivers fighting give an undefined level. The bus counts
+them (`sim_stack_bus_stats`). The collision is found when the later byte starts, so a receiver
+that already took the earlier byte keeps it whole; that can only happen when the later byte
+starts from its sender's interrupt handler in the very millisecond the earlier one lands, and
+the receiver comes first in pack order.
+
+### Voltage and current
+
+The terminals of the packs on the bus are joined. Each pack's ADC index 8 reads the bus: the
+mean of the voltages of the packs with a switch closed, or 0 V with none. The master needs it:
+it lets a slave close its switches only when the slave's pack voltage is within 1 V of that
+reading (`pack_balance_and_control`, `register_protocol.c:2143-2146` in 3020), so with the
+reading at 0 V no slave would ever join. A pack alone on the bus reads its own voltage, as one
+battery does.
+
+With physics on, the inverter's current splits as on a common bus: every pack that carries
+current sees the same bus voltage V, so pack k carries (V - OCV_k) / R, where OCV_k is the sum
+of its cells' open-circuit voltages and R is 16 mOhm (16 cells of 1 mOhm). With I in all,
+that is I / N plus (mean OCV - OCV_k) / R. A pack whose switch for the direction of its share
+is open carries nothing; I take out the pack whose share is blocked the most and work the
+split out again, until no share is blocked. A charger puts in up to its limit and pack 0's
+HR26, and no more than keeps V at its voltage; a discharger takes out up to its limit and
+pack 0's HR27. A pack switched off or off the bus carries nothing.
+
+### What the firmware does in a stack
+
+`tests/test_stack.c` pins each, in 3020 and 3022, with pack 0 polled as an inverter polls it:
+
+- The master answers FC4 for device d from its record d - 1 (`pack_coordination.c:757-769`),
+  so device 2's block 2 is pack 1's own capacities (from pack 1's EEPROM), and device 1 is
+  pack 0's.
+- HR11 is the sum of the design capacities of the packs that take part, in Ah
+  (`register_protocol.c:1842-1899`): 260 for packs of 160 Ah and 100 Ah.
+- HR26 is the lowest pack's own charge limit times the number of packs
+  (`measurement_protection.c:2309` in 3020, `:2359` in 3022), each pack's limit taken from its
+  record in 0.01 A. It climbs there in steps of 10 A, one every 11 calls: at a ramp count of 300
+  it adds 1000 and sets the count back to 290 (`:2330-2340` in 3020, `:2381-2387` in 3022).
+  It is called from `soc_reconcile_capacity`, about once a second in these runs, so the steps
+  come about 11 s apart. Packs of 160 Ah (70 A) and 100 Ah (50 A) give 100 A, reached
+  44 s after boot.
+- A slave counts the 50 ms passes of `pack_protocol_task` since the last frame for its address
+  and at 1200 of them, 60 s, opens PC8, PD2 and PB3 (`register_protocol.c:1514-1523`). With
+  the master switched off at 40 s, pack 1 opened both paths 59.25 s later: its last frame came
+  0.75 s before the master stopped, as the master asks each of addresses 1 to 5 in turn.
+
+### Speed
+
+Swapping is what a stack costs. Each switch from one pack to the next maps three ranges (about
+1.5 to 3 us each under qemu in Docker on the Mac) and copies 4 KB, and the pack then takes a
+page fault of about 1 us for each page it touches, about 13 in a millisecond; a pack's own
+millisecond costs a few microseconds. `make stack-speed` runs a polled day for one, two and
+three packs and prints the speed of each.
+
 ## Running it
 
 I run everything through `run.sh`, which starts the `bmssim-armel` container (built from the
@@ -416,6 +545,7 @@ I run everything through `run.sh`, which starts the `bmssim-armel` container (bu
     ./run.sh make probe                 # maps the fixed address ranges inside the container
     ./run.sh make VERSION=3020 speed    # one polled day in under 173 s (not in check)
     ./run.sh make VERSION=3020 ninety-days   # 90 days at rest, polled (hours; not in check)
+    ./run.sh make VERSION=3020 stack-speed   # a polled day for 1, 2 and 3 packs (hours; not in check)
     ./run.sh make VERSION=3020 PROFILE=1 build   # build/3020-prof/bmssim, for gprof
 
 `tools/gen_layout.py` reads the RAM address of every global from the `/* at: */` comments in the

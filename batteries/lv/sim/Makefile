@@ -6,10 +6,12 @@
 #   test-c  builds and runs the C tests for one version, linked with the firmware
 #   check   runs the Python tests, builds both versions with their C tests and TCP tests and
 #           checks that the firmware sources are unchanged
-#   test-tcp  runs tests/test_tcp.py and tests/test_replay_cli.py against one version's bmssim
-#           (the TCP port, and the requests file and replies log)
+#   test-tcp  runs tests/test_tcp.py, tests/test_replay_cli.py and tests/test_stack_cli.py
+#           against one version's bmssim (the TCP port, the requests file and replies log, and
+#           --packs)
 #   speed   one polled battery day in under 173 s (tests/test_speed.c; not in check)
 #   ninety-days  plays tests/scenarios/ninety_days_at_rest.scn (hours; not in check)
+#   stack-speed  one polled day for 1, 2 and 3 packs, with bmssim's speed (hours; not in check)
 
 VERSION ?= 3020
 SRC := ../bms-$(VERSION)/src
@@ -67,7 +69,10 @@ HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/ini
 	$(BUILD)/host/periph_gpio.o $(BUILD)/host/periph_timer.o $(BUILD)/host/periph_adc.o \
 	$(BUILD)/host/periph_misc.o $(BUILD)/host/usart_model.o $(BUILD)/host/host_tables.o \
 	$(BUILD)/host/afe_model.o $(BUILD)/host/pack_model.o $(BUILD)/host/fw_readers.o \
-	$(BUILD)/host/eeprom_model.o $(BUILD)/host/scenario.o $(BUILD)/host/trace.o
+	$(BUILD)/host/eeprom_model.o $(BUILD)/host/scenario.o $(BUILD)/host/trace.o \
+	$(BUILD)/host/stack.o
+# The per-pack host state in whole pages, for stacks (host/pack_state.ld, host/stack.c).
+PACK_STATE_LD := -Wl,-T,host/pack_state.ld
 # The RTOS port (host/rtos_port.c) wraps three firmware functions: OSTaskStkInit, to give each
 # task its own host stack, and os_flags_pend and os_task_delay, to count task passes. The USART
 # model (host/usart_model.c) wraps serial_send, to move battery time on while it spins.
@@ -82,13 +87,13 @@ FW_STARTUP := $(BUILD)/fw/app/system/startup.o
 SIM_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/host/fw_startup.o
 C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/test_periph \
 	$(BUILD)/tests/test_measurement $(BUILD)/tests/test_eeprom $(BUILD)/tests/test_inverter_port \
-	$(BUILD)/tests/test_scenario
+	$(BUILD)/tests/test_scenario $(BUILD)/tests/test_stack
 # The test links also wrap the firmware functions count_calls counts (tests/helpers.c), and
 # OSCtxSw for the hook a test can put there (sim_test_on_ctxsw).
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/test_speed.o $(BUILD)/tests/helpers.o
 
-.PHONY: build check probe test-python test-c test-tcp clean ninety-days speed
+.PHONY: build check probe test-python test-c test-tcp clean ninety-days speed stack-speed
 .DELETE_ON_ERROR:
 
 build: $(BUILD)/bmssim
@@ -124,10 +129,10 @@ $(BUILD)/host/host_tables.o: $(BUILD)/host_tables.c host/host_tables.h
 # bmssim's main is host/main.c (the command line), so it links the firmware with its main
 # renamed fw_main, as the tests do.
 $(BUILD)/bmssim: $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o $(BUILD)/host/tcp_port.o \
-		$(BUILD)/layout.ld
+		$(BUILD)/layout.ld host/pack_state.ld
 	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o \
 		$(BUILD)/host/tcp_port.o \
-		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(UNRESOLVED) -lm \
+		-Wl,-T,$(BUILD)/layout.ld $(PACK_STATE_LD) $(WRAPS) $(UNRESOLVED) -lm \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
 	$(PYTHON) tools/gen_layout.py --verify $(SRC) $@
@@ -163,16 +168,17 @@ $(BUILD)/host/fw_startup.o: $(FW_STARTUP)
 	objcopy --redefine-sym main=fw_main $< $@
 
 $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
-		$(BUILD)/layout.ld
+		$(BUILD)/layout.ld host/pack_state.ld
 	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
-		-Wl,-T,$(BUILD)/layout.ld $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
+		-Wl,-T,$(BUILD)/layout.ld $(PACK_STATE_LD) $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
-# The TCP port, with bmssim as a child of each test (tests/test_tcp.py), and the command line's
-# requests file and replies log (tests/test_replay_cli.py). check runs it on its
+# The TCP port, with bmssim as a child of each test (tests/test_tcp.py), the command line's
+# requests file and replies log (tests/test_replay_cli.py) and its stacks
+# (tests/test_stack_cli.py). check runs it on its
 # own, after the C tests, as its lockstep client has 20 ms of wall time to answer.
 test-tcp: $(BUILD)/bmssim
 	BMSSIM=$(BUILD)/bmssim BMSSIM_VERSION=$(VERSION) $(PYTHON) -m pytest -q tests/test_tcp.py \
-		tests/test_replay_cli.py
+		tests/test_replay_cli.py tests/test_stack_cli.py
 
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done
@@ -187,6 +193,14 @@ speed: $(BUILD)/tests/test_speed
 ninety-days: $(BUILD)/bmssim
 	$(BUILD)/bmssim --version $(VERSION) --scenario tests/scenarios/ninety_days_at_rest.scn \
 		--trace $(BUILD)/ninety_days_at_rest.csv
+
+# One battery day polled as a G3 polls, for one battery and for stacks of two and three packs,
+# each line bmssim's summary with its speed. No bound: a stack is far slower than one pack
+# (README, "Stacks"), and a wall-clock bound fails on a busy machine.
+stack-speed: $(BUILD)/bmssim
+	for n in 1 2 3; do echo "$$n packs:"; \
+		$(BUILD)/bmssim --version $(VERSION) --scenario tests/scenarios/polled_day.scn \
+			--packs $$n 2>&1 | tail -n 1; done
 
 check: test-python
 	$(MAKE) VERSION=3020 build test-c

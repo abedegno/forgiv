@@ -27,9 +27,11 @@
 
    Nothing here reads the wall clock, starts a thread or draws a random number, so a run is
    the same every time. */
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ucontext.h>
 #include "host_tables.h"
 #include "memory.h"
 #include "periph_internal.h"
@@ -145,6 +147,7 @@ void sim_boot(int version) {
     in_handler = 0;
     current_slot = -1;
     reset_reason = NULL;
+    clock_stack_boot();
     periph_boot(now_ms);
     port_boot();
 }
@@ -182,6 +185,9 @@ static void systick_handler(void) {
 static int skipping;   /* sim_quiet_skipping */
 static int light_tick; /* this millisecond's SysTick was counted, not taken (quiet_tick) */
 static int quiet_tick(void);
+
+static int stack_mode; /* this pack is one of a stack (the end of this file) */
+static void stack_wait_for_turn(void);
 
 /* The handlers that read nothing ADC1_2_IRQHandler writes, so owed ADC scans can wait past
    them: SysTick's (OSTimeTick and the RS485 direction counters) and the serial ports', which
@@ -325,6 +331,7 @@ int clock_spin_ms(const char *what, unsigned spun) {
     clock_check_reset_registers();
     if (reset_reason)
         return 0;
+    stack_wait_for_turn(); /* in a stack, the other packs have this millisecond first */
     advance_one_ms();
     if (reset_reason) {
         port_leave_task(); /* inside a task: back to the run loop for good */
@@ -404,6 +411,10 @@ void sim_run_ms(uint64_t ms) {
         fprintf(stderr, "sim_run_ms: call sim_boot first\n");
         abort();
     }
+    if (stack_mode) {
+        fprintf(stderr, "sim_run_ms: this pack is in a stack; use sim_stack_run_ms\n");
+        abort();
+    }
     port_new_ms();
     run_until_all_wait(); /* the first task OSStart chose, at the boot instant */
     uint64_t end = now_ms + ms;
@@ -440,4 +451,88 @@ void *sim_code_address(uint32_t thumb_addr) {
         return sim_code_table[lo].fn;
     fprintf(stderr, "sim_code_address: no firmware function at 0x%08X\n", (unsigned)thumb_addr);
     abort();
+}
+
+/* ---- one pack of a stack (stack.c) ----
+
+   In a stack each pack runs on its own coroutine, the driver, with its own host stack in this
+   pack's memory. The driver does what sim_run_ms does, a millisecond at a time: the boot
+   instant first, then for each millisecond the reset check, advance_one_ms and the tasks. It
+   gives control back to stack.c whenever its pack has reached the millisecond stack.c asked
+   for (clock_stack_step), and so does a task that spins in serial_send (clock_spin_ms): the
+   spin waits there for its pack's next turn, while the other packs have theirs. On one
+   battery the spin moves time on by itself; in a stack it cannot, as every pack must reach
+   each millisecond before any goes on to the next. The driver's frames and the task stacks
+   below it stay where they are, in this pack's pages, while the other packs run. */
+#define DRIVER_STACK (256 * 1024)
+static unsigned char driver_stack[DRIVER_STACK] __attribute__((aligned(16)));
+static ucontext_t driver_context;
+static jmp_buf driver_jb, step_jb; /* where the driver, and stack.c's step, left off */
+static int driver_begun;
+static uint64_t driver_target; /* the millisecond this turn ends at */
+
+void clock_stack_mode(int on) { stack_mode = on != 0; }
+
+void clock_stack_boot(void) { driver_begun = 0; }
+
+static void driver_yield(void) {
+    if (!_setjmp(driver_jb))
+        _longjmp(step_jb, 1);
+}
+
+static void stack_wait_for_turn(void) {
+    if (!stack_mode)
+        return;
+    while (now_ms >= driver_target)
+        driver_yield();
+}
+
+static void driver_main(void) {
+    port_new_ms();
+    run_until_all_wait(); /* the first task OSStart chose, at the boot instant */
+    for (;;) {
+        while (reset_reason || now_ms >= driver_target)
+            driver_yield();
+        clock_check_reset_registers();
+        if (reset_reason)
+            continue;
+        advance_one_ms();
+        if (light_tick && port_task_ready())
+            sim_stats_data.task_passes[4]--;
+        run_until_all_wait();
+    }
+}
+
+uint64_t clock_stack_step(uint64_t skip, int one, int flush) {
+    if (!port_started()) {
+        fprintf(stderr, "sim_stack_run_ms: boot the packs first (sim_stack_boot)\n");
+        abort();
+    }
+    if (!reset_reason) {
+        if (skip)
+            skip_quiet(skip); /* every pack is quiet for these (stack.c) */
+        if (one) {
+            driver_target = now_ms + 1;
+            if (!_setjmp(step_jb)) {
+                if (!driver_begun) {
+                    driver_begun = 1;
+                    if (getcontext(&driver_context) != 0) {
+                        fprintf(stderr, "sim: getcontext failed\n");
+                        abort();
+                    }
+                    driver_context.uc_stack.ss_sp = driver_stack;
+                    driver_context.uc_stack.ss_size = sizeof driver_stack;
+                    driver_context.uc_link = NULL;
+                    makecontext(&driver_context, driver_main, 0);
+                    setcontext(&driver_context);
+                    fprintf(stderr, "sim: setcontext failed\n");
+                    abort();
+                }
+                _longjmp(driver_jb, 1);
+            }
+        }
+    }
+    if (flush)
+        periph_adc_flush(); /* as at the end of sim_run_ms */
+    return skipping && !reset_reason ? quiet_ms(UINT64_MAX) : 0;
 }

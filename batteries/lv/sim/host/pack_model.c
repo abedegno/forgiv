@@ -45,8 +45,16 @@
    whose result is nearest. It is a pure function of its argument, and I call it only when a
    temperature is set.
 
-   ADC index 8 (auxiliary_voltage_adc, code - 0x800) is only reported over the ASCII protocol; I
-   do not know what it measures, so it reads 0 V (0x800). Index 10 is not modelled. */
+   ADC index 8 (auxiliary_voltage_adc, code - 0x800, signed) is the voltage at the pack's own
+   terminals, the bus the packs of a stack share: the firmware takes mV = (int)(adc * (3300 /
+   4096.0f) * 998 / 27) (measurement_update_voltage_summary, measurement_protection.c:557 in
+   3020), about 30 mV a code, and the master lets a slave close its switches only when the
+   slave's pack voltage is within 1 V of its own reading (pack_balance_and_control,
+   register_protocol.c:2143-2146 in 3020), and opens every slave if one reads below -5 V
+   (:2125). On one pack the terminals carry the pack's voltage while either switch is closed
+   and 0 V while both are open (no inverter voltage is modelled); in a stack they carry the
+   bus (stack.c). The reading follows at the next millisecond boundary. Index 10 is not
+   modelled. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,6 +84,16 @@ static struct sim_pack pack = {
     .temp_dC = {[0 ... SIM_PACK_TEMPS - 1] = 250},
 };
 static uint16_t cell_code[SIM_PACK_CELLS];
+static int32_t cells_sum_mV = SIM_PACK_CELLS * 3300;
+
+/* The voltage at the terminals (ADC index 8): what it is now on the ADC, and whether it has to
+   be worked out again at the next millisecond boundary. In a stack, stack.c may give it. */
+static struct {
+    int dirty;
+    int32_t shown_mV;
+    int from_stack;
+    int32_t stack_mV;
+} terminal;
 
 /* The firmware's conversions, written as it writes them (float, in the same order). */
 static float volts_per_code(void) { return (float)ADC_REF / 4096.0f; }
@@ -83,6 +101,9 @@ static int fw_cell_from_code(int code) {
     return (int)(unsigned)(((float)(unsigned)code * volts_per_code()) * 2.0f);
 }
 static int fw_pack_from_code(int code) { return (int)((float)code * volts_per_code() * 20.0f); }
+static int fw_terminal_from_code(int code) {
+    return (int)(((float)(short)(code - 0x800) * volts_per_code() * 998.0f) / 27.0f);
+}
 static int fw_temp_from_code(int code) {
     int t = (short)measurement_convert_primary_thermistor((unsigned)code);
     return t < TEMP_FLOOR_DC ? TEMP_FLOOR_DC : t;
@@ -116,6 +137,36 @@ static void put_cells(void) {
         sum += mV;
     }
     sim_adc_set_code(ADC_PACK, nearest_code(fw_pack_from_code, sum, sum * 4096.0 / (20.0 * ADC_REF)));
+    if (sum != cells_sum_mV) {
+        cells_sum_mV = sum;
+        terminal.dirty = 1;
+    }
+}
+
+static int32_t terminal_wanted(void) {
+    if (terminal.from_stack)
+        return terminal.stack_mV;
+    return pack.charge_on || pack.discharge_on ? cells_sum_mV : 0;
+}
+
+static void terminal_update(void) {
+    terminal.dirty = 0;
+    int32_t mV = terminal_wanted();
+    if (mV == terminal.shown_mV)
+        return;
+    terminal.shown_mV = mV;
+    double guess = 0x800 + mV * 27.0 * 4096.0 / (998.0 * ADC_REF);
+    sim_adc_set_code(ADC_AUXILIARY, nearest_code(fw_terminal_from_code, mV, guess));
+}
+
+/* In a stack: the bus voltage stack.c works out for this pack's terminals, or (own) the
+   pack's own rule above, for a pack alone on the bus. */
+void pack_stack_terminal(int own, int32_t mV) {
+    if (own ? !terminal.from_stack : terminal.from_stack && terminal.stack_mV == mV)
+        return;
+    terminal.from_stack = !own;
+    terminal.stack_mV = mV;
+    terminal.dirty = 1;
 }
 
 static void put_temps(void) {
@@ -211,8 +262,12 @@ uint16_t pack_cell_code(int ch) { return cell_code[ch & 0x0F]; }
 void pack_set_balance_mask(uint16_t mask) { pack.balance_mask = mask; }
 
 void pack_outputs_changed(void) {
-    pack.charge_on = (uint8_t)(sim_gpio_out('C', 8) | sim_gpio_out('D', 2));
-    pack.discharge_on = (uint8_t)sim_gpio_out('B', 3);
+    uint8_t charge = (uint8_t)(sim_gpio_out('C', 8) | sim_gpio_out('D', 2));
+    uint8_t discharge = (uint8_t)sim_gpio_out('B', 3);
+    if ((charge || discharge) != (pack.charge_on || pack.discharge_on))
+        terminal.dirty = 1;
+    pack.charge_on = charge;
+    pack.discharge_on = discharge;
 }
 
 /* ---- the cells' physics (sim_pack_physics) ----
@@ -275,7 +330,7 @@ static const int16_t ocv_mV[OCV_POINTS] = {
     3305, 3310, 3315, 3320, 3325, 3330, 3335, 3350, 3400, 3650,
 };
 
-enum source { SOURCE_FIXED, SOURCE_CHARGER, SOURCE_DISCHARGER };
+enum source { SOURCE_FIXED, SOURCE_CHARGER, SOURCE_DISCHARGER, SOURCE_STACK };
 
 static struct {
     int on;
@@ -289,6 +344,7 @@ static struct {
     int recompute;               /* work the voltages out at the next tick */
     int warned;
     int32_t bleed_mA;            /* what a balanced cell loses through its resistor */
+    int32_t ocv_sum_mV;          /* the cells' open-circuit voltages at the last recompute */
 } phys = {.capacity = 160000LL * MAS_PER_MAH, .bleed_mA = BLEED_MA_DEFAULT};
 
 /* The battery's register bank: what it answers FC3 from (pack_coordination.c:588-589 in 3020). */
@@ -387,6 +443,8 @@ static int32_t source_wants(const int32_t *ocv) {
         int64_t limit = phys.asked_mA, hr27 = (int64_t)HR(27) * 10;
         return -(int32_t)(hr27 < limit ? hr27 : limit);
     }
+    case SOURCE_STACK:
+        return phys.asked_mA;
     }
     return 0;
 }
@@ -395,8 +453,12 @@ static int32_t source_wants(const int32_t *ocv) {
    cell voltages and the current on the ADC if they changed. */
 static void recompute(void) {
     int32_t ocv[SIM_PACK_CELLS];
-    for (int i = 0; i < SIM_PACK_CELLS; i++)
+    int32_t ocv_sum = 0;
+    for (int i = 0; i < SIM_PACK_CELLS; i++) {
         ocv[i] = ocv_of(soc_of_charge(phys.common + phys.offset[i]));
+        ocv_sum += ocv[i];
+    }
+    phys.ocv_sum_mV = ocv_sum;
     phys.wanted_mA = source_wants(ocv);
     int32_t flow = flowing();
     if (flow != pack.current_mA) {
@@ -445,8 +507,11 @@ static void bleed(uint64_t ms) {
 }
 
 void pack_tick_ms(uint64_t now_ms) {
-    if (!phys.on)
+    if (!phys.on) {
+        if (terminal.dirty)
+            terminal_update();
         return;
+    }
     step_after(now_ms - 1);
     if (phys.recompute || (now_ms == next_step_ms && steps_matter()) ||
         flowing() != pack.current_mA)
@@ -455,9 +520,13 @@ void pack_tick_ms(uint64_t now_ms) {
         next_step_ms += PHYS_STEP_MS;
     phys.common += pack.current_mA; /* this millisecond's charge */
     bleed(1);
+    if (terminal.dirty)
+        terminal_update();
 }
 
 uint64_t pack_quiet_ms(uint64_t now_ms) {
+    if (terminal.dirty)
+        return 0;
     if (!phys.on)
         return UINT64_MAX;
     if (phys.recompute || flowing() != pack.current_mA)
@@ -555,6 +624,20 @@ uint32_t sim_pack_capacity_mAh(void) { return (uint32_t)(phys.capacity / MAS_PER
 int32_t sim_pack_wanted_mA(void) { return phys.on ? phys.wanted_mA : pack.current_mA; }
 
 static int phys_on(void) { return phys.on; }
+
+/* In a stack (stack.c) the current through each pack is the stack's to say: it splits what
+   the inverter puts in or takes out between the packs, and passes each pack its share here
+   before the pack's millisecond. The pack takes it as from any source, at the millisecond
+   boundary and only through a closed switch. */
+void pack_stack_current(int32_t mA) {
+    if (!phys.on || (phys.source == SOURCE_STACK && phys.asked_mA == mA))
+        return;
+    phys.source = SOURCE_STACK;
+    phys.asked_mA = mA;
+    phys.recompute = 1;
+}
+
+int32_t pack_ocv_mV(void) { return phys.on ? phys.ocv_sum_mV : 0; }
 
 /* With physics on, set cell voltages are open-circuit voltages at rest: they set each cell's
    charge. */

@@ -1,7 +1,7 @@
 /* main.c: the bmssim command line.
 
      bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] [--trace FILE.csv] [--exact]
-            [--start-ms N] [--replies FILE]
+            [--start-ms N] [--replies FILE] [--packs N]
      bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] [--tcp-log]
             [--scenario FILE] [the options above]
 
@@ -12,6 +12,12 @@
    every frame the battery sends on the inverter port, with its times (scenario.h), for a
    scenario that plays a requests file; not with "poll gen3" or --tcp. A summary with
    the wall time goes to stderr; nothing that depends on the wall clock reaches the trace.
+
+   --packs N (1 to 5) runs a stack of N packs, each its own firmware with its own pack and its
+   own EEPROM file FILE.0 to FILE.N-1 when --eeprom FILE is given (stack.h, scenario.c). Pack 0
+   is the master and the inverter port; the trace is its. Six packs cannot be expressed: the
+   firmware reads its address from PB12 to PB15, one pin low for 1 to 4 and none for 0
+   (runtime.c:244-270).
 
    --tcp puts the inverter port on a TCP socket for an outside Modbus master (tcp_port.c), on
    127.0.0.1 unless --bind gives another address (run.sh says when that is needed), port 0
@@ -31,7 +37,7 @@
 
 static void usage(void) {
     fprintf(stderr, "usage: bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] "
-                    "[--trace FILE.csv] [--exact] [--start-ms N] [--replies FILE]\n"
+                    "[--trace FILE.csv] [--exact] [--start-ms N] [--replies FILE] [--packs N]\n"
                     "       bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] "
                     "[--tcp-log] [--scenario FILE] [those options]\n");
     exit(2);
@@ -70,6 +76,17 @@ int main(int argc, char **argv) {
             i++;
         } else if (strcmp(a, "--start-ms") == 0 && v) {
             opt.start_ms = strtoull(v, NULL, 10);
+            i++;
+        } else if (strcmp(a, "--packs") == 0 && v) {
+            char *end;
+            long n = strtol(v, &end, 10);
+            if (*end || n < 1 || n > 5) {
+                fprintf(stderr, "bmssim: --packs is 1 to 5: the firmware reads addresses 0 to 4 "
+                                "from PB12 to PB15 (runtime.c:244-270), so a sixth pack has "
+                                "no address\n");
+                return 2;
+            }
+            opt.packs = (int)n;
             i++;
         } else if (strcmp(a, "--exact") == 0) {
             opt.exact = 1;
@@ -161,10 +178,11 @@ int main(int argc, char **argv) {
         }
     }
     opt.replies = replies;
-    if (eeprom_path)
+    if (eeprom_path && opt.packs <= 1)
         sim_eeprom_open(eeprom_path);
     else
-        sim_eeprom_open(NULL);
+        sim_eeprom_open(NULL); /* a stack opens one file for each pack */
+    opt.eeprom = eeprom_path;
 
     struct timespec t0, t1;
     clock_gettime(CLOCK_MONOTONIC, &t0);
@@ -179,7 +197,7 @@ int main(int argc, char **argv) {
         perror(replies_path);
         return 1;
     }
-    if (eeprom_path)
+    if (eeprom_path && opt.packs <= 1)
         sim_eeprom_flush();
     if (use_tcp) {
         tcp_port_close();

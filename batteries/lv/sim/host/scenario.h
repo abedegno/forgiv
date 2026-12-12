@@ -119,6 +119,12 @@ struct scenario_options {
        among them one for each request that had to wait ("# request delayed: ..."). Not with
        port_step. */
     FILE *replies;
+    /* A stack of this many packs (2 to 5), or one battery for 0 or 1 (scenario.c says what a
+       stack changes). With a stack, eeprom names the EEPROM files: pack n opens "<eeprom>.<n>"
+       before the boot and writes it back at the end; NULL leaves every pack blank. For one
+       battery the caller opens and flushes the EEPROM, and eeprom is not used. */
+    int packs;
+    const char *eeprom;
 };
 
 struct scenario_result {

@@ -28,4 +28,16 @@ int clock_irq_pending(int irqn);
    reset ended the run (inside a task it never returns then), else 1. */
 int clock_spin_ms(const char *what, unsigned spun);
 
+/* One pack of a stack (stack.c; the end of clock.c says how a pack runs there). These work on
+   the pack that is selected. clock_stack_mode marks the pack as one of a stack, so sim_run_ms
+   refuses it and a spin waits for the pack's next turn. clock_stack_boot is part of sim_boot.
+   clock_stack_step moves the pack on: skip quiet milliseconds at once, which stack.c only asks
+   for when every pack is quiet for them, then, if one is set, one millisecond more, which
+   ends early only if a task spins (it goes on at the pack's next turn). flush does the owed
+   ADC scans at the end, as sim_run_ms does at the end of a run. Returns how many milliseconds
+   after the step the pack would be quiet for (0 without skipping). */
+void clock_stack_mode(int on);
+void clock_stack_boot(void);
+uint64_t clock_stack_step(uint64_t skip, int one, int flush);
+
 #endif
