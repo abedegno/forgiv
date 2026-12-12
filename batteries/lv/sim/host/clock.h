@@ -10,15 +10,12 @@
 #include <stdint.h>
 
 /* Sets battery time to start_ms for the next sim_boot. Without it sim_boot starts at 0. The
-   32-bit millisecond counter (sim_ticks32) starts from the low 32 bits of start_ms. */
+   firmware never sees this value: its only time base is the tick, which it counts from zero
+   in each task's 16-bit period count. */
 void sim_clock_init(uint64_t start_ms);
 
 /* Battery time in milliseconds. */
 uint64_t sim_now_ms(void);
-
-/* The 32-bit millisecond counter: the low 32 bits of battery time. It wraps as a 32-bit
-   counter on the battery would. */
-uint32_t sim_ticks32(void);
 
 /* Resets the chip and runs the firmware's main up to OSStart: RAM back to its loaded image,
    the start-up copy (sim_memory_init), peripherals and system control registers cleared, and

@@ -68,18 +68,19 @@ TEST(two_boots_give_the_same_state) {
 }
 
 TEST(millisecond_wrap) {
-    /* The 32-bit counter wraps 5001 ms in, after start-up and inside the measured 15 s. */
+    /* Battery time is 64-bit and the firmware never reads it, so running across 2^32 ms must
+       not disturb the run: the task rates stay as they are. Time passes 2^32 ms 5001 ms in,
+       after start-up and inside the measured 15 s. */
     sim_clock_init(0xFFFFFFFFull - 5000);
     sim_boot(SIM_FW_VERSION);
     CHECK_EQ(sim_now_ms(), 0xFFFFFFFFull - 5000);
-    CHECK_EQ(sim_ticks32(), 0xFFFFFFFFu - 5000);
     sim_run_ms(5000);
-    CHECK_EQ(sim_ticks32(), 0xFFFFFFFFu);
-    uint64_t control = passes(0);
+    uint64_t control = passes(0), afe = passes(1);
     sim_run_ms(15000);
-    CHECK_RANGE(passes(0) - control, 2990, 3010); /* 15 s at 5 ms */
+    CHECK(sim_now_ms() > 0xFFFFFFFFull);
     CHECK_EQ(sim_now_ms(), 0xFFFFFFFFull - 5000 + 20000);
-    CHECK_EQ(sim_ticks32(), (uint32_t)(0xFFFFFFFFull - 5000 + 20000));
+    CHECK_RANGE(passes(0) - control, 2990, 3010); /* 15 s at 5 ms */
+    CHECK_RANGE(passes(1) - afe, 745, 755);       /* 15 s at 20 ms */
     CHECK_EQ(sim_stats()->systicks, 20000);
 }
 

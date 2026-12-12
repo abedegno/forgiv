@@ -36,7 +36,6 @@ static void (*const irq_handler[IRQ_COUNT])(void) = {
 extern unsigned int SystemCoreClock;
 
 static uint64_t now_ms;
-static uint32_t ticks32;
 static int clock_set;
 static unsigned char irq_pending[IRQ_COUNT];
 static int any_irq_pending;
@@ -75,12 +74,10 @@ static void restore_loaded_image(void) {
 
 void sim_clock_init(uint64_t start_ms) {
     now_ms = start_ms;
-    ticks32 = (uint32_t)start_ms;
     clock_set = 1;
 }
 
 uint64_t sim_now_ms(void) { return now_ms; }
-uint32_t sim_ticks32(void) { return ticks32; }
 const struct sim_stats *sim_stats(void) { return &sim_stats_data; }
 
 void sim_boot(int version) {
@@ -161,7 +158,6 @@ void sim_run_ms(uint64_t ms) {
     run_until_all_wait(); /* the first task OSStart chose, at the boot instant */
     for (uint64_t i = 0; i < ms; i++) {
         now_ms++;
-        ticks32++;
         systick();
         run_until_all_wait();
     }
