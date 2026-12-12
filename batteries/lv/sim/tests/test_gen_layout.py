@@ -189,3 +189,29 @@ def test_global_defined_twice_is_an_error(tmp_path):
     result = run(src, tmp_path / "out", compile_objects(src, tmp_path), check=False)
     assert result.returncode == 2
     assert "g_s is defined in more than one object" in result.stderr
+
+
+def test_initial_ram_table_takes_the_address_from_the_comment(tmp_path):
+    # The start-up copy sources: the table gives where each is copied to, from its comment,
+    # never from its name, and its size from the object.
+    src = make_tree(tmp_path, {
+        "data/initial_ram_20000010.c": "/* at: initial_ram_20000010 0x20000040 */\n"
+                                       "unsigned char initial_ram_20000010[0x3] = {1, 2, 3};\n",
+        "data/initial_ram_20000020.c": "/* at: initial_ram_20000020 0x20000020 */\n"
+                                       "unsigned char initial_ram_20000020[0x12] = {4};\n"})
+    run(src, tmp_path / "out", compile_objects(src, tmp_path))
+    text = (tmp_path / "out/initial_ram.c").read_text()
+    assert "extern unsigned char initial_ram_20000010[];" in text
+    entries = re.findall(r"\{(\w+), (0x[0-9A-F]{8}), (\d+)\}", text)
+    assert entries == [("initial_ram_20000020", "0x20000020", "18"),
+                       ("initial_ram_20000010", "0x20000040", "3")]
+    assert "const unsigned sim_initial_ram_count = 2;" in text
+
+
+def test_initial_ram_without_an_address_is_an_error(tmp_path):
+    src = make_tree(tmp_path, {"data/a.c": "unsigned char initial_ram_20000010[2] = {1, 2};\n",
+                               "b.c": "/* at: initial_ram_20000030 0x20000030 */\n"})
+    result = run(src, tmp_path / "out", compile_objects(src, tmp_path), check=False)
+    assert result.returncode == 2
+    assert "initial_ram_20000010 has no address in any at comment" in result.stderr
+    assert "initial_ram_20000030 is not defined by any object" in result.stderr

@@ -24,6 +24,9 @@ lives wherever its comment says. Outputs, in <out-dir>:
   misaligned.tsv      the defined RAM globals whose address is below the alignment GCC gave
                       them (its section alignment). GCC may access them with word or multi-word
                       instructions that assume that alignment.
+  initial_ram.c       the start-up copy table for sim_memory_init (host/memory.h): each
+                      initial_ram_* array, the RAM address its comment gives and its size from
+                      the object, in address order.
 
 With --verify, it checks a linked binary instead: every RAM name in the comments that the binary
 has, defined in C or placed by a symbol line, must be at its comment address. Exit status 2,
@@ -31,8 +34,9 @@ listing the names that are not.
 
 The objects (compiled with -fdata-sections -fno-common) say which names C defines, and their
 relocations say which undefined names are used as data. Exit status 2, with the reasons on
-stderr, if a name has two addresses, two defined globals overlap, or an object uses as data a
-name that is neither defined nor given an address.
+stderr, if a name has two addresses, two defined globals overlap, an object uses as data a
+name that is neither defined nor given an address, or an initial_ram_* array lacks either its
+definition or its address.
 
 The initial_ram_* arrays are the start-up copy sources: their comment gives where the start-up
 code copies them to, not where they live, so they keep their ordinary placement.
@@ -146,6 +150,23 @@ def generate(src, out, objects):
             errors.append(f"{name} at 0x{addr:08X} overlaps {last}, which ends at 0x{end:08X}")
         end, last = max(end, addr + max(size, 1)), name
 
+    copies = []
+    for name in sorted(set(address) | set(defined)):
+        if not name.startswith(COPY_SOURCE_PREFIX):
+            continue
+        if name not in address:
+            errors.append(f"{name} has no address in any at comment")
+        elif name not in defined:
+            errors.append(f"{name} is not defined by any object")
+        elif len(defined[name]) > 1:
+            errors.append(f"{name} is defined in more than one object: "
+                          + ", ".join(obj for obj, *_ in defined[name]))
+        elif not in_range(address[name], RAM) or address[name] + defined[name][0][1] > RAM[1]:
+            errors.append(f"{name} is copied to 0x{address[name]:08X}, outside RAM")
+        else:
+            copies.append((address[name], name, defined[name][0][1]))
+    copies.sort()
+
     missing = sorted(n for n in undefined & data_refs if n not in address and n not in defined)
     for name in missing:
         errors.append(f"{name} is used as data but has no address in any at comment")
@@ -171,6 +192,13 @@ def generate(src, out, objects):
     (out / "code_addresses.tsv").write_text("".join(f"0x{a:08X}\t{n}\n" for a, n in code))
     rows = [f"0x{addr:08X}\t{name}\t{size}\t{align}\t{section}"
             for addr, name, size, section, align in placed if addr % align]
+    table = ["/* Written by gen_layout.py using the at comments. Do not edit. */",
+             '#include "memory.h"', ""]
+    table += [f"extern unsigned char {name}[];" for _, name, _ in copies]
+    table += ["", "const struct sim_copy sim_initial_ram[] = {"]
+    table += [f"    {{{name}, 0x{addr:08X}, {size}}}," for addr, name, size in copies]
+    table += ["};", f"const unsigned sim_initial_ram_count = {len(copies)};", ""]
+    (out / "initial_ram.c").write_text("\n".join(table))
     (out / "misaligned.tsv").write_text("\n".join(["address\tname\tsize\talignment\tsection",
                                                    *rows]) + "\n")
     return 0

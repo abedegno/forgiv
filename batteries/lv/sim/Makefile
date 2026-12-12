@@ -3,7 +3,9 @@
 #   build   compiles the firmware units, writes the RAM layout, links build/<version>/bmssim and
 #           checks that every RAM name sits at its comment address in it
 #   probe   checks that the container can map memory at the firmware's fixed addresses
-#   check   runs the tests, builds both versions and checks that the firmware sources are unchanged
+#   test-c  builds and runs the C tests for one version, linked with the firmware
+#   check   runs the Python tests, builds both versions with their C tests and checks that the
+#           firmware sources are unchanged
 
 VERSION ?= 3020
 SRC := ../bms-$(VERSION)/src
@@ -19,6 +21,9 @@ PYTHON := python3
 # convention lets a float travel where another file declares a uint.
 FW_CFLAGS := -O1 -funsigned-char -fwrapv -fno-strict-aliasing -fno-builtin -march=armv5te \
 	-mfloat-abi=soft -DSTM32F10X_CL
+# The host glue and the C tests use the firmware's code generation too, so a test sees the same
+# char, overflow and soft-float behaviour.
+TARGET_CFLAGS := $(FW_CFLAGS)
 # One section per global, so the layout can place each defined RAM global at its address.
 FW_CFLAGS += -fdata-sections -fno-common -fno-pie
 # The prototypes disagree between files, a few calls have no prototype and firmware_main is a
@@ -43,7 +48,21 @@ FW_SOURCES := $(sort $(filter-out $(SRC)/board/usb/% $(SRC)/app/usb/%, \
 	$(shell find $(addprefix $(SRC)/,$(FW_DIRS)) -name '*.c')))
 FW_OBJECTS := $(patsubst $(SRC)/%.c,$(BUILD)/fw/%.o,$(FW_SOURCES))
 
-.PHONY: build check probe test-python clean
+# The host side: memory image and armcc's run-time results, plus the start-up copy table that
+# gen_layout writes.
+HOST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -Wextra -Ihost
+HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/initial_ram.o
+
+# The C tests. Each binary is built for one version and links the firmware, with the firmware's
+# main renamed fw_main at object level so the runner in tests/helpers.c owns main.
+TEST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -DSIM_FW_VERSION=$(VERSION)
+TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tests -Ihost -Itests
+FW_STARTUP := $(BUILD)/fw/app/system/startup.o
+TEST_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/tests/fw_startup.o
+C_TESTS := $(BUILD)/tests/test_runtime
+.SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/helpers.o
+
+.PHONY: build check probe test-python test-c clean
 .DELETE_ON_ERROR:
 
 build: $(BUILD)/bmssim
@@ -53,11 +72,21 @@ $(BUILD)/fw/%.o: $(SRC)/%.c include/armcc_compat.h
 	$(CC) $(FW_CFLAGS) $(FW_CPPFLAGS) -MMD -MT $@ -MF $(@:.o=.d) -E $< | $(PACKED_REWRITE) > $(@:.o=.i)
 	$(CC) $(FW_CFLAGS) -c $(@:.o=.i) -o $@
 
-$(BUILD)/layout.ld $(BUILD)/code_addresses.tsv $(BUILD)/misaligned.tsv &: tools/gen_layout.py $(FW_OBJECTS)
+$(BUILD)/layout.ld $(BUILD)/code_addresses.tsv $(BUILD)/misaligned.tsv $(BUILD)/initial_ram.c &: \
+		tools/gen_layout.py $(FW_OBJECTS)
 	$(PYTHON) tools/gen_layout.py $(SRC) $(BUILD) $(FW_OBJECTS)
 
-$(BUILD)/bmssim: $(FW_OBJECTS) $(BUILD)/layout.ld
-	$(CC) -no-pie -o $@ $(FW_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(UNRESOLVED) 2> $(BUILD)/link.log \
+$(BUILD)/host/%.o: host/%.c host/memory.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_CFLAGS) -c $< -o $@
+
+$(BUILD)/host/initial_ram.o: $(BUILD)/initial_ram.c host/memory.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_CFLAGS) -c $< -o $@
+
+$(BUILD)/bmssim: $(FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/layout.ld
+	$(CC) -no-pie -o $@ $(FW_OBJECTS) $(HOST_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(UNRESOLVED) \
+		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
 	sed -n "s/.*undefined reference to \`\(.*\)'/\1/p" $(BUILD)/link.log | sort -u > $(BUILD)/unresolved.txt
 	@echo "$(VERSION): $$(wc -l < $(BUILD)/unresolved.txt) unresolved symbols in $(BUILD)/unresolved.txt"
@@ -73,9 +102,37 @@ $(BUILD)/probe_map: tests/probe_map.c $(BUILD)/layout.ld
 test-python:
 	$(PYTHON) -m pytest -q tests/test_gen_layout.py
 
+# The tests include firmware headers, so they get the same __packed rewrite.
+$(BUILD)/tests/%.o: tests/%.c tests/testmain.h tests/helpers.h host/memory.h \
+		$(BUILD)/tests/protocol_params.h include/armcc_compat.h
+	@mkdir -p $(@D)
+	$(CC) $(TEST_CFLAGS) $(TEST_CPPFLAGS) -E $< | $(PACKED_REWRITE) > $(@:.o=.i)
+	$(CC) $(TEST_CFLAGS) -c $(@:.o=.i) -o $@
+
+# ProtocolParams is declared in register_protocol.c, not in a header. The tests take the
+# firmware's own declaration from there: the typedef that ends "} ProtocolParams;".
+$(BUILD)/tests/protocol_params.h: $(SRC)/app/comm/register_protocol.c
+	@mkdir -p $(@D)
+	{ echo '#include "ghidra_types.h"'; \
+	  awk '/^typedef/ { block = "" } { block = block $$0 "\n" } \
+	       /^} ProtocolParams;/ { printf "%s", block; found = 1; exit } \
+	       END { exit !found }' $<; } > $@
+
+$(BUILD)/tests/fw_startup.o: $(FW_STARTUP)
+	@mkdir -p $(@D)
+	objcopy --redefine-sym main=fw_main $< $@
+
+$(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
+		$(BUILD)/layout.ld
+	$(CC) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(TEST_FW_OBJECTS) \
+		-Wl,-T,$(BUILD)/layout.ld $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
+
+test-c: $(C_TESTS)
+	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done
+
 check: test-python
-	$(MAKE) VERSION=3020 build
-	$(MAKE) VERSION=3022 build
+	$(MAKE) VERSION=3020 build test-c
+	$(MAKE) VERSION=3022 build test-c
 	git diff --exit-code -- ../bms-3020/src ../bms-3022/src
 
 -include $(FW_OBJECTS:.o=.d)
