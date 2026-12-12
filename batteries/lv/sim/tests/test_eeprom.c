@@ -1,10 +1,12 @@
 /* test_eeprom.c: the file-backed I2C EEPROM, through the firmware's own bit-banged bus. Built
    once per firmware version, linked with the firmware. EEPROM files go in a temporary directory
    that each test deletes. */
+#include <dirent.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 #include "clock.h"
@@ -80,16 +82,111 @@ TEST(blank_gets_defaults) {
     check_defaults();
 }
 
-TEST(short_file_is_blank) {
+/* The bytes of file, or -1 if it cannot be read; up to max into buf. */
+static long read_file(const char *path, uint8_t *buf, size_t max) {
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return -1;
+    size_t n = fread(buf, 1, max, f);
+    fclose(f);
+    return (long)n;
+}
+
+/* The names in dir other than . and .., counted. */
+static int entries_in_dir(void) {
+    DIR *d = opendir(dir);
+    int n = 0;
+    if (!d)
+        return -1;
+    for (struct dirent *e; (e = readdir(d));)
+        if (strcmp(e->d_name, ".") && strcmp(e->d_name, ".."))
+            n++;
+    closedir(d);
+    return n;
+}
+
+TEST(short_file_is_refused_and_left_alone) {
+    /* A file that is not exactly 32 KB is not an image: the open fails, the part is blank, the
+       path is forgotten, and a flush writes nothing over the file. */
     make_dir();
-    uint8_t zeros[100] = {0};
+    uint8_t zeros[100] = {0}, back[200];
     FILE *f = fopen(file, "wb");
     fwrite(zeros, 1, sizeof zeros, f);
     fclose(f);
-    CHECK_EQ(sim_eeprom_open(file), 0);
+    CHECK_EQ(sim_eeprom_open(file), -1);
+    CHECK_EQ(sim_eeprom_word(0x7800), 0xFFFF);
     boot_with_cells(3300, 250);
     sim_run_ms(20000);
     check_defaults();
+    CHECK_EQ(sim_eeprom_flush(), 0);
+    CHECK_EQ(read_file(file, back, sizeof back), 100);
+    CHECK(memcmp(back, zeros, sizeof zeros) == 0);
+    remove_dir();
+}
+
+TEST(unreadable_file_is_refused) {
+    make_dir();
+    CHECK_EQ(sim_eeprom_open(dir), -1); /* a directory */
+    if (geteuid() != 0) {               /* root reads any file */
+        FILE *f = fopen(file, "wb");
+        static uint8_t blank[EEPROM_SIZE];
+        memset(blank, 0xFF, sizeof blank);
+        fwrite(blank, 1, sizeof blank, f);
+        fclose(f);
+        chmod(file, 0);
+        CHECK_EQ(sim_eeprom_open(file), -1);
+        CHECK_EQ(sim_eeprom_flush(), 0);
+        chmod(file, 0600);
+        struct stat st;
+        CHECK_EQ(stat(file, &st), 0);
+        CHECK_EQ(st.st_size, EEPROM_SIZE);
+    }
+    remove_dir();
+}
+
+TEST(full_size_garbage_is_an_image) {
+    /* Any 32 KB is an image; the firmware decides what to make of it. Without its settings
+       marker it writes its defaults. */
+    make_dir();
+    static uint8_t garbage[EEPROM_SIZE];
+    for (size_t i = 0; i < sizeof garbage; i++)
+        garbage[i] = (uint8_t)(i * 7 + 3);
+    FILE *f = fopen(file, "wb");
+    fwrite(garbage, 1, sizeof garbage, f);
+    fclose(f);
+    CHECK_EQ(sim_eeprom_open(file), 1);
+    CHECK_EQ(sim_eeprom_word(0x7800), (uint16_t)(garbage[0x7800] << 8 | garbage[0x7801]));
+    boot_with_cells(3300, 250);
+    sim_run_ms(20000);
+    check_defaults();
+    remove_dir();
+}
+
+TEST(flush_replaces_the_file_whole_or_not_at_all) {
+    /* The flush writes a temporary file beside the target and renames it over the target, so
+       the target is either the old image or the new one. A flush that cannot write leaves the
+       old file as it was and no temporary file behind. */
+    make_dir();
+    static uint8_t old_image[EEPROM_SIZE], back[EEPROM_SIZE + 1];
+    memset(old_image, 0xA5, sizeof old_image);
+    FILE *f = fopen(file, "wb");
+    fwrite(old_image, 1, sizeof old_image, f);
+    fclose(f);
+    CHECK_EQ(sim_eeprom_open(file), 1);
+    boot_with_cells(3300, 250);
+    sim_run_ms(20000);
+    if (geteuid() != 0) { /* root writes in any directory */
+        chmod(dir, 0500);
+        CHECK_EQ(sim_eeprom_flush(), -1);
+        chmod(dir, 0700);
+        CHECK_EQ(read_file(file, back, sizeof back), EEPROM_SIZE);
+        CHECK(memcmp(back, old_image, EEPROM_SIZE) == 0);
+        CHECK_EQ(entries_in_dir(), 1);
+    }
+    CHECK_EQ(sim_eeprom_flush(), 0);
+    CHECK_EQ(read_file(file, back, sizeof back), EEPROM_SIZE);
+    CHECK_EQ(back[0x7800] << 8 | back[0x7801], 0x9876);
+    CHECK_EQ(entries_in_dir(), 1);
     remove_dir();
 }
 
@@ -264,5 +361,53 @@ TEST(make_eeprom_image_is_loaded_as_given) {
     CHECK_RANGE(U32(21), 12340, 12345);     /* remaining, counted down a little at rest */
     CHECK_RANGE(d[25], 83, 84);             /* 12345 / 14766 */
 #undef U32
+    remove_dir();
+}
+
+/* ---- the model words ---- */
+
+extern volatile uint16_t g_200039A8[]; /* the register bank the firmware answers FC3 from */
+
+/* Boots from file, polls FC3 HR0 count 28 every 240 ms for 40 s of battery time (so the
+   firmware never caps its limits for want of an inverter) and reads HR25 to HR27 from the
+   bank. The replies are dropped unseen: HR5 to HR9 hold the serial number. */
+static void limits_after_start_up(uint16_t hr[3]) {
+    static const uint8_t req[8] = {0x01, 0x03, 0x00, 0x00, 0x00, 0x1C, 0x44, 0x03};
+    uint8_t reply[256];
+    CHECK_EQ(sim_eeprom_open(file), 1);
+    boot_with_cells(3300, 250);
+    for (int i = 0; i < 40000 / 240; i++) {
+        sim_inverter_send(req, sizeof req);
+        sim_run_ms(240);
+        while (sim_inverter_recv(reply, sizeof reply, NULL) > 0)
+            ;
+    }
+    for (int i = 0; i < 3; i++)
+        hr[i] = g_200039A8[25 + i];
+}
+
+/* settings_load (settings_core.c:235-330) picks the current limits from the model words at
+   0x783C: the first character is the family, the second the variant, and the rated capacity
+   counts too. The firmware's own model string starts with a digit, which is no family, so it
+   gets the generic profile: 70 A with 160 Ah, and HR25, HR26 and HR27 all read 70 A. Family B,
+   variant Y at 160 Ah gets the 90 A profile: HR25 reads 90 A, and HR26 and HR27 read 80 A
+   after start-up. */
+TEST(model_words_choose_the_limit_profile) {
+    uint16_t generic[3], b_family[3];
+    make_dir();
+    CHECK_EQ(make_image(""), 0);
+    limits_after_start_up(generic);
+    CHECK_EQ(make_image("--model BY-generic-model"), 0);
+    CHECK_EQ(image_word(0x783C), 'B' << 8 | 'Y');
+    limits_after_start_up(b_family);
+    printf("     default model: HR25 %u, HR26 %u, HR27 %u\n", generic[0], generic[1], generic[2]);
+    printf("     family B, variant Y: HR25 %u, HR26 %u, HR27 %u\n", b_family[0], b_family[1],
+           b_family[2]);
+    CHECK_EQ(generic[0], 7000);
+    CHECK_EQ(generic[1], 7000);
+    CHECK_EQ(generic[2], 7000);
+    CHECK_EQ(b_family[0], 9000);
+    CHECK_EQ(b_family[1], 8000);
+    CHECK_EQ(b_family[2], 8000);
     remove_dir();
 }

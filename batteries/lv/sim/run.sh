@@ -18,20 +18,30 @@ GITDIR=$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)
 IMAGE=bmssim-armel
 
 # The StdPeriph 3.5.0 library: STDPERIPH35, else stdperiph35 in sim/toolchain.local.toml,
-# else ~/toolchains/stdperiph35.
+# else ~/toolchains/stdperiph35, else inverters/gen3-lv/a316/lib/stdperiph35 in this tree
+# (where docs/development/toolchains.md puts it).
 if [ -z "${STDPERIPH35:-}" ] && [ -f "$SIM/toolchain.local.toml" ]; then
     STDPERIPH35=$(sed -n 's/^[[:space:]]*stdperiph35[[:space:]]*=[[:space:]]*"\(.*\)".*/\1/p' \
         "$SIM/toolchain.local.toml" | head -n 1)
 fi
-STDPERIPH35=${STDPERIPH35:-$HOME/toolchains/stdperiph35}
+if [ -z "${STDPERIPH35:-}" ]; then
+    STDPERIPH35=$HOME/toolchains/stdperiph35
+    [ -d "$STDPERIPH35" ] || STDPERIPH35=$ROOT/inverters/gen3-lv/a316/lib/stdperiph35
+fi
 case $STDPERIPH35 in "~"/*) STDPERIPH35=$HOME/${STDPERIPH35#"~"/} ;; esac
 if [ ! -d "$STDPERIPH35/Libraries/STM32F10x_StdPeriph_Driver/inc" ]; then
     echo "run.sh: StdPeriph 3.5.0 not found at $STDPERIPH35 (see sim/README.md)" >&2
     exit 1
 fi
 
-if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
-    docker build --platform linux/arm/v5 -t "$IMAGE" "$SIM" >&2
+# The image carries the hash of the Dockerfile it was built from, as a label; a changed
+# Dockerfile (or no image) builds it again.
+WANT=$(git hash-object "$SIM/Dockerfile")
+HAVE=$(docker image inspect -f '{{index .Config.Labels "bmssim.dockerfile"}}' "$IMAGE" \
+    2>/dev/null || true)
+if [ "$HAVE" != "$WANT" ]; then
+    docker build --platform linux/arm/v5 --label "bmssim.dockerfile=$WANT" -t "$IMAGE" \
+        "$SIM" >&2
 fi
 
 mkdir -p "$SIM/build"

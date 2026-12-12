@@ -65,3 +65,28 @@ def test_values_the_firmware_would_change_are_refused(tmp_path):
     run, out = make(tmp_path, "--full", "16500", "--rated", "16000")
     assert run.returncode != 0
     assert "rated" in run.stderr
+
+
+def model(image):
+    return image[SETTINGS + 0x3C:SETTINGS + 0x50]
+
+
+def test_model_default_is_the_firmware_string(tmp_path):
+    run, out = make(tmp_path)
+    assert run.returncode == 0, run.stderr
+    assert model(out.read_bytes()) == b"1650-6341110-6370001"
+
+
+def test_model_is_written_and_padded(tmp_path):
+    run, out = make(tmp_path, "--model", "BY-generic-model")
+    assert run.returncode == 0, run.stderr
+    image = out.read_bytes()
+    assert model(image) == b"BY-generic-model" + b"\x00" * 4
+    assert word(image, 0x3C) == ord("B") << 8 | ord("Y")
+
+
+def test_bad_models_are_refused(tmp_path):
+    for bad in ("", "x" * 21, "BY-café", "BY\ttab"):
+        run, out = make(tmp_path, "--model", bad)
+        assert run.returncode != 0, repr(bad)
+        assert not out.exists()

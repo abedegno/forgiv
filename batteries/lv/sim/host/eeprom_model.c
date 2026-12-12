@@ -28,10 +28,14 @@
    modelled: the firmware waits 5 ms before every byte access (os_task_delay in
    eeprom_write_byte and eeprom_read_byte), so the part would never be busy when it looks.
 
-   The memory is kept here and only reaches a file through sim_eeprom_flush (periph.h). */
+   The memory is kept here and only reaches a file through sim_eeprom_flush (sim.h), which
+   replaces the file in one rename. */
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include "periph.h"
 #include "periph_internal.h"
 
@@ -49,28 +53,81 @@ int sim_eeprom_open(const char *path) {
     file_path = NULL;
     if (!path)
         return 0;
-    file_path = strdup(path);
     FILE *f = fopen(path, "rb");
-    if (!f)
+    if (!f && errno == ENOENT) {
+        file_path = strdup(path);
         return 0;
+    }
+    if (!f) {
+        fprintf(stderr, "bmssim: %s: cannot read the EEPROM image: %s\n", path, strerror(errno));
+        return -1;
+    }
     static uint8_t image[EEPROM_SIZE + 1];
     size_t n = fread(image, 1, sizeof image, f);
-    int bad = ferror(f);
+    int bad = ferror(f), err = errno;
     fclose(f);
-    if (bad || n != EEPROM_SIZE)
-        return 0;
+    if (bad) {
+        fprintf(stderr, "bmssim: %s: cannot read the EEPROM image: %s\n", path, strerror(err));
+        return -1;
+    }
+    if (n != EEPROM_SIZE) {
+        fprintf(stderr, "bmssim: %s: %s%zu bytes, not %u, so it is not an EEPROM image and I "
+                        "leave it alone\n", path, n > EEPROM_SIZE ? "at least " : "", n,
+                EEPROM_SIZE);
+        return -1;
+    }
     memcpy(memory, image, EEPROM_SIZE);
+    file_path = strdup(path);
     return 1;
 }
 
-void sim_eeprom_flush(void) {
+/* Writes the image to a new file beside the target and renames it over the target, so the
+   target is always either the old image or the new one, never part of one. The new file gets
+   the old one's permissions, or those a new file would get. */
+int sim_eeprom_flush(void) {
     if (!file_path)
-        return;
-    FILE *f = fopen(file_path, "wb");
-    if (!f || fwrite(memory, 1, EEPROM_SIZE, f) != EEPROM_SIZE || fclose(f) != 0) {
-        fprintf(stderr, "sim_eeprom_flush: cannot write %s\n", file_path);
-        abort();
+        return 0;
+    size_t len = strlen(file_path);
+    char *temp = malloc(len + sizeof ".XXXXXX");
+    if (!temp) {
+        fprintf(stderr, "bmssim: %s: out of memory\n", file_path);
+        return -1;
     }
+    memcpy(temp, file_path, len);
+    memcpy(temp + len, ".XXXXXX", sizeof ".XXXXXX");
+    int fd = mkstemp(temp);
+    if (fd < 0) {
+        fprintf(stderr, "bmssim: %s: cannot write the EEPROM image: %s\n", file_path,
+                strerror(errno));
+        free(temp);
+        return -1;
+    }
+    struct stat st;
+    mode_t mode;
+    if (stat(file_path, &st) == 0) {
+        mode = st.st_mode & 07777;
+    } else {
+        mode_t mask = umask(0);
+        umask(mask);
+        mode = 0666 & ~mask;
+    }
+    FILE *f = fdopen(fd, "wb");
+    int ok = f && fchmod(fd, mode) == 0 && fwrite(memory, 1, EEPROM_SIZE, f) == EEPROM_SIZE &&
+             fflush(f) == 0 && fsync(fd) == 0;
+    int err = errno;
+    if (f ? fclose(f) != 0 : close(fd) != 0)
+        ok = 0;
+    if (ok && rename(temp, file_path) != 0) {
+        err = errno;
+        ok = 0;
+    }
+    if (!ok) {
+        fprintf(stderr, "bmssim: %s: cannot write the EEPROM image: %s\n", file_path,
+                strerror(err));
+        unlink(temp);
+    }
+    free(temp);
+    return ok ? 0 : -1;
 }
 
 uint16_t sim_eeprom_word(uint16_t byte_addr) {

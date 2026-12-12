@@ -32,6 +32,13 @@ void sim_test_fail(const char *file, int line, const char *what, long long a, lo
     failures_in_test++;
 }
 
+void sim_test_fail_range(const char *file, int line, const char *what, long long v, long long lo,
+                         long long hi) {
+    fprintf(stderr, "%s:%d: check failed: %s (got %lld, outside %lld to %lld)\n", file, line,
+            what, v, lo, hi);
+    failures_in_test++;
+}
+
 int sim_test_dies(void (*fn)(void)) {
     fflush(NULL);
     pid_t pid = fork();
@@ -92,9 +99,14 @@ long long count_calls(const char *name) {
 static void reset_counts(void) { memset(counted, 0, sizeof counted); }
 __attribute__((constructor)) static void count_from_each_boot(void) { sim_on_boot(reset_counts); }
 
+/* SIM_TEST_ONLY=name runs only the tests whose names contain name. */
 int main(void) {
-    int failed = 0;
+    int failed = 0, ran = 0;
+    const char *only = getenv("SIM_TEST_ONLY");
     for (int i = 0; i < test_count; i++) {
+        if (only && !strstr(tests[i].name, only))
+            continue;
+        ran++;
         failures_in_test = 0;
         sim_test_on_ctxsw = NULL;
         sim_test_in_timers_tick = NULL;
@@ -103,7 +115,6 @@ int main(void) {
         printf("%s %s\n", failures_in_test ? "FAIL" : "ok  ", tests[i].name);
         failed += failures_in_test != 0;
     }
-    printf("%d of %d tests passed (firmware %d)\n", test_count - failed, test_count,
-           SIM_FW_VERSION);
+    printf("%d of %d tests passed (firmware %d)\n", ran - failed, ran, SIM_FW_VERSION);
     return failed != 0;
 }

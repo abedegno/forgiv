@@ -6,10 +6,11 @@
    is one sim_run_ms; with the fast paths on (sim_adc_batching, sim_quiet_skipping) a step
    costs little more than the firmware's own work in it.
 
-   The G3 poll ("poll gen3"), as the September captures and the 90-hour G3 capture show it
-   (bms-analysis docs 03 and 06): FC3 to device 1 for HR0 to HR27 every 240 ms, and one FC4
-   every 10 s, going through blocks 1, 1, 2 and 3 (start 0 count 21, start 0 count 21, start
-   0x15 count 19, start 0x28 count 20) of device 1, then of devices 2 to 5, then round again.
+   The G3 poll ("poll gen3"), as my own captures of a G3's bus show it (written up in docs 03
+   and 06 of open-giv/bms-analysis; no capture data is in this repository): FC3 to device 1
+   for HR0 to HR27 every 240 ms, and one FC4 every 10 s, going through blocks 1, 1, 2 and 3
+   (start 0 count 21, start 0 count 21, start 0x15 count 19, start 0x28 count 20) of device 1,
+   then of devices 2 to 5, then round again.
    The poll sends a request only when the last one is done: its whole reply is in (61 bytes
    for FC3; this firmware answers FC4 with a 4-byte header, so 4 + 2 x count + 2), or 500 ms
    have passed. A second request while a reply goes out would cut the reply
@@ -47,12 +48,34 @@ static int fail(char *err, size_t n, const char *name, int line, const char *wha
     return -1;
 }
 
-/* "90d", "2h", "15m", "30s", "500ms", or "0". */
+/* A plain decimal number: an optional sign (if sign), digits with at most one point, and
+   at least one digit. strtod would also take hex, exponents, "inf" and "nan"; I refuse them.
+   Returns the length of the number, or 0 if t does not start with one. */
+static size_t decimal_length(const char *t, int sign) {
+    size_t i = 0, digits = 0;
+    int point = 0;
+    if (sign && (t[0] == '+' || t[0] == '-'))
+        i++;
+    for (;; i++) {
+        if (isdigit((unsigned char)t[i]))
+            digits++;
+        else if (t[i] == '.' && !point)
+            point = 1;
+        else
+            break;
+    }
+    return digits ? i : 0;
+}
+
+#define MAX_TIME_MS (3650ull * 86400000ull) /* ten years */
+
+/* "90d", "2h", "15m", "30s", "500ms", or "0"; at most ten years. */
 static int parse_time(const char *t, uint64_t *ms) {
-    char *end;
-    double v = strtod(t, &end);
-    if (end == t || v < 0 || !isfinite(v))
+    size_t n = decimal_length(t, 0);
+    if (!n)
         return -1;
+    double v = strtod(t, NULL);
+    const char *end = t + n;
     double unit;
     if (strcmp(end, "d") == 0)
         unit = 86400000.0;
@@ -68,14 +91,58 @@ static int parse_time(const char *t, uint64_t *ms) {
         unit = 0;
     else
         return -1;
+    if (v * unit > (double)MAX_TIME_MS)
+        return -1;
     *ms = (uint64_t)llround(v * unit);
     return 0;
 }
 
 static int parse_number(const char *t, double *v) {
-    char *end;
-    *v = strtod(t, &end);
-    return end == t || *end != '\0' || !isfinite(*v) ? -1 : 0;
+    size_t n = decimal_length(t, 1);
+    if (!n || t[n] != '\0')
+        return -1;
+    *v = strtod(t, NULL);
+    return 0;
+}
+
+/* The range of each numeric argument, with its name and unit for messages. A current is
+   limited to what fits in an int32 count of milliamps (the pack model's unit); currents beyond
+   what the firmware can measure are allowed, and the pack model warns of them on stderr. */
+struct range {
+    const char *what;
+    double lo, hi;
+    int lo_open; /* the low end is not allowed */
+};
+
+#define INT32_A 2147483.0 /* the largest whole amps an int32 count of mA holds */
+
+static const struct range CELL_MV = {"cells: a cell's mV", 100, 6500, 0};
+/* 6500 mV is about what the firmware's cell input can show (4095 codes, 1.61 mV a code). */
+static const struct range CAPACITY_AH = {"capacity in Ah", 0, 2000, 1};
+static const struct range SOC_PERCENT = {"soc in %", 0, 100, 0};
+static const struct range CURRENT_A = {"current in A", -INT32_A, INT32_A, 0};
+/* The firmware's thermistor curve reads -40.0 C at the lowest and 135.6 C at the highest
+   (measurement_convert_primary_thermistor). */
+static const struct range TEMP_C = {"temp in C", -40, 135, 0};
+static const struct range BALANCE_MA = {"balance in mA", 0, 10000, 0};
+static const struct range IMBALANCE_MV = {"imbalance in mV", -1000, 1000, 0};
+static const struct range CVL_V = {"inverter cvl in V", 0, 120, 1};
+static const struct range CCL_A = {"inverter ccl in A", 0, INT32_A, 0};
+static const struct range DISCHARGE_A = {"inverter discharge in A", 0, INT32_A, 0};
+
+/* Reads word as a number in range r. Returns 0, or -1 with a message in what. */
+static int parse_in_range(const char *word, const struct range *r, double *v, char *what,
+                          size_t what_size) {
+    if (parse_number(word, v)) {
+        snprintf(what, what_size, "%s: \"%s\" is not a plain decimal number", r->what, word);
+        return -1;
+    }
+    if (*v < r->lo || *v > r->hi || (r->lo_open && *v == r->lo)) {
+        snprintf(what, what_size, "%s: %s is outside %s%g to %g", r->what, word,
+                 r->lo_open ? "above " : "", r->lo, r->hi);
+        return -1;
+    }
+    return 0;
 }
 
 /* ---- requests files ---- */
@@ -199,6 +266,7 @@ bad:
 static int parse_line(char *text, struct scenario_line *l, const char *name, int line_no,
                       char *err, size_t err_size) {
     char *word[MAX_WORDS];
+    char what[512];
     int n = 0;
     for (char *tok = strtok(text, " \t\r\n"); tok; tok = strtok(NULL, " \t\r\n")) {
         if (n == MAX_WORDS)
@@ -210,56 +278,65 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
     memset(l, 0, sizeof *l);
     l->line = line_no;
     if (parse_time(word[0], &l->at_ms))
-        return fail(err, err_size, name, line_no, "bad time (90d, 2h, 15m, 30s, 500ms)");
+        return fail(err, err_size, name, line_no,
+                    "bad time: a plain decimal number and d, h, m, s or ms (90d, 2h, 15m, 30s, "
+                    "500ms, or 0), at most 3650d");
     const char *cmd = word[1];
-    int want = -1; /* the number of numeric arguments from word 2 on */
+    int args = n - 2;
+    const struct range *range = NULL; /* every numeric argument's, for the simple commands */
     if (strcmp(cmd, "cells") == 0) {
         l->cmd = CMD_CELLS;
-        if (n - 2 != 1 && n - 2 != SIM_PACK_CELLS)
+        if (args != 1 && args != SIM_PACK_CELLS)
             return fail(err, err_size, name, line_no, "cells takes 1 or 16 values in mV");
-        want = n - 2;
+        range = &CELL_MV;
     } else if (strcmp(cmd, "capacity") == 0) {
         l->cmd = CMD_CAPACITY;
-        want = 1;
+        range = &CAPACITY_AH;
     } else if (strcmp(cmd, "imbalance") == 0) {
         l->cmd = CMD_IMBALANCE;
-        want = 1;
+        range = &IMBALANCE_MV;
     } else if (strcmp(cmd, "soc") == 0) {
         l->cmd = CMD_SOC;
-        want = 1;
+        range = &SOC_PERCENT;
     } else if (strcmp(cmd, "current") == 0) {
         l->cmd = CMD_CURRENT;
-        want = 1;
+        range = &CURRENT_A;
     } else if (strcmp(cmd, "temp") == 0) {
         l->cmd = CMD_TEMP;
-        want = 1;
+        range = &TEMP_C;
     } else if (strcmp(cmd, "balance") == 0) {
         l->cmd = CMD_BALANCE;
-        want = 1;
-    } else if (strcmp(cmd, "poll") == 0 && n == 3 && strcmp(word[2], "gen3") == 0) {
-        l->cmd = CMD_POLL_GEN3;
+        range = &BALANCE_MA;
+    } else if (strcmp(cmd, "poll") == 0) {
+        if (args == 1 && strcmp(word[2], "gen3") == 0)
+            l->cmd = CMD_POLL_GEN3;
+        else if (args == 1 && strcmp(word[2], "off") == 0)
+            l->cmd = CMD_POLL_OFF;
+        else
+            return fail(err, err_size, name, line_no, "poll takes one word: gen3 or off");
         return 0;
-    } else if (strcmp(cmd, "poll") == 0 && n == 3 && strcmp(word[2], "off") == 0) {
-        l->cmd = CMD_POLL_OFF;
+    } else if (strcmp(cmd, "inverter") == 0) {
+        if (args == 4 && strcmp(word[2], "cvl") == 0 && strcmp(word[4], "ccl") == 0) {
+            l->cmd = CMD_CHARGER;
+            l->args = 2;
+            if (parse_in_range(word[3], &CVL_V, &l->arg[0], what, sizeof what) ||
+                parse_in_range(word[5], &CCL_A, &l->arg[1], what, sizeof what))
+                return fail(err, err_size, name, line_no, what);
+        } else if (args == 2 && strcmp(word[2], "discharge") == 0) {
+            l->cmd = CMD_DISCHARGER;
+            l->args = 1;
+            if (parse_in_range(word[3], &DISCHARGE_A, &l->arg[0], what, sizeof what))
+                return fail(err, err_size, name, line_no, what);
+        } else if (args == 1 && strcmp(word[2], "off") == 0) {
+            l->cmd = CMD_INVERTER_OFF;
+        } else {
+            return fail(err, err_size, name, line_no,
+                        "inverter takes \"cvl <V> ccl <A>\", \"discharge <A>\" or \"off\"");
+        }
         return 0;
-    } else if (strcmp(cmd, "inverter") == 0 && n == 6 && strcmp(word[2], "cvl") == 0 &&
-               strcmp(word[4], "ccl") == 0) {
-        l->cmd = CMD_CHARGER;
-        l->args = 2;
-        if (parse_number(word[3], &l->arg[0]) || parse_number(word[5], &l->arg[1]))
-            return fail(err, err_size, name, line_no, "inverter cvl <V> ccl <A>");
-        return 0;
-    } else if (strcmp(cmd, "inverter") == 0 && n == 4 && strcmp(word[2], "discharge") == 0) {
-        l->cmd = CMD_DISCHARGER;
-        l->args = 1;
-        if (parse_number(word[3], &l->arg[0]))
-            return fail(err, err_size, name, line_no, "inverter discharge <A>");
-        return 0;
-    } else if (strcmp(cmd, "inverter") == 0 && n == 3 && strcmp(word[2], "off") == 0) {
-        l->cmd = CMD_INVERTER_OFF;
-        return 0;
-    } else if (strcmp(cmd, "requests") == 0 && n == 3) {
-        char what[512];
+    } else if (strcmp(cmd, "requests") == 0) {
+        if (args != 1)
+            return fail(err, err_size, name, line_no, "requests takes one file name");
         l->cmd = CMD_REQUESTS;
         if (requests_load(word[2], &l->requests, what, sizeof what))
             return fail(err, err_size, name, line_no, what);
@@ -268,18 +345,22 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
             return fail(err, err_size, name, line_no, "a request is due before this line");
         }
         return 0;
-    } else if (strcmp(cmd, "stop") == 0 && n == 2) {
+    } else if (strcmp(cmd, "stop") == 0) {
+        if (args != 0)
+            return fail(err, err_size, name, line_no, "stop takes no arguments");
         l->cmd = CMD_STOP;
         return 0;
     } else {
         return fail(err, err_size, name, line_no, "unknown command");
     }
-    if (n - 2 != want)
-        return fail(err, err_size, name, line_no, "wrong number of values");
-    l->args = want;
-    for (int i = 0; i < want; i++)
-        if (parse_number(word[2 + i], &l->arg[i]))
-            return fail(err, err_size, name, line_no, "not a number");
+    if (l->cmd != CMD_CELLS && args != 1) {
+        snprintf(what, sizeof what, "%s takes 1 value, not %d", cmd, args);
+        return fail(err, err_size, name, line_no, what);
+    }
+    l->args = args;
+    for (int i = 0; i < args; i++)
+        if (parse_in_range(word[2 + i], range, &l->arg[i], what, sizeof what))
+            return fail(err, err_size, name, line_no, what);
     return 0;
 }
 
@@ -364,6 +445,12 @@ int scenario_parse(const char *text, const char *name, struct scenario *out, cha
             stopped = 1;
             break;
         }
+    /* A line after the stop never runs; that is allowed, but most likely a mistake. */
+    for (size_t i = 0; stopped && i < out->count; i++)
+        if (out->lines[i].at_ms > out->end_ms)
+            fprintf(stderr, "bmssim: %s:%d: warning: this line is after the stop at %llu ms and "
+                            "never runs\n", name, out->lines[i].line,
+                    (unsigned long long)out->end_ms);
     if (requests && !stopped) {
         uint64_t last = requests->requests.at_ms[requests->requests.count - 1] + 1000;
         if (last > out->end_ms)
@@ -756,20 +843,39 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     sim_pack_set_balance_mA(50);
     sim_adc_batching(!opt->exact);
     sim_quiet_skipping(!opt->exact);
-    int stacked = opt->packs > 1;
+    int stacked = opt->packs > 1, failed = 0;
     if (stacked) {
         sim_stack_create(opt->packs);
         sim_stack_physics(1);
         sim_stack_set_current(0);
-        for (int p = 0; p < opt->packs; p++) {
+        for (int p = 0; p < opt->packs && !failed; p++) {
             sim_stack_select(p);
             if (opt->eeprom) {
                 char path[4096];
                 snprintf(path, sizeof path, "%s.%d", opt->eeprom, p);
-                sim_eeprom_open(path);
+                int got = sim_eeprom_open(path);
+                if (got < 0)
+                    failed = 1;
+                else if (got == 0)
+                    fprintf(stderr, "bmssim: %s does not exist, so pack %d's EEPROM starts blank "
+                                    "and is written there at the end\n", path, p);
             }
         }
         sim_stack_select(0);
+        if (failed) {
+            for (int p = 0; p < opt->packs; p++) {
+                sim_stack_select(p);
+                sim_eeprom_open(NULL); /* forget the files: nothing is written */
+                sim_adc_batching(0);
+                sim_quiet_skipping(0);
+                sim_pack_physics(0);
+            }
+            sim_stack_destroy();
+            sim_adc_batching(0);
+            sim_quiet_skipping(0);
+            sim_pack_physics(0);
+            return -1;
+        }
     }
 
     const uint64_t start = opt->start_ms, end = start + s->end_ms;
@@ -808,7 +914,7 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
             while (next_row <= now)
                 next_row += 1000;
         }
-        if (now >= end)
+        if (now >= end || (opt->stop && *opt->stop))
             break;
         uint64_t wake = end;
         if (opt->port_step) {
@@ -861,8 +967,8 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     if (stacked) {
         for (int p = 0; p < opt->packs; p++) {
             sim_stack_select(p);
-            if (opt->eeprom)
-                sim_eeprom_flush();
+            if (opt->eeprom && sim_eeprom_flush())
+                failed = 1;
             sim_adc_batching(0);
             sim_quiet_skipping(0);
             sim_pack_physics(0);
@@ -874,5 +980,5 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     sim_pack_physics(0);
     if (result)
         *result = r;
-    return 0;
+    return failed ? -1 : 0;
 }

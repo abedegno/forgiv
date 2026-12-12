@@ -16,10 +16,12 @@ lives wherever its comment says. Outputs, in <out-dir>:
                       SUBALIGN(1) keeps GCC's wider alignment of arrays (a uchar[10] gets 4)
                       from moving a global off the address its comment gives. Two more NOLOAD
                       sections hold the peripherals (0x40000000, 0x30000 bytes) and the system
-                      control space (0xE000E000, 4 KB). Holding all three ranges in the binary
-                      keeps qemu-user's guest stack, which it otherwise puts at 0x40000000, and
-                      the shared libraries out of them; the simulator may map over them again
-                      with MAP_FIXED.
+                      control space (0xE000E000, 4 KB). The three ranges are sections the
+                      binary holds, so the loader maps them at those addresses with the program,
+                      and qemu-user's guest stack, which it otherwise puts at 0x40000000, and
+                      the shared libraries stay out of them. Nothing maps them at start-up; only
+                      a stack (host/stack.c) maps a pack's copy over them when it selects that
+                      pack.
   code_addresses.tsv  code address and name, one per line, for names in flash (0x08xxxxxx).
   misaligned.tsv      the defined RAM globals whose address is below the alignment GCC gave
                       them (its section alignment). GCC may access them with word or multi-word

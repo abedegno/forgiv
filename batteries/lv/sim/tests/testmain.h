@@ -11,7 +11,11 @@ void sim_test_fail(const char *file, int line, const char *what, long long a, lo
 #define CHECK(c) do { if (!(c)) sim_test_fail(__FILE__, __LINE__, #c, 0, 0); } while (0)
 #define CHECK_EQ(a, b) do { long long a_ = (long long)(a), b_ = (long long)(b); \
     if (a_ != b_) sim_test_fail(__FILE__, __LINE__, #a " == " #b, a_, b_); } while (0)
-#define CHECK_RANGE(v, lo, hi) do { long long v_ = (long long)(v); \
-    if (v_ < (long long)(lo) || v_ > (long long)(hi)) \
-        sim_test_fail(__FILE__, __LINE__, #v " in [" #lo ", " #hi "]", v_, v_); } while (0)
+void sim_test_fail_range(const char *file, int line, const char *what, long long v, long long lo,
+                         long long hi);
+#define CHECK_RANGE(v, lo, hi) do { long long v_ = (long long)(v), lo_ = (long long)(lo), \
+    hi_ = (long long)(hi); \
+    if (v_ < lo_ || v_ > hi_) \
+        sim_test_fail_range(__FILE__, __LINE__, #v " in [" #lo ", " #hi "]", v_, lo_, hi_); \
+    } while (0)
 #endif

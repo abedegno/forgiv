@@ -285,9 +285,10 @@ void pack_outputs_changed(void) {
    what the source asks for, if the firmware's switches let it through.
 
    Charge is counted in mA x ms in 64-bit integers, so a run gives the same result every time
-   and a 90-day run loses nothing. All cells carry the same current (balancing is not modelled,
-   see below), so I keep one common charge and a fixed offset per cell. A cell's state of charge
-   is its charge over the capacity, in millionths.
+   and a 90-day run loses nothing. All cells carry the pack's current, so I keep one common
+   charge and an offset per cell; balancing moves only the offsets, as each cell the
+   firmware's balance mask selects bleeds its own current (sim_pack_set_balance_mA, below). A
+   cell's state of charge is its charge over the capacity, in millionths.
 
    The open-circuit curve has 21 points, 0 to 100 % in steps of 5 %, from 2.50 V to 3.65 V with
    the plateau at 3.25 to 3.35 V. Below 0 % and above 100 % it goes on with the slope of its end

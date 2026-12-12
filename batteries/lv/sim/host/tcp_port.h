@@ -9,6 +9,7 @@ struct tcp_port_options {
     int port;         /* 0 lets the system choose one */
     int realtime;     /* 1: paced to wall time; 0: lockstep */
     int log;          /* 1: a stderr line for each read, each write and each lockstep wait */
+    int idle_ms;      /* lockstep: wall time with no byte in before a step; 0 gives 20 */
 };
 
 /* Listens, and writes "bmssim: tcp listening on ADDR:PORT" to stderr. Returns 0, or -1 with

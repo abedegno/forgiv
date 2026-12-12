@@ -23,6 +23,24 @@ def bmssim(*args):
                           timeout=300)
 
 
+# A failed assert shows the values inside it, and pytest's traceback shows the arguments of
+# every function on it. So no assert sees a frame (HR5 to HR9 are the serial number), and no
+# function that asserts takes one: frame_problem returns a message, and the test asserts on it.
+def frame_problem(frame):
+    """None if frame, a replies log line split in words, is a whole FC3 reply, else what is
+    wrong with it."""
+    if len(frame) != 3:
+        return "%d words, not 3" % len(frame)
+    first_us, end_us, data = frame
+    if len(data) != 2 * 61:
+        return "%d hex digits, not %d" % (len(data), 2 * 61)
+    if data[:6] != "010338":
+        return "the address, function or byte count is wrong"
+    if not int(first_us) < int(end_us):
+        return "it ends before it starts"
+    return None
+
+
 def test_replies_log_holds_each_reply(tmp_path):
     requests = tmp_path / "poll.req"
     requests.write_text("".join(f"{20000 + 240 * i} {FC3_FRAME}\n" for i in range(5)))
@@ -33,11 +51,11 @@ def test_replies_log_holds_each_reply(tmp_path):
     assert run.returncode == 0, run.stderr
     frames = [line.split() for line in replies.read_text().splitlines()
               if line and not line.startswith("#")]
-    assert len(frames) == 5
-    for first_us, end_us, data in frames:
-        assert len(data) == 2 * 61
-        assert data[:6] == "010338"
-        assert int(first_us) < int(end_us)
+    count = len(frames)  # frames holds the replies, so only its length reaches an assert
+    assert count == 5
+    for n, frame in enumerate(frames):
+        problem = frame_problem(frame)
+        assert problem is None, "frame %d: %s" % (n, problem)
     assert "5 requests, 5 replies, 0 timeouts" in run.stderr
 
 

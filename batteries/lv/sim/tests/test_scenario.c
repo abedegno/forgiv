@@ -380,6 +380,100 @@ TEST(scenario_lines_are_checked) {
     scenario_free(&s);
 }
 
+/* Every numeric argument is checked against its range, every number must be plain decimal,
+   and each command takes its own number of arguments. Each bad line is refused with the file,
+   the line and what is wrong; the expected words are in the second column. */
+TEST(scenario_values_are_range_checked) {
+    static const struct {
+        const char *text, *says;
+    } bad[] = {
+        {"0 cells 99\n", "cells"},
+        {"0 cells 6600\n", "cells"},
+        {"0 cells 3300 3300 3300 3300 3300 3300 3300 3300 3300 3300 3300 3300 3300 3300 3300 "
+         "7000\n", "cells"},
+        {"0 capacity 0\n", "capacity"},
+        {"0 capacity -5\n", "capacity"},
+        {"0 capacity 2001\n", "capacity"},
+        {"0 soc -1\n", "soc"},
+        {"0 soc 100.5\n", "soc"},
+        {"0 current 2147484\n", "current"},
+        {"0 current -2147484\n", "current"},
+        {"0 temp -41\n", "temp"},
+        {"0 temp 136\n", "temp"},
+        {"0 balance -1\n", "balance"},
+        {"0 balance 10001\n", "balance"},
+        {"0 imbalance 1001\n", "imbalance"},
+        {"0 imbalance -1001\n", "imbalance"},
+        {"0 inverter cvl 0 ccl 50\n", "cvl"},
+        {"0 inverter cvl 121 ccl 50\n", "cvl"},
+        {"0 inverter cvl 56.8 ccl -1\n", "ccl"},
+        {"0 inverter cvl 56.8 ccl 2147484\n", "ccl"},
+        {"0 inverter discharge -1\n", "discharge"},
+        {"0 inverter discharge 2147484\n", "discharge"},
+        /* trailing junk and forms strtod would take */
+        {"0 soc 20x\n", "number"},
+        {"0 soc 0x10\n", "number"},
+        {"0 soc 1e1\n", "number"},
+        {"0 soc nan\n", "number"},
+        {"0 soc inf\n", "number"},
+        {"0 soc .\n", "number"},
+        {"0 soc +-1\n", "number"},
+        {"0x10s stop\n", "time"},
+        {"1e3ms stop\n", "time"},
+        {"-1s stop\n", "time"},
+        {"5sx stop\n", "time"},
+        {"5 stop\n", "time"},
+        {"inf stop\n", "time"},
+        {"+5s stop\n", "time"},
+        {"3651d stop\n", "time"},
+        /* argument counts */
+        {"0 soc\n", "soc takes 1"},
+        {"0 soc 20 30\n", "soc takes 1"},
+        {"0 capacity 160 170\n", "capacity takes 1"},
+        {"0 cells 3300 3300\n", "cells takes 1 or 16"},
+        {"0 stop now\n", "stop takes no"},
+        {"0 poll\n", "poll takes"},
+        {"0 poll gen4\n", "poll takes"},
+        {"0 poll gen3 now\n", "poll takes"},
+        {"0 inverter cvl 56.8\n", "inverter"},
+        {"0 inverter discharge\n", "inverter"},
+        {"0 inverter off now\n", "inverter"},
+        {"0 requests\n", "requests takes"},
+        {"0 requests a b\n", "requests takes"},
+    };
+    struct scenario s;
+    char err[512];
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) {
+        err[0] = '\0';
+        int r = scenario_parse(bad[i].text, "t", &s, err, sizeof err);
+        if (r != -1 || strncmp(err, "t:1: ", 5) != 0 || !strstr(err, bad[i].says))
+            printf("     line \"%.*s\": %s\n", (int)strcspn(bad[i].text, "\n"), bad[i].text,
+                   r == -1 ? err : "accepted");
+        CHECK_EQ(r, -1);
+        CHECK(strncmp(err, "t:1: ", 5) == 0);
+        CHECK(strstr(err, bad[i].says) != NULL);
+        if (r == 0)
+            scenario_free(&s);
+    }
+    /* the ends of each range are allowed */
+    static const char *const good[] = {
+        "0 cells 100\n", "0 cells 6500\n", "0 capacity 0.001\n", "0 capacity 2000\n",
+        "0 soc 0\n", "0 soc 100\n", "0 current -2147483\n", "0 current 2147483\n",
+        "0 temp -40\n", "0 temp 135\n", "0 balance 0\n", "0 balance 10000\n",
+        "0 imbalance -1000\n", "0 imbalance 1000\n", "0 inverter cvl 120 ccl 0\n",
+        "0 inverter discharge 0\n", "3650d stop\n", "1.5s stop\n", "5s soc 20\n",
+        "0 soc +20.5\n", "0 current -.5\n",
+    };
+    for (size_t i = 0; i < sizeof good / sizeof good[0]; i++) {
+        int r = scenario_parse(good[i], "t", &s, err, sizeof err);
+        if (r)
+            printf("     line \"%.*s\": %s\n", (int)strcspn(good[i], "\n"), good[i], err);
+        CHECK_EQ(r, 0);
+        if (!r)
+            scenario_free(&s);
+    }
+}
+
 /* 50 A for an hour is 50 Ah, 31.25 % of 160 Ah. The current is asked for from the start but
    flows only once the firmware closes its charge switch (ruling 25), about 15 s in. */
 TEST(cells_follow_charge) {

@@ -2,7 +2,7 @@
 """Writes a 32 KB EEPROM image for bmssim --eeprom, so a run can start from a battery's state.
 
     python3 tools/make_eeprom.py OUT [--remaining N] [--full N] [--rated N] [--cycles N]
-                                     [--cells N] [--recorded 0|1]
+                                     [--cells N] [--recorded 0|1] [--model TEXT]
 
 The capacities are in the firmware's own unit, 10 mAh (0.01 Ah, as FC4 block 2 reports them):
 --remaining is the remaining capacity (settings word 6), --full the full or calibrated
@@ -24,6 +24,15 @@ with its factory limits at its first start.
 settings_load replaces some values: a rated capacity of 0, a cell count outside 8 to 16, and a
 full capacity above the rated one (for the model these words name). The tool refuses those, so
 the firmware takes the image as given.
+
+--model sets the model words at 0x3C to 0x4F, 20 bytes, two a word, first byte high. The
+default is the string the firmware itself writes on a blank part. settings_load
+(settings_core.c) reads all 20 bytes and takes any value; what it looks at is the first
+character, the family, and the second, the variant, together with the rated capacity, to
+choose the current limits: family B with variant G or Y, or family D with G, Y, W, X, Z or F,
+at the right rated capacity, gets its own limits, and anything else gets the generic profile
+(70 A at 160 Ah). The tool takes 1 to 20 printable ASCII characters and pads them with zero
+bytes. Use a made-up model string, never one read from a battery's label.
 """
 import argparse
 import struct
@@ -57,6 +66,14 @@ def word_value(text, low, high):
     return value
 
 
+def model_value(text):
+    if not 1 <= len(text) <= len(MODEL_BYTES):
+        raise argparse.ArgumentTypeError(f"the model is 1 to {len(MODEL_BYTES)} characters")
+    if any(not " " <= c <= "~" for c in text):
+        raise argparse.ArgumentTypeError("the model is printable ASCII characters only")
+    return text.encode("ascii").ljust(len(MODEL_BYTES), b"\0")
+
+
 def arguments(argv):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("out", type=Path)
@@ -72,6 +89,9 @@ def arguments(argv):
                    help="number of cells, 8 to 16 (default 16)")
     p.add_argument("--recorded", type=lambda t: word_value(t, 0, 1), default=1,
                    help="1 if a full capacity has been recorded (default 1)")
+    p.add_argument("--model", type=model_value, default=MODEL_BYTES,
+                   help="the model words, 1 to 20 printable ASCII characters; the first two "
+                        "choose the current limit profile (default: the firmware's own)")
     a = p.parse_args(argv)
     if a.full > a.rated:
         p.error(f"--full {a.full} is above --rated {a.rated}; settings_load would set it to "
@@ -89,8 +109,8 @@ def image(a):
         put(offset, value)
     for offset in FLOATS:
         struct.pack_into("<f", data, SETTINGS + offset, 1.0)
-    for i in range(0, len(MODEL_BYTES), 2):
-        put(0x3C + i, MODEL_BYTES[i] << 8 | MODEL_BYTES[i + 1])
+    for i in range(0, len(a.model), 2):
+        put(0x3C + i, a.model[i] << 8 | a.model[i + 1])
     put(0x04, a.recorded)
     put(0x06, a.remaining)
     put(0x08, a.full)

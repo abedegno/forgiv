@@ -217,12 +217,19 @@ TX = re.compile(r"bmssim: tcp tx (\d+) bytes, first starts at (\d+) us, last end
 WAIT = re.compile(r"bmssim: tcp wait (\d+)")
 
 
-def lockstep_poll(until_ms, period_ms=240):
+# The lockstep client reads each wait line through a pipe and a thread, and must send within
+# the idle window after it for its request to start at that line's battery time. 20 ms, the
+# default, is too short on a loaded machine; 200 ms leaves room.
+IDLE_MS = "200"
+
+
+def lockstep_poll(until_ms, period_ms=250):
     """A master on the lockstep port that sends FC3 HR0 count 28 when battery time (the wait
-    lines of --tcp-log) is period_ms past its last request and the last reply is in, or 500 ms
-    past it. Returns [(request time ms, request end us, reply end us, reply)] for each request
+    lines of --tcp-log) is a multiple of period_ms and the last reply is in, or 500 ms have
+    passed since the last request. The grid is fixed in battery time, so a request that misses
+    its idle window and goes a step late leaves the next one on the grid. Returns [(request time ms, request end us, reply end us, reply)] for each request
     answered in full, the wall seconds of the run and the battery milliseconds it covered."""
-    sim = Sim("--tcp-log")
+    sim = Sim("--tcp-log", "--tcp-idle-ms", IDLE_MS)
     try:
         s = sim.connect()
         s.setblocking(False)
@@ -267,7 +274,7 @@ def lockstep_poll(until_ms, period_ms=240):
                 last["reply"] = got
             done = not requests or last["reply_end_us"] is not None or \
                 now >= last["at"] + 500
-            if not pending and done and (not requests or now >= last["at"] + period_ms):
+            if not pending and done and now % period_ms == 0:
                 pending = True
                 got = b""
                 s.sendall(FC3_FRAME)
@@ -280,8 +287,30 @@ def lockstep_poll(until_ms, period_ms=240):
         sim.close()
 
 
+def two_lockstep_polls(until_ms):
+    """lockstep_poll twice, in two children at once: most of a lockstep run is the idle
+    wait, so two side by side take the wall time of one."""
+    results = [None, None]
+
+    def run(n):
+        try:
+            results[n] = lockstep_poll(until_ms)
+        except BaseException as e:  # raised again below, in the test's thread
+            results[n] = e
+
+    threads = [threading.Thread(target=run, args=(n,)) for n in (0, 1)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    for r in results:
+        if isinstance(r, BaseException):
+            raise r
+    return results
+
+
 def test_lockstep_turnaround_and_determinism():
-    first, wall, battery_ms = lockstep_poll(17500)
+    (first, wall, battery_ms), (second, _, _) = two_lockstep_polls(17500)
     answered = len(first)  # first holds frames, so only its length reaches an assert
     assert answered >= 6, "fewer than 6 replies in 17.5 s of battery time"
     # the first answered request came while the firmware's poll was starting (about 14.2 s
@@ -291,8 +320,9 @@ def test_lockstep_turnaround_and_determinism():
         assert problem is None, problem
         assert 97000 <= reply_end - req_end <= 105000, \
             "request at %d ms: %d us end to end" % (at, reply_end - req_end)
-    # the same bytes at the same battery times give the same replies at the same times
-    second, _, _ = lockstep_poll(17500)
+    # the same bytes at the same battery times give the same replies at the same times. The
+    # replies are keyed by their request's battery time, so a request one run sent a step later
+    # than the other (a missed idle window) leaves out only that pair and cannot fail the test.
     a = {r[0]: r for r in first}
     b = {r[0]: r for r in second}
     both = sorted(set(a) & set(b))

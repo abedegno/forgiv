@@ -3,11 +3,15 @@
      bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] [--trace FILE.csv] [--exact]
             [--start-ms N] [--replies FILE] [--packs N]
      bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] [--tcp-log]
-            [--scenario FILE] [the options above]
+            [--tcp-idle-ms N] [--scenario FILE] [the options above]
 
    It plays the scenario against the firmware this binary was built with (scenario.h), writes
    the trace if asked, and at the end writes the EEPROM back to its file if one was given, as
-   the battery keeps its storage. --exact turns off ADC batching and quiet skipping, which give
+   the battery keeps its storage. The EEPROM file must be a 32 KB image (sim.h): a file of
+   another size, or one that cannot be read, ends the run before it starts with exit status 2
+   and is left alone; a file that does not exist starts a blank part, with one line on stderr
+   saying so, and is created at the end. The write at the end replaces the file in one rename,
+   so it is never left half written. --exact turns off ADC batching and quiet skipping, which give
    the same result more slowly. --start-ms sets the battery time at the start. --replies writes
    every frame the battery sends on the inverter port, with its times (scenario.h), for a
    scenario that plays a requests file; not with "poll gen3" or --tcp. A summary with
@@ -22,11 +26,16 @@
    --tcp puts the inverter port on a TCP socket for an outside Modbus master (tcp_port.c), on
    127.0.0.1 unless --bind gives another address (run.sh says when that is needed), port 0
    for one the system chooses. --realtime paces battery time to the wall clock; without it
-   the port runs in lockstep with the client. --tcp-log writes the port's battery times to
-   stderr. The scenario still sets the pack and the inverter's current, but a scenario with
-   "poll gen3" or "requests" is refused, as two masters would drive the bus. Without --scenario the battery
-   rests at the runner's starting pack until SIGINT or SIGTERM, which end any run with
-   --tcp cleanly (the EEPROM is written back if --eeprom was given). */
+   the port runs in lockstep with the client, and --tcp-idle-ms N (1 to 60000, 20 by default)
+   is the wall time with no byte from the client that ends each lockstep wait. --tcp-log
+   writes the port's battery times to stderr. The scenario still sets the pack and the
+   inverter's current, but a scenario with "poll gen3" or "requests" is refused, as two
+   masters would drive the bus. Without --scenario the battery rests at the runner's starting
+   pack until SIGINT or SIGTERM.
+
+   SIGINT and SIGTERM end any run cleanly, with or without --tcp: the run stops at its next
+   step (at most a battery second away), the trace is complete up to there, the EEPROM is
+   written back if --eeprom was given, and the exit status is 0. */
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,12 +48,15 @@ static void usage(void) {
     fprintf(stderr, "usage: bmssim --version 3020|3022 --scenario FILE [--eeprom FILE] "
                     "[--trace FILE.csv] [--exact] [--start-ms N] [--replies FILE] [--packs N]\n"
                     "       bmssim --version 3020|3022 --tcp PORT [--realtime] [--bind ADDR] "
-                    "[--tcp-log] [--scenario FILE] [those options]\n");
+                    "[--tcp-log] [--tcp-idle-ms N] [--scenario FILE] [those options]\n");
     exit(2);
 }
 
+static volatile sig_atomic_t stop_requested;
+
 static void on_signal(int sig) {
     (void)sig;
+    stop_requested = 1;
     tcp_port_stop();
 }
 
@@ -105,13 +117,22 @@ int main(int argc, char **argv) {
             tcp.realtime = 1;
         } else if (strcmp(a, "--tcp-log") == 0) {
             tcp.log = 1;
+        } else if (strcmp(a, "--tcp-idle-ms") == 0 && v) {
+            char *end;
+            long ms = strtol(v, &end, 10);
+            if (end == v || *end || ms < 1 || ms > 60000) {
+                fprintf(stderr, "bmssim: --tcp-idle-ms is 1 to 60000\n");
+                return 2;
+            }
+            tcp.idle_ms = (int)ms;
+            i++;
         } else {
             usage();
         }
     }
     if ((!scenario_path && !use_tcp) || (opt.version != 3020 && opt.version != 3022))
         usage();
-    if (!use_tcp && (tcp.realtime || tcp.log || tcp.bind))
+    if (!use_tcp && (tcp.realtime || tcp.log || tcp.bind || tcp.idle_ms))
         usage();
     if (opt.version != SIM_FW_VERSION) {
         fprintf(stderr, "bmssim: this binary runs firmware %d; use build/%d/bmssim\n",
@@ -148,16 +169,36 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
+    if (eeprom_path && opt.packs <= 1) {
+        int got = sim_eeprom_open(eeprom_path);
+        if (got < 0)
+            return 2; /* sim_eeprom_open said why */
+        if (got == 0)
+            fprintf(stderr, "bmssim: %s does not exist, so the EEPROM starts blank and is "
+                            "written there at the end\n", eeprom_path);
+    } else {
+        /* A stack opens one file for each pack when it starts (scenario.c); a file that would
+           be refused is refused here, before anything runs. */
+        for (int p = 0; eeprom_path && p < opt.packs; p++) {
+            char path[4096];
+            snprintf(path, sizeof path, "%s.%d", eeprom_path, p);
+            if (sim_eeprom_open(path) < 0)
+                return 2;
+        }
+        sim_eeprom_open(NULL);
+    }
+    opt.eeprom = eeprom_path;
     if (use_tcp) {
         if (tcp_port_open(&tcp))
             return 2;
-        struct sigaction sa;
-        memset(&sa, 0, sizeof sa);
-        sa.sa_handler = on_signal; /* no SA_RESTART: the port's wait returns at once */
-        sigaction(SIGINT, &sa, NULL);
-        sigaction(SIGTERM, &sa, NULL);
         opt.port_step = tcp_port_step;
     }
+    struct sigaction sa;
+    memset(&sa, 0, sizeof sa);
+    sa.sa_handler = on_signal; /* no SA_RESTART: the TCP port's wait returns at once */
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
+    opt.stop = &stop_requested;
     FILE *trace = NULL;
     static char trace_buffer[1 << 20];
     if (trace_path) {
@@ -178,27 +219,22 @@ int main(int argc, char **argv) {
         }
     }
     opt.replies = replies;
-    if (eeprom_path && opt.packs <= 1)
-        sim_eeprom_open(eeprom_path);
-    else
-        sim_eeprom_open(NULL); /* a stack opens one file for each pack */
-    opt.eeprom = eeprom_path;
 
     struct timespec t0, t1;
     clock_gettime(CLOCK_MONOTONIC, &t0);
     struct scenario_result r;
-    scenario_run(&s, &opt, &r);
+    int status = scenario_run(&s, &opt, &r) ? 1 : 0;
     clock_gettime(CLOCK_MONOTONIC, &t1);
     if (trace && fclose(trace) != 0) {
         perror(trace_path);
-        return 1;
+        status = 1;
     }
     if (replies && fclose(replies) != 0) {
         perror(replies_path);
-        return 1;
+        status = 1;
     }
-    if (eeprom_path && opt.packs <= 1)
-        sim_eeprom_flush();
+    if (eeprom_path && opt.packs <= 1 && sim_eeprom_flush())
+        status = 1;
     if (use_tcp) {
         tcp_port_close();
         fprintf(stderr, "bmssim: tcp: %u clients, %llu bytes in, %llu bytes out\n",
@@ -218,5 +254,5 @@ int main(int argc, char **argv) {
                                         (double)sim_stats()->systicks
                                   : 0.0);
     scenario_free(&s);
-    return 0;
+    return status;
 }

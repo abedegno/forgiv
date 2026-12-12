@@ -5,10 +5,12 @@
 #   probe   checks that the container can map memory at the firmware's fixed addresses
 #   test-c  builds and runs the C tests for one version, linked with the firmware
 #   check   runs the Python tests, builds both versions with their C tests and TCP tests and
-#           checks that the firmware sources are unchanged
-#   test-tcp  runs tests/test_tcp.py, tests/test_replay_cli.py and tests/test_stack_cli.py
-#           against one version's bmssim (the TCP port, the requests file and replies log, and
-#           --packs)
+#           runs check-src
+#   test-tcp  runs tests/test_tcp.py, tests/test_replay_cli.py, tests/test_stack_cli.py and
+#           tests/test_cli.py against one version's bmssim (the TCP port, the requests file and
+#           replies log, --packs, and the EEPROM file, signals and scenario warnings)
+#   check-src fails if anything under ../bms-3020/src or ../bms-3022/src has changed, been
+#           staged or been added
 #   speed   one polled battery day in under 173 s (tests/test_speed.c; not in check)
 #   ninety-days  plays tests/scenarios/ninety_days_at_rest.scn (hours; not in check)
 #   stack-speed  one polled day for 1, 2 and 3 packs, with bmssim's speed (hours; not in check)
@@ -61,8 +63,10 @@ FW_OBJECTS := $(patsubst $(SRC)/%.c,$(BUILD)/fw/%.o,$(FW_SOURCES))
 
 # The host side: memory image and armcc's run-time results, plus the start-up copy table that
 # gen_layout writes.
+# 64-bit file offsets and inode numbers for the host's own file calls: on a 32-bit build,
+# stat and readdir fail on a file system with large inode numbers without them.
 HOST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -Wextra -Ihost -I$(SRC)/rtos -I$(SRC)/include \
-	-DSIM_FW_VERSION=$(VERSION)
+	-DSIM_FW_VERSION=$(VERSION) -D_FILE_OFFSET_BITS=64
 HOST_HEADERS := $(wildcard host/*.h)
 HOST_OBJECTS := $(BUILD)/host/memory.o $(BUILD)/host/runtime.o $(BUILD)/host/initial_ram.o \
 	$(BUILD)/host/clock.o $(BUILD)/host/rtos_port.o $(BUILD)/host/stubs.o \
@@ -81,7 +85,7 @@ WRAPS := -Wl,--wrap=OSTaskStkInit -Wl,--wrap=os_flags_pend -Wl,--wrap=os_task_de
 
 # The C tests. Each binary is built for one version and links the firmware, with the firmware's
 # main renamed fw_main at object level so the runner in tests/helpers.c owns main.
-TEST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -DSIM_FW_VERSION=$(VERSION)
+TEST_CFLAGS := $(TARGET_CFLAGS) -fno-pie -Wall -DSIM_FW_VERSION=$(VERSION) -D_FILE_OFFSET_BITS=64
 TEST_CPPFLAGS := -include include/armcc_compat.h -I$(SRC)/include -I$(BUILD)/tests -Ihost -Itests
 FW_STARTUP := $(BUILD)/fw/app/system/startup.o
 SIM_FW_OBJECTS := $(filter-out $(FW_STARTUP),$(FW_OBJECTS)) $(BUILD)/host/fw_startup.o
@@ -93,7 +97,7 @@ C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/t
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/test_speed.o $(BUILD)/tests/helpers.o
 
-.PHONY: build check probe test-python test-c test-tcp clean ninety-days speed stack-speed
+.PHONY: build check check-src probe test-python test-c test-tcp clean ninety-days speed stack-speed
 .DELETE_ON_ERROR:
 
 build: $(BUILD)/bmssim
@@ -145,7 +149,7 @@ $(BUILD)/probe_map: tests/probe_map.c $(BUILD)/layout.ld
 	$(CC) -O1 -Wall -DHELD_BY_BINARY=1 -no-pie -o $@ $< -Wl,-T,$(BUILD)/layout.ld
 
 test-python:
-	$(PYTHON) -m pytest -q tests/test_gen_layout.py tests/test_make_eeprom.py
+	$(PYTHON) -m pytest -q --tb=short tests/test_gen_layout.py tests/test_make_eeprom.py
 
 # The tests include firmware headers, so they get the same __packed rewrite.
 $(BUILD)/tests/%.o: tests/%.c tests/testmain.h tests/helpers.h $(HOST_HEADERS) \
@@ -173,12 +177,12 @@ $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(
 		-Wl,-T,$(BUILD)/layout.ld $(PACK_STATE_LD) $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
 # The TCP port, with bmssim as a child of each test (tests/test_tcp.py), the command line's
-# requests file and replies log (tests/test_replay_cli.py) and its stacks
-# (tests/test_stack_cli.py). check runs it on its
-# own, after the C tests, as its lockstep client has 20 ms of wall time to answer.
+# requests file and replies log (tests/test_replay_cli.py), its stacks (tests/test_stack_cli.py)
+# and the rest of the command line (tests/test_cli.py). check runs it on its own, after the C
+# tests, as its lockstep client has a window of wall time (200 ms) to answer in.
 test-tcp: $(BUILD)/bmssim
-	BMSSIM=$(BUILD)/bmssim BMSSIM_VERSION=$(VERSION) $(PYTHON) -m pytest -q tests/test_tcp.py \
-		tests/test_replay_cli.py tests/test_stack_cli.py
+	BMSSIM=$(BUILD)/bmssim BMSSIM_VERSION=$(VERSION) $(PYTHON) -m pytest -q --tb=short \
+		tests/test_tcp.py tests/test_replay_cli.py tests/test_stack_cli.py tests/test_cli.py
 
 test-c: $(C_TESTS)
 	@for t in $(C_TESTS); do echo "$$t"; $$t || exit 1; done
@@ -207,9 +211,17 @@ check: test-python
 	$(MAKE) VERSION=3020 test-tcp
 	$(MAKE) VERSION=3022 build test-c
 	$(MAKE) VERSION=3022 test-tcp
-	git diff --exit-code -- ../bms-3020/src ../bms-3022/src
+	$(MAKE) check-src
+
+# Fails on any change to the firmware sources: an edit, a staged change or a new file.
+check-src:
+	@changes=$$(git status --porcelain --untracked-files=all -- ../bms-3020/src ../bms-3022/src); \
+	if [ -n "$$changes" ]; then \
+		echo "the firmware sources have changed:"; echo "$$changes"; exit 1; fi
 
 -include $(FW_OBJECTS:.o=.d)
 
+# The two builds, their profiling builds and build/long, where I keep long runs' binaries and
+# traces. Everything the Makefile writes is under build/<version> or build/<version>-prof.
 clean:
-	rm -rf build/3020 build/3022
+	rm -rf build/3020 build/3022 build/3020-prof build/3022-prof build/long

@@ -177,17 +177,22 @@ void sim_bkp_set(int reg, uint16_t v);
    before sim_boot. The test runner (tests/helpers.c) starts every test with a blank EEPROM
    (sim_eeprom_open(NULL)), so a test that never calls it gets a blank one in memory only.
 
-   sim_eeprom_open reads path, which must hold exactly 32 KB (0x8000 bytes). A missing,
-   short, unreadable or wrong-size file, or a NULL path, gives a blank EEPROM (every byte
-   0xFF). It returns 1 if it loaded an image from the file, else 0. It remembers path for
-   sim_eeprom_flush.
+   sim_eeprom_open reads path, which must hold exactly 32 KB (0x8000 bytes); any 32 KB is
+   taken as an image, and the firmware decides what to make of it. It returns 1 if it loaded
+   the image, 0 for a NULL path or a file that does not exist (a blank EEPROM, every byte 0xFF,
+   that sim_eeprom_flush may write there), and -1, with a message on stderr, for a file that
+   exists but cannot be read or is not 32 KB. After -1 the EEPROM is blank and the path is
+   forgotten, so a flush never writes over a file that was not an image.
 
    The file is only ever written by sim_eeprom_flush, which writes the whole 32 KB image to
-   the path given to sim_eeprom_open (nothing if that was NULL). Nothing flushes on its own,
-   at the end of a run or anywhere else: a run never touches the file unless asked, so runs
-   stay the same and fast. Aborts if the file cannot be written. */
+   the path sim_eeprom_open remembered (nothing if there is none): it writes a temporary file
+   in the same directory and renames it over the path, so the path holds the old image or the
+   new one and never part of one. Nothing flushes on its own, at the end of a run or anywhere
+   else: a run never touches the file unless asked, so runs stay the same and fast. Returns 0,
+   or -1 with a message on stderr if the file cannot be written; the old file is then left as
+   it was and no temporary file stays behind. */
 int sim_eeprom_open(const char *path);
-void sim_eeprom_flush(void);
+int sim_eeprom_flush(void);
 
 /* The 16-bit word at byte address byte_addr, high byte first, as eeprom_write_word stores it:
    the settings word at offset n is sim_eeprom_word(0x7800 + n). The address wraps at 32 KB. */

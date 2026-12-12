@@ -23,11 +23,11 @@
    their battery time. Without it (lockstep), battery time stands still until the first client
    connects, and then moves on in steps that end on 50 ms boundaries. Before each step I wait
    for the client: the step starts only after 20 ms of wall time in which no byte came in (each
-   read starts the 20 ms again). The bytes the battery sent in a step go to the client at the
-   end of the step, before that wait. So a client that sends a request and waits always gets
-   the reply, and a client that sends nothing lets battery time run on. The same bytes at the
-   same battery times give the same replies at the same times, as the simulator reads no wall
-   clock in lockstep but to wait.
+   read starts the 20 ms again; --tcp-idle-ms, opt.idle_ms, sets another length). The bytes the
+   battery sent in a step go to the client at the end of the step, before that wait. So a
+   client that sends a request and waits always gets the reply, and a client that sends nothing
+   lets battery time run on. The same bytes at the same battery times give the same replies at
+   the same times, as the simulator reads no wall clock in lockstep but to wait.
 
    With log on, each read from the client writes "bmssim: tcp rx N bytes at T ms, last ends at
    U us", each write to it "bmssim: tcp tx N bytes, first starts at U us, last ends at U us",
@@ -49,7 +49,7 @@
 #include "sim.h"
 
 #define STEP_MS 50          /* lockstep: steps end on these boundaries */
-#define IDLE_MS 20          /* lockstep: wall time with no byte in before a step */
+#define IDLE_MS 20          /* lockstep: the default wall time with no byte in before a step */
 #define BACKLOG_US 1000000  /* read no more while this much is waiting on the line */
 #define FRAME_GAP_US 4000   /* silence before a byte that starts a frame for a new client */
 #define BYTE_US_X3 3125     /* a byte at 9600 baud, 1041.67 us, times 3 */
@@ -71,6 +71,8 @@ const struct tcp_port_stats *tcp_port_stats(void) { return &stats; }
 
 int tcp_port_open(const struct tcp_port_options *o) {
     opt = *o;
+    if (opt.idle_ms <= 0)
+        opt.idle_ms = IDLE_MS;
     const char *addr = opt.bind ? opt.bind : "127.0.0.1";
     struct sockaddr_in sa;
     memset(&sa, 0, sizeof sa);
@@ -217,7 +219,7 @@ static uint64_t lockstep_step(uint64_t now) {
     if (now >= next_step) {
         if (opt.log)
             fprintf(stderr, "bmssim: tcp wait %llu\n", (unsigned long long)now);
-        const struct timespec idle = {0, IDLE_MS * 1000000L};
+        const struct timespec idle = {opt.idle_ms / 1000, (opt.idle_ms % 1000) * 1000000L};
         while (wait_sockets(&idle))
             ;
         while (next_step <= now)

@@ -22,6 +22,10 @@
      inverter off          no current
      stop                  the end of the run
    Without a stop the run ends at the last line's time, or 1 s after the last request.
+   Every number is plain decimal (no hex or exponent) and is checked against its range
+   (scenario.c, struct range; the README lists them), and each command takes its own number of
+   arguments, so a bad line fails with its file and line. A line timed after the stop never
+   runs; scenario_parse warns of it on stderr.
 
    A requests file has one request a line, "<ms> <hex>": the time in milliseconds from the start
    of the run, then the frame's bytes in hex (spaces between bytes allowed, CRC included, at most
@@ -35,6 +39,7 @@
    port. */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include "sim.h"
@@ -125,6 +130,10 @@ struct scenario_options {
        battery the caller opens and flushes the EEPROM, and eeprom is not used. */
     int packs;
     const char *eeprom;
+    /* Set (by a signal handler, say) to end the run at the next step, which is at most a
+       battery second away; NULL if nothing can. The run then ends as at its stop: the trace
+       has every row up to there, and a stack writes its EEPROM files. */
+    const volatile sig_atomic_t *stop;
 };
 
 struct scenario_result {
@@ -134,7 +143,9 @@ struct scenario_result {
     uint64_t delayed; /* requests from a requests file that waited for a reply to end */
 };
 
-/* Plays a scenario from a fresh boot (the EEPROM as sim_eeprom_open left it). Returns 0. */
+/* Plays a scenario from a fresh boot (the EEPROM as sim_eeprom_open left it). Returns 0, or
+   -1 with a message on stderr if a stack's EEPROM file is refused (sim_eeprom_open) before the
+   boot or cannot be written at the end. */
 int scenario_run(const struct scenario *s, const struct scenario_options *opt,
                  struct scenario_result *result);
 
