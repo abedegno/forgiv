@@ -633,6 +633,35 @@ TEST(fast_paths_give_the_same_trace) {
     forget(&fast);
 }
 
+/* The same while the firmware balances: balance.scn's pack for 240 s, played exactly and
+   fast. The firmware turns cell 16's balancing on at 47 s and then on and off about every 25 s,
+   so the run holds four on and off cycles with the bleed draining in skipped stretches. */
+TEST(fast_paths_give_the_same_trace_while_balancing) {
+    static const char *text =
+        "0 capacity 10\n"
+        "0 cells 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3400 3500\n"
+        "0 balance 2000\n0 poll gen3\n240s stop\n";
+    struct run exact, fast;
+    play(NULL, text, 1, 0, 0, &exact);
+    play(NULL, text, 0, 0, 0, &fast);
+    CHECK_EQ(exact.n, fast.n);
+    int first = -1, switches = 0;
+    for (size_t i = 0; i < exact.n && i < fast.n; i++) {
+        if (first < 0 && memcmp(&exact.rows[i], &fast.rows[i], sizeof exact.rows[i]) != 0)
+            first = (int)i;
+        if (i && (exact.rows[i].balance_mask != 0) != (exact.rows[i - 1].balance_mask != 0))
+            switches++;
+    }
+    printf("     240 s balancing exactly in %.2f s, fast in %.2f s; balancing switched on or off "
+           "%d times; first different row %d (-1: none)\n",
+           exact.wall_s, fast.wall_s, switches, first);
+    CHECK_EQ(first, -1);
+    CHECK(switches >= 4);
+    CHECK(at(&exact, 240)->model_cell_max_mV < 3500);
+    forget(&exact);
+    forget(&fast);
+}
+
 /* Battery time is 64-bit; nothing in the simulator counts milliseconds in 32 bits. A run that
    starts 90 s before 2^32 ms and goes on 3 minutes past it keeps one row a second and its
    replies. */
