@@ -487,6 +487,7 @@ void periph_boot(uint64_t now_ms) {
     periph_usart_boot();
     periph_adc_boot();
     afe_model_boot();
+    eeprom_model_boot();
     pack_outputs_changed();
 }
 

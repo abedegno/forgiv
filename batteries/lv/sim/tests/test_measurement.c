@@ -100,9 +100,10 @@ static void check_outputs(char port, uint16_t pins, int level) {
 
 TEST(outputs_follow_the_switch_pins) {
     /* PB3 is the discharge switch, PC8 or PD2 the charge switch (control_update_power_outputs).
-       The struct must agree with the pins at every write. With the blank EEPROM of this stage
-       most protection settings are 0 and the firmware keeps both switches off, so I pull PB4
-       low: EXTI4_IRQHandler sets PC8 and clears PD2 and PB3. */
+       The struct must agree with the pins at every write. Since the EEPROM model the firmware
+       loads real limits and closes both switches itself once start-up is over; I also pull
+       PB4 low, so the writes of EXTI4_IRQHandler (it sets PC8 and clears PD2 and PB3) are
+       checked too. */
     boot_with_cells(3300);
     output_writes = output_mismatches = 0;
     sim_on_gpio_write(check_outputs);

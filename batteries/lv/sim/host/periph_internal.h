@@ -76,4 +76,11 @@ void pack_set_balance_mask(uint16_t mask);
 /* The output pins changed (periph_gpio.c, ports B to D): PB3 discharge, PC8 or PD2 charge. */
 void pack_outputs_changed(void);
 
+/* The I2C EEPROM (eeprom_model.c). eeprom_model_boot puts the bus state back to power-on (the
+   memory stays). eeprom_model_bus takes the levels the chip leaves on SCL (PB6) and SDA (PB7),
+   1 for a line let go, after each change of them, and returns 1 while the device pulls SDA
+   low. */
+void eeprom_model_boot(void);
+int eeprom_model_bus(int scl, int sda_master);
+
 #endif

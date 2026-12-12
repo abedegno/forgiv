@@ -7,19 +7,20 @@
 #include "clock.h"
 #include "helpers.h"
 #include "memory.h"
+#include "periph.h"
 #include "testmain.h"
 
 /* main gives control_task a first period of 2000 ms and afe_measurement_task one of 200 ms
    (startup.c). From their first pass on, each task sets its own period at the end of every
    pass: 5 ms and 20 ms (control_tasks.c, spi_afe.c). A pass takes no battery time, except
-   where it waits in os_task_delay. control_task does that in its first passes, while
-   settings_startup reads the settings one EEPROM byte at a time with a 5 ms wait before each
-   (eeprom_log.c); that lasts until about 4.2 s with the EEPROM reading blank (all 1s, until
-   the EEPROM model of Task 6), because the firmware then writes its defaults. Later each
-   EEPROM byte access costs control_task one 5 ms period: 12 reads at about 9 s, and 6 waits
-   in coordination_poll at about 14 s. So I check the first pass of each task to the
-   millisecond, and the rates once start-up is over, with control_task's ranges lowered by
-   those waits. */
+   where it waits in os_task_delay. control_task does that in its first pass, while
+   settings_startup reads and writes the settings one EEPROM byte at a time with a 5 ms wait
+   before each (eeprom_log.c). With the blank EEPROM every test starts with, the firmware
+   writes its defaults and the factory limit bank there, so that first pass ends at 4185 ms
+   (measured; the same for 3020 and 3022). After that the only waits in the first minute at
+   rest are 6 EEPROM accesses in coordination_poll, which hold control_task from 14181 to
+   14215 ms. Runs are deterministic, so I check the first pass of each task to the
+   millisecond and the pass counts once start-up is over to within 2 of what I measured. */
 static uint64_t passes(int task) { return sim_stats()->task_passes[task]; }
 
 TEST(boots_and_runs_tasks) {
@@ -40,7 +41,7 @@ TEST(boots_and_runs_tasks) {
     uint64_t control = passes(0), afe = passes(1);
     sim_run_ms(5000);
     clock_gettime(CLOCK_MONOTONIC, &t1);
-    CHECK_RANGE(passes(0) - control, 980, 1010); /* 5 s at 5 ms, less 12 EEPROM reads */
+    CHECK_RANGE(passes(0) - control, 998, 1002); /* 5 s at 5 ms, no waits: 1000 */
     CHECK_RANGE(passes(1) - afe, 245, 255);      /* 5 s at 20 ms */
     CHECK_RANGE(passes(1), 495 - 5, 495 + 5);    /* 1 + (10000 - 200) / 20 in all */
     CHECK_EQ(sim_stats()->systicks, 10000);
@@ -61,10 +62,14 @@ static uint64_t ram_hash(void) {
 }
 
 TEST(two_boots_give_the_same_state) {
+    /* The EEPROM keeps what the first run wrote across sim_boot, as the battery's does, so
+       each boot starts from a blank one again. */
+    sim_eeprom_open(NULL);
     sim_boot(SIM_FW_VERSION);
     sim_run_ms(60000);
     uint64_t first = ram_hash();
     uint64_t passes = sim_stats()->task_passes[0];
+    sim_eeprom_open(NULL);
     sim_boot(SIM_FW_VERSION);
     sim_run_ms(60000);
     CHECK(ram_hash() == first);
@@ -83,10 +88,11 @@ TEST(millisecond_wrap) {
     sim_run_ms(15000);
     CHECK(sim_now_ms() > 0xFFFFFFFFull);
     CHECK_EQ(sim_now_ms(), 0xFFFFFFFFull - 5000 + 20000);
-    /* 15 s at 5 ms, less 18 waits, and about 5 more at 12.9 s: with the blank EEPROM the
-       temperature limits are 0, so once the current at rest reads below 0 the discharge
-       overtemperature protection trips and logs its event to the EEPROM. */
-    CHECK_RANGE(passes(0) - control, 2965, 3010);
+    /* 15 s at 5 ms, less the 34 ms of coordination_poll's EEPROM waits at 14.18 s: 2994.
+       (Before the EEPROM model every read was 0, so the temperature limits were 0 and the
+       discharge overtemperature protection tripped at about 12.9 s; test_eeprom.c checks
+       that it no longer does.) */
+    CHECK_RANGE(passes(0) - control, 2992, 2996);
     CHECK_RANGE(passes(1) - afe, 745, 755);       /* 15 s at 20 ms */
     CHECK_EQ(sim_stats()->systicks, 20000);
 }

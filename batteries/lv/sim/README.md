@@ -8,11 +8,11 @@ at their real addresses, so the firmware's names and pointer arithmetic work as 
 
 At this stage the build compiles every firmware unit, writes the RAM layout, links with every
 symbol resolved, boots the firmware and runs its tasks and interrupts on a simulated clock, with
-models of the chip's peripherals, the measuring chip and the pack. `host/memory.c` does the chip's
-start-up copy of the `initial_ram_*` arrays into RAM, and `host/runtime.c` makes a division by zero
-give 0, as armcc's library does. GCC's own float to integer conversions already saturate as armcc's
-do (NaN gives 0), so I do not replace them. Nothing in `src/` is ever changed: `make check` fails
-if it is.
+models of the chip's peripherals, the measuring chip, the EEPROM and the pack. `host/memory.c` does
+the chip's start-up copy of the `initial_ram_*` arrays into RAM, and `host/runtime.c` makes a
+division by zero give 0, as armcc's library does. GCC's own float to integer conversions already
+saturate as armcc's do (NaN gives 0), so I do not replace them. Nothing in `src/` is ever changed:
+`make check` fails if it is.
 
 ## Boot and the battery clock
 
@@ -87,6 +87,24 @@ reading where it was, so at 0 A the sum alternates between just above and just b
 200 conversions, as noise would, and the reading moves around 0 without a bias to one sign. `sim_pack()` also shows the switches the
 firmware drives (PB3 discharge, PC8 or PD2 charge) and the balance mask. The current flows as
 set: what the switches do to it comes with the cell physics.
+
+## The EEPROM
+
+The firmware keeps its settings, limit banks and event log in an external I2C EEPROM, which
+it drives by hand on PB6 (SCL) and PB7 (SDA), both open drain (`eeprom_log.c`).
+`host/eeprom_model.c` is a 32 KB 24-series part at device address 0xA0: it follows the
+firmware's pin writes, and while it pulls SDA low (for an ACK or a 0 data bit) the firmware's
+read of PB7 gives 0, as the wired AND of the real bus would. Writes reach the memory at the
+STOP; a read sends bytes for as long as the firmware acknowledges them, so the firmware's own
+`i2c_clock_until_released` has work to do, as on the battery.
+
+The memory survives `sim_boot`, as the battery's does. A test that wants a saved EEPROM calls
+`sim_eeprom_open(path)` before `sim_boot`; the file must be exactly 32 KB, and a missing, short,
+unreadable or wrong-size file gives a blank part (all 0xFF). The test runner starts every
+test blank and with no file. The file is written only by `sim_eeprom_flush()`, never during or
+at the end of a run on its own, so runs stay deterministic and fast. On a blank part the
+firmware writes its defaults and factory limits during its first control pass, which then
+lasts until 4185 ms (`host/periph.h` has the interface).
 
 `host/fw_readers.h` reads back what the firmware measured (`fw_cell_mV`, `fw_current_mA`,
 `fw_temp_dC` and others) from its named globals; the link puts each name at its at comment

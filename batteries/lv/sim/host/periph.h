@@ -48,4 +48,30 @@ void sim_usart_queue_rx(int usart, uint8_t byte);
    port of Task 7. */
 size_t sim_usart_take_tx(int usart, uint8_t *buf, size_t max);
 
+/* The I2C EEPROM (eeprom_model.c): 32 KB, device address 0xA0, 16-bit word addresses of
+   which a 32 KB part ignores the top bit, on the firmware's bit-banged bus (PB6 SCL, PB7 SDA,
+   both open drain). The model decodes the firmware's pin writes and pulls SDA low for its
+   ACKs and data bits, as a 24-series part does.
+
+   The EEPROM is the battery's own storage, so its contents survive sim_boot: a reset of the
+   chip leaves them as they were. A test that wants a particular EEPROM calls sim_eeprom_open
+   before sim_boot. The test runner (tests/helpers.c) starts every test with a blank EEPROM
+   (sim_eeprom_open(NULL)), so a test that never calls it gets a blank one in memory only.
+
+   sim_eeprom_open reads path, which must hold exactly 32 KB (0x8000 bytes). A missing,
+   short, unreadable or wrong-size file, or a NULL path, gives a blank EEPROM (every byte
+   0xFF). It returns 1 if it loaded an image from the file, else 0. It remembers path for
+   sim_eeprom_flush.
+
+   The file is only ever written by sim_eeprom_flush, which writes the whole 32 KB image to
+   the path given to sim_eeprom_open (nothing if that was NULL). Nothing flushes on its own,
+   at the end of a run or anywhere else: a run never touches the file unless asked, so runs
+   stay the same and fast. Aborts if the file cannot be written. */
+int sim_eeprom_open(const char *path);
+void sim_eeprom_flush(void);
+
+/* The 16-bit word at byte address byte_addr, high byte first, as eeprom_write_word stores it:
+   the settings word at offset n is sim_eeprom_word(0x7800 + n). The address wraps at 32 KB. */
+uint16_t sim_eeprom_word(uint16_t byte_addr);
+
 #endif

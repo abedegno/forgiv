@@ -144,8 +144,9 @@ TEST(rtc_counter_wraps) {
     uint64_t control = passes(0), afe = passes(1);
     sim_run_ms(10000);
     CHECK_EQ(RTC_GetCounter(), 5);
-    CHECK_RANGE(passes(0) - control, 1975, 2010); /* 10 s at 5 ms, less 12 EEPROM reads
-                                                      at about 9 s (see test_boot.c) */
+    CHECK_RANGE(passes(0) - control, 1992, 1996); /* 10 s at 5 ms, less the 34 ms of
+                                                      EEPROM waits at 14.18 s: 1994 measured
+                                                      (see test_boot.c) */
     CHECK_RANGE(passes(1) - afe, 495, 505);       /* 10 s at 20 ms */
 }
 

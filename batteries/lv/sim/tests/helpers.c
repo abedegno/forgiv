@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include "clock.h"
 #include "helpers.h"
+#include "periph.h"
 #include "testmain.h"
 
 #define MAX_TESTS 256
@@ -81,6 +82,7 @@ int main(void) {
     int failed = 0;
     for (int i = 0; i < test_count; i++) {
         failures_in_test = 0;
+        sim_eeprom_open(NULL); /* every test starts with a blank EEPROM and no file */
         tests[i].fn();
         printf("%s %s\n", failures_in_test ? "FAIL" : "ok  ", tests[i].name);
         failed += failures_in_test != 0;

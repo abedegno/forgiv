@@ -7,6 +7,11 @@
    GPIO_Init sets it for those modes), else 0. Every change of the input register goes to the
    EXTI model, which raises an interrupt for a routed edge.
 
+   PB6 and PB7 are the I2C bus to the EEPROM, open drain with pull-ups on the board. After
+   every write that touches them the line levels go to the EEPROM model (eeprom_model.c),
+   and the line the device pulls low reads low (a wired AND): on an open-drain output or an
+   input pin, a line pulled low by a device on the board reads 0 whatever the output bit.
+
    The firmware passes the port base as an integer or a pointer, and its prototypes disagree
    between files; every argument here is taken as a 32-bit word. */
 #include <stdio.h>
@@ -30,6 +35,13 @@
 /* The outside: which pins something drives, and to what level. Kept across sim_boot. */
 static uint16_t driven[GPIO_PORTS], driven_level[GPIO_PORTS];
 static void (*write_cb)(char port, uint16_t pins, int level);
+/* Lines a device on the board pulls low (port B bit 7 while the EEPROM holds SDA). Reset by
+   each sim_boot with the bus. */
+static uint16_t board_low[GPIO_PORTS];
+
+#define I2C_PORT 1 /* B */
+#define I2C_SCL 0x40u
+#define I2C_SDA 0x80u
 
 static int port_index(uint32_t base) {
     uint32_t i = (base - GPIO_BASE) / 0x400u;
@@ -55,16 +67,20 @@ static void update_inputs(int i) {
     uint32_t base = port_base(i);
     uint32_t crl = REG(base + CRL), crh = REG(base + CRH);
     uint16_t odr = (uint16_t)REG(base + ODR);
-    uint16_t output = 0, pulled = 0;
+    uint16_t output = 0, push_pull = 0, pulled = 0;
     for (int pin = 0; pin < 16; pin++) {
         uint32_t nibble = ((pin < 8 ? crl : crh) >> (4 * (pin & 7))) & 0xFu;
-        if (nibble & 3u)
+        if (nibble & 3u) {
             output |= (uint16_t)(1u << pin);
-        else if ((nibble >> 2) == 2u)
+            if (!(nibble & 4u))
+                push_pull |= (uint16_t)(1u << pin);
+        } else if ((nibble >> 2) == 2u) {
             pulled |= (uint16_t)(1u << pin);
+        }
     }
     uint16_t idr = (uint16_t)((odr & output) | (~output & driven[i] & driven_level[i]) |
                               (~output & ~driven[i] & pulled & odr));
+    idr &= (uint16_t)~(board_low[i] & ~push_pull);
     uint16_t old = (uint16_t)REG(base + IDR);
     REG(base + IDR) = idr;
     if (idr != old)
@@ -76,12 +92,32 @@ void periph_gpio_boot(void) {
         REG(port_base(i) + CRL) = 0x44444444u; /* floating inputs */
         REG(port_base(i) + CRH) = 0x44444444u;
         REG(port_base(i) + IDR) = (uint16_t)(driven[i] & driven_level[i]); /* no edge at reset */
+        board_low[i] = 0;
     }
+}
+
+/* The level the chip leaves on an I2C line: its output bit on an output pin (open drain lets
+   the line go for a 1), else the pull-up's 1. */
+static int i2c_line(uint32_t base, int pin) {
+    uint32_t nibble = (REG(base + CRL) >> (4 * pin)) & 0xFu;
+    return (nibble & 3u) ? (int)((REG(base + ODR) >> pin) & 1u) : 1;
+}
+
+/* Passes the bus to the EEPROM model and takes back what it does to SDA. */
+static void i2c_bus_changed(void) {
+    uint32_t base = port_base(I2C_PORT);
+    int low = eeprom_model_bus(i2c_line(base, 6), i2c_line(base, 7));
+    if (low)
+        board_low[I2C_PORT] |= I2C_SDA;
+    else
+        board_low[I2C_PORT] &= (uint16_t)~I2C_SDA;
 }
 
 static void write_odr(uint32_t base, uint16_t set, uint16_t clear) {
     int i = port_index(base);
     REG(base + ODR) = (REG(base + ODR) & ~(uint32_t)clear) | set;
+    if (i == I2C_PORT && ((set | clear) & (I2C_SCL | I2C_SDA)))
+        i2c_bus_changed();
     update_inputs(i);
     if (i >= 1 && i <= 3) /* B to D: the charge and discharge switches */
         pack_outputs_changed();
@@ -109,6 +145,8 @@ void GPIO_Init(uint32_t base, const GPIO_InitTypeDef *init) {
         REG(base + ODR) &= ~(uint32_t)pins;
     else if (init->GPIO_Mode == MODE_IN_PULL_UP)
         REG(base + ODR) |= pins;
+    if (i == I2C_PORT && (pins & (I2C_SCL | I2C_SDA)))
+        i2c_bus_changed();
     update_inputs(i);
 }
 
