@@ -57,8 +57,9 @@ void periph_dma_adc_store(const uint16_t *codes, int n);
 /* Makes ADC buffer index give code alt in n_alt of every 200 conversions and code in the rest
    (periph_adc.c). The firmware keeps its current samples in rings of 200 conversions, so every
    ring holds exactly n_alt of them, whatever the phase; that gives the current a finer step
-   than one code. n_alt 0 is a plain code. sim_adc_set_code on the index ends it. */
-void periph_adc_set_split(int index, uint16_t code, uint16_t alt, int n_alt);
+   than one code. n_alt 0 is a plain code. In alternate blocks of 200 conversions alt_odd takes
+   the place of alt (the same code for a plain split). sim_adc_set_code on the index ends it. */
+void periph_adc_set_split(int index, uint16_t code, uint16_t alt, uint16_t alt_odd, int n_alt);
 
 /* The measuring chip and the pack (afe_model.c, pack_model.c). */
 void afe_model_boot(void);
@@ -69,7 +70,7 @@ void afe_model_refresh(void);
 /* What the pack gives the measuring chip: the ADC code of its cell output for input ch (0 to
    15), and its current amplifier output in normal mode, as a split (periph_adc_set_split). */
 uint16_t pack_cell_code(int ch);
-void pack_amplifier_output(uint16_t *code, uint16_t *alt, int *n_alt);
+void pack_amplifier_output(uint16_t *code, uint16_t *alt, uint16_t *alt_odd, int *n_alt);
 /* The balance mask the firmware wrote to the chip (registers 8 and 9). */
 void pack_set_balance_mask(uint16_t mask);
 /* The output pins changed (periph_gpio.c, ports B to D): PB3 discharge, PC8 or PD2 charge. */

@@ -82,8 +82,9 @@ Each value becomes the ADC code that the firmware's own conversion turns back in
 the firmware's default calibration (`host/pack_model.c` gives each formula and where it is in
 the firmware); for the temperatures I invert the firmware's own thermistor curve. The firmware
 keeps its current samples in rings of 200 conversions, so I give a ring a fixed mix of two
-adjacent codes to reach steps of about 0.5 mA, and at 0 A a sum just above 0, since a sum of
-exactly 0 leaves the firmware's reading where it was. `sim_pack()` also shows the switches the
+adjacent codes to reach steps of about 0.5 mA. A sum of exactly 0 leaves the firmware's
+reading where it was, so at 0 A the sum alternates between just above and just below 0 every
+200 conversions, as noise would, and the reading moves around 0 without a bias to one sign. `sim_pack()` also shows the switches the
 firmware drives (PB3 discharge, PC8 or PD2 charge) and the balance mask. The current flows as
 set: what the switches do to it comes with the cell physics.
 

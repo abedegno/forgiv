@@ -43,15 +43,20 @@
 
 static uint16_t code[RANKS];
 
-/* The split codes (periph_adc_set_split): index, the two codes and how many of every 200
-   conversions get alt. split_phase counts conversions modulo 200. */
+/* The split codes (periph_adc_set_split): index, the plain code, the other code for even and
+   odd blocks of 200 conversions, the one in use now, and how many of every 200 conversions get
+   it. split_phase counts conversions within the block, split_odd says which block it is. */
 #define SPLIT_PERIOD 200
 #define MAX_SPLITS 4
-static struct { int index; uint16_t code, alt; int n_alt; } split[MAX_SPLITS];
-static int splits, split_phase;
+static struct { int index; uint16_t code, alt, alt_odd, now; int n_alt; } split[MAX_SPLITS];
+static int splits, split_phase, split_odd;
 
 /* The split pattern starts again with each boot, so two runs from a boot are the same. */
-void periph_adc_boot(void) { split_phase = 0; }
+void periph_adc_boot(void) {
+    split_phase = split_odd = 0;
+    for (int i = 0; i < splits; i++)
+        split[i].now = split[i].alt;
+}
 
 static void check_base(uint32_t base) {
     if (base != ADC1_BASE && base != ADC2_BASE) {
@@ -132,9 +137,13 @@ void ADC_SoftwareStartConvCmd(uint32_t base, uint32_t state) {
         return;
     REG(base + CR2) &= ~CR2_SWSTART; /* the hardware clears it as the scan starts */
     for (int i = 0; i < splits; i++)
-        code[split[i].index] = split_phase < split[i].n_alt ? split[i].alt : split[i].code;
-    if (++split_phase == SPLIT_PERIOD)
+        code[split[i].index] = split_phase < split[i].n_alt ? split[i].now : split[i].code;
+    if (++split_phase == SPLIT_PERIOD) {
         split_phase = 0;
+        split_odd ^= 1;
+        for (int i = 0; i < splits; i++)
+            split[i].now = split_odd ? split[i].alt_odd : split[i].alt;
+    }
     int n = REG(base + CR1) & CR1_SCAN ? (int)((REG(base + SQR1) >> 20) & 0xFu) + 1 : 1;
     REG(base + DR) = code[n - 1];
     if (base == ADC1_BASE && (REG(base + CR2) & CR2_DMA))
@@ -165,7 +174,7 @@ void sim_adc_set_code(int index, uint16_t value) {
     code[index] = value & 0xFFFu;
 }
 
-void periph_adc_set_split(int index, uint16_t value, uint16_t alt, int n_alt) {
+void periph_adc_set_split(int index, uint16_t value, uint16_t alt, uint16_t alt_odd, int n_alt) {
     check_index("periph_adc_set_split", index);
     end_split(index);
     code[index] = value & 0xFFFu;
@@ -178,6 +187,8 @@ void periph_adc_set_split(int index, uint16_t value, uint16_t alt, int n_alt) {
     split[splits].index = index;
     split[splits].code = value & 0xFFFu;
     split[splits].alt = alt & 0xFFFu;
+    split[splits].alt_odd = alt_odd & 0xFFFu;
+    split[splits].now = split_odd ? split[splits].alt_odd : split[splits].alt;
     split[splits].n_alt = n_alt;
     splits++;
 }

@@ -25,8 +25,14 @@
    which it does while both switches are off (:886-895).
 
    A trimmed sum of exactly 0 makes the firmware skip its update, so measurement_current would
-   keep its last value (:904-917). At 0 A I therefore put two samples in 200 one code up, a
-   trimmed sum of 1 (0.45 mA), as a real amplifier's noise would keep it moving.
+   keep its last value (:904-917). At 0 A I therefore put two samples in 200 one code up in one
+   block of 200 conversions and one code down in the next: a ring inside a block trims to +1 or
+   -1 (+0.45 or -0.45 mA), and one that straddles two blocks trims to 0, so the firmware keeps
+   its last value then. The sign flips about every 40 ms, every 8 or so updates, as noise
+   around zero would: a constant small charge current would trip the firmware's sign-sensitive
+   logic at rest (protection_track_positive_current's event 10 after 600 passes, :4479-4484, and
+   the charge temperature checks), and would bias the 30 mA self-discharge it integrates from
+   (int)(measurement_current - 30) (:948, :963): this way that averages -29.5.
 
    Current, secondary, on index 6 (:872-903): each conversion stores 0x800 - code -
    secondary_current_zero; the reading is sum / 198 * (3300 / 4096.0f) * 970 / 13, 60.1 mA a
@@ -119,10 +125,8 @@ static void put_temps(void) {
 /* The ring split for a current: samples S (200 - n of them) and S + 1 (n of them). For
    0 < n < 200 the firmware's trimmed sum is 198 S + n - 1. per_sample is the firmware's mA for
    a trimmed mean of one. */
-static void split_for(double mA, double per_sample, int avoid_zero, int *S, int *n) {
+static void split_for(double mA, double per_sample, int *S, int *n) {
     long T = lround(mA / per_sample * TRIMMED);
-    if (T == 0 && avoid_zero)
-        T = 1;
     long s = T >= 0 ? T / TRIMMED : -((-T + TRIMMED - 1) / TRIMMED);
     int k = (int)(T - s * TRIMMED);
     *S = (int)s;
@@ -143,21 +147,28 @@ static void codes_for(int zero, int S, int n, uint16_t *code, uint16_t *alt, int
     *n_alt = n;
 }
 
-void pack_amplifier_output(uint16_t *code, uint16_t *alt, int *n_alt) {
+void pack_amplifier_output(uint16_t *code, uint16_t *alt, uint16_t *alt_odd, int *n_alt) {
     double per_sample = (double)volts_per_code() * 1150.0 / AFE_GAIN *
                         (pack.current_mA < 0 ? 0.962 : 0.961);
     int S, n;
-    split_for(pack.current_mA, per_sample, 1, &S, &n);
+    split_for(pack.current_mA, per_sample, &S, &n);
     codes_for(AFE_ZERO_CODE, S, n, code, alt, n_alt);
+    *alt_odd = *alt;
+    if (S == 0 && n == 0) { /* 0 A: two samples one code up, then two one code down */
+        *code = AFE_ZERO_CODE;
+        *alt = AFE_ZERO_CODE - 1;
+        *alt_odd = AFE_ZERO_CODE + 1;
+        *n_alt = 2;
+    }
 }
 
 static void put_current(void) {
     double per_sample = (double)volts_per_code() * 970.0 / 13.0;
     int S, n, n_alt;
     uint16_t code, alt;
-    split_for(pack.current_mA, per_sample, 0, &S, &n);
+    split_for(pack.current_mA, per_sample, &S, &n);
     codes_for(SECONDARY_ZERO_CODE, S, n, &code, &alt, &n_alt);
-    periph_adc_set_split(ADC_SECONDARY, code, alt, n_alt);
+    periph_adc_set_split(ADC_SECONDARY, code, alt, alt, n_alt);
     afe_model_refresh();
 }
 

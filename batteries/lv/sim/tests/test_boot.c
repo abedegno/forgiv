@@ -83,7 +83,10 @@ TEST(millisecond_wrap) {
     sim_run_ms(15000);
     CHECK(sim_now_ms() > 0xFFFFFFFFull);
     CHECK_EQ(sim_now_ms(), 0xFFFFFFFFull - 5000 + 20000);
-    CHECK_RANGE(passes(0) - control, 2975, 3010); /* 15 s at 5 ms, less 18 waits */
+    /* 15 s at 5 ms, less 18 waits, and about 5 more at 12.9 s: with the blank EEPROM the
+       temperature limits are 0, so once the current at rest reads below 0 the discharge
+       overtemperature protection trips and logs its event to the EEPROM. */
+    CHECK_RANGE(passes(0) - control, 2965, 3010);
     CHECK_RANGE(passes(1) - afe, 745, 755);       /* 15 s at 20 ms */
     CHECK_EQ(sim_stats()->systicks, 20000);
 }

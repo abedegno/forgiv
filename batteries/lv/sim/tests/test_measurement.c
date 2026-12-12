@@ -204,17 +204,44 @@ TEST(firmware_calibration_is_the_models) {
     CHECK_EQ(secondary_current_zero, 0);
 }
 
+extern unsigned char positive_current_activity_latch;
+extern unsigned short positive_current_activity_ticks;
+
 TEST(current_back_to_zero) {
-    /* A trimmed sum of exactly 0 makes measurement_update_current skip its update; the model
-       keeps the reading moving at 0 A (pack_model.c). */
+    /* A trimmed sum of exactly 0 makes measurement_update_current skip its update; at 0 A the
+       model's sum alternates +1 and -1 (pack_model.c), so the reading stays within 1 mA and
+       changes sign, with no bias for the firmware's sign-sensitive logic. */
     boot_with_cells(3300);
     sim_pack_set_current(5000);
     sim_run_ms(10000);
     CHECK_RANGE(fw_current_mA(), 4950, 5050);
     sim_pack_set_current(0);
     sim_run_ms(1000);
-    CHECK_RANGE(fw_current_mA(), -1, 1);
-    CHECK_RANGE(measurement_current, -1.0f, 1.0f);
+    int positive = 0, negative = 0, outside = 0;
+    for (int ms = 0; ms < 3000; ms += 5) {
+        sim_run_ms(5);
+        positive += measurement_current > 0.0f;
+        negative += measurement_current < 0.0f;
+        outside += measurement_current > 1.0f || measurement_current < -1.0f;
+    }
+    CHECK_EQ(outside, 0);
+    CHECK(positive > 100);
+    CHECK(negative > 100);
+}
+
+TEST(no_positive_current_latch_at_rest) {
+    /* protection_track_positive_current (protection_cycle, every 100 ms) records event 10 after
+       600 passes in a row with measurement_current above 0. At rest its count must keep falling
+       back to 0 and the latch must stay clear, here over 70 s. */
+    boot_with_cells(3300);
+    int max_ticks = 0;
+    for (int ms = 0; ms < 70000; ms += 100) {
+        sim_run_ms(100);
+        if (positive_current_activity_ticks > max_ticks)
+            max_ticks = positive_current_activity_ticks;
+    }
+    CHECK_EQ(positive_current_activity_latch, 0);
+    CHECK_RANGE(max_ticks, 0, 5);
 }
 
 static int hex_value(const uint8_t *p, int digits) {

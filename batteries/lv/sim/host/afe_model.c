@@ -55,10 +55,10 @@ static void put_current_output(void) {
         sim_adc_set_code(ADC_CURRENT, AFE_GAIN_REF_CODE);
         break;
     default: { /* 0x10, and before the firmware sets a mode */
-        uint16_t code, alt;
+        uint16_t code, alt, alt_odd;
         int n_alt;
-        pack_amplifier_output(&code, &alt, &n_alt);
-        periph_adc_set_split(ADC_CURRENT, code, alt, n_alt);
+        pack_amplifier_output(&code, &alt, &alt_odd, &n_alt);
+        periph_adc_set_split(ADC_CURRENT, code, alt, alt_odd, n_alt);
     }
     }
 }
