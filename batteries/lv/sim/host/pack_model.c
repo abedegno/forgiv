@@ -232,7 +232,10 @@ static void put_current(void) {
     afe_model_refresh();
 }
 
+static void curve_builtin(void);
+
 __attribute__((constructor)) static void pack_start(void) {
+    curve_builtin();
     put_cells();
     put_temps();
     sim_adc_set_code(ADC_AUXILIARY, AUXILIARY_ZERO_CODE);
@@ -293,7 +296,10 @@ void pack_outputs_changed(void) {
    The open-circuit curve has 21 points, 0 to 100 % in steps of 5 %, from 2.50 V to 3.65 V with
    the plateau at 3.25 to 3.35 V. Below 0 % and above 100 % it goes on with the slope of its end
    segments, so an overcharged cell keeps rising (50 mV a percent), as a real one does. A cell's
-   voltage is its open-circuit voltage plus 1 mOhm times the current (1 mV per amp).
+   voltage is its open-circuit voltage plus 1 mOhm times the current (1 mV per amp). A curve
+   from sim_pack_set_curve (a scenario's "curve FILE") replaces both: its points need not be
+   evenly spaced, and the arithmetic below gives the built-in curve exactly the voltages it
+   gave before curves could be changed.
 
    The switches (sim_pack: charge_on is PC8 or PD2, discharge_on PB3) are taken at each
    millisecond boundary, when every task waits, so the moment inside a control pass where PD2
@@ -330,14 +336,31 @@ void pack_outputs_changed(void) {
 #define OCV_POINTS 21
 #define OCV_STEP (MILLIONTH / (OCV_POINTS - 1)) /* 5 % */
 #define MAS_PER_MAH 3600000LL                  /* mA x ms in a mAh */
-#define CELL_MOHM 1
+#define CELL_UOHM 1000                         /* the built-in 1 mOhm */
 #define CELL_MV_MIN 2000
 #define CELL_MV_MAX 4500
 
-static const int16_t ocv_mV[OCV_POINTS] = {
+static const int16_t builtin_mV[OCV_POINTS] = {
     2500, 3000, 3200, 3250, 3260, 3270, 3280, 3285, 3290, 3295, 3300,
     3305, 3310, 3315, 3320, 3325, 3330, 3335, 3350, 3400, 3650,
 };
+
+/* The curve in use: the built-in one until sim_pack_set_curve gives another. */
+static struct {
+    int points;
+    int64_t soc[SIM_CURVE_POINTS_MAX]; /* millionths */
+    int32_t mV[SIM_CURVE_POINTS_MAX];
+    int32_t uohm;                      /* each cell's series resistance */
+} curve;
+
+static void curve_builtin(void) {
+    curve.points = OCV_POINTS;
+    for (int k = 0; k < OCV_POINTS; k++) {
+        curve.soc[k] = (int64_t)k * OCV_STEP;
+        curve.mV[k] = builtin_mV[k];
+    }
+    curve.uohm = CELL_UOHM;
+}
 
 enum source { SOURCE_FIXED, SOURCE_CHARGER, SOURCE_DISCHARGER, SOURCE_STACK };
 
@@ -361,30 +384,35 @@ extern volatile uint16_t g_200039A8[];
 #define HR(n) (g_200039A8[n])
 
 static int32_t ocv_of(int64_t soc) {
+    const int n = curve.points;
+    const int64_t *s = curve.soc;
+    const int32_t *m = curve.mV;
     int64_t v;
-    if (soc < 0)
-        v = ocv_mV[0] + soc * (ocv_mV[1] - ocv_mV[0]) / OCV_STEP;
-    else if (soc >= MILLIONTH)
-        v = ocv_mV[OCV_POINTS - 1] +
-            (soc - MILLIONTH) * (ocv_mV[OCV_POINTS - 1] - ocv_mV[OCV_POINTS - 2]) / OCV_STEP;
+    if (soc < s[0])
+        v = m[0] + (soc - s[0]) * (m[1] - m[0]) / (s[1] - s[0]);
+    else if (soc >= s[n - 1])
+        v = m[n - 1] + (soc - s[n - 1]) * (m[n - 1] - m[n - 2]) / (s[n - 1] - s[n - 2]);
     else {
-        int seg = (int)(soc / OCV_STEP);
-        int64_t frac = soc - (int64_t)seg * OCV_STEP;
-        v = ocv_mV[seg] + ((ocv_mV[seg + 1] - ocv_mV[seg]) * frac + OCV_STEP / 2) / OCV_STEP;
+        int seg = 0;
+        while (soc >= s[seg + 1])
+            seg++;
+        int64_t width = s[seg + 1] - s[seg];
+        v = m[seg] + ((m[seg + 1] - m[seg]) * (soc - s[seg]) + width / 2) / width;
     }
     return v < CELL_MV_MIN ? CELL_MV_MIN : v > CELL_MV_MAX ? CELL_MV_MAX : (int32_t)v;
 }
 
 /* The state of charge whose open-circuit voltage is mV (the curve rises everywhere). */
 static int64_t soc_of(int32_t mV) {
-    if (mV <= ocv_mV[0])
-        return (int64_t)(mV - ocv_mV[0]) * OCV_STEP / (ocv_mV[1] - ocv_mV[0]);
-    for (int seg = 0; seg < OCV_POINTS - 1; seg++)
-        if (mV <= ocv_mV[seg + 1])
-            return (int64_t)seg * OCV_STEP +
-                   (int64_t)(mV - ocv_mV[seg]) * OCV_STEP / (ocv_mV[seg + 1] - ocv_mV[seg]);
-    return MILLIONTH + (int64_t)(mV - ocv_mV[OCV_POINTS - 1]) * OCV_STEP /
-                           (ocv_mV[OCV_POINTS - 1] - ocv_mV[OCV_POINTS - 2]);
+    const int n = curve.points;
+    const int64_t *s = curve.soc;
+    const int32_t *m = curve.mV;
+    if (mV <= m[0])
+        return s[0] + (int64_t)(mV - m[0]) * (s[1] - s[0]) / (m[1] - m[0]);
+    for (int seg = 0; seg < n - 1; seg++)
+        if (mV <= m[seg + 1])
+            return s[seg] + (int64_t)(mV - m[seg]) * (s[seg + 1] - s[seg]) / (m[seg + 1] - m[seg]);
+    return s[n - 1] + (int64_t)(mV - m[n - 1]) * (s[n - 1] - s[n - 2]) / (m[n - 1] - m[n - 2]);
 }
 
 static int64_t charge_of(int64_t soc) { return soc * phys.capacity / MILLIONTH; }
@@ -442,8 +470,8 @@ static int32_t source_wants(const int32_t *ocv) {
         int64_t sum = 0;
         for (int i = 0; i < SIM_PACK_CELLS; i++)
             sum += ocv[i];
-        /* the pack is at cvl when the open-circuit sum plus 16 mOhm times I reaches it */
-        int64_t cv = (phys.cvl_mV - sum) * 1000 / (SIM_PACK_CELLS * CELL_MOHM);
+        /* the pack is at cvl when the open-circuit sum plus 16 resistances times I reaches it */
+        int64_t cv = (phys.cvl_mV - sum) * 1000000 / ((int64_t)SIM_PACK_CELLS * curve.uohm);
         if (cv < limit)
             limit = cv;
         return limit < 0 ? 0 : (int32_t)limit;
@@ -476,7 +504,7 @@ static void recompute(void) {
     }
     int changed = 0;
     for (int i = 0; i < SIM_PACK_CELLS; i++) {
-        int32_t mV = ocv[i] + flow * CELL_MOHM / 1000;
+        int32_t mV = ocv[i] + (int32_t)((int64_t)flow * curve.uohm / 1000000);
         mV = mV < CELL_MV_MIN ? CELL_MV_MIN : mV > CELL_MV_MAX ? CELL_MV_MAX : mV;
         if (pack.cell_mV[i] != (uint16_t)mV) {
             pack.cell_mV[i] = (uint16_t)mV;
@@ -554,6 +582,32 @@ void pack_skip_ms(uint64_t ms) {
 }
 
 void sim_pack_set_balance_mA(int32_t mA) { phys.bleed_mA = mA < 0 ? 0 : mA; }
+
+/* A cell's charge does not depend on the curve, so every cell keeps its state of charge and
+   only its voltage moves, at the next tick. */
+int sim_pack_set_curve(int points, const int32_t soc_ppm[], const int16_t mV[], int32_t uohm) {
+    if (points == 0) {
+        curve_builtin();
+        phys.recompute = 1;
+        return 0;
+    }
+    if (points < 2 || points > SIM_CURVE_POINTS_MAX || uohm <= 0)
+        return -1;
+    for (int k = 0; k < points; k++) {
+        if (soc_ppm[k] < 0 || soc_ppm[k] > MILLIONTH || mV[k] < CELL_MV_MIN || mV[k] > CELL_MV_MAX)
+            return -1;
+        if (k && (soc_ppm[k] <= soc_ppm[k - 1] || mV[k] <= mV[k - 1]))
+            return -1;
+    }
+    curve.points = points;
+    for (int k = 0; k < points; k++) {
+        curve.soc[k] = soc_ppm[k];
+        curve.mV[k] = mV[k];
+    }
+    curve.uohm = uohm;
+    phys.recompute = 1;
+    return 0;
+}
 
 void sim_pack_physics(int on) {
     phys.on = on != 0;

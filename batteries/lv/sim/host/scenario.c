@@ -27,8 +27,8 @@
 
    With scenario_options.packs above 1 the runner plays the scenario against a stack (stack.h):
    each pack starts as the runner's starting pack and opens its own EEPROM file, the lines
-   that set the pack (cells, capacity, imbalance, soc, temp, balance) set every pack alike, the
-   inverter's current is the stack's (sim_stack_set_current and the rest), the poll and the
+   that set the pack (cells, capacity, imbalance, soc, temp, balance, curve) set every pack
+   alike, the inverter's current is the stack's (sim_stack_set_current and the rest), the poll and the
    requests go to pack 0, the master, and the trace is pack 0's: its model and its registers.
    The stack boots a pack that resets by itself.
 
@@ -261,6 +261,106 @@ bad:
     return -1;
 }
 
+/* ---- curve files ---- */
+
+static const struct range CURVE_MOHM = {"resistance in mOhm", 0, 100, 1};
+static const struct range CURVE_SOC = {"soc in %", 0, 100, 0};
+static const struct range CURVE_MV = {"mV", 2000, 4500, 0};
+
+/* Reads a curve file (scenario.h). Returns 0, or -1 with what went wrong in what. */
+static int curve_load(const char *path, struct scenario_curve *c, char *what, size_t what_size) {
+    memset(c, 0, sizeof *c);
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        snprintf(what, what_size, "curve: %s: cannot open", path);
+        return -1;
+    }
+    int line_no = 0, resistance_line = 0;
+    char line[256], why[256];
+    while (fgets(line, sizeof line, f)) {
+        line_no++;
+        if (!strchr(line, '\n') && !feof(f)) {
+            snprintf(what, what_size, "curve: %s:%d: line too long", path, line_no);
+            goto bad;
+        }
+        char *hash = strchr(line, '#');
+        if (hash)
+            *hash = '\0';
+        char *word[3];
+        int n = 0;
+        for (char *tok = strtok(line, " \t\r\n"); tok; tok = strtok(NULL, " \t\r\n")) {
+            if (n == 3)
+                break;
+            word[n++] = tok;
+        }
+        if (!n)
+            continue;
+        double a, b;
+        if (strcmp(word[0], "resistance") == 0) {
+            if (resistance_line) {
+                snprintf(what, what_size, "curve: %s:%d: only one resistance line (the first is "
+                         "line %d)", path, line_no, resistance_line);
+                goto bad;
+            }
+            if (n != 2) {
+                snprintf(what, what_size, "curve: %s:%d: expected resistance <mOhm>", path,
+                         line_no);
+                goto bad;
+            }
+            if (parse_in_range(word[1], &CURVE_MOHM, &a, why, sizeof why)) {
+                snprintf(what, what_size, "curve: %s:%d: %s", path, line_no, why);
+                goto bad;
+            }
+            c->uohm = (int32_t)llround(a * 1000.0);
+            if (c->uohm <= 0) {
+                snprintf(what, what_size, "curve: %s:%d: resistance in mOhm: %s rounds to 0",
+                         path, line_no, word[1]);
+                goto bad;
+            }
+            resistance_line = line_no;
+            continue;
+        }
+        if (n != 2) {
+            snprintf(what, what_size, "curve: %s:%d: expected <soc %%> <mV> or resistance <mOhm>",
+                     path, line_no);
+            goto bad;
+        }
+        if (parse_in_range(word[0], &CURVE_SOC, &a, why, sizeof why) ||
+            parse_in_range(word[1], &CURVE_MV, &b, why, sizeof why)) {
+            snprintf(what, what_size, "curve: %s:%d: %s", path, line_no, why);
+            goto bad;
+        }
+        if (c->points == SIM_CURVE_POINTS_MAX) {
+            snprintf(what, what_size, "curve: %s:%d: more than %d rows", path, line_no,
+                     SIM_CURVE_POINTS_MAX);
+            goto bad;
+        }
+        int32_t soc = (int32_t)llround(a * 10000.0);
+        int16_t mV = (int16_t)llround(b);
+        if (c->points && (soc <= c->soc_ppm[c->points - 1] || mV <= c->mV[c->points - 1])) {
+            snprintf(what, what_size, "curve: %s:%d: soc and mV must both be strictly "
+                     "increasing down the file", path, line_no);
+            goto bad;
+        }
+        c->soc_ppm[c->points] = soc;
+        c->mV[c->points] = mV;
+        c->points++;
+    }
+    fclose(f);
+    if (!resistance_line) {
+        snprintf(what, what_size, "curve: %s:%d: no resistance line", path, line_no);
+        return -1;
+    }
+    if (c->points < 2) {
+        snprintf(what, what_size, "curve: %s:%d: a curve needs at least 2 rows", path, line_no);
+        return -1;
+    }
+    return 0;
+bad:
+    fclose(f);
+    return -1;
+}
+
 #define MAX_WORDS 24
 
 static int parse_line(char *text, struct scenario_line *l, const char *name, int line_no,
@@ -343,6 +443,19 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
         if (l->requests.at_ms[0] < l->at_ms) {
             requests_free(&l->requests);
             return fail(err, err_size, name, line_no, "a request is due before this line");
+        }
+        return 0;
+    } else if (strcmp(cmd, "curve") == 0) {
+        if (args != 1)
+            return fail(err, err_size, name, line_no, "curve takes one file name");
+        l->cmd = CMD_CURVE;
+        l->curve = malloc(sizeof *l->curve);
+        if (!l->curve)
+            return fail(err, err_size, name, line_no, "out of memory");
+        if (curve_load(word[2], l->curve, what, sizeof what)) {
+            free(l->curve);
+            l->curve = NULL;
+            return fail(err, err_size, name, line_no, what);
         }
         return 0;
     } else if (strcmp(cmd, "stop") == 0) {
@@ -496,6 +609,8 @@ void scenario_free(struct scenario *s) {
     for (size_t i = 0; i < s->count; i++)
         if (s->lines[i].cmd == CMD_REQUESTS)
             requests_free(&s->lines[i].requests);
+        else if (s->lines[i].cmd == CMD_CURVE)
+            free(s->lines[i].curve);
     free(s->lines);
     s->lines = NULL;
     s->count = 0;
@@ -725,6 +840,7 @@ static void apply(const struct scenario_line *l, struct poll *poll, struct repla
     case CMD_SOC:
     case CMD_TEMP:
     case CMD_BALANCE:
+    case CMD_CURVE:
         for (int p = 0; p < packs; p++) {
             sim_stack_select(p);
             apply_to_pack(l, poll, rp, now);
@@ -805,6 +921,10 @@ static void apply_to_pack(const struct scenario_line *l, struct poll *poll, stru
         rp->q = &l->requests;
         rp->next = 0;
         break;
+    case CMD_CURVE:
+        /* checked when the file was read, so it is taken */
+        sim_pack_set_curve(l->curve->points, l->curve->soc_ppm, l->curve->mV, l->curve->uohm);
+        break;
     case CMD_STOP:
         break;
     }
@@ -835,6 +955,7 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     for (int i = 0; i < SIM_PACK_TEMPS; i++)
         temps[i] = 250;
     sim_pack_physics(0);
+    sim_pack_set_curve(0, NULL, NULL, 0);
     sim_pack_set_cells(cells);
     sim_pack_set_temps(temps);
     sim_pack_set_current(0);

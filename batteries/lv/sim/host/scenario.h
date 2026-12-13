@@ -14,6 +14,7 @@
      current <A>           a fixed current, positive to charge
      temp <C>              all five temperature sensors
      balance <mA>          what a balanced cell bleeds (50 mA until set, an assumption)
+     curve <file>          the cells' open-circuit curve and resistance (below)
      poll gen3             the G3 inverter's poll (scenario.c says what it sends)
      poll off              no poll
      requests <file>       a master's requests at their times (below)
@@ -36,7 +37,16 @@
    the line has been quiet for 4 ms) or 500 ms passed with no byte (a timeout). A request that
    falls due while one is in flight waits, looked at every millisecond, and the wait is logged.
    A scenario may have one requests line, and not with "poll gen3": two masters would drive the
-   port. */
+   port.
+
+   A curve file gives every cell an open-circuit curve and a series resistance in place of the
+   built-in ones (sim_pack_set_curve in sim.h): one line "resistance <mOhm>" (above 0 and up to
+   100, to 0.001 mOhm), and at least 2 and at most SIM_CURVE_POINTS_MAX rows "<soc %> <mV>"
+   (0 to 100 %, to 0.0001 %, and 2000 to 4500 mV, rounded to the mV), each column strictly
+   increasing down the file; "#" starts a comment, and numbers are plain decimal. The file is
+   read with the scenario, so a bad line fails there with the file's own line. The cells keep
+   their state of charge when the curve changes, so a curve line goes before the cells, soc
+   and imbalance lines it should shape. Each run starts on the built-in curve. */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
 #include <signal.h>
@@ -47,7 +57,7 @@
 enum scenario_cmd {
     CMD_CELLS, CMD_CAPACITY, CMD_IMBALANCE, CMD_SOC, CMD_CURRENT, CMD_TEMP, CMD_POLL_GEN3,
     CMD_POLL_OFF, CMD_CHARGER, CMD_DISCHARGER, CMD_INVERTER_OFF, CMD_STOP, CMD_BALANCE,
-    CMD_REQUESTS,
+    CMD_REQUESTS, CMD_CURVE,
 };
 
 #define SCENARIO_REQUEST_MAX 256
@@ -60,12 +70,21 @@ struct scenario_requests {
     uint8_t (*bytes)[SCENARIO_REQUEST_MAX];
 };
 
+/* The curve of a curve file (sim_pack_set_curve's arguments). */
+struct scenario_curve {
+    int points;
+    int32_t soc_ppm[SIM_CURVE_POINTS_MAX];
+    int16_t mV[SIM_CURVE_POINTS_MAX];
+    int32_t uohm;
+};
+
 struct scenario_line {
     uint64_t at_ms;
     enum scenario_cmd cmd;
     int args;
     double arg[SIM_PACK_CELLS];
     struct scenario_requests requests; /* CMD_REQUESTS only */
+    struct scenario_curve *curve;      /* CMD_CURVE only */
     int line; /* in the file, for messages */
 };
 

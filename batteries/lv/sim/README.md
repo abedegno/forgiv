@@ -29,10 +29,12 @@ lists the other targets, and "The TCP port" says how a client outside the contai
 
 ## What is not modelled or is assumed
 
-- The cells' open-circuit curve (21 points, 2.50 V at 0 % to 3.65 V at 100 %) and their 1 mOhm
-  of series resistance are my own invention, not calibrated to real cells. Times to the top of
-  charge and the voltages on the way, in this README and in the tests, are properties of that
-  curve.
+- The cells' built-in open-circuit curve (21 points, 2.50 V at 0 % to 3.65 V at 100 %) and
+  their 1 mOhm of series resistance are my own invention, not calibrated to real cells. Times
+  to the top of charge and the voltages on the way, in this README and in the tests, are
+  properties of that curve. A scenario's `curve FILE` line replaces both with a curve of your
+  own ("Scenarios and the trace"). Either way the model has no relaxation: a cell's voltage
+  follows its current at once, through the one resistance.
 - The 50 mA that a balanced cell bleeds is my assumption; I do not know the board's balance
   resistor.
 - The charge and discharge limits (HR25, HR26, HR27) depend on the model words in the EEPROM. A
@@ -217,7 +219,8 @@ and code in `stm32f10x_it.c:434-500` that nothing calls.
 With the cells' physics on (`sim_pack_physics`, which the scenario runner turns on), each cell
 holds a charge, counted in mA x ms in 64-bit integers, on an LFP open-circuit curve of 21
 points (2.50 V at 0 %, the plateau at 3.25 to 3.35 V, 3.65 V at 100 %, and the end slopes
-beyond), with 1 mOhm in series. The capacity is 160 Ah until a scenario sets it. The current
+beyond), with 1 mOhm in series, unless a curve file says otherwise (`curve FILE`, or
+`sim_pack_set_curve` in the C API). The capacity is 160 Ah until a scenario sets it. The current
 is what the source asks for, taken at each millisecond boundary, and only while the switch
 for its direction is closed: charge while PC8 or PD2 is high, discharge while PB3 is high. I
 read `control_tasks.c` for which pin carries the charge: once charge is allowed, PC8 alone is
@@ -273,7 +276,7 @@ address.
 
 A scenario has one command a line, `<time> <command> <args>`, the time from the start as
 `90d`, `2h`, `15m`, `30s` or `500ms`: `cells`, `capacity`, `imbalance`, `soc`, `current`, `temp`,
-`balance`, `poll gen3`, `poll off`, `requests FILE`, `inverter cvl <V> ccl <A>`,
+`balance`, `curve FILE`, `poll gen3`, `poll off`, `requests FILE`, `inverter cvl <V> ccl <A>`,
 `inverter discharge <A>`, `inverter off` and `stop` (`host/scenario.h` says what each does).
 `poll gen3` is the G3 inverter's poll as my captures of a G3's bus show it: FC3 HR0 to HR27
 every 240 ms, and one FC4 every 10 s through blocks 1, 1, 2 and 3 of devices 1 to 5. A request
@@ -289,6 +292,25 @@ within what an int32 count of milliamps holds (a current beyond what the firmwar
 is allowed, with a warning on stderr). Times are at most 3650d. A bad value, a wrong number of
 arguments or trailing junk stops the run before it starts with the file and line in the
 message. A line timed after the `stop` never runs; it is allowed, with a warning on stderr.
+
+`curve FILE` gives every cell another open-circuit curve and series resistance in place of
+the built-in ones. The file has one `resistance <mOhm>` line (above 0 and up to 100 mOhm) and
+at least 2 and at most 64 rows of `<soc %> <mV>` (0 to 100 % and 2000 to 4500 mV), with both
+columns strictly increasing down the file; `#` starts a comment:
+
+    # a made-up curve, for the format
+    resistance 1.5
+    0    2500
+    10   3200
+    50   3300
+    90   3350
+    100  3600
+
+Between rows the voltage is a straight line, and beyond the first and last rows it goes on with
+the end segments' slopes. The cells keep their state of charge when the curve changes, so put
+the `curve` line before the `cells`, `soc` and `imbalance` lines it should shape. A bad file
+stops the run before it starts, with the scenario's line and the file's own line in the
+message. Every run starts on the built-in curve.
 
 SIGINT or SIGTERM ends any run cleanly at its next step, at most a battery second away: the
 trace holds every row up to there, the EEPROM is written back if `--eeprom` was given, and the
@@ -515,7 +537,7 @@ PB15 low 4, and none low gives 0. Pack n gets its pin low, so its address is n. 
 cannot be expressed, so a stack has 1 to 5 packs, not 6.
 
 In a scenario the lines that set the pack (`cells`, `capacity`, `imbalance`, `soc`, `temp`,
-`balance`) set every pack alike; `current` and the `inverter` lines are the stack's inverter,
+`balance`, `curve`) set every pack alike; `current` and the `inverter` lines are the stack's inverter,
 whose current splits between the packs (below); the poll and a requests file go to pack 0, and
 the trace is pack 0's (its model and the registers it answers with). A pack that resets is
 booted again at the same battery time.

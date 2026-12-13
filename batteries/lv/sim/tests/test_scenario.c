@@ -1001,3 +1001,172 @@ TEST(requests_go_out_at_their_times_and_replies_are_logged) {
     /* the delayed one went after the FC4 reply ended */
     CHECK(fr[4].first_us > fr[3].end_us + 30000);
 }
+
+/* ---- a cell curve from a file ---- */
+
+static char curve_dir[64];
+
+/* Writes text to name in curve_dir and returns the path (a static buffer per slot). */
+static const char *curve_file(int slot, const char *text) {
+    static char path[24][128];
+    snprintf(path[slot], sizeof path[slot], "%s/c%d.curve", curve_dir, slot);
+    FILE *f = fopen(path[slot], "w");
+    if (!f) {
+        perror(path[slot]);
+        exit(2);
+    }
+    fputs(text, f);
+    fclose(f);
+    return path[slot];
+}
+
+static void curve_dir_remove(int slots) {
+    char path[160];
+    for (int i = 0; i < slots; i++) {
+        snprintf(path, sizeof path, "%s/c%d.curve", curve_dir, i);
+        unlink(path);
+    }
+    rmdir(curve_dir);
+}
+
+/* A curve file has a resistance line and at least two "<soc %> <mV>" rows, both columns
+   strictly increasing; the scenario line that names it is checked when the file is read, and
+   a bad file is refused with the scenario's line and the file's own line. */
+TEST(curve_files_are_checked) {
+    snprintf(curve_dir, sizeof curve_dir, "/tmp/bmssim-curve-XXXXXX");
+    if (!mkdtemp(curve_dir)) {
+        perror("mkdtemp");
+        exit(2);
+    }
+    const char *ok = curve_file(0, "# a test curve\nresistance 1.25\n\n0 2900 # empty\n"
+                                   "50 3290.5\n100 3600\n");
+    struct scenario s;
+    char err[512], text[512];
+    snprintf(text, sizeof text, "0 curve %s\n", ok);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), 0);
+    CHECK_EQ(s.count, 1);
+    CHECK_EQ(s.lines[0].cmd, CMD_CURVE);
+    CHECK(s.lines[0].curve != NULL);
+    if (s.lines[0].curve) {
+        CHECK_EQ(s.lines[0].curve->points, 3);
+        CHECK_EQ(s.lines[0].curve->uohm, 1250);
+        CHECK_EQ(s.lines[0].curve->soc_ppm[1], 500000);
+        CHECK_EQ(s.lines[0].curve->mV[1], 3291);
+        CHECK_EQ(s.lines[0].curve->mV[2], 3600);
+    }
+    scenario_free(&s);
+
+    char many[4096] = "resistance 1\n";
+    for (int i = 0; i <= SIM_CURVE_POINTS_MAX; i++) /* one row too many */
+        snprintf(many + strlen(many), sizeof many - strlen(many), "%d.5 %d\n", i, 3000 + i);
+    static const struct {
+        const char *text, *says;
+        int line;
+    } bad[] = {
+        {"resistance 1\n0 3000\n", "at least 2", 2},
+        {"resistance 1\n0 3000\n0 3100\n", "increasing", 3},
+        {"resistance 1\n0 3000\n50 2900\n", "increasing", 3},
+        {"0 3000\n100 3400\n", "no resistance", 2},
+        {"resistance 1\nresistance 2\n0 3000\n100 3400\n", "one resistance", 2},
+        {"resistance 1\n0 3000 5\n100 3400\n", "<soc %> <mV>", 2},
+        {"resistance 1\n0 30x0\n100 3400\n", "number", 2},
+        {"resistance 1\n-1 3000\n100 3400\n", "soc", 2},
+        {"resistance 1\n0 3000\n100.5 3400\n", "soc", 3},
+        {"resistance 0\n0 3000\n100 3400\n", "resistance", 1},
+        {"resistance 101\n0 3000\n100 3400\n", "resistance", 1},
+        {"resistance\n0 3000\n100 3400\n", "resistance", 1},
+        {"resistance 1\n0 1999\n100 3400\n", "mV", 2},
+        {"resistance 1\n0 3000\n100 4501\n", "mV", 3},
+        {"", "no resistance", 0},
+    };
+    int slot = 1;
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++, slot++) {
+        const char *path = curve_file(slot, bad[i].text);
+        char where[160];
+        snprintf(where, sizeof where, "%s:%d: ", path, bad[i].line);
+        snprintf(text, sizeof text, "0 curve %s\n", path);
+        err[0] = '\0';
+        int r = scenario_parse(text, "t", &s, err, sizeof err);
+        if (r != -1 || !strstr(err, where) || !strstr(err, bad[i].says))
+            printf("     curve file %zu: %s\n", i, r == -1 ? err : "accepted");
+        CHECK_EQ(r, -1);
+        CHECK(strncmp(err, "t:1: ", 5) == 0);
+        CHECK(strstr(err, where) != NULL);
+        CHECK(strstr(err, bad[i].says) != NULL);
+        if (r == 0)
+            scenario_free(&s);
+    }
+    const char *too_many = curve_file(slot++, many);
+    snprintf(text, sizeof text, "0 curve %s\n", too_many);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    CHECK(strstr(err, "more than") != NULL);
+    snprintf(text, sizeof text, "0 curve %s/none.curve\n", curve_dir);
+    CHECK_EQ(scenario_parse(text, "t", &s, err, sizeof err), -1);
+    CHECK(strstr(err, "cannot open") != NULL);
+    CHECK_EQ(scenario_parse("0 curve\n", "t", &s, err, sizeof err), -1);
+    CHECK(strstr(err, "curve takes one file name") != NULL);
+    CHECK_EQ(scenario_parse("0 curve a b\n", "t", &s, err, sizeof err), -1);
+    CHECK(strstr(err, "curve takes one file name") != NULL);
+    curve_dir_remove(slot);
+}
+
+/* What the firmware reads for its cells at the end of a run (its averaged, compensated
+   readings), as the mean of the 16. */
+static int firmware_cell_mean(void) {
+    int sum = 0;
+    for (int i = 0; i < 16; i++)
+        sum += compensated_cell_voltages[i];
+    return sum / 16;
+}
+
+/* A curve file changes the cell voltages the firmware reads at a given state of charge, and
+   its resistance the drop under current; it keeps the cells' state of charge when it comes
+   after them; and the next run starts on the built-in curve again. The test curve is a
+   straight line from 3000 mV at 0 % to 3400 mV at 100 %, with 2 mOhm, where the built-in
+   curve is 3300 mV at 50 % with 1 mOhm. */
+TEST(a_curve_changes_what_the_firmware_reads) {
+    snprintf(curve_dir, sizeof curve_dir, "/tmp/bmssim-curve-XXXXXX");
+    if (!mkdtemp(curve_dir)) {
+        perror("mkdtemp");
+        exit(2);
+    }
+    const char *line = curve_file(0, "resistance 2\n0 3000\n100 3400\n");
+    char text[512];
+    struct run r;
+
+    snprintf(text, sizeof text, "0 curve %s\n0 capacity 100\n0 soc 50\n60s stop\n", line);
+    play(NULL, text, 0, 0, 0, &r);
+    int on_curve = firmware_cell_mean();
+    CHECK_EQ(at(&r, 60)->model_cell_max_mV, 3200);
+    forget(&r);
+
+    /* after the cells: they keep their 50 % */
+    snprintf(text, sizeof text, "0 capacity 100\n0 soc 50\n0 curve %s\n60s stop\n", line);
+    play(NULL, text, 0, 0, 0, &r);
+    int after = firmware_cell_mean();
+    CHECK_EQ(at(&r, 60)->model_cell_max_mV, 3200);
+    forget(&r);
+
+    /* 50 A from when the charge switch closes (about 15 s in): 0.625 % more by 60 s, 2.5 mV
+       on this curve, and 100 mV across 2 mOhm */
+    snprintf(text, sizeof text, "0 curve %s\n0 capacity 100\n0 soc 50\n0 current 50\n60s stop\n",
+             line);
+    play(NULL, text, 0, 0, 0, &r);
+    int charging = firmware_cell_mean();
+    CHECK_RANGE(at(&r, 60)->model_cell_max_mV, 3300, 3305);
+    forget(&r);
+
+    /* the next run is on the built-in curve */
+    play(NULL, "0 capacity 100\n0 soc 50\n60s stop\n", 0, 0, 0, &r);
+    int built_in = firmware_cell_mean();
+    CHECK_EQ(at(&r, 60)->model_cell_max_mV, 3300);
+    forget(&r);
+
+    printf("     firmware's cell mean: %d mV on the file's curve, %d with the curve after the "
+           "cells, %d at 50 A, %d on the built-in curve\n", on_curve, after, charging, built_in);
+    CHECK_RANGE(on_curve, 3197, 3203);
+    CHECK_RANGE(after, 3197, 3203);
+    CHECK_RANGE(charging, 3297, 3308);
+    CHECK_RANGE(built_in, 3297, 3303);
+    curve_dir_remove(1);
+}

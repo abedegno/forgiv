@@ -223,7 +223,8 @@ void sim_pack_set_temps(const int16_t dC[SIM_PACK_TEMPS]);
 const struct sim_pack *sim_pack(void);
 
 /* The cells' physics (pack_model.c says how). Off (the default), the values above stay as set.
-   On, each cell holds a charge on an LFP open-circuit curve with 1 mOhm in series, the capacity
+   On, each cell holds a charge on an LFP open-circuit curve with 1 mOhm in series (or a curve
+   and resistance given by sim_pack_set_curve, below), the capacity
    is 160 Ah until set, and the cells start where their voltages say. The current is what the
    source asks for, taken at each millisecond boundary, and only while the firmware's switch
    for its direction is closed: charge while PC8 or PD2 is high, discharge while PB3 is high.
@@ -243,7 +244,19 @@ const struct sim_pack *sim_pack(void);
 
    Balancing: each cell the firmware's balance mask selects (bit i for cell i + 1) loses
    sim_pack_set_balance_mA's current every millisecond, 50 mA until set. The 50 mA is an
-   assumption: the board's balance resistor value is not known. */
+   assumption: the board's balance resistor value is not known.
+
+   The curve: sim_pack_set_curve gives every cell the curve of points points, state of charge
+   soc_ppm[k] (millionths, 0 to 1000000) and open-circuit voltage mV[k] (2000 to 4500), both
+   strictly increasing, and a series resistance of uohm micro-ohms (above 0). Between points
+   the voltage is a straight line; beyond the ends it goes on with the end segments' slopes.
+   Each cell keeps its state of charge, so its voltage moves to the new curve. points 0 puts
+   back the built-in curve and 1 mOhm. Returns 0, or -1 (nothing changed) for a curve outside
+   those rules or with more than SIM_CURVE_POINTS_MAX points. The curve belongs to the pack,
+   as its charge does: it stays across sim_boot, and the scenario runner puts the built-in one
+   back at the start of each run. */
+#define SIM_CURVE_POINTS_MAX 64
+int sim_pack_set_curve(int points, const int32_t soc_ppm[], const int16_t mV[], int32_t uohm);
 void sim_pack_physics(int on);
 void sim_pack_set_capacity_mAh(uint32_t mAh);
 void sim_pack_set_soc(int32_t hundredths);
