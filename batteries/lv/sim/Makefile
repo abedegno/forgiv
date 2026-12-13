@@ -1,5 +1,6 @@
 # The BMS simulator build. Run it in the armel container: ./run.sh make [VERSION=3020|3022] build
 #
+#   lib     builds build/<version>/libbmssim.a and its link options, for another program
 #   build   compiles the firmware units, writes the RAM layout, links build/<version>/bmssim and
 #           checks that every RAM name sits at its comment address in it
 #   probe   checks that the container can map memory at the firmware's fixed addresses
@@ -97,7 +98,7 @@ C_TESTS := $(BUILD)/tests/test_runtime $(BUILD)/tests/test_boot $(BUILD)/tests/t
 TEST_WRAPS := -Wl,--wrap=runtime_timers_tick -Wl,--wrap=ADC1_2_IRQHandler -Wl,--wrap=OSCtxSw
 .SECONDARY: $(C_TESTS:=.o) $(BUILD)/tests/test_speed.o $(BUILD)/tests/helpers.o
 
-.PHONY: build check check-src probe test-python test-c test-tcp clean ninety-days speed stack-speed
+.PHONY: build lib check check-src probe test-python test-c test-tcp clean ninety-days speed stack-speed
 .DELETE_ON_ERROR:
 
 build: $(BUILD)/bmssim
@@ -114,6 +115,21 @@ $(BUILD)/layout.ld $(BUILD)/code_addresses.tsv $(BUILD)/misaligned.tsv $(BUILD)/
 $(BUILD)/host/%.o: host/%.c $(HOST_HEADERS)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_CFLAGS) -c $< -o $@
+
+# The simulator as a library for another program, which brings its own main: the firmware with
+# its main renamed fw_main and the host side without the command line (README, "Linking the
+# simulator into another program"). The archive is thin, so each member keeps its path and
+# host/pack_state.ld still finds the per-pack objects. libbmssim.flags holds the link options.
+lib: $(BUILD)/libbmssim.a $(BUILD)/libbmssim.flags
+
+$(BUILD)/libbmssim.a: $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/tcp_port.o
+	rm -f $@
+	ar rcsT $@ $^
+
+$(BUILD)/libbmssim.flags: $(BUILD)/libbmssim.a $(BUILD)/layout.ld host/pack_state.ld
+	echo "-no-pie -Wl,--whole-archive $(abspath $(BUILD)/libbmssim.a) -Wl,--no-whole-archive" \
+		"-Wl,-T,$(abspath $(BUILD)/layout.ld) -Wl,-T,$(abspath host/pack_state.ld)" \
+		"$(WRAPS) $(UNRESOLVED) -lm" > $@
 
 $(BUILD)/host/initial_ram.o: $(BUILD)/initial_ram.c host/memory.h
 	@mkdir -p $(@D)

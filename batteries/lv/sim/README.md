@@ -668,6 +668,21 @@ stop, and two processes giving the same trace to the byte.
 `tools/gen_layout.py` reads the RAM address of every global from the `/* at: */` comments in the
 source. It never works an address out from a name.
 
+## Linking the simulator into another program
+
+`./run.sh make VERSION=3022 lib` builds `build/3022/libbmssim.a`, the firmware and the host side
+without the command line (`host/main.c`), for a program that brings its own `main` and drives
+the simulator through `host/sim.h` and `host/scenario.h`, for example a Modbus master's own code
+in the same process. The firmware's `main` is renamed `fw_main` in it, as in the tests. The
+program must be built for the same armel target, in this image or one built on it, and linked
+with the options in `build/3022/libbmssim.flags`: the whole archive, the RAM layout and
+`host/pack_state.ld` as linker scripts, the `--wrap` options and `-no-pie`. The archive is thin,
+so it holds the objects' paths, not the objects: it needs this `build` folder at the same path
+when the program is linked. `scenario_run` with a `port_step` hands the inverter port to the
+program, which then sends requests with `sim_inverter_send` and reads replies with
+`sim_inverter_recv` at whatever step it asks for. C++ includes the headers inside
+`extern "C" { }`.
+
 ## ST's StdPeriph library
 
 The firmware includes headers from ST's StdPeriph library V3.5.0, which is not in this
