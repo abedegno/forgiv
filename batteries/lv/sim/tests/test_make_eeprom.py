@@ -86,7 +86,7 @@ def test_model_is_written_and_padded(tmp_path):
 
 
 def test_bad_models_are_refused(tmp_path):
-    for bad in ("", "x" * 21, "BY-café", "BY\ttab"):
+    for bad in ("", "x" * 21, "BY-caf\u00e9", "BY\ttab"):
         run, out = make(tmp_path, "--model", bad)
         assert run.returncode != 0, repr(bad)
         assert not out.exists()

@@ -215,7 +215,8 @@ check: test-python
 
 # Fails on any change to the firmware sources: an edit, a staged change or a new file.
 check-src:
-	@changes=$$(git status --porcelain --untracked-files=all -- ../bms-3020/src ../bms-3022/src); \
+	@changes=$$(git status --porcelain --untracked-files=all -- ../bms-3020/src ../bms-3022/src) || \
+		{ echo "check-src: git status failed, so I cannot show the sources are unchanged"; exit 1; }; \
 	if [ -n "$$changes" ]; then \
 		echo "the firmware sources have changed:"; echo "$$changes"; exit 1; fi
 
