@@ -519,3 +519,40 @@ TEST(stack_current_fast_matches_exact) {
     CHECK_EQ(first, -1);
     CHECK(exact.mA[1][PHYS_STEPS - 1] > 0);
 }
+
+/* The curve belongs to the pack (sim_pack_set_curve, sim.h): in a stack each pack keeps its
+   own, as each keeps its own charge. Pack 1 gets a straight test line from 3000 mV at 0 % to
+   3400 mV at 100 %; pack 0 stays on the built-in curve. At 50 % pack 1's cells sit at 3200 mV
+   and pack 0's at 3300 mV, and each keeps its curve across a switch between packs. */
+TEST(each_pack_keeps_its_own_curve) {
+    static const int32_t soc[2] = {0, 1000000};
+    static const int16_t mV[2] = {3000, 3400};
+    sim_eeprom_open(NULL);
+    set_cells_all(3300);
+    sim_pack_set_current(0);
+    sim_stack_create(2);
+    for (int p = 0; p < 2; p++) {
+        sim_stack_select(p);
+        sim_pack_physics(1);
+        if (p == 1)
+            CHECK_EQ(sim_pack_set_curve(2, soc, mV, 2000), 0);
+        sim_pack_set_soc(5000);
+        sim_pack_update();
+    }
+    for (int round = 0; round < 2; round++)
+        for (int p = 0; p < 2; p++) {
+            sim_stack_select(p);
+            sim_pack_set_soc(5000);
+            sim_pack_update();
+            CHECK_EQ(sim_pack()->cell_mV[0], p == 1 ? 3200 : 3300);
+        }
+    for (int p = 0; p < 2; p++) {
+        sim_stack_select(p);
+        sim_pack_set_curve(0, NULL, NULL, 0);
+        sim_pack_physics(0);
+    }
+    sim_stack_select(0);
+    sim_stack_destroy();
+    sim_pack_set_curve(0, NULL, NULL, 0);
+    sim_pack_physics(0);
+}
