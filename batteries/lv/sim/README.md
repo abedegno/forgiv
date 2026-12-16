@@ -554,9 +554,11 @@ booted again at the same battery time.
 `pack N` in front of one of those lines sets pack N alone, so the packs of a stack can start at
 different charges, spreads, temperatures or curves (`0 pack 1 soc 80`, `0 pack 1 capacity 100`).
 `pack N link off` takes pack N off the bus and the terminals (`sim_stack_connect`), as a pulled
-cable would, and `pack N link on` joins it again; `pack N off` switches it off for good
-(`sim_stack_stop`). A pack line for a pack the run does not have, and `link` or `off` with one
-battery, fail the run before the boot; `pack 0` with one battery is that battery.
+cable would, and `pack N link on` joins it again; `pack N comms off` takes it off the
+pack-to-pack link only (`sim_stack_comms`), as a pulled RS485 cable would, while it still carries
+its share of the current; `pack N off` switches it off for good
+(`sim_stack_stop`). A pack line for a pack the run does not have, and `link`, `comms` or `off`
+with one battery, fail the run before the boot; `pack 0` with one battery is that battery.
 `sim_stack_terminal` gives what an inverter on the stack's terminals sees (the bus voltage and
 the current all the packs carry) without selecting a pack.
 

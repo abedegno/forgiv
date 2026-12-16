@@ -31,8 +31,10 @@
                            (without "pack" those set every pack alike)
      pack <N> link off     pack N off the stack's bus and terminals (sim_stack_connect, stack.h);
                            "link on" joins it again
+     pack <N> comms off    pack N off the pack-to-pack link only, its terminals still joined
+                           (sim_stack_comms); "comms on" puts it back
      pack <N> off          pack N switched off for good (sim_stack_stop)
-   A pack line for a pack the run does not have, and link or off without a stack, fail the run
+   A pack line for a pack the run does not have, and link, comms or off without a stack, fail the run
    before the boot; "pack 0" with one battery is that battery.
    Without a stop the run ends at the last line's time, or 1 s after the last request.
    Every number is plain decimal (no hex or exponent) and is checked against its range
@@ -69,7 +71,7 @@
 enum scenario_cmd {
     CMD_CELLS, CMD_CAPACITY, CMD_IMBALANCE, CMD_SOC, CMD_CURRENT, CMD_TEMP, CMD_POLL_GEN3,
     CMD_POLL_OFF, CMD_CHARGER, CMD_DISCHARGER, CMD_INVERTER_OFF, CMD_STOP, CMD_BALANCE,
-    CMD_REQUESTS, CMD_CURVE, CMD_PACK_LINK, CMD_PACK_OFF,
+    CMD_REQUESTS, CMD_CURVE, CMD_PACK_LINK, CMD_PACK_OFF, CMD_PACK_COMMS,
 };
 
 #define SCENARIO_REQUEST_MAX 256

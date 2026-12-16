@@ -399,6 +399,14 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
             l->arg[0] = strcmp(word[2], "on") == 0;
             return 0;
         }
+        if (strcmp(c, "comms") == 0) {
+            if (n != 3 || (strcmp(word[2], "on") != 0 && strcmp(word[2], "off") != 0))
+                return fail(err, err_size, name, line_no, "pack N comms takes on or off");
+            l->cmd = CMD_PACK_COMMS;
+            l->args = 1;
+            l->arg[0] = strcmp(word[2], "on") == 0;
+            return 0;
+        }
         if (strcmp(c, "off") == 0) {
             if (n != 2)
                 return fail(err, err_size, name, line_no, "pack N off takes no arguments");
@@ -410,7 +418,7 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
             strcmp(c, "curve") != 0)
             return fail(err, err_size, name, line_no,
                         "pack N takes cells, capacity, imbalance, soc, temp, balance, curve, "
-                        "link or off");
+                        "link, comms or off");
     }
     const char *cmd = word[1];
     int args = n - 2;
@@ -870,6 +878,10 @@ static void apply(const struct scenario_line *l, struct poll *poll, struct repla
         sim_stack_stop(l->pack);
         return;
     }
+    if (l->cmd == CMD_PACK_COMMS) {
+        sim_stack_comms(l->pack, l->arg[0] != 0);
+        return;
+    }
     if (!packs) {
         apply_to_pack(l, poll, rp, now); /* pack 0 or every pack: the one battery */
         return;
@@ -975,6 +987,7 @@ static void apply_to_pack(const struct scenario_line *l, struct poll *poll, stru
     case CMD_STOP:
     case CMD_PACK_LINK: /* apply's */
     case CMD_PACK_OFF:
+    case CMD_PACK_COMMS:
         break;
     }
 }
@@ -1017,12 +1030,13 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     for (size_t i = 0; i < s->count; i++) {
         const struct scenario_line *l = &s->lines[i];
         int have = stacked ? opt->packs : 1;
-        if (l->pack >= have || (!stacked && (l->cmd == CMD_PACK_LINK || l->cmd == CMD_PACK_OFF))) {
+        if (l->pack >= have || (!stacked && (l->cmd == CMD_PACK_LINK || l->cmd == CMD_PACK_OFF ||
+                                          l->cmd == CMD_PACK_COMMS))) {
             if (l->pack >= have)
                 fprintf(stderr, "bmssim: line %d is for pack %d, but the run has %d\n", l->line,
                         l->pack, have);
             else
-                fprintf(stderr, "bmssim: line %d: pack N link and pack N off need a stack\n",
+                fprintf(stderr, "bmssim: line %d: pack N link, comms and off need a stack\n",
                         l->line);
             sim_adc_batching(0);
             sim_quiet_skipping(0);
@@ -1082,7 +1096,8 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     if (opt->trace)
         trace_header(opt->trace);
     for (;;) {
-        uint64_t now = sim_now_ms();
+        /* a stack's time, which goes on when pack 0 is switched off */
+        uint64_t now = stacked ? sim_stack_now_ms() : sim_now_ms();
         while (next_line < s->count && start + s->lines[next_line].at_ms <= now)
             apply(&s->lines[next_line++], &poll, &replay, now);
         if (!opt->port_step) { /* else the port's owner takes the battery's bytes */
@@ -1149,7 +1164,7 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
         port_take(&port);
         port_flush(&port);
     }
-    r.battery_ms = sim_now_ms() - start;
+    r.battery_ms = (stacked ? sim_stack_now_ms() : sim_now_ms()) - start;
     if (stacked) {
         for (int p = 0; p < opt->packs; p++) {
             sim_stack_select(p);

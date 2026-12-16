@@ -112,6 +112,7 @@ struct pack {
     unsigned char *outside; /* the firmware globals outside RAM */
     unsigned char *scs;     /* the system control space */
     int running, connected;
+    int talks; /* on the pack-to-pack link (sim_stack_comms); needs connected too */
     unsigned resets;
     uint64_t quiet; /* milliseconds the pack is quiet for after its last step; 0 if unknown */
     /* what the pack showed at the end of its last step, for the current split */
@@ -201,7 +202,7 @@ static void bus_trim(void) {
 static uint8_t receivers(int from) {
     uint8_t m = 0;
     for (int p = 0; p < count; p++)
-        if (p != from && packs[p].running && packs[p].connected)
+        if (p != from && packs[p].running && packs[p].connected && packs[p].talks)
             m |= (uint8_t)(1u << p);
     return m;
 }
@@ -209,7 +210,7 @@ static uint8_t receivers(int from) {
 /* usart_model.c's hook: the selected pack starts a byte on USART1. */
 static void bus_send(uint8_t byte, uint64_t start, uint64_t end) {
     int from = selected;
-    if (from < 0 || !packs[from].running || !packs[from].connected)
+    if (from < 0 || !packs[from].running || !packs[from].connected || !packs[from].talks)
         return;
     bus_trim();
     if (bus_count == BUS_MAX)
@@ -247,7 +248,7 @@ static void bus_deliver(int p, uint64_t tick) {
         struct bus_byte *b = bus_at(k);
         if ((b->waiting & (1u << p)) && b->end <= by) {
             b->waiting &= (uint8_t)~(1u << p);
-            if (packs[p].running && packs[p].connected)
+            if (packs[p].running && packs[p].connected && packs[p].talks)
                 periph_usart_rx_at(1, b->value, b->end);
         }
     }
@@ -478,7 +479,7 @@ void sim_stack_create(int n) {
         if (!k->scs)
             die("out of memory");
         memcpy(k->scs, (const void *)sim_reg(SIM_SCS_BASE), SIM_SCS_SIZE);
-        k->running = k->connected = k->own = 1;
+        k->running = k->connected = k->talks = k->own = 1;
     }
     selected = -1;
     select_pack(0);
@@ -549,6 +550,16 @@ uint64_t sim_stack_now_ms(void) { return stack_now; }
 void sim_stack_connect(int p, int on) {
     check_pack("sim_stack_connect", p);
     packs[p].connected = on != 0;
+}
+
+void sim_stack_comms(int p, int on) {
+    check_pack("sim_stack_comms", p);
+    packs[p].talks = on != 0;
+}
+
+int sim_stack_talking(int p) {
+    check_pack("sim_stack_talking", p);
+    return packs[p].talks;
 }
 
 int sim_stack_connected(int p) {
