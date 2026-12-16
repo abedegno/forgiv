@@ -55,7 +55,11 @@ PERIPHERAL = [(0x40000000, 0x60000000), (0xE0000000, 0xE0100000)]
 COPY_SOURCE_PREFIX = "initial_ram_"
 SOURCE_SUFFIXES = {".c", ".h", ".s"}
 CALL_RELOCATIONS = {"R_ARM_CALL", "R_ARM_JUMP24", "R_ARM_PC24", "R_ARM_PLT32",
-                    "R_ARM_THM_CALL", "R_ARM_THM_JUMP24", "R_ARM_V4BX"}
+                    "R_ARM_THM_CALL", "R_ARM_THM_JUMP24", "R_ARM_V4BX",
+                    # the native 32-bit x86 build (ARCH=native32); its objects are not
+                    # position independent, so a call is PC-relative and data is absolute
+                    "R_386_PC32", "R_386_PLT32"}
+RELOCATION_PREFIXES = ("R_ARM_", "R_386_")
 
 AT_COMMENT = re.compile(r"/\*\s*at:(.*?)\*/", re.S)
 ENTRY = re.compile(r"([A-Za-z_]\w*)\s+(0x[0-9A-Fa-f]+)")
@@ -110,7 +114,7 @@ def read_objects(objects):
                                 check=True).stdout
         for line in relocs.splitlines():
             fields = line.split()
-            if len(fields) >= 5 and fields[2].startswith("R_ARM_"):
+            if len(fields) >= 5 and fields[2].startswith(RELOCATION_PREFIXES):
                 if fields[2] not in CALL_RELOCATIONS:
                     data_refs.add(fields[4])
     return defined, data_refs, undefined

@@ -1,5 +1,7 @@
 #!/bin/sh
-# Runs one command in the bmssim-armel container (32-bit ARM, soft float).
+# Runs one command in the bmssim-armel container (32-bit ARM, soft float), or with
+# BMSSIM_ARCH=native32 in the bmssim-native32 container (x86-64 Debian with gcc -m32, for
+# make ARCH=native32; Dockerfile.native32).
 # The forgiv tree and the StdPeriph library are mounted read-only at the same paths as on the
 # host, so nothing in the container can write into the firmware sources. Only sim/build is
 # writable. The command runs in the current directory.
@@ -15,7 +17,11 @@ set -eu
 SIM=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(git -C "$SIM" rev-parse --show-toplevel)
 GITDIR=$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)
-IMAGE=bmssim-armel
+case ${BMSSIM_ARCH:-armel} in
+armel) IMAGE=bmssim-armel DOCKERFILE=Dockerfile PLATFORM=linux/arm/v5 ;;
+native32) IMAGE=bmssim-native32 DOCKERFILE=Dockerfile.native32 PLATFORM=linux/amd64 ;;
+*) echo "run.sh: BMSSIM_ARCH is armel or native32" >&2; exit 1 ;;
+esac
 
 # The StdPeriph 3.5.0 library: STDPERIPH35, else stdperiph35 in sim/toolchain.local.toml,
 # else ~/toolchains/stdperiph35, else inverters/gen3-lv/a316/lib/stdperiph35 in this tree
@@ -36,12 +42,12 @@ fi
 
 # The image carries the hash of the Dockerfile it was built from, as a label; a changed
 # Dockerfile (or no image) builds it again.
-WANT=$(git hash-object "$SIM/Dockerfile")
+WANT=$(git hash-object "$SIM/$DOCKERFILE")
 HAVE=$(docker image inspect -f '{{index .Config.Labels "bmssim.dockerfile"}}' "$IMAGE" \
     2>/dev/null || true)
 if [ "$HAVE" != "$WANT" ]; then
-    docker build --platform linux/arm/v5 --label "bmssim.dockerfile=$WANT" -t "$IMAGE" \
-        "$SIM" >&2
+    docker build --platform "$PLATFORM" --label "bmssim.dockerfile=$WANT" -t "$IMAGE" \
+        -f "$SIM/$DOCKERFILE" "$SIM" >&2
 fi
 
 mkdir -p "$SIM/build"
@@ -56,7 +62,7 @@ if [ -n "${BMSSIM_PUBLISH:-}" ]; then
     PUBLISH="-p 127.0.0.1:$BMSSIM_PUBLISH:$BMSSIM_PUBLISH"
 fi
 
-exec docker run --rm -i $TTY $PUBLISH --platform linux/arm/v5 \
+exec docker run --rm -i $TTY $PUBLISH --platform "$PLATFORM" \
     --user "$(id -u):$(id -g)" \
     -v "$ROOT:$ROOT:ro" \
     -v "$GITDIR:$GITDIR:ro" \

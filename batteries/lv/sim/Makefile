@@ -15,10 +15,15 @@
 #   speed   one polled battery day in under 173 s (tests/test_speed.c; not in check)
 #   ninety-days  plays tests/scenarios/ninety_days_at_rest.scn (hours; not in check)
 #   stack-speed  one polled day for 1, 2 and 3 packs, with bmssim's speed (hours; not in check)
+#
+# ARCH=native32 builds the same targets for 32-bit x86 Linux (gcc -m32, static) into
+# build/<version>-native32, to run without qemu: BMSSIM_ARCH=native32 ./run.sh make ARCH=native32
+# VERSION=3022 lib. The armel build stays the reference (README, "The native 32-bit x86 build").
 
 VERSION ?= 3020
+ARCH ?= armel
 SRC := ../bms-$(VERSION)/src
-BUILD := build/$(VERSION)$(if $(PROFILE),-prof)
+BUILD := build/$(VERSION)$(if $(filter native32,$(ARCH)),-native32)$(if $(PROFILE),-prof)
 STDPERIPH35 ?= /opt/stdperiph35
 
 SHELL := /bin/bash
@@ -30,6 +35,25 @@ PYTHON := python3
 # convention lets a float travel where another file declares a uint.
 FW_CFLAGS := -O1 -funsigned-char -fwrapv -fno-strict-aliasing -fno-builtin -march=armv5te \
 	-mfloat-abi=soft -DSTM32F10X_CL
+# The native 32-bit x86 build: the same optimisation, char, overflow and aliasing rules, with
+# SSE2 arithmetic (each float and double operation rounded once, as ARM's soft-float library
+# does), no contraction into fused operations and none of the hardening the build host's
+# compiler may add by default. Floats come back from firmware functions in eax, as a uint
+# would: the firmware declares eeprom_read_value32 float in one file and uint in another, which
+# works on ARM's soft-float convention (FW_ARCH_CFLAGS, firmware units only, as the host's
+# calls to the C library need the usual convention). The link is static, for checkpoints.
+ifeq ($(ARCH),native32)
+FW_CFLAGS := -O1 -funsigned-char -fwrapv -fno-strict-aliasing -fno-builtin -m32 -msse2 \
+	-mfpmath=sse -ffp-contract=off -fno-stack-protector -fcf-protection=none -U_FORTIFY_SOURCE \
+	-DSTM32F10X_CL
+FW_ARCH_CFLAGS := -mno-fp-ret-in-387
+ARCH_LDFLAGS := -m32 -static
+# 64-bit division by zero gives 0, as armcc's library does (host/runtime.c).
+ARCH_WRAPS := -Wl,--wrap=__divdi3 -Wl,--wrap=__udivdi3 -Wl,--wrap=__moddi3 -Wl,--wrap=__umoddi3 \
+	-Wl,--wrap=__divmoddi4 -Wl,--wrap=__udivmoddi4
+else ifneq ($(ARCH),armel)
+$(error ARCH is armel or native32)
+endif
 # The host glue and the C tests use the firmware's code generation too, so a test sees the same
 # char, overflow and soft-float behaviour.
 TARGET_CFLAGS := $(FW_CFLAGS)
@@ -106,7 +130,7 @@ build: $(BUILD)/bmssim
 $(BUILD)/fw/%.o: $(SRC)/%.c include/armcc_compat.h
 	@mkdir -p $(@D)
 	$(CC) $(FW_CFLAGS) $(FW_CPPFLAGS) -MMD -MT $@ -MF $(@:.o=.d) -E $< | $(PACKED_REWRITE) > $(@:.o=.i)
-	$(CC) $(FW_CFLAGS) -c $(@:.o=.i) -o $@
+	$(CC) $(FW_CFLAGS) $(FW_ARCH_CFLAGS) -c $(@:.o=.i) -o $@
 
 $(BUILD)/layout.ld $(BUILD)/code_addresses.tsv $(BUILD)/misaligned.tsv $(BUILD)/initial_ram.c &: \
 		tools/gen_layout.py $(FW_OBJECTS)
@@ -127,9 +151,9 @@ $(BUILD)/libbmssim.a: $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/tcp_port.o
 	ar rcsT $@ $^
 
 $(BUILD)/libbmssim.flags: $(BUILD)/libbmssim.a $(BUILD)/layout.ld host/pack_state.ld
-	echo "-no-pie -Wl,--whole-archive $(abspath $(BUILD)/libbmssim.a) -Wl,--no-whole-archive" \
+	echo "$(ARCH_LDFLAGS) -no-pie -Wl,--whole-archive $(abspath $(BUILD)/libbmssim.a) -Wl,--no-whole-archive" \
 		"-Wl,-T,$(abspath $(BUILD)/layout.ld) -Wl,-T,$(abspath host/pack_state.ld)" \
-		"$(WRAPS) $(UNRESOLVED) -lm" > $@
+		"$(WRAPS) $(ARCH_WRAPS) $(UNRESOLVED) -lm" > $@
 
 $(BUILD)/host/initial_ram.o: $(BUILD)/initial_ram.c host/memory.h
 	@mkdir -p $(@D)
@@ -150,9 +174,9 @@ $(BUILD)/host/host_tables.o: $(BUILD)/host_tables.c host/host_tables.h
 # renamed fw_main, as the tests do.
 $(BUILD)/bmssim: $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o $(BUILD)/host/tcp_port.o \
 		$(BUILD)/layout.ld host/pack_state.ld
-	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $(SIM_FW_OBJECTS) $(HOST_OBJECTS) $(BUILD)/host/main.o \
-		$(BUILD)/host/tcp_port.o \
-		-Wl,-T,$(BUILD)/layout.ld $(PACK_STATE_LD) $(WRAPS) $(UNRESOLVED) -lm \
+	$(CC) $(PROF_LDFLAGS) $(ARCH_LDFLAGS) -no-pie -o $@ $(SIM_FW_OBJECTS) $(HOST_OBJECTS) \
+		$(BUILD)/host/main.o $(BUILD)/host/tcp_port.o \
+		-Wl,-T,$(BUILD)/layout.ld $(PACK_STATE_LD) $(WRAPS) $(ARCH_WRAPS) $(UNRESOLVED) -lm \
 		2> $(BUILD)/link.log \
 		|| { cat $(BUILD)/link.log; exit 1; }
 	$(PYTHON) tools/gen_layout.py --verify $(SRC) $@
@@ -162,7 +186,7 @@ probe: $(BUILD)/probe_map
 	$(BUILD)/probe_map
 
 $(BUILD)/probe_map: tests/probe_map.c $(BUILD)/layout.ld
-	$(CC) -O1 -Wall -DHELD_BY_BINARY=1 -no-pie -o $@ $< -Wl,-T,$(BUILD)/layout.ld
+	$(CC) -O1 -Wall -DHELD_BY_BINARY=1 $(ARCH_LDFLAGS) -no-pie -o $@ $< -Wl,-T,$(BUILD)/layout.ld
 
 test-python:
 	$(PYTHON) -m pytest -q --tb=short tests/test_gen_layout.py tests/test_make_eeprom.py
@@ -189,8 +213,9 @@ $(BUILD)/host/fw_startup.o: $(FW_STARTUP)
 
 $(BUILD)/tests/%: $(BUILD)/tests/%.o $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
 		$(BUILD)/layout.ld host/pack_state.ld
-	$(CC) $(PROF_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) $(SIM_FW_OBJECTS) \
-		-Wl,-T,$(BUILD)/layout.ld $(PACK_STATE_LD) $(WRAPS) $(TEST_WRAPS) $(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
+	$(CC) $(PROF_LDFLAGS) $(ARCH_LDFLAGS) -no-pie -o $@ $< $(BUILD)/tests/helpers.o $(HOST_OBJECTS) \
+		$(SIM_FW_OBJECTS) -Wl,-T,$(BUILD)/layout.ld $(PACK_STATE_LD) $(WRAPS) $(ARCH_WRAPS) $(TEST_WRAPS) \
+		$(UNRESOLVED) -lm 2> $@.link.log || { cat $@.link.log; exit 1; }
 
 # The TCP port, with bmssim as a child of each test (tests/test_tcp.py), the command line's
 # requests file and replies log (tests/test_replay_cli.py), its stacks (tests/test_stack_cli.py)
@@ -238,7 +263,9 @@ check-src:
 
 -include $(FW_OBJECTS:.o=.d)
 
-# The two builds, their profiling builds and build/long, where I keep long runs' binaries and
-# traces. Everything the Makefile writes is under build/<version> or build/<version>-prof.
+# The two builds, their profiling and native builds and build/long, where I keep long runs'
+# binaries and traces. Everything the Makefile writes is under build/<version>, build/<version>-prof or
+# build/<version>-native32.
 clean:
-	rm -rf build/3020 build/3022 build/3020-prof build/3022-prof build/long
+	rm -rf build/3020 build/3022 build/3020-prof build/3022-prof build/3020-native32 \
+		build/3022-native32 build/long

@@ -41,8 +41,13 @@ _Static_assert(sizeof(BmsPeerRecord) * 7 == 1015, "BmsPeerRecord is not packed")
 _Static_assert(sizeof(ProtocolParams) * 7 == 798, "ProtocolParams is not packed");
 
 TEST(idiv_by_zero_is_zero)      { volatile int z = 0; CHECK_EQ(7 / z, 0); CHECK_EQ(7u % (unsigned)z, 0u); }
+/* The conversion tests below are for the armel build. In the native 32-bit x86 build (README,
+   "The native 32-bit x86 build") the compiler's own out-of-range conversions give x86's results,
+   which no flag changes; there a run is checked instead with a build that traps on any of them. */
+#if defined(__arm__)
 TEST(f2iz_saturates)            { volatile float f = 3.0e10f; CHECK_EQ((int)f, 0x7FFFFFFF); f = -3.0e10f; CHECK_EQ((int)f, (int)0x80000000); }
 TEST(f2uiz_negative_is_zero)    { volatile float f = -5.0f; CHECK_EQ((unsigned)f, 0u); }
+#endif
 TEST(char_is_unsigned)          { char c = (char)0xF0; CHECK(c > 0); }
 TEST(initial_ram_is_loaded)     { sim_memory_init(); CHECK_EQ(memcmp(sim_ram(OS_UNMAP_TBL_AT), OSUnMapTbl_expected, 16), 0); }
 
@@ -62,6 +67,7 @@ TEST(division_by_zero_other_forms) {
     CHECK_EQ(100 / (z + 7), 14); /* ordinary division still works */
 }
 
+#if defined(__arm__)
 TEST(conversions_saturate_as_armcc) {
     volatile float f;
     volatile double d;
@@ -77,6 +83,7 @@ TEST(conversions_saturate_as_armcc) {
     d = -2.75; CHECK_EQ((int)d, -2);
     d = 4294967295.0; CHECK_EQ((unsigned)d, 0xFFFFFFFFu);
 }
+#endif
 
 TEST(os_unmap_table_is_the_full_scheduler_table) {
     CHECK_EQ(sim_memory_init(), 0);

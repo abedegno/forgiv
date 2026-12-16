@@ -696,7 +696,8 @@ source. It never works an address out from a name.
 without the command line (`host/main.c`), for a program that brings its own `main` and drives
 the simulator through `host/sim.h` and `host/scenario.h`, for example a Modbus master's own code
 in the same process. The firmware's `main` is renamed `fw_main` in it, as in the tests. The
-program must be built for the same armel target, in this image or one built on it, and linked
+program must be built for the same armel target, in this image or one built on it (or for the
+native build below, with its flags), and linked
 with the options in `build/3022/libbmssim.flags`: the whole archive, the RAM layout and
 `host/pack_state.ld` as linker scripts, the `--wrap` options and `-no-pie`. The archive is thin,
 so it holds the objects' paths, not the objects: it needs this `build` folder at the same path
@@ -704,6 +705,36 @@ when the program is linked. `scenario_run` with a `port_step` hands the inverter
 program, which then sends requests with `sim_inverter_send` and reads replies with
 `sim_inverter_recv` at whatever step it asks for. C++ includes the headers inside
 `extern "C" { }`.
+
+## The native 32-bit x86 build
+
+For long runs on an x86-64 Linux machine, `make ARCH=native32` builds the same targets for 32-bit
+x86 into `build/<version>-native32`, run in the `bmssim-native32` container
+(`Dockerfile.native32`: Debian bookworm for x86-64 with gcc's 32-bit multilib, so the same Debian
+release, gcc and C library as the armel image):
+
+    BMSSIM_ARCH=native32 ./run.sh make ARCH=native32 VERSION=3022 lib     # or build, test-c
+
+The binaries are static and run on the host itself, with no qemu. The armel build stays the
+reference: a native binary is for runs whose traces have been shown to be the same as the armel
+build's, byte for byte. What the native build changes, and only for it:
+
+- The compiler flags. The same optimisation and defines, `-funsigned-char` (ARM's char is
+  unsigned), SSE2 arithmetic (`-msse2 -mfpmath=sse`), so each float and double operation is
+  rounded once to its own type as ARM's soft-float library rounds it, `-ffp-contract=off`, and
+  none of the hardening a host compiler may add by default. The firmware units also get
+  `-mno-fp-ret-in-387`: a float comes back in eax, where a uint would, as on ARM's soft-float
+  convention. The firmware relies on that: `eeprom_read_value32` is a uint function in
+  `eeprom_log.c` and a float one in `settings_core.c`. The host's own units keep the usual
+  convention, as they call the C library.
+- `host/runtime.c`: the ARM helpers the firmware calls by name (`__aeabi_memcpy`, and
+  `__aeabi_f2iz` and `__aeabi_f2uiz` with libgcc's results out of range), and division by zero.
+  An x86 divide by zero faults; a SIGFPE handler decodes the divide, gives a quotient and
+  remainder of 0 as ARM's helpers do here, and steps over it, and the 64-bit helpers are wrapped
+  to do the same. Any division by zero is counted on stderr at exit.
+- `tools/gen_layout.py` reads the x86 relocations as it reads the ARM ones.
+- The link is static (`-m32 -static`), so a program linked with the library can checkpoint
+  itself by saving its pages.
 
 ## ST's StdPeriph library
 
