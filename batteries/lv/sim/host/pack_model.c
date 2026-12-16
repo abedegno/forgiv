@@ -273,8 +273,8 @@ uint16_t pack_cell_code(int ch) { return cell_code[ch & 0x0F]; }
 void pack_set_balance_mask(uint16_t mask) { pack.balance_mask = mask; }
 
 void pack_outputs_changed(void) {
-    uint8_t charge = (uint8_t)(sim_gpio_out('C', 8) | sim_gpio_out('D', 2));
-    uint8_t discharge = (uint8_t)sim_gpio_out('B', 3);
+    uint8_t charge = (uint8_t)sim_gpio_out('B', 3);
+    uint8_t discharge = (uint8_t)(sim_gpio_out('C', 8) | sim_gpio_out('D', 2));
     if ((charge || discharge) != (pack.charge_on || pack.discharge_on))
         terminal.dirty = 1;
     pack.charge_on = charge;
@@ -301,14 +301,24 @@ void pack_outputs_changed(void) {
    evenly spaced, and the arithmetic below gives the built-in curve exactly the voltages it
    gave before curves could be changed.
 
-   The switches (sim_pack: charge_on is PC8 or PD2, discharge_on PB3) are taken at each
+   The switches (sim_pack: charge_on is PB3, discharge_on PC8 or PD2) are taken at each
    millisecond boundary, when every task waits, so the moment inside a control pass where PD2
    is already low and PC8 not yet high is never seen (control_tasks.c:600-607 in 3022,
-   enable_charge_phase). Charge flows while either charge pin is high: PC8 alone is high for
-   the first 255 passes after the charge is allowed, then both for about 100 passes, then PD2
-   alone for as long as charge stays allowed (advance_charge_cycle, :582-598, and its caller
-   :660-683), so either pin must carry it or the battery could never charge for more than
-   about two seconds. Discharge flows while PB3 is high (update_discharge_control, :624-640).
+   enable_charge_phase). Charge flows while PB3 is high (update_discharge_control, :622-638).
+   Discharge flows while either of PC8 and PD2 is high: PC8 alone is high for the first 255
+   passes after the path is allowed, then both for about 100 passes, then PD2 alone for as long
+   as it stays allowed (advance_charge_cycle, :582-598, and its caller :654-682), so either pin
+   must carry it. The decompiled names say "charge" for PC8 and PD2 and "discharge" for PB3,
+   but the firmware's own uses say the opposite, the same in 3020 and 3022:
+   protection_check_current_output_consistency (measurement_protection.c:4432-4452 in 3022)
+   counts a fault when more than 5 A charges while PB3's status bit (2) is clear, or more than
+   2 A discharges while PD2's (4) is clear; control_update_current_mode (control_tasks.c:773-800)
+   enters its charging mode only with bit 2 and its discharging mode only with bit 4; cell and
+   pack under-voltage and discharge over- and under-temperature protection open PC8 and PD2 and
+   leave PB3 (:654-659, :622-628), while charge over- and under-temperature protection open PB3
+   alone; and the ASCII commands that set bit 2 and bit 4 clear the charge and the discharge
+   temperature protections respectively (ascii_protocol.c:1002-1063). PC8 alone first, then
+   PD2, is a precharge of the inverter's input through the discharge path.
    A blocked direction stops the current; the other direction would still flow.
 
    Balancing: each cell whose bit is set in the balance mask the firmware writes to the

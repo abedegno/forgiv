@@ -200,7 +200,7 @@ keeps its current samples in rings of 200 conversions, so I give a ring a fixed 
 adjacent codes to reach steps of about 0.5 mA. A sum of exactly 0 leaves the firmware's
 reading where it was, so at 0 A the sum alternates between just above and just below 0 every
 200 conversions, as noise would, and the reading moves around 0 without a bias to one sign.
-`sim_pack()` also shows the switches the firmware drives (PB3 discharge, PC8 or PD2 charge) and
+`sim_pack()` also shows the switches the firmware drives (PB3 charge, PC8 or PD2 discharge) and
 the balance mask. ADC index 8 is the voltage at the pack's terminals: the pack's own voltage
 while either switch is closed, else 0 V (no inverter voltage is modelled), and in a stack the
 bus. I only learnt what it measures from the stack code ("Stacks" below); a change reaches the
@@ -222,12 +222,18 @@ points (2.50 V at 0 %, the plateau at 3.25 to 3.35 V, 3.65 V at 100 %, and the e
 beyond), with 1 mOhm in series, unless a curve file says otherwise (`curve FILE`, or
 `sim_pack_set_curve` in the C API). The capacity is 160 Ah until a scenario sets it. The current
 is what the source asks for, taken at each millisecond boundary, and only while the switch
-for its direction is closed: charge while PC8 or PD2 is high, discharge while PB3 is high. I
-read `control_tasks.c` for which pin carries the charge: once charge is allowed, PC8 alone is
-high for 255 control passes, then both for about 100, then PD2 alone for as long as charge
-stays allowed (`advance_charge_cycle` and `enable_charge_phase`, lines 582 to 607 in 3022, and
-their caller at 660 to 683), so either pin must carry it. Inside a pass PD2 goes low just before
-PC8 goes high; the millisecond boundary never sees that. The sources are a fixed current, an
+for its direction is closed: charge while PB3 is high, discharge while PC8 or PD2 is high. Once
+the discharge path is allowed, PC8 alone is high for 255 control passes, then both for about
+100, then PD2 alone for as long as it stays allowed (`advance_charge_cycle` and
+`enable_charge_phase`, lines 582 to 607 in 3022, and their caller at 654 to 682), so either pin
+must carry it: a precharge, then the main switch. Inside a pass PD2 goes low just before PC8
+goes high; the millisecond boundary never sees that. The decompiled function names call PC8 and
+PD2 the charge pins, but the firmware's own uses make PB3 the charge switch: it counts a fault
+when more than 5 A charges with PB3 off or more than 2 A discharges with PD2 off
+(`protection_check_current_output_consistency`), and under-voltage protection opens PC8 and PD2
+and leaves PB3 closed, while charge over-temperature protection opens PB3 alone
+(`host/pack_model.c` lists the lines). Until 2026-12-16 the simulator had the two the other way
+round, which made no difference while both switches moved together. The sources are a fixed current, an
 inverter that charges at up to its limit and never above HR26, until the pack reaches its
 voltage, and then holds that voltage, and an inverter that discharges at up to its limit and
 never above HR27. The inverter reads HR26 and HR27 from the battery's register bank, as if it
@@ -278,6 +284,9 @@ A scenario has one command a line, `<time> <command> <args>`, the time from the 
 `90d`, `2h`, `15m`, `30s` or `500ms`: `cells`, `capacity`, `imbalance`, `soc`, `current`, `temp`,
 `balance`, `curve FILE`, `poll gen3`, `poll off`, `requests FILE`, `inverter cvl <V> ccl <A>`,
 `inverter discharge <A>`, `inverter off` and `stop` (`host/scenario.h` says what each does).
+`temp` takes one temperature for all five sensors or five, one each, in the firmware's order:
+sensors 0 to 3 give the maximum and minimum its cell temperature checks and current limits use
+(sensor 3 is also the one its MOSFET check reads), and sensor 4 is the one it checks as ambient.
 `poll gen3` is the G3 inverter's poll as my captures of a G3's bus show it: FC3 HR0 to HR27
 every 240 ms, and one FC4 every 10 s through blocks 1, 1, 2 and 3 of devices 1 to 5. A request
 goes out only when the last reply is in or 500 ms have passed, since a second request cuts the

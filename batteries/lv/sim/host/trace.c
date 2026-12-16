@@ -7,7 +7,7 @@
      model_current_mA   the current that flows, positive to charge
      model_cell_min_mV, model_cell_max_mV
      charge_on, discharge_on
-                        the firmware's switches (PC8 or PD2, PB3)
+                        the firmware's switches (PB3, PC8 or PD2)
      HR19 to HR27 but HR24
                         the firmware's holding registers, from the bank it answers FC3 from
                         (g_200039A8, pack_coordination.c:588-589 in 3020); HR23, the current

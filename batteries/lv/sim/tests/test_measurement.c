@@ -93,13 +93,14 @@ static void check_outputs(char port, uint16_t pins, int level) {
           (port == 'D' && (pins & 0x4))))
         return;
     output_writes++;
-    int charge = sim_gpio_out('C', 8) | sim_gpio_out('D', 2);
-    if (sim_pack()->charge_on != charge || sim_pack()->discharge_on != sim_gpio_out('B', 3))
+    int discharge = sim_gpio_out('C', 8) | sim_gpio_out('D', 2);
+    if (sim_pack()->discharge_on != discharge || sim_pack()->charge_on != sim_gpio_out('B', 3))
         output_mismatches++;
 }
 
 TEST(outputs_follow_the_switch_pins) {
-    /* PB3 is the discharge switch, PC8 or PD2 the charge switch (control_update_power_outputs).
+    /* PB3 is the charge switch, PC8 or PD2 the discharge switch (control_update_power_outputs;
+       host/pack_model.c says why).
        The struct must agree with the pins at every write. Since the EEPROM model the firmware
        loads real limits and closes both switches itself once start-up is over; I also pull
        PB4 low, so the writes of EXTI4_IRQHandler (it sets PC8 and clears PD2 and PB3) are
@@ -110,11 +111,11 @@ TEST(outputs_follow_the_switch_pins) {
     sim_run_ms(12000);
     sim_gpio_in('B', 4, 0);
     sim_run_ms(1);
-    int charge_seen = sim_pack()->charge_on;
+    int discharge_seen = sim_pack()->discharge_on;
     sim_gpio_in('B', 4, -1);
     sim_run_ms(2000);
     sim_on_gpio_write(NULL);
-    CHECK(charge_seen);
+    CHECK(discharge_seen);
     CHECK(output_writes > 100);
     CHECK_EQ(output_mismatches, 0);
 }

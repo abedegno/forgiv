@@ -440,6 +440,9 @@ TEST(scenario_values_are_range_checked) {
         {"0 inverter off now\n", "inverter"},
         {"0 requests\n", "requests takes"},
         {"0 requests a b\n", "requests takes"},
+        {"0 temp 20 20\n", "temp takes 1 or 5"},
+        {"0 temp 20 20 20 20 20 20\n", "temp takes 1 or 5"},
+        {"0 temp 20 20 20 20 136\n", "temp"},
     };
     struct scenario s;
     char err[512];
@@ -462,7 +465,7 @@ TEST(scenario_values_are_range_checked) {
         "0 temp -40\n", "0 temp 135\n", "0 balance 0\n", "0 balance 10000\n",
         "0 imbalance -1000\n", "0 imbalance 1000\n", "0 inverter cvl 120 ccl 0\n",
         "0 inverter discharge 0\n", "3650d stop\n", "1.5s stop\n", "5s soc 20\n",
-        "0 soc +20.5\n", "0 current -.5\n",
+        "0 soc +20.5\n", "0 current -.5\n", "0 temp -40 0 20 50 135\n",
     };
     for (size_t i = 0; i < sizeof good / sizeof good[0]; i++) {
         int r = scenario_parse(good[i], "t", &s, err, sizeof err);
@@ -680,6 +683,46 @@ TEST(battery_protects_itself_from_a_charger_that_ignores_its_limits) {
             CHECK_EQ(r.rows[s].model_current_mA, 0);
             break;
         }
+    forget(&r);
+}
+
+/* "temp" with five values sets each sensor to its own, in the firmware's order. */
+TEST(temp_sets_each_sensor) {
+    struct run r;
+    play(NULL, "0 temp 10 20 30 40 50\n10s stop\n", 0, 0, 0, &r);
+    for (int i = 0; i < SIM_PACK_TEMPS; i++)
+        CHECK_RANGE(fw_temp_dC(i), 100 * (i + 1) - 2, 100 * (i + 1) + 2);
+    forget(&r);
+}
+
+/* PB3 is the charge switch and PC8 or PD2 the discharge switch (host/pack_model.c says why).
+   At 56 C the firmware's charge over-temperature protection (above 55.0 C in the table it loads
+   with no EEPROM limit bank) trips at rest, on the noise of its current reading about 0, and
+   holds PB3 open; it sets HR20 bit 5. The discharge path closes as usual. So a 20 A charge never
+   flows, and a 20 A discharge does; its current clears the protection (control_tasks.c:375-387,
+   below -3 A), and PB3 closes too. With the two switches the other way round the charge would
+   have flowed. */
+TEST(charge_over_temperature_opens_only_the_charge_switch) {
+    struct run r;
+    play(NULL, "0 temp 56\n0 soc 50\n0 current 20\n2m current -20\n3m stop\n", 0, 0, 0, &r);
+    uint64_t closed = 0;
+    for (uint64_t s = 0; s < 120 && !closed; s++)
+        if (at(&r, s)->discharge_on)
+            closed = s;
+    printf("     discharge switch closed at %llu s, HR20 %u at 60 s\n", (unsigned long long)closed,
+           at(&r, 60)->hr[20]);
+    CHECK_RANGE(closed, 10, 30);
+    for (uint64_t s = 0; s < 120; s++) {
+        CHECK_EQ(at(&r, s)->charge_on, 0);
+        CHECK_EQ(at(&r, s)->model_current_mA, 0);
+    }
+    for (uint64_t s = closed; s < 120; s++)
+        CHECK_EQ(at(&r, s)->discharge_on, 1);
+    CHECK(at(&r, 60)->hr[20] & 0x20);
+    CHECK_EQ(at(&r, 125)->model_current_mA, -20000);
+    CHECK_EQ(at(&r, 179)->model_current_mA, -20000);
+    CHECK_EQ(at(&r, 179)->charge_on, 1);
+    CHECK_EQ(at(&r, 179)->hr[20] & 0x20, 0);
     forget(&r);
 }
 

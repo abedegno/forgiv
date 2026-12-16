@@ -13,6 +13,10 @@
      soc <percent>         the cells' mean state of charge
      current <A>           a fixed current, positive to charge
      temp <C>              all five temperature sensors
+     temp <C1> ... <C5>    each sensor at its own, in the firmware's order (temperature_readings
+                           0 to 4: 0 to 3 make the maximum and minimum its cell temperature
+                           checks use, 3 is also the one its MOSFET check reads, and 4 the
+                           ambient one)
      balance <mA>          what a balanced cell bleeds (50 mA until set, an assumption)
      curve <file>          the cells' open-circuit curve and resistance (below)
      poll gen3             the G3 inverter's poll (scenario.c says what it sends)

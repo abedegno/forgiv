@@ -403,6 +403,8 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
         range = &CURRENT_A;
     } else if (strcmp(cmd, "temp") == 0) {
         l->cmd = CMD_TEMP;
+        if (args != 1 && args != SIM_PACK_TEMPS)
+            return fail(err, err_size, name, line_no, "temp takes 1 or 5 values in C");
         range = &TEMP_C;
     } else if (strcmp(cmd, "balance") == 0) {
         l->cmd = CMD_BALANCE;
@@ -466,7 +468,7 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
     } else {
         return fail(err, err_size, name, line_no, "unknown command");
     }
-    if (l->cmd != CMD_CELLS && args != 1) {
+    if (l->cmd != CMD_CELLS && l->cmd != CMD_TEMP && args != 1) {
         snprintf(what, sizeof what, "%s takes 1 value, not %d", cmd, args);
         return fail(err, err_size, name, line_no, what);
     }
@@ -890,7 +892,7 @@ static void apply_to_pack(const struct scenario_line *l, struct poll *poll, stru
     case CMD_TEMP: {
         int16_t dC[SIM_PACK_TEMPS];
         for (int i = 0; i < SIM_PACK_TEMPS; i++)
-            dC[i] = (int16_t)llround(l->arg[0] * 10.0);
+            dC[i] = (int16_t)llround(l->arg[l->args == 1 ? 0 : i] * 10.0);
         sim_pack_set_temps(dC);
         break;
     }

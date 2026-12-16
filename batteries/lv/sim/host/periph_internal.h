@@ -104,7 +104,7 @@ uint16_t pack_cell_code(int ch);
 void pack_amplifier_output(uint16_t *code, uint16_t *alt, uint16_t *alt_odd, int *n_alt);
 /* The balance mask the firmware wrote to the chip (registers 8 and 9). */
 void pack_set_balance_mask(uint16_t mask);
-/* The output pins changed (periph_gpio.c, ports B to D): PB3 discharge, PC8 or PD2 charge. */
+/* The output pins changed (periph_gpio.c, ports B to D): PB3 charge, PC8 or PD2 discharge. */
 void pack_outputs_changed(void);
 /* The pack's physics, a millisecond at a time (clock.c calls pack_tick_ms at the start of each
    millisecond, before the other models), and for a stretch of quiet milliseconds: how many

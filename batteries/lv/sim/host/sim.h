@@ -203,7 +203,7 @@ uint16_t sim_eeprom_word(uint16_t byte_addr);
    The pack holds what the scenario sets: 16 cell voltages, the pack current and five
    temperatures, which the measuring chip and the ADC give the firmware (pack_model.h says
    how). The struct also shows what the firmware drives: the charge and discharge switches
-   (PC8 or PD2, and PB3) and the balance mask it writes to the measuring chip. The pack stays
+   (PB3, and PC8 or PD2) and the balance mask it writes to the measuring chip. The pack stays
    as set across sim_boot. At program start every cell is 3300 mV, the current 0 and every
    temperature 25.0 C. */
 #define SIM_PACK_CELLS 16
@@ -213,7 +213,7 @@ struct sim_pack {
     uint16_t cell_mV[SIM_PACK_CELLS]; /* measuring chip input 0 to 15 */
     int32_t current_mA;               /* as set, or with physics what flows; + is charge */
     int16_t temp_dC[SIM_PACK_TEMPS];  /* 0.1 C; index i is the firmware's temperature_readings[i] */
-    uint8_t charge_on, discharge_on;  /* PC8 or PD2 high; PB3 high */
+    uint8_t charge_on, discharge_on;  /* PB3 high; PC8 or PD2 high */
     uint16_t balance_mask;            /* measuring chip register 8 (high byte) and 9 (low byte) */
 };
 
@@ -227,7 +227,7 @@ const struct sim_pack *sim_pack(void);
    and resistance given by sim_pack_set_curve, below), the capacity
    is 160 Ah until set, and the cells start where their voltages say. The current is what the
    source asks for, taken at each millisecond boundary, and only while the firmware's switch
-   for its direction is closed: charge while PC8 or PD2 is high, discharge while PB3 is high.
+   for its direction is closed: charge while PB3 is high, discharge while PC8 or PD2 is high.
    cell_mV and current_mA in sim_pack then show the cells' voltages under that current and
    the current that flows.
 

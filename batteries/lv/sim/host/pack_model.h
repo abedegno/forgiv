@@ -6,8 +6,8 @@
    With the cells' physics off the values stay as set; with it on (sim_pack_physics) the cells
    charge and discharge on an LFP curve (pack_model.c says how).
 
-   The struct also shows what the firmware drives: the charge and discharge switches (PC8 or
-   PD2, and PB3) and the balance mask it writes to the measuring chip (registers 8 and 9).
+   The struct also shows what the firmware drives: the charge and discharge switches (PB3,
+   and PC8 or PD2) and the balance mask it writes to the measuring chip (registers 8 and 9).
    With physics off the current flows as set, whatever the switches do; with it on, an open
    switch stops the current in its direction. While both switches are off the firmware
    estimates its current zero (measurement_update_current), so a current set then, with physics
