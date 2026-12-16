@@ -377,10 +377,41 @@ static int parse_line(char *text, struct scenario_line *l, const char *name, int
         return fail(err, err_size, name, line_no, "expected <time> <command> <args>");
     memset(l, 0, sizeof *l);
     l->line = line_no;
+    l->pack = -1;
     if (parse_time(word[0], &l->at_ms))
         return fail(err, err_size, name, line_no,
                     "bad time: a plain decimal number and d, h, m, s or ms (90d, 2h, 15m, 30s, "
                     "500ms, or 0), at most 3650d");
+    if (strcmp(word[1], "pack") == 0) {
+        /* "pack N <line>": the rest is a line for pack N alone (scenario.h) */
+        if (n < 4 || strlen(word[2]) != 1 || word[2][0] < '0' || word[2][0] > '4')
+            return fail(err, err_size, name, line_no,
+                        "pack takes a pack number, 0 to 4, and a line for that pack");
+        l->pack = word[2][0] - '0';
+        memmove(&word[1], &word[3], (size_t)(n - 3) * sizeof word[0]);
+        n -= 2;
+        const char *c = word[1];
+        if (strcmp(c, "link") == 0) {
+            if (n != 3 || (strcmp(word[2], "on") != 0 && strcmp(word[2], "off") != 0))
+                return fail(err, err_size, name, line_no, "pack N link takes on or off");
+            l->cmd = CMD_PACK_LINK;
+            l->args = 1;
+            l->arg[0] = strcmp(word[2], "on") == 0;
+            return 0;
+        }
+        if (strcmp(c, "off") == 0) {
+            if (n != 2)
+                return fail(err, err_size, name, line_no, "pack N off takes no arguments");
+            l->cmd = CMD_PACK_OFF;
+            return 0;
+        }
+        if (strcmp(c, "cells") != 0 && strcmp(c, "capacity") != 0 && strcmp(c, "imbalance") != 0 &&
+            strcmp(c, "soc") != 0 && strcmp(c, "temp") != 0 && strcmp(c, "balance") != 0 &&
+            strcmp(c, "curve") != 0)
+            return fail(err, err_size, name, line_no,
+                        "pack N takes cells, capacity, imbalance, soc, temp, balance, curve, "
+                        "link or off");
+    }
     const char *cmd = word[1];
     int args = n - 2;
     const struct range *range = NULL; /* every numeric argument's, for the simple commands */
@@ -831,8 +862,22 @@ static void apply_to_pack(const struct scenario_line *l, struct poll *poll, stru
 static void apply(const struct scenario_line *l, struct poll *poll, struct replay *rp,
                   uint64_t now) {
     int packs = sim_stack_packs();
+    if (l->cmd == CMD_PACK_LINK) { /* checked before the boot: there is a stack */
+        sim_stack_connect(l->pack, l->arg[0] != 0);
+        return;
+    }
+    if (l->cmd == CMD_PACK_OFF) {
+        sim_stack_stop(l->pack);
+        return;
+    }
     if (!packs) {
+        apply_to_pack(l, poll, rp, now); /* pack 0 or every pack: the one battery */
+        return;
+    }
+    if (l->pack >= 0) {
+        sim_stack_select(l->pack);
         apply_to_pack(l, poll, rp, now);
+        sim_stack_select(0);
         return;
     }
     switch (l->cmd) {
@@ -928,6 +973,8 @@ static void apply_to_pack(const struct scenario_line *l, struct poll *poll, stru
         sim_pack_set_curve(l->curve->points, l->curve->soc_ppm, l->curve->mV, l->curve->uohm);
         break;
     case CMD_STOP:
+    case CMD_PACK_LINK: /* apply's */
+    case CMD_PACK_OFF:
         break;
     }
 }
@@ -967,6 +1014,22 @@ int scenario_run(const struct scenario *s, const struct scenario_options *opt,
     sim_adc_batching(!opt->exact);
     sim_quiet_skipping(!opt->exact);
     int stacked = opt->packs > 1, failed = 0;
+    for (size_t i = 0; i < s->count; i++) {
+        const struct scenario_line *l = &s->lines[i];
+        int have = stacked ? opt->packs : 1;
+        if (l->pack >= have || (!stacked && (l->cmd == CMD_PACK_LINK || l->cmd == CMD_PACK_OFF))) {
+            if (l->pack >= have)
+                fprintf(stderr, "bmssim: line %d is for pack %d, but the run has %d\n", l->line,
+                        l->pack, have);
+            else
+                fprintf(stderr, "bmssim: line %d: pack N link and pack N off need a stack\n",
+                        l->line);
+            sim_adc_batching(0);
+            sim_quiet_skipping(0);
+            sim_pack_physics(0);
+            return -1;
+        }
+    }
     if (stacked) {
         sim_stack_create(opt->packs);
         sim_stack_physics(1);

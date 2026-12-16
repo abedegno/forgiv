@@ -60,6 +60,7 @@ uint64_t sim_stack_now_ms(void);
    bytes reach no other pack and theirs do not reach it, its terminals read its own voltage,
    and it carries none of the stack's current. */
 void sim_stack_connect(int pack, int on);
+int sim_stack_connected(int pack);
 
 /* Switches pack n off for good: its firmware runs no more, it sends nothing and carries no
    current. */
@@ -87,5 +88,11 @@ void sim_stack_physics(int on);
 void sim_stack_set_current(int32_t mA);
 void sim_stack_set_charger(int32_t cvl_mV, int32_t limit_mA);
 void sim_stack_set_discharger(int32_t limit_mA);
+
+/* What an inverter on the stack's terminals sees, from what each pack showed at the end of its
+   last step, without selecting a pack: *mV the bus voltage (the mean terminal voltage of the
+   running, connected packs with a switch closed; pack 0's own with none), *mA the current all
+   the running packs carry, positive to charge, and *closed how many packs made up *mV. */
+void sim_stack_terminal(int32_t *mV, int32_t *mA, int *closed);
 
 #endif

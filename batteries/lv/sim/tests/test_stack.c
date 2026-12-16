@@ -8,6 +8,7 @@
 #include "helpers.h"
 #include "host_tables.h"
 #include "memory.h"
+#include "scenario.h"
 #include "sim.h"
 #include "stack.h"
 #include "testmain.h"
@@ -555,4 +556,120 @@ TEST(each_pack_keeps_its_own_curve) {
     sim_stack_destroy();
     sim_pack_set_curve(0, NULL, NULL, 0);
     sim_pack_physics(0);
+}
+
+/* "pack N <line>" (scenario.h): a line that sets the pack, for pack N alone; "pack N link
+   off|on" and "pack N off" for sim_stack_connect and sim_stack_stop. Checked when parsed (N 0 to
+   4, only those commands) and when run (N below the packs; link and off need a stack). */
+TEST(scenario_pack_lines_are_checked) {
+    struct scenario s;
+    char err[256];
+    static const char *const bad[] = {
+        "0 pack 5 soc 20\n", "0 pack -1 soc 20\n", "0 pack x soc 20\n", "0 pack 1\n",
+        "0 pack 1 poll gen3\n", "0 pack 1 current 5\n", "0 pack 1 stop\n", "0 pack 1 link\n",
+        "0 pack 1 link maybe\n", "0 pack 1 off now\n", "0 pack 1 pack 0 soc 20\n",
+        "0 pack 1 soc 101\n",
+    };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) {
+        int r = scenario_parse(bad[i], "t", &s, err, sizeof err);
+        if (r != -1)
+            printf("     accepted: %s", bad[i]);
+        CHECK_EQ(r, -1);
+        CHECK(strncmp(err, "t:1: ", 5) == 0);
+        if (r == 0)
+            scenario_free(&s);
+    }
+    CHECK_EQ(scenario_parse("0 soc 20\n0 pack 1 soc 80\n0 pack 0 cells 3300\n1s pack 1 link off\n"
+                            "2s pack 1 link on\n3s pack 1 off\n4s stop\n",
+                            "t", &s, err, sizeof err),
+             0);
+    CHECK_EQ(s.lines[0].pack, -1);
+    CHECK_EQ(s.lines[1].pack, 1);
+    CHECK_EQ(s.lines[1].cmd, CMD_SOC);
+    CHECK(s.lines[1].arg[0] == 80);
+    CHECK_EQ(s.lines[2].pack, 0);
+    CHECK_EQ(s.lines[2].cmd, CMD_CELLS);
+    CHECK_EQ(s.lines[3].cmd, CMD_PACK_LINK);
+    CHECK(s.lines[3].arg[0] == 0);
+    CHECK(s.lines[4].arg[0] == 1);
+    CHECK_EQ(s.lines[5].cmd, CMD_PACK_OFF);
+    scenario_free(&s);
+}
+
+struct pack_probe {
+    int32_t soc[2];   /* each pack's model charge at the last row, 0.01 % */
+    int connected, running;
+    int32_t mV[2], mA[2], bus_mV, bus_mA; /* each pack's, and sim_stack_terminal's */
+    int closed;
+};
+
+static void probe_packs(const struct trace_row *row, void *user) {
+    struct pack_probe *p = user;
+    (void)row;
+    for (int k = 0; k < 2; k++) {
+        sim_stack_select(k);
+        p->soc[k] = sim_pack_soc();
+        p->mV[k] = 0;
+        for (int i = 0; i < SIM_PACK_CELLS; i++)
+            p->mV[k] += sim_pack()->cell_mV[i];
+        p->mA[k] = sim_pack()->current_mA;
+    }
+    sim_stack_terminal(&p->bus_mV, &p->bus_mA, &p->closed);
+    sim_stack_select(0);
+    p->connected = sim_stack_connected(1);
+    p->running = sim_stack_running(1);
+}
+
+static int play_packs(const char *text, int packs, struct pack_probe *p) {
+    struct scenario s;
+    char err[256];
+    if (scenario_parse(text, "inline", &s, err, sizeof err)) {
+        fprintf(stderr, "%s\n", err);
+        exit(2);
+    }
+    memset(p, 0, sizeof *p);
+    struct scenario_options o = {SIM_FW_VERSION, 0, 0, NULL, packs > 1 ? probe_packs : NULL, p};
+    o.packs = packs;
+    sim_eeprom_open(NULL);
+    struct scenario_result r;
+    int rc = scenario_run(&s, &o, &r);
+    scenario_free(&s);
+    return rc;
+}
+
+TEST(scenario_pack_lines_set_one_pack) {
+    struct pack_probe p;
+    CHECK_EQ(play_packs("0 soc 40\n0 pack 1 soc 80\n2s stop\n", 2, &p), 0);
+    printf("     pack 0 at %d, pack 1 at %d (0.01 %%)\n", p.soc[0], p.soc[1]);
+    CHECK_RANGE(p.soc[0], 3990, 4010);
+    CHECK_RANGE(p.soc[1], 7990, 8010);
+    CHECK_EQ(p.connected, 1);
+    CHECK_EQ(play_packs("0 pack 1 link off\n2s stop\n", 2, &p), 0);
+    CHECK_EQ(p.connected, 0);
+    CHECK_EQ(p.running, 1);
+    CHECK_EQ(play_packs("0 pack 1 link off\n1s pack 1 link on\n2s stop\n", 2, &p), 0);
+    CHECK_EQ(p.connected, 1);
+    CHECK_EQ(play_packs("1s pack 1 off\n2s stop\n", 2, &p), 0);
+    CHECK_EQ(p.running, 0);
+    /* a pack the run does not have, and link or off without a stack, are refused before the
+       boot */
+    CHECK_EQ(play_packs("0 pack 2 soc 50\n2s stop\n", 2, &p), -1);
+    CHECK_EQ(play_packs("0 pack 1 soc 50\n2s stop\n", 1, &p), -1);
+    CHECK_EQ(play_packs("1s pack 0 off\n2s stop\n", 1, &p), -1);
+    CHECK_EQ(play_packs("0 pack 0 soc 50\n2s stop\n", 1, &p), 0);
+}
+
+/* sim_stack_terminal: what an inverter on the stack's terminals sees, without selecting a pack.
+   Two packs of different charge on a fixed 30 A once their switches have closed: the bus voltage
+   both show, the 30 A in all, and two packs closed. */
+TEST(stack_terminal_is_what_the_inverter_sees) {
+    struct pack_probe p;
+    CHECK_EQ(play_packs("0 soc 60\n0 pack 1 soc 50\n0 current 30\n40s stop\n", 2, &p), 0);
+    printf("     packs %d and %d mV at %d and %d mA; terminal %d mV, %d mA, %d closed\n", p.mV[0],
+           p.mV[1], p.mA[0], p.mA[1], p.bus_mV, p.bus_mA, p.closed);
+    CHECK_EQ(p.closed, 2);
+    CHECK_EQ(p.bus_mA, p.mA[0] + p.mA[1]);
+    CHECK_EQ(p.bus_mA, 30000);
+    CHECK_EQ(p.bus_mV, p.mV[0]);
+    CHECK_EQ(p.bus_mV, p.mV[1]);
 }

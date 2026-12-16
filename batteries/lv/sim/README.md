@@ -551,6 +551,15 @@ whose current splits between the packs (below); the poll and a requests file go 
 the trace is pack 0's (its model and the registers it answers with). A pack that resets is
 booted again at the same battery time.
 
+`pack N` in front of one of those lines sets pack N alone, so the packs of a stack can start at
+different charges, spreads, temperatures or curves (`0 pack 1 soc 80`, `0 pack 1 capacity 100`).
+`pack N link off` takes pack N off the bus and the terminals (`sim_stack_connect`), as a pulled
+cable would, and `pack N link on` joins it again; `pack N off` switches it off for good
+(`sim_stack_stop`). A pack line for a pack the run does not have, and `link` or `off` with one
+battery, fail the run before the boot; `pack 0` with one battery is that battery.
+`sim_stack_terminal` gives what an inverter on the stack's terminals sees (the bus voltage and
+the current all the packs carry) without selecting a pack.
+
 ### How the packs share one process
 
 All packs run in one process and take turns at the firmware's fixed addresses. What one pack

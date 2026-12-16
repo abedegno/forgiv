@@ -363,6 +363,24 @@ static void split_current(void) {
         packs[p].share_mA = in[p] ? (int32_t)share[p] : 0;
 }
 
+void sim_stack_terminal(int32_t *mV, int32_t *mA, int *closed) {
+    if (!count)
+        die("sim_stack_terminal without a stack");
+    int64_t n = 0, sum = 0, current = 0;
+    for (int p = 0; p < count; p++) {
+        if (!packs[p].running)
+            continue;
+        current += packs[p].applied_mA;
+        if (packs[p].connected && (packs[p].charge_on || packs[p].discharge_on)) {
+            n++;
+            sum += packs[p].sum_mV;
+        }
+    }
+    *mV = n ? (int32_t)(sum / n) : packs[0].sum_mV;
+    *mA = (int32_t)current;
+    *closed = (int)n;
+}
+
 /* What the selected pack shows after its step, for the next split. */
 static void publish(int p) {
     int32_t sum = 0;
@@ -531,6 +549,11 @@ uint64_t sim_stack_now_ms(void) { return stack_now; }
 void sim_stack_connect(int p, int on) {
     check_pack("sim_stack_connect", p);
     packs[p].connected = on != 0;
+}
+
+int sim_stack_connected(int p) {
+    check_pack("sim_stack_connected", p);
+    return packs[p].connected;
 }
 
 void sim_stack_stop(int p) {

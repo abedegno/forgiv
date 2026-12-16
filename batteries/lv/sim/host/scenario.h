@@ -26,6 +26,14 @@
      inverter discharge <A>     an inverter that discharges at up to that current
      inverter off          no current
      stop                  the end of the run
+     pack <N> <line>       in a stack, the line for pack N (0 to 4) alone, where line is one of
+                           cells, capacity, imbalance, soc, temp, balance or curve, as above
+                           (without "pack" those set every pack alike)
+     pack <N> link off     pack N off the stack's bus and terminals (sim_stack_connect, stack.h);
+                           "link on" joins it again
+     pack <N> off          pack N switched off for good (sim_stack_stop)
+   A pack line for a pack the run does not have, and link or off without a stack, fail the run
+   before the boot; "pack 0" with one battery is that battery.
    Without a stop the run ends at the last line's time, or 1 s after the last request.
    Every number is plain decimal (no hex or exponent) and is checked against its range
    (scenario.c, struct range; the README lists them), and each command takes its own number of
@@ -61,7 +69,7 @@
 enum scenario_cmd {
     CMD_CELLS, CMD_CAPACITY, CMD_IMBALANCE, CMD_SOC, CMD_CURRENT, CMD_TEMP, CMD_POLL_GEN3,
     CMD_POLL_OFF, CMD_CHARGER, CMD_DISCHARGER, CMD_INVERTER_OFF, CMD_STOP, CMD_BALANCE,
-    CMD_REQUESTS, CMD_CURVE,
+    CMD_REQUESTS, CMD_CURVE, CMD_PACK_LINK, CMD_PACK_OFF,
 };
 
 #define SCENARIO_REQUEST_MAX 256
@@ -90,6 +98,7 @@ struct scenario_line {
     struct scenario_requests requests; /* CMD_REQUESTS only */
     struct scenario_curve *curve;      /* CMD_CURVE only */
     int line; /* in the file, for messages */
+    int pack; /* "pack N" lines: N; -1 for the others */
 };
 
 struct scenario {
