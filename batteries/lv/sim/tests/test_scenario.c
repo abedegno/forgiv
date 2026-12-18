@@ -478,7 +478,8 @@ TEST(scenario_values_are_range_checked) {
 }
 
 /* 50 A for an hour is 50 Ah, 31.25 % of 160 Ah. The current is asked for from the start but
-   flows only once the firmware closes its charge switch (ruling 25), about 15 s in. */
+   flows only once the firmware closes its charge switch (PB3), about 15 s in, as the model
+   carries charge current only while that switch is closed. */
 TEST(cells_follow_charge) {
     struct run r;
     play(NULL, "0 capacity 160\n0 soc 20\n0 current 50\n1h stop\n", 0, 0, 0, &r);

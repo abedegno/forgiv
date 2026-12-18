@@ -60,12 +60,14 @@ uint64_t sim_stack_now_ms(void);
    bytes reach no other pack and theirs do not reach it, its terminals read its own voltage,
    and it carries none of the stack's current. */
 void sim_stack_connect(int pack, int on);
+/* 1 while pack n is connected to the others, 0 while it is on its own. */
 int sim_stack_connected(int pack);
 
 /* Puts pack n on the pack-to-pack link (on, the default) or takes it off (off), as plugging or
    pulling its RS485 cable: off, its bytes reach no other pack and theirs do not reach it, while
    its terminals stay joined to the others' as sim_stack_connect has them. */
 void sim_stack_comms(int pack, int on);
+/* 1 while pack n is on the pack-to-pack link, 0 while it is off. */
 int sim_stack_talking(int pack);
 
 /* Switches pack n off for good: its firmware runs no more, it sends nothing and carries no

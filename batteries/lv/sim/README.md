@@ -756,6 +756,15 @@ build's, byte for byte. What the native build changes, and only for it:
 - The link is static (`-m32 -static`), so a program linked with the library can checkpoint
   itself by saving its pages.
 
+One difference stays. A conversion from float or double to an integer that the compiler makes
+itself, not through the named helpers above, gives x86's result when the value is out of range
+(0x80000000 for an int), where ARM's gives the nearest value that fits. No flag changes that, so
+the conversion tests in `tests/test_runtime.c` run on armel only. To check that a run meets no
+such conversion, build it with `-fsanitize=float-cast-overflow -fsanitize-undefined-trap-on-error`
+added to `FW_CFLAGS` in the Makefile (`shift-exponent` in the same list catches a shift by 32 or
+more, which also differs): a run that ends with no trap met none. Comparing a run's trace with
+the armel build's checks it too.
+
 ## ST's StdPeriph library
 
 The firmware includes headers from ST's StdPeriph library V3.5.0, which is not in this
