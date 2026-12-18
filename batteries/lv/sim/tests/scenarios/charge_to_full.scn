@@ -1,0 +1,11 @@
+# charge_to_full.scn: a 160 Ah pack whose cells are 10 mV apart, polled as a G3 polls it and
+# charged by an inverter at up to 50 A to 56.8 V (3.55 V a cell on average) from 30 minutes on.
+# The cells start at 28.44 %, which is where the battery's own count starts with a blank
+# EEPROM (45.50 Ah of 160 Ah, its defaults), so the two counts start together.
+0 capacity 160
+0 soc 28.44
+0 imbalance 10
+0 temp 25
+0 poll gen3
+30m inverter cvl 56.8 ccl 50
+5h stop
