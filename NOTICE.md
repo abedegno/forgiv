@@ -11,11 +11,11 @@ Gen3 LV inverter's firmware works, in particular how it talks to and controls it
 owners can keep using, repairing and connecting to equipment they own. The sources are proved
 against the vendor's images, which is what makes them a reliable description of that behaviour.
 
-No firmware images are included. The images the gates compare with are downloaded by
-`tools/fetch_firmware.py` from the public archive github.com/DJBenson/giv-firmware and are never
-committed. No compilers, libraries or other files of Keil (Arm), Texas Instruments or
-STMicroelectronics are included either; each user installs those from the vendor
-([docs/development/toolchains.md](docs/development/toolchains.md)).
+No firmware images are included. The inverter gates use images downloaded by
+`tools/fetch_firmware.py` from the public archive github.com/DJBenson/giv-firmware.
+Users install the compiler toolchains and external libraries separately
+([docs/development/toolchains.md](docs/development/toolchains.md)). The source
+trees retain the third-party notices described below.
 
 ## The firmware
 
@@ -89,6 +89,15 @@ What each tree holds, as it is in the files:
   and restore, the context switch); not Micrium's code.
 - **Modbus CRC-16 tables**: `src/app/comm/crc16.c` holds the standard CRC-16/MODBUS tables (auchCRCHi and
   auchCRCLo, as published in the Modbus over serial line specification).
+
+### LV battery BMS 4010 and 4011
+
+The firmware attribution above also applies to the reconstructed battery firmware.
+Both trees retain the ST USB host library notices and
+[licence](batteries/lv/bms-4010/src/lib/usb_vendor/LICENSE.txt), the FatFs R0.12c
+notices and the startup file notices. The USB library changes are documented
+in each tree under `src/lib/usb_vendor`. The STM32F10x Standard Peripheral
+Library is an external dependency referenced by the files in `src/stdperiph`.
 
 ### Tools
 

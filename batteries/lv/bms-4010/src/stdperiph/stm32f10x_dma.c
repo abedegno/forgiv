@@ -1,0 +1,4 @@
+/* ST StdPeriph 3.5.0, unchanged; matched as a complete translation unit. */
+/* at: DMA_DeInit 0x0803256C, DMA_Init 0x0803265A, DMA_StructInit 0x08032694, DMA_Cmd 0x080326AE, DMA_ITConfig 0x080326C8, DMA_SetCurrDataCounter 0x080326DC, DMA_GetCurrDataCounter 0x080326E0, DMA_GetFlagStatus 0x080326E6, DMA_ClearFlag 0x08032704, DMA_GetITStatus 0x08032718, DMA_ClearITPendingBit 0x08032736 */
+/* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_STDPERIPH_DRIVER -DHSE_VALUE=8000000 -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Project/STM32F10x_StdPeriph_Template */
+#include "../../lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/src/stm32f10x_dma.c"

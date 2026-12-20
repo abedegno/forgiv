@@ -1,0 +1,4 @@
+/* ST StdPeriph 3.5.0, unchanged; matched as a complete translation unit. */
+/* at: RTC_ITConfig 0x0803366C, RTC_EnterConfigMode 0x08033682, RTC_ExitConfigMode 0x08033690, RTC_GetCounter 0x0803369E, RTC_SetCounter 0x080336B0, RTC_SetPrescaler 0x080336CA, RTC_SetAlarm 0x080336E6, RTC_GetDivider 0x08033700, RTC_WaitForLastTask 0x08033714, RTC_WaitForSynchro 0x08033720, RTC_GetFlagStatus 0x08033734, RTC_ClearFlag 0x08033746, RTC_GetITStatus 0x08033752, RTC_ClearITPendingBit 0x0803376E */
+/* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_STDPERIPH_DRIVER -DHSE_VALUE=8000000 -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Project/STM32F10x_StdPeriph_Template */
+#include "../../lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/src/stm32f10x_rtc.c"

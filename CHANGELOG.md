@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the Gen 3 LV battery BMS 4010 and 4011 sources and verification results.
+  Both rebuilds match the supplied BIN files byte for byte.
+
 - A316 `tools/gate.py --whole` (needs a licensed MDK, found through `MDK_LICENSED_HOME` or
   `mdk_licensed_home`; skipped without one): verifies every source with armlink, the 45 KB
   `modbus_slave.c` included, and links the whole image in one armlink run, every proved section
