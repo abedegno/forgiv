@@ -111,7 +111,7 @@ dest = "gen3-lv/A319.hex"
 # Gen 2 hybrid inverter, version 922. The DSP half has a matched source tree.
 [[package]]
 id = "gen2-lv-922"
-firmware = ["inverters/gen2-lv/d922"]
+firmware = ["inverters/gen2-lv/a922", "inverters/gen2-lv/d922"]
 repo = "https://github.com/DJBenson/giv-firmware"
 path = "Firmware/Inverter/Hybrid Gen2/A922-D922-02-Sept-2025.zip"
 commit = "9553767d57718a7b9858137d5419ce462c955334"
@@ -124,3 +124,18 @@ name = "A922-D922 02 Sept 2025/DSPStore.bin"
 size = 131072
 sha256 = "f33767a303f608cd0bd5d61e3a54578ec5bbca2fa8708cde1b64153c442cb00c"
 dest = "gen2-lv/D922_DSPStore.bin"
+
+[[package.member]]
+name = "A922-D922 02 Sept 2025/ARMStore.bin"
+size = 126208
+sha256 = "b530a36bc97920056f759cf1037384ebdefd771080356577bd9fa5d7bf4d1dec"
+dest = "gen2-lv/A922_ARMStore.bin"
+
+[[package.derived]]
+kind = "ihex"
+from = "gen2-lv/A922_ARMStore.bin"
+skip = 4                 # the header: u16 version 0x039A, u16 0x5566
+base = 0x08014000
+entry = 0x08014000
+sha256 = "1ae1691d1621d80b6ea670493ede1fe85178655bed410275ba2f69a106e613b3"
+dest = "gen2-lv/A922.hex"
