@@ -1596,9 +1596,10 @@ ushort discharge_duration_ticks[7];
 #define model_code_view (*(char *)(((uchar *)model_code) + 0))
 #define model_code_offset_1_view (*(char *)(((uchar *)model_code) + 1))
 #define limit_discharge_overcurrent BMS_LIMIT_FIELD(measurement_limit_settings, discharge_overcurrent)
-/* 4009 replaces the rated-capacity limit with a model limit: the A and P families' B variant
-   discharge at up to 115 A, and the A family's C and H variants fall back to 60 A once the
-   discharge current has stayed high for too long. Counters 0 to 2 time the current above three
+/* 4009 replaces the rated-capacity limit with a model limit, in percent of the model's
+   capacity (100 is 1C): 115 for the A and P families' B variant, while the A family's C and H
+   variants fall back to 60 (60 A for C, 120 A for H) once the discharge current has stayed
+   high for too long. Counters 0 to 2 time the current above three
    levels, 3 the time below the lowest, 4 a hot MOSFET, 5 the fallbacks and 6 the second
    counter's hold. */
 uint discharge_limit_from_capacity(void) {
