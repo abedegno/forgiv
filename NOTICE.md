@@ -11,11 +11,15 @@ Gen3 LV inverter's firmware works, in particular how it talks to and controls it
 owners can keep using, repairing and connecting to equipment they own. The sources are proved
 against the vendor's images, which is what makes them a reliable description of that behaviour.
 
-No firmware images are included. The inverter gates use images downloaded by
+No firmware images are included in the repository's files. The inverter gates use images downloaded by
 `tools/fetch_firmware.py` from the public archive github.com/DJBenson/giv-firmware.
 Users install the compiler toolchains and external libraries separately
 ([docs/development/toolchains.md](docs/development/toolchains.md)). The source
 trees retain the third-party notices described below.
+
+The pre-release `bms-4011-pylontech-4911` is the exception: its `BMS_ARM.bin` is GivEnergy's BMS
+4011 image with my changes. The MIT licence covers only my changes. The rest of the image has the
+same copyright and third-party terms as the firmware described below.
 
 ## The firmware
 
