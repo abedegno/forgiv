@@ -1,0 +1,4 @@
+/* ST StdPeriph 3.5.0, unchanged; matched as a complete translation unit. */
+/* at: BKP_DeInit 0x08030350, BKP_TamperPinLevelConfig 0x08030362, BKP_TamperPinCmd 0x08030368, BKP_ITConfig 0x08030370, BKP_RTCOutputConfig 0x08030378, BKP_SetRTCCalibrationValue 0x08030386, BKP_WriteBackupRegister 0x08030394, BKP_ReadBackupRegister 0x080303A4, BKP_GetFlagStatus 0x080303B4, BKP_ClearFlag 0x080303BE, BKP_GetITStatus 0x080303CC, BKP_ClearITPendingBit 0x080303D6 */
+/* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_STDPERIPH_DRIVER -DHSE_VALUE=8000000 -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Project/STM32F10x_StdPeriph_Template */
+#include "../../lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/src/stm32f10x_bkp.c"

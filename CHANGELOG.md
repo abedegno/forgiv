@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the Gen 3 LV battery BMS 4009 sources and verification results.
+  The rebuild matches the supplied BIN and HEX files byte for byte.
+
 - Added the Gen 3 LV battery BMS 4010 and 4011 sources and verification results.
   Both rebuilds match the supplied BIN files byte for byte.
 

@@ -90,10 +90,10 @@ What each tree holds, as it is in the files:
 - **Modbus CRC-16 tables**: `src/app/comm/crc16.c` holds the standard CRC-16/MODBUS tables (auchCRCHi and
   auchCRCLo, as published in the Modbus over serial line specification).
 
-### LV battery BMS 4010 and 4011
+### LV battery BMS 4009, 4010 and 4011
 
 The firmware attribution above also applies to the reconstructed battery firmware.
-Both trees retain the ST USB host library notices and
+All three trees retain the ST USB host library notices and
 [licence](batteries/lv/bms-4010/src/lib/usb_vendor/LICENSE.txt), the FatFs R0.12c
 notices and the startup file notices. The USB library changes are documented
 in each tree under `src/lib/usb_vendor`. The STM32F10x Standard Peripheral

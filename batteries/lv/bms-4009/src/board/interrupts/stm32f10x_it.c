@@ -1,0 +1,520 @@
+/* stm32f10x_it.c: the Cortex-M3 fault and peripheral interrupt handlers.
+   One source file from 0x08014330 to 0x08014A54, its literal pool last. 4009 changes from 3022:
+   - TIM3 only clears its flag; TIM5 now starts the ADC scans.
+   - TIM4 also counts six task heartbeats and toggles the external watchdog while all are fresh.
+   - The ADC handler calibrates the readings against the averaged reference channel.
+   - EXTI1 and EXTI2 only clear their lines.
+   - EXTI4 switches the outputs off and logs an event.
+   - New handlers for the two CAN receive FIFOs. */
+/* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* I follow the interrupt entry points here; their handlers hand work to the peripheral and application tasks.
+   Entry examples: NMI_Handler, SVC_Handler, board_delay_poll_loops.
+   name: I use this descriptive subsystem filename; I have no original filename evidence. */
+/* at: NMI_Handler 0x08014330, HardFault_Handler 0x08014332, MemManage_Handler 0x08014334, BusFault_Handler 0x08014336, UsageFault_Handler 0x08014338, SVC_Handler 0x0801433A, DebugMon_Handler 0x0801433C, TIM3_IRQHandler 0x0801433E, TIM4_IRQHandler 0x08014346, TIM5_IRQHandler 0x080143D4, USART2_IRQHandler 0x080143EA, USART1_IRQHandler 0x0801442C, USART3_IRQHandler 0x080144A8, UART4_IRQHandler 0x08014500, ADC1_2_IRQHandler 0x08014568, EXTI1_IRQHandler 0x08014658, EXTI2_IRQHandler 0x08014670, SysTick_Handler 0x08014688, board_delay_short_loops 0x080146C0, board_delay_poll_loops 0x080146D6, board_check_pa0_high 0x080146F0, board_check_disabled_output_voltage 0x08014718, board_poll_startup_voltage 0x080147CC, EXTI0_IRQHandler 0x08014838, RTCAlarm_IRQHandler 0x08014850, EXTI4_IRQHandler 0x08014890, TIM2_IRQHandler 0x0801496A, OTG_FS_IRQHandler 0x0801496E, CAN1_RX0_IRQHandler 0x08014974, CAN2_RX1_IRQHandler 0x0801499E */
+/* at: tim4_heartbeat_divider 0x20000000, adc_ring_index 0x20000002, adc_reference_rounds 0x20000004, exti4_clear_index 0x20000006 */
+/* at: TIM_ClearFlag 0x08032A1E, runtime_timers_tick 0x08015398, capacity_integrate_current 0x08019DA0, board_toggle_watchdog 0x080262C8, ADC_SoftwareStartConvCmd 0x080300E6, USART_GetITStatus 0x08032D7C, USART_ClearITPendingBit 0x08032DBC, serial_usart2_send_next 0x08014C8A, serial_receive_byte 0x08014D28, USART_GetFlagStatus 0x08032D66, USART_ReceiveData 0x08032C94, USART_ClearFlag 0x08032D74, serial_usart1_send_next 0x08014C56, coordination_transmit_interrupt 0x08023C56, coordination_receive_byte 0x080239B4, serial_uart4_send_next 0x08014CEE, uart4_transmit_next_byte 0x08022BE0, uart4_receive_byte 0x0801F116, ADC_ClearITPendingBit 0x08030330, EXTI_GetITStatus 0x08030E4E, EXTI_ClearITPendingBit 0x08030E6A, OSTimeTick 0x0803315C, board_set_pb2 0x080261A6, board_set_pa8 0x080261C2, GPIO_ReadInputDataBit 0x080314A8, measurement_update_voltage_summary 0x080195D0, RTC_GetFlagStatus 0x08031ACC, RTC_ClearITPendingBit 0x08031B06, RTC_WaitForLastTask 0x08031AAC, PWR_GetFlagStatus 0x0803163C, PWR_ClearFlag 0x0803164C, GPIO_ResetBits 0x080314D4, sub_08024AEA 0x08024AEA, runtime_timer_start 0x080153CE, USB_OTG_BSP_TimerIRQ 0x0801603E, USBH_OTG_ISR_Handler 0x080361FA, CAN_ClearFlag 0x08030A36, CAN_Receive 0x08030822, sub_0802BE00 0x0802BE00, sub_0802CF26 0x0802CF26, sub_0802C3FC 0x0802C3FC */
+/* at: v_200000DE 0x200000DE, v_200000DF 0x200000DF, v_200000FF 0x200000FF, task_heartbeat_ticks 0x20000BA0, uart4_ascii_mode 0x200000E8, adc_dma_values 0x20003E4A, adc_reference_samples 0x200014C4, adc_reference 0x200000A0, adc_reference_scale_a 0x2000009C, adc_reference_scale_b 0x2000009E, primary_current_offset 0x20000180, secondary_current_offset 0x20000182, primary_current_samples 0x200016DC, secondary_current_samples 0x2000154C, auxiliary_voltage_samples 0x200011A4, auxiliary_current_samples 0x20001334, v_2000012C 0x2000012C, v_20000051 0x20000051, v_20000052 0x20000052, protection_flag_bytes 0x20000354, v_20000138 0x20000138, v_20000128 0x20000128, v_20000134 0x20000134, v_2000013C 0x2000013C, v_2000006E 0x2000006E, v_20000068 0x20000068, v_20000062 0x20000062, v_20000060 0x20000060, v_20000064 0x20000064, v_20000061 0x20000061, v_2000015C 0x2000015C, integrated_current 0x20000158, control_activity_pending 0x200005C6, v_200000D2 0x200000D2, v_20000069 0x20000069, v_200000D6 0x200000D6, v_200000D4 0x200000D4, device_registers 0x200010AC, v_20000191 0x20000191, pack_states 0x20003FBA, USB_OTG_Core 0x200030EC */
+#include "../../include/ghidra_types.h"
+
+typedef struct {
+    uint StdId;
+    uint ExtId;
+    uchar IDE;
+    uchar RTR;
+    uchar DLC;
+    uchar Data[8];
+    uchar FMI;
+} CanRxMsg;
+
+extern uchar v_200000DE;
+extern uchar v_200000DF;
+extern uchar v_200000FF;
+extern ushort task_heartbeat_ticks[6];
+extern uchar uart4_ascii_mode;
+extern ushort adc_dma_values[6];
+extern ushort adc_reference_samples[10];
+extern ushort adc_reference;
+extern ushort adc_reference_scale_a;
+extern ushort adc_reference_scale_b;
+extern ushort primary_current_offset;
+extern ushort secondary_current_offset;
+extern ushort primary_current_samples[200];
+extern ushort secondary_current_samples[200];
+extern ushort auxiliary_voltage_samples[200];
+extern ushort auxiliary_current_samples[200];
+extern ushort v_2000012C;
+extern uchar v_20000051;
+extern uchar v_20000052;
+extern volatile uchar protection_flag_bytes[];
+extern int v_20000138;
+extern ushort v_20000128;
+extern ushort v_20000134;
+extern ushort v_2000013C;
+extern uchar v_2000006E;
+extern uchar v_20000068;
+extern uchar v_20000062;
+extern uchar v_20000060;
+extern ushort v_20000064;
+extern uchar v_20000061;
+extern int v_2000015C;
+extern float integrated_current;
+extern ushort control_activity_pending;
+extern ushort v_200000D2;
+extern uchar v_20000069;
+extern ushort v_200000D6;
+extern uchar v_200000D4;
+extern uchar device_registers[];
+extern uchar v_20000191;
+extern uchar pack_states[][2];
+extern uchar USB_OTG_Core[];
+
+void TIM_ClearFlag(int, ushort);
+void runtime_timers_tick(void);
+void capacity_integrate_current(void);
+void board_toggle_watchdog(void);
+void ADC_SoftwareStartConvCmd(int, int);
+uint USART_GetITStatus(int, uint);
+void USART_ClearITPendingBit(int, uint);
+uint USART_GetFlagStatus(int, uint);
+ushort USART_ReceiveData(int);
+void USART_ClearFlag(int, uint);
+void serial_usart1_send_next(void);
+void serial_usart2_send_next(void);
+void serial_uart4_send_next(void);
+void serial_receive_byte(int);
+void coordination_transmit_interrupt(void);
+void coordination_receive_byte(uint);
+void uart4_transmit_next_byte(void);
+void uart4_receive_byte(uint);
+void ADC_ClearITPendingBit(int, int);
+uint EXTI_GetITStatus(uint);
+void EXTI_ClearITPendingBit(uint);
+void OSTimeTick(void);
+void board_set_pb2(int);
+void board_set_pa8(int);
+uint GPIO_ReadInputDataBit(int, uint);
+void GPIO_ResetBits(int, uint);
+void measurement_update_voltage_summary(void);
+uint RTC_GetFlagStatus(uint);
+void RTC_ClearITPendingBit(uint);
+void RTC_WaitForLastTask(void);
+uint PWR_GetFlagStatus(uint);
+void PWR_ClearFlag(uint);
+void sub_08024AEA(int, int, int, int, int);
+void runtime_timer_start(int, int);
+void USB_OTG_BSP_TimerIRQ(void);
+uint USBH_OTG_ISR_Handler(uchar *);
+void CAN_ClearFlag(int, uint);
+void CAN_Receive(int, int, CanRxMsg *);
+void sub_0802BE00(CanRxMsg *);
+void sub_0802CF26(CanRxMsg *);
+void sub_0802C3FC(CanRxMsg *);
+void board_delay_poll_loops(uint loop_count);
+uint board_check_disabled_output_voltage(void);
+
+ushort tim4_heartbeat_divider = 0;
+ushort adc_ring_index = 0;
+ushort adc_reference_rounds = 0;
+ushort exti4_clear_index = 0;
+
+void NMI_Handler(void) {
+}
+
+void HardFault_Handler(void) {
+    while (1) {
+    }
+}
+
+void MemManage_Handler(void) {
+    while (1) {
+    }
+}
+
+void BusFault_Handler(void) {
+    while (1) {
+    }
+}
+
+void UsageFault_Handler(void) {
+    while (1) {
+    }
+}
+
+void SVC_Handler(void) {
+}
+
+void DebugMon_Handler(void) {
+}
+
+void TIM3_IRQHandler(void) {
+    TIM_ClearFlag(0x40000400, 1);
+}
+
+/* 1 ms tick: the software timers, current integration while the pack is running, and every
+   5 ms one tick for each of the six task heartbeats. A task clears its heartbeat while it runs;
+   the watchdog is kicked only while all six are below 100. */
+void TIM4_IRQHandler(void) {
+    TIM_ClearFlag(0x40000800, 1);
+    runtime_timers_tick();
+    if (v_200000DE == 1 && v_200000DF == 1 && v_200000FF == 1) {
+        capacity_integrate_current();
+    }
+    if (tim4_heartbeat_divider++ >= 5) {
+        tim4_heartbeat_divider = 0;
+        task_heartbeat_ticks[0]++;
+        task_heartbeat_ticks[1]++;
+        task_heartbeat_ticks[2]++;
+        task_heartbeat_ticks[3]++;
+        task_heartbeat_ticks[4]++;
+        task_heartbeat_ticks[5]++;
+        if (task_heartbeat_ticks[0] < 100 && task_heartbeat_ticks[1] < 100 &&
+            task_heartbeat_ticks[2] < 100 && task_heartbeat_ticks[3] < 100 &&
+            task_heartbeat_ticks[4] < 100 && task_heartbeat_ticks[5] < 100) {
+            board_toggle_watchdog();
+        }
+    }
+}
+
+void TIM5_IRQHandler(void) {
+    TIM_ClearFlag(0x40000C00, 1);
+    ADC_SoftwareStartConvCmd(0x40012400, 1);
+}
+
+void USART2_IRQHandler(void) {
+    if (USART_GetITStatus(0x40004400, 0x626) != 0) {
+        USART_ClearITPendingBit(0x40004400, 0x626);
+        serial_usart2_send_next();
+    }
+    if (USART_GetITStatus(0x40004400, 0x525) != 0) {
+        USART_ClearITPendingBit(0x40004400, 0x525);
+        serial_receive_byte(1);
+    }
+}
+
+#define USART1_SR (*(volatile ushort *)0x40013800)
+
+void USART1_IRQHandler(void) {
+    uchar status_byte;
+
+    status_byte = USART1_SR;
+    if (USART_GetFlagStatus(0x40013800, 8)) {
+        USART_ReceiveData(0x40013800);
+        USART_ClearFlag(0x40013800, 8);
+        return;
+    }
+    if ((status_byte & 0xb) != 0) {
+        USART_ReceiveData(0x40013800);
+        return;
+    }
+    if (USART_GetITStatus(0x40013800, 0x626) != 0) {
+        USART_ClearITPendingBit(0x40013800, 0x626);
+        serial_usart1_send_next();
+        return;
+    }
+    if (USART_GetITStatus(0x40013800, 0x525) != 0) {
+        USART_ClearITPendingBit(0x40013800, 0x525);
+        serial_receive_byte(0);
+        return;
+    }
+    USART_ReceiveData(0x40013800);
+}
+#undef USART1_SR
+
+#define USART3_SR (*(volatile ushort *)0x40004800)
+
+void USART3_IRQHandler(void) {
+    if ((USART3_SR & 0xb) != 0) {
+        USART_ReceiveData(0x40004800);
+        return;
+    }
+    if (USART_GetITStatus(0x40004800, 0x727) != 0) {
+        USART_ClearITPendingBit(0x40004800, 0x727);
+        coordination_transmit_interrupt();
+        return;
+    }
+    if (USART_GetITStatus(0x40004800, 0x525) != 0) {
+        coordination_receive_byte((uchar)USART_ReceiveData(0x40004800));
+        return;
+    }
+    USART_ReceiveData(0x40004800);
+}
+#undef USART3_SR
+
+#define UART4_SR (*(volatile ushort *)0x40004C00)
+
+void UART4_IRQHandler(void) {
+    if ((UART4_SR & 0xb) != 0) {
+        USART_ReceiveData(0x40004C00);
+        return;
+    }
+    if (USART_GetITStatus(0x40004C00, 0x727) != 0) {
+        USART_ClearITPendingBit(0x40004C00, 0x727);
+        if (uart4_ascii_mode != 1) {
+            serial_uart4_send_next();
+            return;
+        }
+        uart4_transmit_next_byte();
+        return;
+    }
+    if (USART_GetITStatus(0x40004C00, 0x525) != 0) {
+        uart4_receive_byte((uchar)USART_ReceiveData(0x40004C00));
+        return;
+    }
+    USART_ReceiveData(0x40004C00);
+}
+#undef UART4_SR
+
+/* End of each ADC scan. One reference sample every 20 scans; after ten rounds of 200 scans the
+   ten samples, less the highest and lowest, give the reference and two scale factors. The
+   current samples are taken against the reference. */
+void ADC1_2_IRQHandler(void) {
+    uchar i = 0;
+    int highest = -9999;
+    int lowest = 9999;
+
+    ADC_ClearITPendingBit(0x40012400, 0x220);
+    adc_reference_samples[adc_ring_index / 20] = adc_dma_values[2];
+    if (adc_reference_rounds == 10) {
+        adc_reference_rounds = 11;
+        do {
+        { uint z; z = (uint)(highest == lowest); }
+            adc_reference += adc_reference_samples[i];
+            if (adc_reference_samples[i] > highest) {
+                highest = (short)adc_reference_samples[i];
+            }
+            if (adc_reference_samples[i] < lowest) {
+                lowest = (short)adc_reference_samples[i];
+            }
+            i++;
+        } while (i < 10);
+        adc_reference = adc_reference - (highest + lowest) - 0x800;
+        adc_reference = adc_reference >> 3;
+        adc_reference_scale_a = 0x672000 / adc_reference;
+        adc_reference_scale_b = 0x672000 / adc_reference;
+        if (adc_reference_scale_a > 0xce4) {
+            adc_reference_scale_a = 0xce4;
+        }
+        if (adc_reference_scale_b > 0xce4) {
+            adc_reference_scale_b = 0xce4;
+        }
+    }
+    primary_current_samples[adc_ring_index] = adc_reference - adc_dma_values[1] - primary_current_offset;
+    secondary_current_samples[adc_ring_index] = adc_reference - adc_dma_values[0] - secondary_current_offset;
+    adc_ring_index++;
+    if (adc_ring_index >= 200) {
+        adc_ring_index = 0;
+        if (adc_reference_rounds < 10) {
+            adc_reference_rounds++;
+        }
+    }
+    auxiliary_voltage_samples[adc_ring_index] = adc_dma_values[3];
+    auxiliary_current_samples[adc_ring_index] = adc_dma_values[4] - adc_reference;
+    v_2000012C = adc_dma_values[5];
+}
+
+void EXTI1_IRQHandler(void) {
+    if (EXTI_GetITStatus(2) != 0) {
+        EXTI_ClearITPendingBit(2);
+    }
+}
+
+void EXTI2_IRQHandler(void) {
+    if (EXTI_GetITStatus(4) != 0) {
+        EXTI_ClearITPendingBit(4);
+    }
+}
+
+void SysTick_Handler(void) {
+    OSTimeTick();
+    if (v_20000051 != 0) {
+        if (v_20000051 < 2) {
+            v_20000051 = v_20000051 + 1;
+        } else {
+            board_set_pb2(0);
+        }
+    }
+    if (v_20000052 != 0) {
+        if (v_20000052 < 2) {
+            v_20000052++;
+        } else
+            board_set_pa8(0);
+    }
+}
+
+/* Runs nested busy-wait loops of 8 spins. */
+void board_delay_short_loops(ushort loop_count) {
+    ushort delay_count;
+    uint spin_count;
+
+    for (delay_count = 0; delay_count < loop_count; delay_count++) {
+        spin_count = 0;
+        do {
+            spin_count++;
+        } while (spin_count < 8);
+    }
+}
+
+/* Runs nested busy-wait loops of 10000 spins. */
+void board_delay_poll_loops(uint loop_count) {
+    uint spin_count;
+    uint delay_count;
+
+    for (delay_count = 0; delay_count < loop_count; delay_count = delay_count + 1 & 0xffff) {
+        spin_count = 0;
+        do {
+            spin_count = spin_count + 1;
+        } while (spin_count < 10000);
+    }
+}
+
+/* Returns success only after fifty PA0-high checks with polling delays. */
+uint board_check_pa0_high(uint poll_delay) {
+    uchar sample_count;
+
+    sample_count = 0;
+    do {
+        if (!GPIO_ReadInputDataBit(0x40010800, 1)) {
+            return 0;
+        }
+        sample_count = sample_count + 1;
+        board_delay_poll_loops(poll_delay);
+    } while (sample_count < 0x32);
+    return 1;
+}
+
+/* Checks disabled output bits and the auxiliary/pack-voltage relation. */
+uint board_check_disabled_output_voltage(void) {
+    if (((protection_flag_bytes[2] & 2) == 0) && ((protection_flag_bytes[2] & 4) == 0)) {
+        if (v_20000138 - v_20000128 < -3000) {
+            return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* Triggers ADC scans and polls voltage conditions with bounded retries.
+   match: The same limit serves the retry count and voltage-margin comparison. */
+int board_poll_startup_voltage(void) {
+    int settle_count;
+    ushort attempt_count;
+    int poll_limit;
+    int adc_base;
+    attempt_count = 0;
+    adc_base = 0x40012400;
+    poll_limit = 0x3e8;
+    while (1) {
+        ADC_SoftwareStartConvCmd(adc_base, 1);
+        settle_count = 0;
+        do {
+            settle_count++;
+        } while ((uint)settle_count < 0xa);
+        v_20000134 = adc_dma_values[3];
+        v_2000013C = adc_dma_values[4] - 0x800;
+        measurement_update_voltage_summary();
+        if (v_20000138 - v_20000128 < poll_limit) {
+            attempt_count++;
+            if ((uint)attempt_count % 0xa == 0 && board_check_disabled_output_voltage() != 0) {
+                return 0;
+            }
+            if ((uint)attempt_count >= poll_limit) {
+                return 1;
+            }
+        } else {
+            return 0;
+        }
+        board_delay_poll_loops(1);
+    }
+}
+
+void EXTI0_IRQHandler(void) {
+    EXTI_ClearITPendingBit(1);
+    if (v_2000006E >= 6) {
+        v_20000068 = 1;
+    }
+}
+
+void RTCAlarm_IRQHandler(void) {
+    if (RTC_GetFlagStatus(2)) {
+        EXTI_ClearITPendingBit(0x20000);
+        RTC_ClearITPendingBit(2);
+        RTC_WaitForLastTask();
+        EXTI_ClearITPendingBit(0x80);
+        EXTI_ClearITPendingBit(2);
+        if (PWR_GetFlagStatus(1)) {
+            PWR_ClearFlag(1);
+        }
+    }
+}
+
+/* PB4 falling edge: switch the outputs off and clear the current samples. After twenty such
+   edges, log the event and restart the shutdown timer. */
+void EXTI4_IRQHandler(void) {
+    EXTI_ClearITPendingBit(0x10);
+    GPIO_ResetBits(0x40010800, 0x8000);
+    v_20000062 = 0;
+    GPIO_ResetBits(0x40011000, 0x100);
+    v_20000060 = 0;
+    v_20000064 = 0;
+    protection_flag_bytes[2] &= ~2;
+    protection_flag_bytes[2] &= ~4;
+    GPIO_ResetBits(0x40010C00, 8);
+    { unsigned int z; z = (unsigned int)((void *)&exti4_clear_index != (void *)&v_20000061); }
+    v_20000061 = 0;
+    exti4_clear_index = 0;
+        { unsigned int z; z = (unsigned int)((void *)&v_20000061 != (void *)&exti4_clear_index); }
+    do {
+        secondary_current_samples[exti4_clear_index] = 0;
+        primary_current_samples[exti4_clear_index] = 0;
+        exti4_clear_index++;
+    } while (exti4_clear_index < 200);
+    v_2000015C = 0;
+    integrated_current = 0;
+    control_activity_pending = 1;
+    if (v_200000D2 >= 20) {
+        v_20000069 = 1;
+        v_200000D6 = 0;
+        v_200000D2 = 0;
+        protection_flag_bytes[0] |= 0x40;
+        sub_08024AEA(2, 0xe, 0, v_200000D2, v_200000D2);
+        protection_flag_bytes[2] &= ~2;
+        protection_flag_bytes[2] &= ~4;
+        v_200000D4++;
+        if (device_registers[0x60] == 0) {
+            runtime_timer_start(0xc, 72000);
+        }
+        if (pack_states[v_20000191][1] & 1) {
+            pack_states[v_20000191][1] &= ~1;
+        }
+    }
+}
+
+void TIM2_IRQHandler(void) {
+    USB_OTG_BSP_TimerIRQ();
+}
+
+void OTG_FS_IRQHandler(void) {
+    USBH_OTG_ISR_Handler(USB_OTG_Core);
+}
+
+void CAN1_RX0_IRQHandler(void) {
+    CanRxMsg message;
+
+    CAN_ClearFlag(0x40006400, 0x38000001);
+    CAN_Receive(0x40006400, 0, &message);
+    if (v_20000191 == 0) {
+        sub_0802BE00(&message);
+    }
+}
+
+void CAN2_RX1_IRQHandler(void) {
+    CanRxMsg message;
+
+    CAN_ClearFlag(0x40006800, 0x38000001);
+    CAN_Receive(0x40006800, 1, &message);
+    if (v_20000191 != 0) {
+        sub_0802CF26(&message);
+    } else {
+        sub_0802C3FC(&message);
+    }
+}
