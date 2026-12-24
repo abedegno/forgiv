@@ -51,7 +51,7 @@ From 3019 to 3022 only the version constant changes. The `match:` comments in
   0x08027804. The reset instructions and the standard C library's scatter table each establish
   the load address independently.
 - **Versions:** firmware 3019, 3021 and 3022 contain the same ASCII dispatcher code as 3020. Gen 3
-  firmware 4009 has a changed version of it. The [3022 tree](../bms-3022/README.md) is built
+  firmware [4009](../bms-4009/README.md) has a changed version of it. The [3022 tree](../bms-3022/README.md) is built
   from this one.
 
 ## Layout

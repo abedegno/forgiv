@@ -7,7 +7,7 @@ compiler and linker turn back into the shipped firmware image, byte for byte. I 
 understand how the equipment works, in particular how the inverter treats its battery.
 
 The repository holds the Hybrid Gen3 LV inverter's ARM and DSP firmware at versions 316
-and 319, plus the LV battery BMS at versions 3020, 3022, 4010 and 4011. Each target has its own source and proof.
+and 319, plus the LV battery BMS at versions 3020, 3022, 4009, 4010 and 4011. Each target has its own source and proof.
 Inverter version 318 is pinned and surveyed, without a source reconstruction.
 
 ## Status
@@ -20,6 +20,7 @@ Inverter version 318 is pinned and surveyed, without a source reconstruction.
 | [Gen3 LV inverter, DSP D319](inverters/gen3-lv/d319/README.md) | TMS320F2806x (C28x with FPU) | TI CGT 16.9.6, 15.12.3 runtime library | yes: native and Windows linker builds | 48,714 of 65,536 words; runtime, initialization terminator and erased-flash fill account for the rest | 0 | yes: subsystem files, named interfaces and comments |
 | [LV battery BMS 3020](batteries/lv/bms-3020/README.md) | Cortex-M3 | Keil armcc 5.06 / armasm | yes: BIN and HEX, including a licensed whole-image link | 112,628 of 118,790 bytes; the rest is Keil's C library, the region table and padding | 0 | yes: names, headers, comments |
 | [LV battery BMS 3022](batteries/lv/bms-3022/README.md) | Cortex-M3 | Keil armcc 5.06 / armasm | yes: BIN and HEX, including a licensed whole-image link | 113,720 of 119,814 bytes; the rest is Keil's C library, the region table and padding | 0 | yes: names, headers, comments |
+| [LV battery BMS 4009](batteries/lv/bms-4009/README.md) | Cortex-M3 | Keil armcc 5.06u3 (MDK 5.21) | BIN identical, supplied HEX identical | 150,264 of 157,702 bytes | 0 | Named sources and headers |
 | [LV battery BMS 4010](batteries/lv/bms-4010/README.md) | Cortex-M3 | Keil armcc 5.06u3 (MDK 5.21) | BIN identical, supplied HEX identical | 157,176 of 163,846 bytes | 0 | Named sources and headers |
 | [LV battery BMS 4011](batteries/lv/bms-4011/README.md) | Cortex-M3 | Keil armcc 5.06u6 (MDK 5.25) | BIN identical, HEX verified against BIN | 157,864 of 164,870 bytes | 0 | Named sources and headers |
 
@@ -77,7 +78,7 @@ remain the 316 examples; choose a target explicitly before fetching or rebuildin
       a319/, d319/                    the version 319 reconstructions and proof manifests
       docs/                           version survey, 319 handover and source guide
     batteries/lv/bms-3020/, bms-3022/  Gen 2 LV battery sources and documentation
-                 bms-4010/, bms-4011/  Gen 3 LV battery sources and documentation
+                 bms-4009/, bms-4010/, bms-4011/  Gen 3 LV battery sources and documentation
 
 Each firmware directory is self-contained: its own sources (`src/`), map of the image (`map/`),
 tools (`tools/`, with the gate), notes (`docs/`) and toolchain configuration. The battery
