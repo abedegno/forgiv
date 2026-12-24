@@ -5,7 +5,7 @@
 #ifndef FAULTS_H
 #define FAULTS_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* fault_flags bits whose meaning the code shows: set when a link stops answering, cleared by the
    next good frame (task_monitor for USART1, task_dsp_rx and dsp_parse_page for UART4) */
@@ -38,14 +38,14 @@ extern uchar ntc_battery_valid;
 extern uchar fault_led_armed;
 extern uchar ct_reversed; /* HR42 1 or 3: CT power negated */
 extern ushort ct_reverse_debounce;
-extern uchar g_20000274;
+extern uchar eeprom_transaction_state;
 extern uchar eeprom_busy;
 extern uchar eeprom_busy_2;
 extern short i_rms_ch7;
 extern int p_eps_avg; /* EPS power, average of 50 windows */
-extern int g_200002C4;
+extern int load_power_estimate;
 extern int p_load_calc; /* load power (IR42 via p_load_demand) */
-extern int g_200003D4;
+extern int load_power_unclamped;
 extern short pf_inverter_output;
 extern ushort v_ac1; /* IR5 grid voltage */
 

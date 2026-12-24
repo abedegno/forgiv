@@ -24,7 +24,7 @@
 #include "F2806x_Device.h"
 
 /* app_header.c */
-extern const unsigned int version; /* 316 */
+extern const unsigned int version; /* 922 */
 
 /* boot_csm.c */
 void boot_copy_run(void);

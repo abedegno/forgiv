@@ -8,9 +8,10 @@
 #ifndef DSP_LINK_H
 #define DSP_LINK_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
-/* the first byte of a frame on the DSP link (UART4): 0x43 ("C") from the ARM, 0x44 ("D") from the DSP */
+/* the first byte of a frame on the DSP link (UART4): 0x43 ("C") from the ARM, 0x44 ("D") from
+   the DSP */
 #define DSP_FRAME_TX 0x43
 #define DSP_FRAME_RX 0x44
 
@@ -54,20 +55,20 @@ extern ushort eps_frequency;
 extern ushort eps_voltage;
 extern uchar force_state_hr329; /* HR329: forces state 2 and a discharge stop SOC of 4 */
 extern ushort dsp_link_settle_count;
-extern ushort g_20000050;
-extern ushort g_20000052;
+extern ushort calibration_release_count;
+extern ushort hr201_send_count;
 extern uchar dsp_page0_fresh;
 extern int dsp_p3_w14;
 extern int dsp_hr4_hr5;
-extern ushort g_200001B0;
-extern uchar g_200001BC;
+extern ushort dsp_reserved_page4_word;
+extern uchar dsp_ignored_mode_byte;
 extern ushort v_ac_dsp;
 extern ushort dsp_p3_w11;
 extern int p_apparent_dsp;
 extern ushort f_ac_dsp;
-extern uchar g_200001DE; /* frame byte 9: 0 keeps the inverter output off */
+extern uchar dsp_output_permitted; /* frame byte 9: 0 keeps the inverter output off */
 extern short pf_dsp;
-extern uchar g_200001E3;
+extern uchar dsp_pv_bus_mode_byte;
 extern ushort dsp_p0_w17;
 extern short hr4000_value;
 extern uchar dsp_p2_b01;

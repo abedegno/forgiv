@@ -11,12 +11,12 @@
    so the tick only marks tasks ready.
    Differences from uC/OS-II: no OSRdyTbl, no event control blocks, no OSRunning, no idle task:
    when nothing is ready OS_SchedNew returns 7, so task 7 (task_usb) is the fall-back.
-   OSPrioCur is the map's os_task_dly_idx (0x200004CC): the tasks pass it to os_task_delay as their
+   OSPrioCur is the map's os_task_dly_idx (0x200004DC): the tasks pass it to os_task_delay as their
    own index, which is how the map named it. The #define lines give it the uC/OS-II name.
    name: likely (map/filenames.tsv). OS_SchedNew, OS_Sched, OS_InitMisc and OS_InitTCBList are
    os_core.c names in uC/OS-II; OS_InitStkPool is descriptive. The object comes before os_cpu_c
    and os_cpu_a.s in link order, as os_core.c does in a uC/OS-II project. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/rtos_types.h"
 #include "../include/tasks.h"

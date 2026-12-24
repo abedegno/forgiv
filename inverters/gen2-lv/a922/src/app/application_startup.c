@@ -5,13 +5,13 @@
 /* at: task_tbl 0x200078D0 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
-/* main_p1.c: the program's entry from the C library start-up, and three tiny helpers.
+/* application_startup.c: the program's entry from the C library start-up, and three tiny helpers.
 
    Entry points: main (called by Keil's __rt_entry), sys_irq_disable, sys_irq_enable (also called
    by nvic_init), sys_startup_delay.
-   Data: none of its own; main fills the task table task_tbl (0x20007C6C, OS_TCB[11]) through
+   Data: none of its own; main fills the task table task_tbl (0x200078D0, OS_TCB[11]) through
    OSTaskCreate and sets task 5's first period.
-   Neighbours: the Keil C library start-up before it; main_p4.c and then stm32f10x_it.c after it.
+   Neighbours: the Keil C library start-up before it; delay.c and then stm32f10x_it.c after it.
    main calls board.c (board_init), the scheduler in src/rtos (OSInit, OSTaskCreate,
    OS_CPU_SysTickInit, OSStart) and nvic.c.
 
@@ -23,14 +23,14 @@
      prio 3  task_modbus_rs485 400 words  comm/modbus_slave.c
      prio 4  task_meter        400 words  comm/meter.c
      prio 5  task_monitor      300 words  control/monitor.c
-     prio 6  task_schedule     500 words  control/schedule_p3.c
+     prio 6  task_schedule     500 words  control/scheduler.c
      prio 7  task_usb          800 words  usb/usb_task.c
 
-   name: likely. ST's template order puts main.c before stm32f10x_it.c and system_stm32f10x.c;
-   this is the first application object after the C library. It could instead be a sys.c. Named
-   _p1 because part 4 (main_p4.c) could not be joined to it: main's literal pool ends this object
-   (map/filenames.tsv). */
-#include "../include/ghidra_types.h"
+   match: keep drivers/delay.c separate. Main's literal pool ends this object and comes before
+   that helper.
+   name: descriptive, the name A319 uses. ST's template order puts main.c in this place, so the
+   vendor's file was probably main.c (map/filenames.tsv). */
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/sys.h"
 #include "../include/a922_types.h"

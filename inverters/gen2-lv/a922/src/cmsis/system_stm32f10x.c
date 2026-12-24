@@ -22,7 +22,7 @@
    first and the static ones at the end. This order gives the image's layout.
    name: original (map/filenames.tsv): the four CMSIS names and AHBPrescTable; third file of the
    ST template's USER group after main.c and stm32f10x_it.c. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/sys.h"
 #include "../include/stdperiph.h"

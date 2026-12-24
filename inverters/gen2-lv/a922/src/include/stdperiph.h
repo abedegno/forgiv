@@ -5,7 +5,7 @@
 #ifndef STDPERIPH_H
 #define STDPERIPH_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 #include "stdperiph_types.h"
 
 /* peripheral base addresses (STM32F105/107, RM0008), as the callers pass them: plain int
@@ -51,8 +51,8 @@ void BKP_WriteBackupRegister(int, int);
 void DMA_Cmd(int, int);
 void DMA_DeInit(int);
 void DMA_Init(int, DMA_InitTypeDef *);
-void EXTI_ClearITPendingBit(undefined4);
-undefined4 EXTI_GetITStatus(uint);
+void EXTI_ClearITPendingBit(uint);
+uint EXTI_GetITStatus(uint);
 void FLASH_ClearFlag(int);
 int FLASH_ProgramWord(int, int);
 void FLASH_Unlock(void);
@@ -60,8 +60,8 @@ uint GPIO_Init(uint *, ushort *);
 #ifndef OWN_GPIO_ReadInputDataBit
 int GPIO_ReadInputDataBit(int, int);
 #endif
-void GPIO_ResetBits(int, undefined4);
-void GPIO_SetBits(int, undefined4);
+void GPIO_ResetBits(int, uint);
+void GPIO_SetBits(int, uint);
 void NVIC_Init(byte *);
 void NVIC_PriorityGroupConfig(uint);
 void NVIC_SetVectorTable(int, int);
@@ -72,7 +72,7 @@ void RCC_APB1PeriphClockCmd(int, int);
 void RCC_APB2PeriphClockCmd();
 int RCC_GetFlagStatus(int);
 void RCC_LSEConfig(int);
-void RCC_OTGFSCLKConfig(undefined4);
+void RCC_OTGFSCLKConfig(uint);
 void RCC_RTCCLKCmd(int);
 void RCC_RTCCLKConfig(int);
 void RTC_ClearITPendingBit(ushort);
@@ -85,7 +85,7 @@ void TIM_ARRPreloadConfig(int, int);
 void TIM_ClearFlag(int, ushort);
 void TIM_ClearITPendingBit();
 void TIM_Cmd(int, int);
-undefined4 TIM_GetITStatus(int, ushort);
+uint TIM_GetITStatus(int, ushort);
 void TIM_ITConfig(int, int, int);
 void TIM_TimeBaseInit(int, int);
 void USART_ClearITPendingBit(int, int);

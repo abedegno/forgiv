@@ -7,7 +7,7 @@
 #ifndef TASKS_H
 #define TASKS_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 #include "rtos_types.h"
 
 /* data */

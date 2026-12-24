@@ -12,7 +12,7 @@
    so the scheduler never pre-empts a task.
    name: likely (map/filenames.tsv). The callers in os_cpu_a.s fix which routine is which:
    OSStart calls OSStartHighRdy, OSIntExit calls OSIntCtxSw. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/tasks.h"
 

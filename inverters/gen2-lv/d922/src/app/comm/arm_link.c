@@ -52,7 +52,7 @@
      3-6    arm_fault_word, high byte first (the 32-bit fault word)
      7      bms_alarm, low byte     the ARM reads 7-8 as one warning word (dsp_warning_word,
      8      batt_warning, low byte  IR57)
-     9      run_status_bits bit 3 (g_200001D2: 0 keeps the inverter output off)
+     9      run_status_bits bit 3 (dsp_output_permitted: 0 keeps the inverter output off)
      10-11  the RAM word at peek_addr (peek_value, HR25)
      12     the telemetry page 0..6, in turn
      13-42  the page, see arm_link_frame
@@ -319,7 +319,7 @@ int arm_charge_status(void) {
             33-34 bms_hr0 (bms_chip_version, BMS HR46)   35-36 bms_fw_version (BMS HR18)
    page 3:  13-22 0 (dsp_fault_data2, dsp_p3_w03, w05, w07, dsp_fault_data1)
             23-24 rms_d3d2 (dsp_p3_w11)   25 0 (fault_code)   26-27 |dc_injection| (dsp_p3_w14)
-            28-29 version, 316 (dsp_fw_version)   30 0 (batt_state_dsp)   31 0 (dsp_p3_b19)
+            28-29 version, 922 (dsp_fw_version)   30 0 (batt_state_dsp)   31 0 (dsp_p3_b19)
             32-41 bms_serial[0..9], low bytes (bms_serial_bytes; the ARM serves them as HR8-12)
    page 4:  13 auto_test_state; 14-27 stay 0 while it is 0:
             14 autotest_step (dsp_p4_b02)            15-16 autotest_ramp_cnt (dsp_p4_w03)
@@ -716,8 +716,8 @@ void arm_run_command(int k) {
      19-20  power_factor_set (HR52)       21 batt_min_reserve (HR114)
      22     charge_active                 23 discharge_active
      24     battery_power_mode (HR27)     25 inverter_state (HR53)
-     26     not used (g_200001B0)         27 q_mode (HR122)
-     28     any value clears pv_bus_mode (g_200001D7)
+     26     not used (dsp_ignored_mode_byte)   27 q_mode (HR122)
+     28     any value clears pv_bus_mode (dsp_pv_bus_mode_byte)
      29-30  inverter_restart_delay (HR62)
      31-33  not used (0, HR33, settings +0x74)
      34     battery_type (HR54)
@@ -1233,16 +1233,16 @@ void arm_page3(unsigned int i) {
     }
 }
 
-/* Settings page 4 (A316 field in brackets):
+/* Settings page 4 (A922 field in brackets):
      8      not used (ct_cycle_count)          9 grid_func_flags bit 4 (HR124)
-     10-11  not used (g_200001A4)
+     10-11  not used (dsp_reserved_page4_word)
      12-13  dci_limit 30..1100, 1000 while rcmu_step_check_off (settings +0x69)
      14-15  dci_limit_b, the same (settings +0x6B)
      16     batt_cal_request (HR175). 0, or 1 while pv_voltage_max is below 1600, clears it and
-            low_batt_wake. Otherwise low_batt_wake follows batt_voltage (0.1 V units) with
-            200-frame debounces: from 1 to 0 after 200 frames above 460, from 0 to 1 after 200
-            frames between 400 and 460; with no BMS reply (CF15 bit 9) or below 400 it takes the
-            byte's value.
+            low_batt_wake. Otherwise low_batt_wake follows batt_voltage (0.1 V units): from 1 to 0
+            after more than 800 frames above 490 (49.0 V), from 0 to 1 after more than 200 frames
+            above 400 and up to 490. In every other case, such as no BMS reply (CF15 bit 9) or
+            400 and below, it takes the byte's value.
      17     enable_bms_read (HR109)
      18     bit 0 -> grid_func_flags bit 15, bit 1 -> bit 6, bit 2 -> bit 8 (HR176)
      19     battery_charge_limit 1..100 (HR111)

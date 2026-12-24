@@ -1,6 +1,6 @@
 // clang-format off
 /* at: NMI_Handler 0x0801432C, HardFault_Handler 0x0801432E, MemManage_Handler 0x08014352, BusFault_Handler 0x08014356, UsageFault_Handler 0x0801435A, SVC_Handler 0x0801435E, DebugMon_Handler 0x08014360, TIM3_IRQHandler 0x08014362, TIM4_IRQHandler 0x080143BC, aux_uart_rx_byte 0x080143C8, USART1_IRQHandler 0x08014550, USART2_IRQHandler 0x0801459C, USART3_IRQHandler 0x080145EA, UART4_IRQHandler 0x08014638, ADC1_2_IRQHandler 0x08014686, EXTI1_IRQHandler 0x08014AD0, SysTick_Handler 0x08014AEC, TIM2_IRQHandler 0x08014B58, OTG_FS_IRQHandler 0x08014B60 */
-/* at: adc_start_toggle 0x2000000E, buzzer_div 0x20000010, drm_bits_halves 0x20000011, grid_country 0x200001B7, output_enabled 0x200001E4, rs485_modbus_de_hold 0x2000024F, rs485_meter_de_hold 0x20000250, drm_bits 0x200002A4, aux_rx_state 0x200002CC, aux_rx_bit 0x200002CD, g_2000031B 0x2000031B, modbus_usb_wait 0x200003A0, uart_rx_buf 0x20001790, cfg_settings 0x20001AEE, aux_wave_buf 0x20001CC6, USB_OTG_Core 0x200030D8, USB_Host 0x20003688, adc_sample_ch0 0x20000000, adc_sample_ch1 0x20000002, adc_sample_ch5 0x20000004, adc_offset_samples 0x20000012, adc_sumsq_ch0 0x20000014, adc_sumsq_ch1 0x20000018, adc_sumsq_ch5 0x2000001C, pd2_low_count 0x20000020, pd2_high_count 0x20000022, aux_sync_count 0x20000024, adc_sample_ch7 0x20000026, adc_sumsq_ch7 0x20000028, adc_sumprod_ch0_ch7 0x2000002C, adc_cycle_samples 0x20000030, adc_cycle_end 0x20000032, adc_isr_phase 0x20000033, adc_cycle_sumsq_ch0 0x20000158, adc_cycle_sumsq_ch1 0x20000160, adc_cycle_sumsq_ch5 0x20000164, adc_sum_ch0 0x20000184, adc_sum_ch1 0x20000188, adc_sum_ch5 0x2000018C, adc_offset_state 0x20000190, adc_offset_ch0 0x20000192, adc_offset_ch1 0x20000194, adc_offset_ch5 0x20000196, adc_wave_idx 0x200002A6, aux_tx_byte 0x200002A8, aux_tx_repeat_count 0x200002A9, aux_tx_restart_count 0x200002AA, adc_cycle_n 0x200002AC, adc_cycle_sumsq_ch7 0x200002B0, adc_cycle_sumprod 0x200002B4, usb_reset_state 0x200002C8, aux_rx_idx 0x200002CE, aux_pages_seen 0x200002E0, adc_ntc_charger 0x20000306, adc_ntc_heatsink 0x2000030A, adc_dma_buf 0x2000070A, adc_wave_buf 0x20001E46 */
+/* at: adc_start_toggle 0x2000000E, buzzer_div 0x20000010, drm_bits_halves 0x20000011, grid_country 0x200001B7, output_enabled 0x200001E4, rs485_modbus_de_hold 0x2000024F, rs485_meter_de_hold 0x20000250, drm_bits 0x200002A4, aux_rx_state 0x200002CC, aux_rx_bit 0x200002CD, usb_task_tick_count 0x2000031B, modbus_usb_wait 0x200003A0, uart_rx_buf 0x20001790, cfg_settings 0x20001AEE, aux_wave_buf 0x20001CC6, USB_OTG_Core 0x200030D8, USB_Host 0x20003688, adc_sample_ch0 0x20000000, adc_sample_ch1 0x20000002, adc_sample_ch5 0x20000004, adc_offset_samples 0x20000012, adc_sumsq_ch0 0x20000014, adc_sumsq_ch1 0x20000018, adc_sumsq_ch5 0x2000001C, pd2_low_count 0x20000020, pd2_high_count 0x20000022, aux_sync_count 0x20000024, adc_sample_ch7 0x20000026, adc_sumsq_ch7 0x20000028, adc_sumprod_ch0_ch7 0x2000002C, adc_cycle_samples 0x20000030, adc_cycle_end 0x20000032, adc_isr_phase 0x20000033, adc_cycle_sumsq_ch0 0x20000158, adc_cycle_sumsq_ch1 0x20000160, adc_cycle_sumsq_ch5 0x20000164, adc_sum_ch0 0x20000184, adc_sum_ch1 0x20000188, adc_sum_ch5 0x2000018C, adc_offset_state 0x20000190, adc_offset_ch0 0x20000192, adc_offset_ch1 0x20000194, adc_offset_ch5 0x20000196, adc_wave_idx 0x200002A6, aux_tx_byte 0x200002A8, aux_tx_repeat_count 0x200002A9, aux_tx_restart_count 0x200002AA, adc_cycle_n 0x200002AC, adc_cycle_sumsq_ch7 0x200002B0, adc_cycle_sumprod 0x200002B4, usb_reset_state 0x200002C8, aux_rx_idx 0x200002CE, aux_pages_seen 0x200002E0, adc_ntc_charger 0x20000306, adc_ntc_heatsink 0x2000030A, adc_dma_buf 0x2000070A, adc_wave_buf 0x20001E46 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* stm32f10x_it.c: the interrupt handlers. ST's template order first (NMI, HardFault, MemManage,
@@ -26,7 +26,7 @@
 
    name: original. ST's template file stm32f10x_it.c, second file of the ST USER group
    (map/filenames.tsv). */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/board.h"
 #include "../include/measure.h"
@@ -129,8 +129,9 @@ void TIM4_IRQHandler() {
 
    Bytes are only taken while the ARM's own capture is complete (adc_wave_idx >= 1000). A good
    page is answered with "1".."4" (page + 0x31). The DRM inputs come only in the last word of the
-   capture (task_monitor); A316 also takes them from byte 1. After page 3 with all four seen, aux_rx_state = 2 hands the capture to
-   task_monitor. Inference: the aux MCU samples the CT clamp and the DRM RJ45 inputs. */
+   capture (task_monitor); A316 also takes them from byte 1. After page 3 with all four seen,
+   aux_rx_state = 2 hands the capture to task_monitor. Inference: the aux MCU samples the CT clamp
+   and the DRM RJ45 inputs. */
 void aux_uart_rx_byte() {
     int crc = 0;
     volatile int unused_value = 0;
@@ -437,15 +438,16 @@ void EXTI1_IRQHandler() {
     return;
 }
 
-/* SysTick, 1 ms: the scheduler tick (OSTimeTick), a counter g_2000031B that task_usb resets,
+/* SysTick, 1 ms: the scheduler tick (OSTimeTick), a counter usb_task_tick_count that task_usb
+   resets,
    and two timing jobs: modbus_usb_wait is cleared at once (not counted down, so the 20-tick wait
    in modbus_slave_process lasts at most one tick), and each RS485 driver enable is released two
    ticks after its transmitter finished. */
 void SysTick_Handler() {
 
     OSTimeTick();
-    if (g_2000031B < 0x32) {
-        g_2000031B = g_2000031B + 1;
+    if (usb_task_tick_count < 0x32) {
+        usb_task_tick_count = usb_task_tick_count + 1;
     }
     if (modbus_usb_wait > 0) {
         modbus_usb_wait = 0;

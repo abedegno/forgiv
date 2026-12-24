@@ -1,6 +1,6 @@
 // clang-format off
 /* at: isqrt_div 0x08021D44, fault_set 0x08021D92, fault_clear 0x08021DAA, fault_test 0x08021DC2, dsp_warning_test 0x08021DD4, fault_check_mode 0x08021DE6, fault_none 0x08021E0E, buzzer_off 0x08021E1C, buzzer_on 0x08021E26, counter_wrap_inc 0x08021E30, led_status_update 0x08021E3C, fault_code_update 0x0802203C, fault_led_update 0x08022058, fault_log_push 0x080220B4, event_log_push 0x08022224, eeprom_reload_flagged 0x0802226E, calib_table_defaults 0x080222F0, ntc_heatsink_temp_update 0x0802233A, ntc_charger_temp_update 0x0802254A, ntc_stub 0x0802278E, ntc_battery_temp_update 0x08022790, batt_soc_from_voltage 0x0802298C, drm_mode_eval 0x08022A92, power_flow_update 0x08022C34, task_monitor 0x0802344C */
-/* at: led_status_tick 0x20000095, fault_led_tick 0x20000096, ntc_heatsink_acc 0x20000098, ntc_heatsink_cnt 0x2000009C, ntc_charger_acc 0x200000A0, ntc_charger_cnt 0x200000A4, ntc_battery_acc 0x200000A8, ntc_battery_cnt 0x200000AC, eeprom_save_result 0x200000BC, eeprom_save_retries 0x200000BD, eeprom_reload_count 0x200000BE, fault_code_prev 0x200000C0, fault_code_settle 0x200000C2, aux_tx_last_byte 0x200000C4, g_200000D0 0x200000D0, aux_tx_idle_count 0x200000D2, aux_link_timeout 0x200000D4, ntc_battery_valid 0x200000D6, fault_led_armed 0x200000D7, ct_reversed 0x200000D8, ct_reverse_debounce 0x200000DA, g_20000198 0x20000198, cfg_changed_flags 0x200001A8, cfg_reset_mode 0x200001A9, eeprom_load_failed 0x200001B2, eeprom_load_ok 0x200001B3, save_req_pending 0x200001B4, grid_country 0x200001B7, inv_run_mode 0x200001BA, g_200001BC 0x200001BC, g_200001BE 0x200001BE, fault_led_on 0x200001BF, dsp_fault_data1 0x2000023C, dsp_fault_data2 0x2000023E, fault_code 0x2000024A, g_20000274 0x20000274, fault_recover_window 0x20000294, eeprom_busy 0x20000298, eeprom_busy_2 0x20000299, rtc_time 0x2000029B, drm_bits 0x200002A4, adc_wave_idx 0x200002A6, aux_tx_byte 0x200002A8, aux_tx_repeat_count 0x200002A9, aux_tx_restart_count 0x200002AA, usb_reset_state 0x200002C8, aux_rx_state 0x200002CC, aux_pages_seen 0x200002E0, charge_status 0x200002E1, dsp_warning_word 0x200002E2, batt_state_dsp 0x200002E6, batt_soc 0x200002EE, batt_soc_dsp 0x200002EF, batt_temp_dsp 0x200002F2, adc_ntc_charger 0x20000306, adc_ntc_heatsink 0x2000030A, heatsink_temp 0x2000030C, adc_ntc_battery 0x2000030E, dsp_flash_step 0x20000314, usb_sn_written 0x2000031E, batt_full_flag 0x2000031F, drm_power_limit 0x20000320, drm0_active 0x20000321, dsp_flash_mode 0x200003AE, eeprom_save_delay 0x200003E2, os_task_dly_idx 0x200004DC, event_log 0x20000FF8, fault_log 0x200019F7, cfg_settings 0x20001AEE, cal_gains 0x20001BC5, energy_totals 0x20001C09, aux_wave_buf 0x20001CC6, adc_wave_buf 0x20001E46, meter_data 0x200038DE, meter_data_7_8 0x200039F2, task_tbl 0x200078D0 */
+/* at: led_status_tick 0x20000095, fault_led_tick 0x20000096, ntc_heatsink_acc 0x20000098, ntc_heatsink_cnt 0x2000009C, ntc_charger_acc 0x200000A0, ntc_charger_cnt 0x200000A4, ntc_battery_acc 0x200000A8, ntc_battery_cnt 0x200000AC, eeprom_save_result 0x200000BC, eeprom_save_retries 0x200000BD, eeprom_reload_count 0x200000BE, fault_code_prev 0x200000C0, fault_code_settle 0x200000C2, aux_tx_last_byte 0x200000C4, g_200000D0 0x200000D0, aux_tx_idle_count 0x200000D2, aux_link_timeout 0x200000D4, ntc_battery_valid 0x200000D6, fault_led_armed 0x200000D7, ct_reversed 0x200000D8, ct_reverse_debounce 0x200000DA, settings_commit_flags 0x20000198, cfg_changed_flags 0x200001A8, cfg_reset_mode 0x200001A9, eeprom_load_failed 0x200001B2, eeprom_load_ok 0x200001B3, save_req_pending 0x200001B4, grid_country 0x200001B7, inv_run_mode 0x200001BA, dsp_ignored_mode_byte 0x200001BC, g_200001BE 0x200001BE, fault_led_on 0x200001BF, dsp_fault_data1 0x2000023C, dsp_fault_data2 0x2000023E, fault_code 0x2000024A, eeprom_transaction_state 0x20000274, fault_recover_window 0x20000294, eeprom_busy 0x20000298, eeprom_busy_2 0x20000299, rtc_time 0x2000029B, drm_bits 0x200002A4, adc_wave_idx 0x200002A6, aux_tx_byte 0x200002A8, aux_tx_repeat_count 0x200002A9, aux_tx_restart_count 0x200002AA, usb_reset_state 0x200002C8, aux_rx_state 0x200002CC, aux_pages_seen 0x200002E0, charge_status 0x200002E1, dsp_warning_word 0x200002E2, batt_state_dsp 0x200002E6, batt_soc 0x200002EE, batt_soc_dsp 0x200002EF, batt_temp_dsp 0x200002F2, adc_ntc_charger 0x20000306, adc_ntc_heatsink 0x2000030A, heatsink_temp 0x2000030C, adc_ntc_battery 0x2000030E, dsp_flash_step 0x20000314, usb_sn_written 0x2000031E, batt_full_flag 0x2000031F, drm_power_limit 0x20000320, drm0_active 0x20000321, dsp_flash_mode 0x200003AE, eeprom_save_delay 0x200003E2, os_task_dly_idx 0x200004DC, event_log 0x20000FF8, fault_log 0x200019F7, cfg_settings 0x20001AEE, cal_gains 0x20001BC5, energy_totals 0x20001C09, aux_wave_buf 0x20001CC6, adc_wave_buf 0x20001E46, meter_data 0x200038DE, meter_data_7_8 0x200039F2, task_tbl 0x200078D0 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* monitor.c: task_monitor, the 20 ms housekeeping task, and what it calls: the status and fault
@@ -23,9 +23,9 @@
    fault and event logs are kept in EEPROM but nothing writes them: fault_log_push and
    event_log_push have no caller (a316/docs/findings.md).
 
-   name: descriptive (map/filenames.tsv). It starts with isqrt_div; fault_set at 0x08024CB2 is 2
+   name: descriptive (map/filenames.tsv). It starts with isqrt_div; fault_set at 0x08021D92 is 2
    mod 4, so no file starts there. */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #define OWN_fault_flags /* match: declared below as int: this file compiled against that, not the header's ushort */
 #include "../../include/battery.h"
@@ -327,12 +327,12 @@ void event_log_push() {
     eeprom_dirty = eeprom_dirty | 4;
 }
 
-/* Re-reads from the EEPROM the blocks (2, 3, 4, 6) that are marked dirty, and clears the mark of
+/* Re-reads from the EEPROM the blocks (2, 3 and 4) that are marked dirty, and clears the mark of
    each block that now reads well. task_monitor calls it twice (pass 100 and 200) when the boot
    load failed, so a block that failed only for a moment is taken from the chip instead of being
    overwritten with defaults. Block 1 is not retried here. */
 void eeprom_reload_flagged() {
-    undefined8 load_result;
+    ulonglong load_result;
 
     if ((eeprom_dirty & 2) != 0) {
         os_flags_pend(0);
@@ -950,7 +950,7 @@ void power_flow_update() {
         ct_i_rms = 0;
         p_eps_sample = p_inverter_dsp;
         p_eps_avg = p_inverter_dsp;
-        g_200002C4 = p_inverter_dsp;
+        load_power_estimate = p_inverter_dsp;
         p_load_calc = p_inverter_dsp;
         p_eps_avg_sum = 0;
         p_eps_avg_count = 0;
@@ -968,34 +968,34 @@ void power_flow_update() {
         }
         if (cfg_settings.enable_ammeter == 0) {
             if (p_inverter_out >= 0) {
-                g_200002C4 = p_inverter_out - batt_power_calc;
+                load_power_estimate = p_inverter_out - batt_power_calc;
             } else {
-                g_200002C4 = p_inverter_out * 1031 / 1000 - batt_power_calc;
+                load_power_estimate = p_inverter_out * 1031 / 1000 - batt_power_calc;
             }
             if (p_inverter_out >= 0) {
                 p_load_calc = p_inverter_out - p_grid_out;
             } else {
                 p_load_calc = p_inverter_out * 1031 / 1000 - p_grid_out;
             }
-            g_200003D4 = p_inverter_dsp - batt_power_calc;
+            load_power_unclamped = p_inverter_dsp - batt_power_calc;
         } else {
-            g_200002C4 = meter_data[0].p_active + p_inverter_dsp;
+            load_power_estimate = meter_data[0].p_active + p_inverter_dsp;
             if (p_inverter_out >= 0) {
                 p_load_calc = p_inverter_out - p_grid_out;
             } else {
                 p_load_calc = p_inverter_out * 1031 / 1000 - p_grid_out;
             }
-            g_200003D4 = meter_data[0].p_active + p_inverter_dsp;
+            load_power_unclamped = meter_data[0].p_active + p_inverter_dsp;
         }
     }
     if (p_eps_sample < 0)
         p_eps_sample = 0;
     if (p_eps_avg < 0)
         p_eps_avg = 0;
-    if (g_200002C4 < 0)
-        g_200002C4 = 0;
-    if (g_200002C4 < p_eps_avg)
-        g_200002C4 = p_eps_avg;
+    if (load_power_estimate < 0)
+        load_power_estimate = 0;
+    if (load_power_estimate < p_eps_avg)
+        load_power_estimate = p_eps_avg;
     if (p_eps_backup < 0)
         p_eps_backup = 0;
     if (p_load_calc < 0)
@@ -1003,12 +1003,12 @@ void power_flow_update() {
     if (p_load_calc < p_eps_backup)
         p_load_calc = p_eps_backup;
     if (dsp_p4_b02[0] == 1 || dsp_p4_b02[0] == 2 || dsp_p4_b02[0] == 5 || dsp_p4_b02[0] == 6) {
-        g_2000026A = v_ac1;
+        fault_ac_readback = v_ac1;
     } else if (dsp_p4_b02[0] == 3 || dsp_p4_b02[0] == 4 || dsp_p4_b02[0] == 7 ||
                dsp_p4_b02[0] == 8) {
-        g_2000026A = f_ac1;
+        fault_ac_readback = f_ac1;
     } else {
-        g_2000026A = 0;
+        fault_ac_readback = 0;
     }
 }
 
@@ -1025,8 +1025,12 @@ void power_flow_update() {
    - the power flow, the fault LED (only with HR113 = 1), the fault code;
    - the EEPROM: when the boot load failed, retry the dirty blocks at pass 100 and 200, then save
      over them; otherwise, after the save delay, eeprom_save_dirty; after 6 failed saves the
-     changes are dropped. A grid code or factory reset (cfg_changed_flags 1) saves blocks 1 and
-     4.
+     changes are dropped. A grid code change or a factory reset (cfg_changed_flags 1) marks blocks 1
+     and 4 for saving on every pass. It also sets bit 0x20, which was block 6 in A316. A922 has
+     no block 6 and eeprom_save_dirty never clears that bit, so each save counts as failed,
+     cfg_changed_flags never moves on to 3 and the two blocks are written again on each pass,
+     until the DSP resets the board (after 15 s of cfg_changed_flags, status_led_and_reset in
+     D922). Read from the source, not seen on an inverter;
    - once the settings are loaded it gives the other tasks their periods (task 0 1000, 1 150,
      2 20, 3 1500, 4 1500, 6 500, 7 500 ticks for the first wake-up). */
 void task_monitor() {
@@ -1187,7 +1191,7 @@ void task_monitor() {
                 }
             }
             if (inv_run_mode == 1) {
-                g_200001BC = 2;
+                dsp_ignored_mode_byte = 2;
             } else {
                 g_200001BE = 0;
             }
@@ -1238,21 +1242,21 @@ void task_monitor() {
                             eeprom_busy = 0;
                             eeprom_busy_2 = 0;
                             save_req_pending = 0;
-                            if (g_20000274 == 1) {
-                                g_20000274 = 2;
+                            if (eeprom_transaction_state == 1) {
+                                eeprom_transaction_state = 2;
                             }
                             if (cfg_changed_flags & 1) {
                                 os_task_delay((uchar)os_task_dly_idx, 0xbb8, 0x14);
                                 cfg_changed_flags = cfg_changed_flags | 2;
-                                g_20000198 = (g_20000198 & ~2) + 2;
+                                settings_commit_flags = (settings_commit_flags & ~2) + 2;
                             }
                         } else {
                             eeprom_save_retries = eeprom_save_retries + 1;
                             if (eeprom_save_retries > 5) {
                                 eeprom_busy = 0;
                                 eeprom_busy_2 = 0;
-                                if (g_20000274 == 1) {
-                                    g_20000274 = 3;
+                                if (eeprom_transaction_state == 1) {
+                                    eeprom_transaction_state = 3;
                                 }
                                 eeprom_dirty = 0;
                                 eeprom_save_retries = 0;

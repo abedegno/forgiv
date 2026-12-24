@@ -1,6 +1,6 @@
 // clang-format off
 /* at: usb_cdc_line_coding_init 0x080267F8, task_usb 0x0802680C */
-/* at: eeprom_load_ok 0x200001B3, usb_reset_state 0x200002C8, usb_start_delay 0x20000312, usb_class_code 0x20000316, g_2000031B 0x2000031B, USR_cb 0x200003F4, usb_class_prev 0x2000047A, USBH_MSC_cb 0x20000548, CDC_cb 0x2000056C, CDC_SetLineCode 0x20000590, USB_OTG_Core 0x200030D8, USB_Host 0x20003688, task_tbl 0x200078D0 */
+/* at: eeprom_load_ok 0x200001B3, usb_reset_state 0x200002C8, usb_start_delay 0x20000312, usb_class_code 0x20000316, usb_task_tick_count 0x2000031B, USR_cb 0x200003F4, usb_class_prev 0x2000047A, USBH_MSC_cb 0x20000548, CDC_cb 0x2000056C, CDC_SetLineCode 0x20000590, USB_OTG_Core 0x200030D8, USB_Host 0x20003688, task_tbl 0x200078D0 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* usb_task.c: task_usb, which runs ST's USB host stack, either as a mass storage host (a USB
@@ -8,14 +8,15 @@
 
    Entry points: task_usb (task 7, every tick). Data: usb_class_prev.
    Neighbours: rtc.c before, meter.c after; usbh_usr.c (the application callbacks), the host
-   library in src/lib/usb_host, sys_tick_1s (the dongle watchdog that sets usb_reset_state).
+   library in src/lib/usb_host, scheduler_periodic_update (the dongle watchdog that sets
+   usb_reset_state).
 
    usb_class_code is the bInterfaceClass seen in the configuration descriptor (usbh_usr.c): 8
    mass storage, 2 CDC. When it changes, the host is started again with the matching class
    driver.
 
    name: descriptive (map/filenames.tsv). */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/eeprom.h"
 #include "../../include/tasks.h"
@@ -62,7 +63,7 @@ void task_usb() {
                         }
                     }
                 } else {
-                    g_2000031B = 0;
+                    usb_task_tick_count = 0;
                     USBH_Process(&USB_OTG_Core[0], &USB_Host[0]);
                 }
             }

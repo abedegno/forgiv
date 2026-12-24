@@ -4,9 +4,10 @@
 #ifndef RTC_H
 #define RTC_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
-/* the calendar RTC_Get fills from the RTC counter (the common STM32 RTC calendar code); year is years since 2000, as HR35 shows it */
+/* the calendar RTC_Get fills from the RTC counter (the common STM32 RTC calendar code); year is
+   years since 2000, as HR35 shows it */
 typedef struct {
     uchar sec;   /* +0x00 */
     uchar min;   /* +0x01 */
@@ -27,7 +28,7 @@ int Is_Leap_Year(int year);
 int RTC_Alarm_Set(ushort syear, uchar smon, uchar sday, uchar hour, uchar min, uchar sec);
 int RTC_Get();
 int RTC_GetCounter(void);
-undefined4 RTC_GetITStatus(ushort);
+uint RTC_GetITStatus(ushort);
 uchar RTC_Get_Week(int year, int month, int day);
 void RTC_IRQHandler();
 int RTC_Init();

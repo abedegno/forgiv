@@ -20,7 +20,7 @@
    GET_BLOCK_SIZE stores 512 but returns RES_ERROR (the result stays 1); FatFs asks for it only in
    f_mkfs, which is not built.
    name: original (map/filenames.tsv). */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/ff.h"
 #include "../../../include/usb.h"

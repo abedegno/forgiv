@@ -1,6 +1,6 @@
 // clang-format off
 /* at: inv_output_enable_ctrl 0x08023BB4, calib_apply_q10 0x08023C38, bms_poll 0x08023C50, bms_update_fail_flag_load 0x08024302, task_measure 0x08024344 */
-/* at: output_enable_count 0x200000DC, bms_fail_load_count 0x200000E8, measure_flags 0x200000E9, adc_rms_ch0 0x2000015C, adc_sum_ch0 0x20000184, adc_sum_ch1 0x20000188, adc_sum_ch5 0x2000018C, adc_offset_state 0x20000190, adc_offset_ch0 0x20000192, adc_offset_ch1 0x20000194, adc_offset_ch5 0x20000196, grid_country 0x200001B7, inv_run_mode 0x200001BA, v_ac_dsp 0x200001C0, i_rms_ch5 0x200001C8, g_200001DE 0x200001DE, output_enabled 0x200001E4, eeprom_dirty 0x2000026E, bms_update_failed 0x200003B4, dsp_bms_raw 0x2000071A, bms_modules 0x200007B4, cfg_settings 0x20001AEE, cal_gains 0x20001BC5, task_tbl 0x200078D0 */
+/* at: output_enable_count 0x200000DC, bms_fail_load_count 0x200000E8, measure_flags 0x200000E9, adc_rms_ch0 0x2000015C, adc_sum_ch0 0x20000184, adc_sum_ch1 0x20000188, adc_sum_ch5 0x2000018C, adc_offset_state 0x20000190, adc_offset_ch0 0x20000192, adc_offset_ch1 0x20000194, adc_offset_ch5 0x20000196, grid_country 0x200001B7, inv_run_mode 0x200001BA, v_ac_dsp 0x200001C0, i_rms_ch5 0x200001C8, dsp_output_permitted 0x200001DE, output_enabled 0x200001E4, eeprom_dirty 0x2000026E, bms_update_failed 0x200003B4, dsp_bms_raw 0x2000071A, bms_modules 0x200007B4, cfg_settings 0x20001AEE, cal_gains 0x20001BC5, task_tbl 0x200078D0 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* measure.c: task_measure, the highest-priority task: the inverter output enable, the RMS values
@@ -10,12 +10,12 @@
    bms_update_fail_flag_load. Dead: calib_apply_q10.
    Data: bms_modules[6] (the pack records, battery.h), the poll state bms_poll_*, the output
    enable counter, measure_flags (the event flags the task woke with).
-   Neighbours: monitor.c before, schedule_p1.c after; comm/dsp_link.c (dsp_bms_raw is the
+   Neighbours: monitor.c before, crc32_helpers.c after; comm/dsp_link.c (dsp_bms_raw is the
    mailbox: page 6 of the ARM's frames carries the request out, page 5 of the DSP's frames brings
    the reply), comm/modbus_slave.c (serves bms_modules as IR60-119 of slaves 0x32-0x36),
    stm32f10x_it.c (flag 2 and the ADC sums).
 
-   dsp_bms_raw (0x2000070A), as bms_poll and the DSP pages use it:
+   dsp_bms_raw (0x2000071A), as bms_poll and the DSP pages use it:
      +0x02..+0x83  the BMS's FC4 reply as the DSP relays it: [device][fc][start hi][start lo]
                    [data...] (GivEnergy's reply echoes the start where Modbus has a byte count)
      +0x84..+0x89  the request: device, 4, start, count (big-endian)
@@ -25,7 +25,7 @@
    The poll and the checks on every field are in a316/docs/battery.md, section 2.
 
    name: descriptive (map/filenames.tsv). */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/battery.h"
 #include "../../include/board.h"
@@ -44,7 +44,7 @@
    drive. */
 void inv_output_enable_ctrl() {
 
-    if (g_200001DE == 0 || cfg_settings.inverter_state == 0 && grid_country == 4) {
+    if (dsp_output_permitted == 0 || cfg_settings.inverter_state == 0 && grid_country == 4) {
         buzzer_off();
         output_enable_count = 0;
         output_enabled = 0;
@@ -85,41 +85,41 @@ uint calib_apply_q10(int sample, int gain, int offset) {
 }
 
 typedef __packed struct {
-    ushort f00;
-    uchar f02[21];
+    ushort pack_status_word;
+    uchar serial[21];
     uchar pad17[21];
-    uchar f2c;
-    ushort f2d;
-    int f2f;
-    ushort f33;
-    int f35;
-    uint f39;
-    uint f3d;
-    uint f41;
-    uchar f45;
-    uchar f46;
-    uchar f47;
-    uchar f48;
-    uchar f49;
-    uchar f4a;
-    uchar f4b;
-    uchar f4c;
-    uchar f4d;
-    uchar f4e;
-    ushort f4f;
-    ushort f51;
-    ushort f53[16];
-    short f73;
-    short f75;
-    ushort f77;
-    short f79;
-    short f7b;
-    short f7d;
-    short f7f;
-    short f81;
-    uint f83;
-    int f87;
-} PACK_08026C40;
+    uchar num_cells;
+    ushort num_cycles;
+    int v_out;
+    ushort v_cells_sum;
+    int pack_current_raw;
+    uint cap_calibrated;
+    uint cap_design;
+    uint cap_remaining;
+    uchar soc;
+    uchar status_1;
+    uchar status_2;
+    uchar status_3;
+    uchar status_4;
+    uchar status_5;
+    uchar status_6;
+    uchar status_7;
+    uchar warning_1;
+    uchar warning_2;
+    ushort maximum_cell_voltage;
+    ushort minimum_cell_voltage;
+    ushort v_cell[16];
+    short temp_max;
+    short temp_min;
+    ushort fw_version;
+    short temp_1;
+    short temp_2;
+    short temp_3;
+    short temp_4;
+    short temp_5;
+    uint current_limits;
+    int precharge_hold_flags;
+} bms_pack_signed_view_t;
 typedef struct {
     uchar hdr[2];
     union {
@@ -137,13 +137,14 @@ typedef struct {
         } t;
     } u;
     uchar tx[0x14];
-    uchar f98;
-    uchar f99;
-} COMM_08026C40;
-#define COMM (*(COMM_08026C40 *)dsp_bms_raw)
-/* match: PACKS is bms_modules with the temperatures signed and the status bytes as fields; written
+    uchar tx_pending;
+    uchar rx_ready;
+} bms_mailbox_view_t;
+#define BMS_MAILBOX (*(bms_mailbox_view_t *)dsp_bms_raw)
+/* match: BMS_PACKS is bms_modules with the temperatures signed and the status bytes as fields;
+   written
    as bms_modules[i] fields the bytes of bms_poll differ (each store tried) */
-#define PACKS ((PACK_08026C40 *)((uchar *)bms_modules))
+#define BMS_PACKS ((bms_pack_signed_view_t *)((uchar *)bms_modules))
 
 /* The battery pack poll, once per task_measure pass (about every 20 ms, from the ADC window).
    Every 500th call it moves to the next request (start 0 count 21, start 21 count 19, start 40
@@ -192,103 +193,109 @@ void bms_poll() {
             }
             break;
         }
-        if (COMM.f98 == 0) {
-            COMM.f98 = 1;
-            COMM.tx[0] = bms_poll_addr;
-            COMM.tx[1] = 4;
-            COMM.tx[2] = bms_poll_reg >> 8;
-            COMM.tx[3] = bms_poll_reg;
-            COMM.tx[4] = bms_poll_count >> 8;
-            COMM.tx[5] = bms_poll_count;
+        if (BMS_MAILBOX.tx_pending == 0) {
+            BMS_MAILBOX.tx_pending = 1;
+            BMS_MAILBOX.tx[0] = bms_poll_addr;
+            BMS_MAILBOX.tx[1] = 4;
+            BMS_MAILBOX.tx[2] = bms_poll_reg >> 8;
+            BMS_MAILBOX.tx[3] = bms_poll_reg;
+            BMS_MAILBOX.tx[4] = bms_poll_count >> 8;
+            BMS_MAILBOX.tx[5] = bms_poll_count;
         }
     }
-    if (COMM.f99 == 1) {
-        COMM.f99 = 0;
-        if (COMM.u.rx[0] >= 1 && COMM.u.rx[0] <= 5) {
-            bms_rx_pack = COMM.u.rx[0] - 1;
-            cmd = COMM.u.rx[3] + COMM.u.rx[2] * 256;
+    if (BMS_MAILBOX.rx_ready == 1) {
+        BMS_MAILBOX.rx_ready = 0;
+        if (BMS_MAILBOX.u.rx[0] >= 1 && BMS_MAILBOX.u.rx[0] <= 5) {
+            bms_rx_pack = BMS_MAILBOX.u.rx[0] - 1;
+            cmd = BMS_MAILBOX.u.rx[3] + BMS_MAILBOX.u.rx[2] * 256;
             if (cmd == 0) {
                 for (i = 0; i < 21; i++) {
-                    bms_modules[bms_rx_pack].serial[i] = COMM.u.s.data[i];
+                    bms_modules[bms_rx_pack].serial[i] = BMS_MAILBOX.u.s.data[i];
                 }
-                pack_temp = COMM.u.rx[0x1b] + COMM.u.rx[0x1a] * 256;
+                pack_temp = BMS_MAILBOX.u.rx[0x1b] + BMS_MAILBOX.u.rx[0x1a] * 256;
                 if (pack_temp > -300 && pack_temp < 700)
-                    PACKS[bms_rx_pack].f79 = pack_temp;
-                pack_temp = COMM.u.rx[0x1d] + COMM.u.rx[0x1c] * 256;
+                    BMS_PACKS[bms_rx_pack].temp_1 = pack_temp;
+                pack_temp = BMS_MAILBOX.u.rx[0x1d] + BMS_MAILBOX.u.rx[0x1c] * 256;
                 if (pack_temp > -300 && pack_temp < 700)
-                    PACKS[bms_rx_pack].f7b = pack_temp;
-                pack_temp = COMM.u.rx[0x1f] + COMM.u.rx[0x1e] * 256;
+                    BMS_PACKS[bms_rx_pack].temp_2 = pack_temp;
+                pack_temp = BMS_MAILBOX.u.rx[0x1f] + BMS_MAILBOX.u.rx[0x1e] * 256;
                 if (pack_temp > -300 && pack_temp < 700)
-                    PACKS[bms_rx_pack].f7d = pack_temp;
-                pack_temp = COMM.u.rx[0x21] + COMM.u.rx[0x20] * 256;
+                    BMS_PACKS[bms_rx_pack].temp_3 = pack_temp;
+                pack_temp = BMS_MAILBOX.u.rx[0x21] + BMS_MAILBOX.u.rx[0x20] * 256;
                 if (pack_temp > -300 && pack_temp < 700)
-                    PACKS[bms_rx_pack].f7f = pack_temp;
-                pack_temp = COMM.u.rx[0x23] + COMM.u.rx[0x22] * 256;
+                    BMS_PACKS[bms_rx_pack].temp_4 = pack_temp;
+                pack_temp = BMS_MAILBOX.u.rx[0x23] + BMS_MAILBOX.u.rx[0x22] * 256;
                 if (pack_temp > -300 && pack_temp < 700)
-                    PACKS[bms_rx_pack].f81 = pack_temp;
-                bms_modules[bms_rx_pack].f00 = COMM.u.rx[0x25] + COMM.u.rx[0x24] * 256;
-                bms_modules[bms_rx_pack].f87 = (short)(COMM.u.rx[0x26] << 8) + COMM.u.rx[0x27];
-                bms_modules[bms_rx_pack].f83 = (COMM.u.rx[0x28] << 24) + (COMM.u.rx[0x29] << 16) +
-                                               (COMM.u.rx[0x2a] << 8) + COMM.u.rx[0x2b];
+                    BMS_PACKS[bms_rx_pack].temp_5 = pack_temp;
+                bms_modules[bms_rx_pack].pack_status_word =
+                    BMS_MAILBOX.u.rx[0x25] + BMS_MAILBOX.u.rx[0x24] * 256;
+                bms_modules[bms_rx_pack].precharge_hold_flags =
+                    (short)(BMS_MAILBOX.u.rx[0x26] << 8) + BMS_MAILBOX.u.rx[0x27];
+                bms_modules[bms_rx_pack].current_limits =
+                    (BMS_MAILBOX.u.rx[0x28] << 24) + (BMS_MAILBOX.u.rx[0x29] << 16) +
+                    (BMS_MAILBOX.u.rx[0x2a] << 8) + BMS_MAILBOX.u.rx[0x2b];
             }
             if (cmd == 21) {
-                bms_modules[bms_rx_pack].num_cells = COMM.u.rx[4];
-                bms_modules[bms_rx_pack].num_cycles = COMM.u.rx[6] + COMM.u.rx[5] * 256;
-                pack_voltage = (COMM.u.rx[7] << 24) + (COMM.u.rx[8] << 16) + (COMM.u.rx[9] << 8) +
-                               COMM.u.rx[10];
+                bms_modules[bms_rx_pack].num_cells = BMS_MAILBOX.u.rx[4];
+                bms_modules[bms_rx_pack].num_cycles =
+                    BMS_MAILBOX.u.rx[6] + BMS_MAILBOX.u.rx[5] * 256;
+                pack_voltage = (BMS_MAILBOX.u.rx[7] << 24) + (BMS_MAILBOX.u.rx[8] << 16) +
+                               (BMS_MAILBOX.u.rx[9] << 8) + BMS_MAILBOX.u.rx[10];
                 if (pack_voltage >= 0 && pack_voltage < 60000)
                     bms_modules[bms_rx_pack].v_out = pack_voltage;
-                cell_voltage_sum = COMM.u.rx[12] + COMM.u.rx[11] * 256;
+                cell_voltage_sum = BMS_MAILBOX.u.rx[12] + BMS_MAILBOX.u.rx[11] * 256;
                 if ((cell_voltage_sum > 0 || cell_voltage_sum == 0) && cell_voltage_sum < 60000)
                     bms_modules[bms_rx_pack].v_cells_sum = cell_voltage_sum;
-                pack_voltage = (COMM.u.rx[13] << 24) | (COMM.u.rx[14] << 16) |
-                               (COMM.u.rx[15] << 8) | COMM.u.rx[16];
-                bms_modules[bms_rx_pack].f35 = pack_voltage;
-                capacity = (COMM.u.rx[17] << 24) + (COMM.u.rx[18] << 16) + (COMM.u.rx[19] << 8) +
-                           COMM.u.rx[20];
+                pack_voltage = (BMS_MAILBOX.u.rx[13] << 24) | (BMS_MAILBOX.u.rx[14] << 16) |
+                               (BMS_MAILBOX.u.rx[15] << 8) | BMS_MAILBOX.u.rx[16];
+                bms_modules[bms_rx_pack].pack_current_raw = pack_voltage;
+                capacity = (BMS_MAILBOX.u.rx[17] << 24) + (BMS_MAILBOX.u.rx[18] << 16) +
+                           (BMS_MAILBOX.u.rx[19] << 8) + BMS_MAILBOX.u.rx[20];
                 if ((capacity > 0 || capacity == 0) && capacity < 200000)
                     bms_modules[bms_rx_pack].cap_calibrated = capacity;
-                capacity = (COMM.u.rx[21] << 24) + (COMM.u.rx[22] << 16) + (COMM.u.rx[23] << 8) +
-                           COMM.u.rx[24];
+                capacity = (BMS_MAILBOX.u.rx[21] << 24) + (BMS_MAILBOX.u.rx[22] << 16) +
+                           (BMS_MAILBOX.u.rx[23] << 8) + BMS_MAILBOX.u.rx[24];
                 if ((capacity > 0 || capacity == 0) && capacity < 200000)
                     bms_modules[bms_rx_pack].cap_design = capacity;
-                capacity = (COMM.u.rx[25] << 24) + (COMM.u.rx[26] << 16) + (COMM.u.rx[27] << 8) +
-                           COMM.u.rx[28];
+                capacity = (BMS_MAILBOX.u.rx[25] << 24) + (BMS_MAILBOX.u.rx[26] << 16) +
+                           (BMS_MAILBOX.u.rx[27] << 8) + BMS_MAILBOX.u.rx[28];
                 if ((capacity > 0 || capacity == 0) && capacity < 200000)
                     bms_modules[bms_rx_pack].cap_remaining = capacity;
-                soc_pct = COMM.u.rx[29];
+                soc_pct = BMS_MAILBOX.u.rx[29];
                 if ((soc_pct > 0 || soc_pct == 0) && soc_pct <= 100)
                     bms_modules[bms_rx_pack].soc = soc_pct;
-                bms_modules[bms_rx_pack].status[0] = COMM.u.rx[30];
-                PACKS[bms_rx_pack].f47 = COMM.u.rx[31];
-                PACKS[bms_rx_pack].f48 = COMM.u.rx[32];
-                PACKS[bms_rx_pack].f49 = COMM.u.rx[33];
-                PACKS[bms_rx_pack].f4a = COMM.u.rx[34];
-                PACKS[bms_rx_pack].f4b = COMM.u.rx[35];
-                PACKS[bms_rx_pack].f4c = COMM.u.rx[36];
-                PACKS[bms_rx_pack].f4d = COMM.u.rx[37];
-                PACKS[bms_rx_pack].f4e = COMM.u.rx[38];
-                bms_modules[bms_rx_pack].fw_version = COMM.u.rx[40] + COMM.u.rx[39] * 256;
+                bms_modules[bms_rx_pack].status[0] = BMS_MAILBOX.u.rx[30];
+                BMS_PACKS[bms_rx_pack].status_2 = BMS_MAILBOX.u.rx[31];
+                BMS_PACKS[bms_rx_pack].status_3 = BMS_MAILBOX.u.rx[32];
+                BMS_PACKS[bms_rx_pack].status_4 = BMS_MAILBOX.u.rx[33];
+                BMS_PACKS[bms_rx_pack].status_5 = BMS_MAILBOX.u.rx[34];
+                BMS_PACKS[bms_rx_pack].status_6 = BMS_MAILBOX.u.rx[35];
+                BMS_PACKS[bms_rx_pack].status_7 = BMS_MAILBOX.u.rx[36];
+                BMS_PACKS[bms_rx_pack].warning_1 = BMS_MAILBOX.u.rx[37];
+                BMS_PACKS[bms_rx_pack].warning_2 = BMS_MAILBOX.u.rx[38];
+                bms_modules[bms_rx_pack].fw_version =
+                    BMS_MAILBOX.u.rx[40] + BMS_MAILBOX.u.rx[39] * 256;
             } else if (cmd == 40) {
                 for (i = 0; i < 16; i++) {
-                    cell_voltage_sum = (COMM.u.rx + 5)[i * 2] + ((COMM.u.rx + 4)[i * 2] << 8);
+                    cell_voltage_sum =
+                        (BMS_MAILBOX.u.rx + 5)[i * 2] + ((BMS_MAILBOX.u.rx + 4)[i * 2] << 8);
                     if (cell_voltage_sum > 2200 && cell_voltage_sum < 3700)
                         bms_modules[bms_rx_pack].v_cell[i] = cell_voltage_sum;
                 }
-                pack_temp = COMM.u.rx[0x25] + COMM.u.rx[0x24] * 256;
+                pack_temp = BMS_MAILBOX.u.rx[0x25] + BMS_MAILBOX.u.rx[0x24] * 256;
                 if (pack_temp > -300 && pack_temp < 700)
-                    PACKS[bms_rx_pack].f73 = pack_temp;
-                pack_temp = COMM.u.rx[0x27] + COMM.u.rx[0x26] * 256;
+                    BMS_PACKS[bms_rx_pack].temp_max = pack_temp;
+                pack_temp = BMS_MAILBOX.u.rx[0x27] + BMS_MAILBOX.u.rx[0x26] * 256;
                 if (pack_temp > -200 && pack_temp < 700)
-                    PACKS[bms_rx_pack].f75 = pack_temp;
-                cell_voltage_sum = COMM.u.rx[0x29] + COMM.u.rx[0x28] * 256;
+                    BMS_PACKS[bms_rx_pack].temp_min = pack_temp;
+                cell_voltage_sum = BMS_MAILBOX.u.rx[0x29] + BMS_MAILBOX.u.rx[0x28] * 256;
                 if ((cell_voltage_sum > 0 || cell_voltage_sum == 0) && cell_voltage_sum < 700)
-                    bms_modules[bms_rx_pack].f4F = cell_voltage_sum;
-                cell_voltage_sum = COMM.u.rx[0x2b] + COMM.u.rx[0x2a] * 256;
+                    bms_modules[bms_rx_pack].maximum_cell_voltage = cell_voltage_sum;
+                cell_voltage_sum = BMS_MAILBOX.u.rx[0x2b] + BMS_MAILBOX.u.rx[0x2a] * 256;
                 if ((cell_voltage_sum > 0 || cell_voltage_sum == 0) && cell_voltage_sum < 700)
-                    bms_modules[bms_rx_pack].f51 = cell_voltage_sum;
+                    bms_modules[bms_rx_pack].minimum_cell_voltage = cell_voltage_sum;
             }
-            __aeabi_memclr(COMM.u.rx, 0x82);
+            __aeabi_memclr(BMS_MAILBOX.u.rx, 0x82);
         }
     }
     if (dsp_fault_words[7] >> 1 & 1) {
@@ -296,14 +303,14 @@ void bms_poll() {
     }
     cnt = 0;
     for (i = 0; i <= 5; i++) {
-        if (bms_modules[i].f00 & 1) {
+        if (bms_modules[i].pack_status_word & 1) {
             cnt = cnt + 1;
         }
     }
     bms_packs_online[0] = cnt;
 }
-#undef COMM
-#undef PACKS
+#undef BMS_MAILBOX
+#undef BMS_PACKS
 
 /* On the 10th pass after boot: copies the stored "battery firmware update failed" word (block 2
    +0x34) into bms_update_failed (1 only when it is exactly 1), then clears the stored word and

@@ -4,7 +4,7 @@
 #ifndef USB_H
 #define USB_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 #include "fatfs_types.h"
 #include "usb_otg_types.h"
 #include "usbh_types.h"
@@ -32,8 +32,8 @@ extern FF_FIL fil_arm_image;
 extern FF_FIL fil_msn;
 extern FF_FIL fil_tmp;
 extern FF_FIL fil_update;
-extern uchar g_20000319;
-extern uchar g_2000031A;
+extern uchar usb_storage_initialized;
+extern uchar usb_cdc_configured;
 extern uchar usb_class_prev;
 extern uchar prev_ep_size[];
 extern uchar prev_itf[];
@@ -66,14 +66,14 @@ extern uchar usbh_ctrl_timeout[];
 /* functions */
 void BSP_Delay(int duration, int unit);
 void BSP_SetTime(int unit);
-void CDC_ChangeStateToIssueSetConfig(uint param_1, undefined1 *param_2);
+void CDC_ChangeStateToIssueSetConfig(uint param_1, uchar *param_2);
 uchar CDC_ClassRequest(void *pdev, void *phost);
 uchar CDC_GETLineCoding(void *pdev, USBH_HOST *phost);
 int CDC_Handle(int param_1, int param_2);
 void CDC_InitTxRxParam();
 void CDC_InterfaceDeInit(void *pdev, void *phost);
 uchar CDC_InterfaceInit(void *pdev, void *phost);
-void CDC_IssueGetConfig(uint param_1, undefined1 *param_2);
+void CDC_IssueGetConfig(uint param_1, uchar *param_2);
 void CDC_ProcessReception(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost);
 void CDC_ProcessTransmission(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost);
 void CDC_ReceiveData(int param_1);
@@ -112,7 +112,7 @@ uchar USBH_CtlSendSetup(int param_1, int param_2, int param_3);
 uint USBH_DeAllocate_AllChannel(int param_1);
 int USBH_DeInit(void *pdev, USBH_HOST *phost);
 uint USBH_Disconnected(USB_OTG_CORE_HANDLE *pdev);
-void USBH_ErrorHandle(undefined1 *param_1, int param_2);
+void USBH_ErrorHandle(uchar *param_1, int param_2);
 uint USBH_Free_Channel(int param_1, int param_2);
 uchar USBH_GetDescriptor(void *pdev, USBH_HOST *phost, uchar req_type, ushort value_idx,
                          uchar *buff, ushort length);
@@ -123,7 +123,7 @@ uchar USBH_Get_StringDesc(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost, uchar str
                           uchar *buff, ushort length);
 uchar USBH_HandleControl(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost);
 uchar USBH_HandleEnum(void *pdev, USBH_HOST *phost);
-void USBH_Init(byte *param_1, int param_2, undefined1 *param_3, uint param_4, uint param_5);
+void USBH_Init(byte *param_1, int param_2, uchar *param_3, uint param_4, uint param_5);
 int USBH_InterruptReceiveData(int param_1, int param_2, int param_3, int param_4);
 int USBH_InterruptSendData(int param_1, int param_2, int param_3, int param_4);
 int USBH_IsocReceiveData(int param_1, int param_2, int param_3, int param_4);

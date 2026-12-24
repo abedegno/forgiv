@@ -11,7 +11,7 @@
    the end of each mains cycle of samples.
    match: the volatile cpu_sr locals are dead stores the image has (a316/docs/matching.md, round 4).
    name: descriptive for the functions; likely for the file (map/filenames.tsv). */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/rtos_types.h"
 #include "../include/tasks.h"

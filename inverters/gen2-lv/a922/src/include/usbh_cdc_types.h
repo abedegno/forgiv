@@ -1,5 +1,5 @@
 /* usbh_cdc_types.h: the USB host CDC class (the STM32 host library's CDC example,
-   usbh_cdc_core.h) as A922 lays it out: the class machine at 0x200083E4, the transmit and
+   usbh_cdc_core.h) as A922 lays it out: the class machine at 0x20008048, the transmit and
    receive parameters after it. The dongle link runs on it (src/lib/usb_host/cdc).
    name: original (ST's type names). */
 #ifndef USBH_CDC_TYPES_H
@@ -27,8 +27,8 @@ typedef struct {
 } CDC_DataInterface_Typedef;
 
 typedef struct {
-    CDC_CommInterface_Typedef CDC_CommItf; /* 0x200083E4 */
-    CDC_DataInterface_Typedef CDC_DataItf; /* 0x200083F4 */
+    CDC_CommInterface_Typedef CDC_CommItf; /* 0x20008048 */
+    CDC_DataInterface_Typedef CDC_DataItf; /* 0x20008058 */
 } CDC_Machine_TypeDef;
 
 typedef struct {

@@ -11,13 +11,13 @@
 
    Entry points: calc_checksum_xor_index, min3, max3, median3, clamp, div_u16_safe (all unused).
    Data: none.
-   Neighbours: panel_led.c before it, monitor.c after it (isqrt_div at 0x08024C64 is the first
-   function of monitor.c, not of this file: fault_set at 0x08024CB2 is 2 mod 4, so no file starts
+   Neighbours: panel_led.c before it, monitor.c after it (isqrt_div at 0x08021D44 is the first
+   function of monitor.c, not of this file: fault_set at 0x08021D92 is 2 mod 4, so no file starts
    there).
 
    name: likely. A generic helper file; the original name is not known (map/filenames.tsv). Four
    parts joined, the joined file compiles to the same bytes. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/measure.h"
 #include "../include/sys.h"

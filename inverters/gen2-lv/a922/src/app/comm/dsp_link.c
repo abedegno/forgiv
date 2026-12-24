@@ -1,6 +1,6 @@
 // clang-format off
 /* at: fault_debounce_count 0x080152EC */
-/* at: dsp_link_settle_count 0x2000004C, g_20000050 0x20000050, g_20000052 0x20000052, adc_offset_state 0x20000190, grid_country_byte_a 0x200001A6, grid_country_byte_b 0x200001A7, cfg_changed_flags 0x200001A8, g_200001B0 0x200001B0, g_200001BC 0x200001BC, g_200001E3 0x200001E3, hr4000_value 0x20000212, p_eps_sample 0x200002BC, ct_cycle_count 0x200002DC, peek_addr 0x200002FE, charger_temp 0x20000308, heatsink_temp 0x2000030C, batt_temp 0x20000310, drm0_active 0x20000321, sched_window_out 0x20000398, board_init_done 0x200003A2, bms_update_pending 0x200003B2, hr200_request 0x200003B5, hr201_request 0x200003E0, cal_gains 0x20001BC5, dsp_bms_page_valid 0x2000004E, dsp_bms_subpage 0x2000004F, dsp_tx_flags 0x20000054, dsp_tx_crc 0x20000056, dsp_rx_timeout 0x20000058, dsp_rx_flags 0x20000059, dsp_rx_byte 0x2000005A, dsp_rx_crc 0x2000005C, dsp_rx_crc_errs 0x2000005E, dsp_rx_ok_count 0x2000005F, pv_power_override 0x20000066, fault_flags 0x20000128, fault_code_word 0x2000012C, dsp_page0_fresh 0x20000130, dsp_p3_w14 0x20000174, inv_countdown 0x2000019A, dsp_hr4_hr5 0x2000019C, save_req_pending 0x200001B4, grid_country 0x200001B7, inv_run_mode 0x200001BA, v_ac_dsp 0x200001C0, grid_current 0x200001C4, dsp_p3_w11 0x200001C6, p_apparent_dsp 0x200001CC, f_ac_dsp 0x200001D6, g_200001DE 0x200001DE, pf_dsp 0x200001E0, dsp_p0_w17 0x200001E6, bus_p_voltage 0x200001E8, pv1_voltage 0x200001EC, pv2_voltage 0x200001F0, pv1_current 0x200001F8, pv2_current 0x200001FC, pv1_power 0x20000200, pv2_power 0x20000204, dsp_p2_b01 0x20000225, dsp_rx_idx 0x20000237, g_20000238 0x20000238, dsp_tx_page 0x20000239, dsp_rx_pages_seen 0x2000023A, dsp_fault_data1 0x2000023C, dsp_fault_data2 0x2000023E, dsp_p3_w07 0x20000240, dsp_p2_w14 0x20000242, dsp_p3_w03 0x20000244, dsp_p3_w05 0x20000246, dsp_p2_w12 0x20000248, fault_code 0x2000024A, dsp_version_hr19 0x2000024C, dsp_fw_version 0x20000252, auto_test_state 0x20000255, dsp_p4_b02 0x20000256, dsp_p4_w03 0x20000258, dsp_p4_w07 0x2000025A, dsp_p4_w14 0x2000025E, dsp_p4_w12 0x20000260, dsp_p4_w05 0x20000262, dsp_p4_w10 0x20000264, dsp_p4_b09 0x20000268, dsp_p4_w19 0x2000026C, eeprom_dirty 0x2000026E, p_inverter_dsp 0x20000278, dsp_p2_d17 0x20000288, dsp_p1_b21 0x2000029A, batt_power_calc 0x200002D4, sys_mode 0x200002DE, charge_status 0x200002E1, dsp_warning_word 0x200002E2, charge_active 0x200002E4, discharge_active 0x200002E5, batt_state_dsp 0x200002E6, batt_voltage 0x200002E8, batt_current 0x200002EA, p_battery_dsp 0x200002EC, batt_soc_dsp 0x200002EF, batt_capacity_bms 0x200002F0, batt_temp_dsp 0x200002F2, bus_hv_voltage 0x200002F4, eps_voltage 0x200002F6, eps_frequency 0x200002F8, peek_value 0x20000300, arm_update_state 0x20000313, dsp_flash_step 0x20000314, batt_full_flag 0x2000031F, drm_power_limit 0x20000320, batt_cal_request 0x200003A3, dsp_p3_b19 0x200003A4, bms_chip_version 0x200003A6, bms_fw_version 0x200003AC, dsp_flash_mode 0x200003AE, dsp_p4_b16 0x200003B3, bms_present 0x200003B8, force_state_hr329 0x200003D8, batt_power_remote 0x200003DA, bms_charge_limit_a 0x200003DD, bms_discharge_limit_a 0x200003DE, os_task_dly_idx 0x200004DC, OSTCBCur 0x200004E4, dsp_bms_raw 0x2000071A, dsp_rx_frame 0x2000134D, dsp_tx_frame 0x2000137A, cfg_settings 0x20001AEE, bms_serial_bytes 0x20001FC6, dsp_fault_words 0x20001FD0, task_tbl 0x200078D0 */
+/* at: dsp_link_settle_count 0x2000004C, calibration_release_count 0x20000050, hr201_send_count 0x20000052, adc_offset_state 0x20000190, grid_country_byte_a 0x200001A6, grid_country_byte_b 0x200001A7, cfg_changed_flags 0x200001A8, dsp_reserved_page4_word 0x200001B0, dsp_ignored_mode_byte 0x200001BC, dsp_pv_bus_mode_byte 0x200001E3, hr4000_value 0x20000212, p_eps_sample 0x200002BC, ct_cycle_count 0x200002DC, peek_addr 0x200002FE, charger_temp 0x20000308, heatsink_temp 0x2000030C, batt_temp 0x20000310, drm0_active 0x20000321, sched_window_out 0x20000398, board_init_done 0x200003A2, bms_update_pending 0x200003B2, hr200_request 0x200003B5, hr201_request 0x200003E0, cal_gains 0x20001BC5, dsp_bms_page_valid 0x2000004E, dsp_bms_subpage 0x2000004F, dsp_tx_flags 0x20000054, dsp_tx_crc 0x20000056, dsp_rx_timeout 0x20000058, dsp_rx_flags 0x20000059, dsp_rx_byte 0x2000005A, dsp_rx_crc 0x2000005C, dsp_rx_crc_errs 0x2000005E, dsp_rx_ok_count 0x2000005F, pv_power_override 0x20000066, fault_flags 0x20000128, fault_code_word 0x2000012C, dsp_page0_fresh 0x20000130, dsp_p3_w14 0x20000174, inv_countdown 0x2000019A, dsp_hr4_hr5 0x2000019C, save_req_pending 0x200001B4, grid_country 0x200001B7, inv_run_mode 0x200001BA, v_ac_dsp 0x200001C0, grid_current 0x200001C4, dsp_p3_w11 0x200001C6, p_apparent_dsp 0x200001CC, f_ac_dsp 0x200001D6, dsp_output_permitted 0x200001DE, pf_dsp 0x200001E0, dsp_p0_w17 0x200001E6, bus_p_voltage 0x200001E8, pv1_voltage 0x200001EC, pv2_voltage 0x200001F0, pv1_current 0x200001F8, pv2_current 0x200001FC, pv1_power 0x20000200, pv2_power 0x20000204, dsp_p2_b01 0x20000225, dsp_rx_idx 0x20000237, g_20000238 0x20000238, dsp_tx_page 0x20000239, dsp_rx_pages_seen 0x2000023A, dsp_fault_data1 0x2000023C, dsp_fault_data2 0x2000023E, dsp_p3_w07 0x20000240, dsp_p2_w14 0x20000242, dsp_p3_w03 0x20000244, dsp_p3_w05 0x20000246, dsp_p2_w12 0x20000248, fault_code 0x2000024A, dsp_version_hr19 0x2000024C, dsp_fw_version 0x20000252, auto_test_state 0x20000255, dsp_p4_b02 0x20000256, dsp_p4_w03 0x20000258, dsp_p4_w07 0x2000025A, dsp_p4_w14 0x2000025E, dsp_p4_w12 0x20000260, dsp_p4_w05 0x20000262, dsp_p4_w10 0x20000264, dsp_p4_b09 0x20000268, dsp_p4_w19 0x2000026C, eeprom_dirty 0x2000026E, p_inverter_dsp 0x20000278, dsp_p2_d17 0x20000288, dsp_p1_b21 0x2000029A, batt_power_calc 0x200002D4, sys_mode 0x200002DE, charge_status 0x200002E1, dsp_warning_word 0x200002E2, charge_active 0x200002E4, discharge_active 0x200002E5, batt_state_dsp 0x200002E6, batt_voltage 0x200002E8, batt_current 0x200002EA, p_battery_dsp 0x200002EC, batt_soc_dsp 0x200002EF, batt_capacity_bms 0x200002F0, batt_temp_dsp 0x200002F2, bus_hv_voltage 0x200002F4, eps_voltage 0x200002F6, eps_frequency 0x200002F8, peek_value 0x20000300, arm_update_state 0x20000313, dsp_flash_step 0x20000314, batt_full_flag 0x2000031F, drm_power_limit 0x20000320, batt_cal_request 0x200003A3, dsp_p3_b19 0x200003A4, bms_chip_version 0x200003A6, bms_fw_version 0x200003AC, dsp_flash_mode 0x200003AE, dsp_p4_b16 0x200003B3, bms_present 0x200003B8, force_state_hr329 0x200003D8, batt_power_remote 0x200003DA, bms_charge_limit_a 0x200003DD, bms_discharge_limit_a 0x200003DE, os_task_dly_idx 0x200004DC, OSTCBCur 0x200004E4, dsp_bms_raw 0x2000071A, dsp_rx_frame 0x2000134D, dsp_tx_frame 0x2000137A, cfg_settings 0x20001AEE, bms_serial_bytes 0x20001FC6, dsp_fault_words 0x20001FD0, task_tbl 0x200078D0 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* dsp_link.c: the serial link to the TI C2000 DSP on UART4 (9600 8N1). The DSP runs the power
@@ -35,13 +35,13 @@
      0      0x44
      1      run mode          2  charge status       3-6  fault word (32 bits)
      7-8    warning word (IR57; forced to 0 by HR351 = 1)
-     9      g_200001DE (0 keeps the output off, inv_output_enable_ctrl)
+     9      dsp_output_permitted (0 keeps the output off, inv_output_enable_ctrl)
      10-11  peek_value (HR25 when HR23 selects the DSP)
      12     telemetry page number 0..6
      13-42  the page (dsp_parse_page)
 
    name: descriptive (map/filenames.tsv). */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/a922_types.h"
 #include "../../include/battery.h"
@@ -108,7 +108,8 @@ void dsp_link_settle_tick() {
              21-30 DSP fault words bytes 0-9 (CF12-CF16; 6 and 7 zeroed while HR351 = 1)
      page 5: 1 "BMS data valid"; when 1: 2 sub-page 0..4, 3-22 twenty raw bytes of the BMS's
              FC4 reply into dsp_bms_raw + 2 + 20 x sub-page; sub-page 4 (or above) sets the
-             "reply ready" byte for bms_poll; frame bytes 0x23/0x24 the BMS charge and discharge limits in A
+             "reply ready" byte for bms_poll; frame bytes 0x23/0x24 the BMS charge and discharge
+             limits in A
      page 6: 1-6 DSP fault words bytes 10-15, frame byte 24 bms_request_flags (bit 2 ends the
              HR104 request)
 
@@ -385,7 +386,7 @@ typedef struct {
     ushort low : 11;
     ushort hr104 : 1;
     ushort high : 4;
-} HR102_BITS;
+} dsp_request_word_t;
 
 /* Writes settings page dsp_tx_page into dsp_tx_frame from byte off (7): the page number, then
    (offsets from the page number byte; words big-endian):
@@ -394,8 +395,9 @@ typedef struct {
              10 HR50 (DRM cap), 11 HR51, 12 HR52, 14 HR114, 15 charge_active,
              16 discharge_active, 17 the battery mode: HR27, 0 while HR29 is set, or
              battery_power_mode_now with HR110 = 100 and HR27 = 1, 18 HR53 (or drm0_active for
-             grid codes 2, 3, 20, 21 with HR41), 19 g_200001BC, 20 HR122, 21 g_200001E3,
-             22 HR62, 24 0, 25 HR33, 26 settings +0x74, 27 HR54, 28 HR55, 30 charger,
+             grid codes 2, 3, 20, 21 with HR41), 19 dsp_ignored_mode_byte (D922 ignores it),
+             20 HR122, 21 dsp_pv_bus_mode_byte (D922 sets its PV bus mode to 0 whatever this
+             says), 22 HR62, 24 0, 25 HR33, 26 settings +0x74, 27 HR54, 28 HR55, 30 charger,
              32 heatsink, 34 battery temperature
      page 1: 1-4 p_eps_sample, 5 HR97, 7 HR98, 9-34 HR64, 63, 66, 65, 72, 71, 74, 73, 80, 79,
              68, 67, 70, 35 auto test state (0 or 1)
@@ -405,20 +407,23 @@ typedef struct {
              33 ct_cycle_count, 34 HR328
      page 3: 1-24 HR130-141, 25 grid country byte b, 26 HR321, 28 HR24 peek address,
              (30-31 left as zero), 32 HR326, 34 HR327
-     page 4: 1 ct_cycle_count, 2 HR124, 3 g_200001B0, 5 +0x69, 7 +0x6B, 9 HR175, 10 HR109,
-             11 HR176, 12 HR111, 13 HR112, 14 HR110 (4 while HR329 forcing),
+     page 4: 1 ct_cycle_count, 2 HR124, 3 dsp_reserved_page4_word (always 0, and D922
+             ignores it), 5 dci_limit, 7 dci_limit_b, 9 HR175, 10 HR109, 11 HR176,
+             12 HR111, 13 HR112, 14 HR110 (4 while HR329 forcing),
              15 HR115, 16 pv_power_override, 18 HR177, 19 bms_update_pending, 20 HR200,
              21 meter link state (board_init_done with meters, else aux link fault bit)
      page 5: 1-34 calibration gains and offsets 0-4, gain 5, 11, 9, 10; 35 HR201 request
      page 6: 1-12 gains and offsets 6-8, 13 BMS request flag, 14-20 the BMS request (device,
              4, start, count; staged by bms_poll), 23 HR300-303, 31 HR178, 32 HR179, 33 HR305
      page 7: 1 HR306, 3 HR307, 5 HR308, 7 HR309, 9 HR310, 10 HR101,
-             11 HR312, 13 HR313, 14 HR314, 15 HR315, 17 HR316, 19 HR102 (bit 11 is the HR104 request), 21 sched_window_out,
+             11 HR312, 13 HR313, 14 HR314, 15 HR315, 17 HR316, 19 HR102 (bit 11 is the HR104
+             request), 21 sched_window_out,
              22 HR4000, 24 HR20, 25 HR116
 
    Side effects: page 4 clears HR175 (batt_cal_request) after more than 300 page-4 frames in a
-   row with batt_voltage > 4800 (48.00 V); A316 tests other limits and the current too; page 5 sends the HR201 request in 5 frames and then clears it; page 6 clears the BMS
-   request flag, so each pack poll request goes out once. */
+   row with batt_voltage > 4800 (48.00 V); A316 tests other limits and the current too; page 5
+   sends the HR201 request (the DSP then writes 1 to the BMS's HR4) in 5 frames and then clears
+   it; page 6 clears the BMS request flag, so each pack poll request goes out once. */
 void dsp_build_page(uchar frame_idx, int unused_page) {
     ushort word_value;
 
@@ -474,9 +479,9 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         } else {
             dsp_tx_frame[frame_idx++] = cfg_settings.inverter_state;
         }
-        dsp_tx_frame[frame_idx++] = g_200001BC;
+        dsp_tx_frame[frame_idx++] = dsp_ignored_mode_byte;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr122;
-        dsp_tx_frame[frame_idx++] = g_200001E3;
+        dsp_tx_frame[frame_idx++] = dsp_pv_bus_mode_byte;
         dsp_tx_frame[frame_idx++] = cfg_settings.inverter_restart_delay >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.inverter_restart_delay;
         dsp_tx_frame[frame_idx++] = 0;
@@ -568,7 +573,7 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         }
         dsp_tx_frame[frame_idx++] = cfg_settings.enable_60hz_freq_mode;
         dsp_tx_frame[frame_idx++] = cfg_settings.soc_force_adjust;
-        dsp_tx_frame[frame_idx++] = cfg_settings.fD2;
+        dsp_tx_frame[frame_idx++] = cfg_settings.hr332;
         dsp_tx_frame[frame_idx++] = ct_cycle_count;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr328 >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr328;
@@ -610,19 +615,19 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
     } else if (dsp_tx_page == 4) {
         dsp_tx_frame[frame_idx++] = ct_cycle_count;
         dsp_tx_frame[frame_idx++] = hr124_value;
-        dsp_tx_frame[frame_idx++] = g_200001B0 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)g_200001B0;
-        dsp_tx_frame[frame_idx++] = cfg_settings.f69 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.f69;
-        dsp_tx_frame[frame_idx++] = cfg_settings.f6B >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.f6B;
+        dsp_tx_frame[frame_idx++] = dsp_reserved_page4_word >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)dsp_reserved_page4_word;
+        dsp_tx_frame[frame_idx++] = cfg_settings.dci_limit >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.dci_limit;
+        dsp_tx_frame[frame_idx++] = cfg_settings.dci_limit_b >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.dci_limit_b;
         if (batt_voltage > 0x12c0) {
-            if (++g_20000050 > 0x12c) {
-                g_20000050 = 0;
+            if (++calibration_release_count > 0x12c) {
+                calibration_release_count = 0;
                 batt_cal_request = 0;
             }
         } else {
-            g_20000050 = 0;
+            calibration_release_count = 0;
         }
         dsp_tx_frame[frame_idx++] = batt_cal_request;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr109;
@@ -684,12 +689,12 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset10;
         dsp_tx_frame[0x2a] = hr201_request;
         if (hr201_request == 1) {
-            if (g_20000052++ >= 4) {
-                g_20000052 = 0;
+            if (hr201_send_count++ >= 4) {
+                hr201_send_count = 0;
                 hr201_request = 0;
             }
         } else {
-            g_20000052 = 0;
+            hr201_send_count = 0;
         }
     } else if (dsp_tx_page == 6) {
         dsp_tx_frame[frame_idx++] = cal_gains.gain6 >> 8;
@@ -747,7 +752,7 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr315;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr316 >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr316;
-        ((HR102_BITS *)&cfg_settings.hr102)->hr104 = bms_hr1_request_pending == 1;
+        ((dsp_request_word_t *)&cfg_settings.hr102)->hr104 = bms_hr1_request_pending == 1;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr102 >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr102;
         dsp_tx_frame[frame_idx++] = sched_window_out[0];
@@ -768,7 +773,8 @@ void task_dsp_tx() {
     int st = 0;
 
     task_tbl[TASK_DSP_TX].FlagsRdy |= 0x10;
-    /* match: the low byte of FlagsRdy, loaded signed; (sbyte)OSTCBCur->FlagsRdy loads the halfword */
+    /* match: the low byte of FlagsRdy, loaded signed; (sbyte)OSTCBCur->FlagsRdy loads the
+       halfword */
     dsp_tx_flags = *(sbyte *)&OSTCBCur->FlagsRdy;
     while (1) {
         if (dsp_flash_mode != 1 && dsp_flash_step < 2 && (dsp_tx_flags & 0x10) != 0) {
@@ -926,7 +932,7 @@ void task_dsp_rx() {
                                 save_req_pending = 1;
                             }
                         }
-                        g_200001DE = dsp_rx_frame[9];
+                        dsp_output_permitted = dsp_rx_frame[9];
                         peek_value = (short)(dsp_rx_frame[11] + dsp_rx_frame[10] * 0x100);
                         dsp_parse_page(0xc);
                         dsp_rx_crc_errs = 0;

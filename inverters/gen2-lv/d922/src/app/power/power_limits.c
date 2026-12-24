@@ -587,8 +587,8 @@ void ctl_voltage_limits_set(void) {
  * - in a calibration CF19 bits 8, 9 and 11 are cleared every pass.
  * When the BMS does not report: bits 8, 9, 10, 11 of CF19 and CF15 bit 8 are cleared. Without a
  * BMS: only CF19 bits 8 and 9. In every mode: CF15 bit 15 (a battery fault, so the converter stops)
- * = schedule window 3 or HR19 bit 4; and the EPS latch soc_floor_latch bit 3 is set after 51 passes
- * (in total) with bit 9 or 11, released 30001 passes (10 min) after both clear, at once on a grid
+ * = schedule window 3 or HR19 bit 4; and the EPS latch soc_floor_latch bit 3 is set on the first
+ * pass with bit 9 or 11, released 30001 passes (10 min) after both clear, at once on a grid
  * fault.
  * match: CF15.b8 and CF19.b10 read the BMS words through the struct view
  * (s.vD500, s.vD502), not the volatile array view w[]: with w[] the compiler keeps the source

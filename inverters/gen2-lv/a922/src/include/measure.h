@@ -6,7 +6,7 @@
 #ifndef MEASURE_H
 #define MEASURE_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* data */
 extern uchar adc_cycle_end;

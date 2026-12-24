@@ -13,7 +13,7 @@
 typedef struct pv_phase_t {
     float i_ceiling;
     float i_limit; /* ramped up by pv_mppt_step to i_max */
-    float i_max;   /* 1500 in every rating preset */
+    float i_max;   /* 1300 in every rating preset */
     float v_loop_out;
     float i_ref;
     float duty;

@@ -9,11 +9,11 @@
 
    Entry points: the USB_OTG_BSP_* functions the library calls; USB_OTG_BSP_TimerIRQ from
    TIM2_IRQHandler. Data: BSP_delay (the delay counter).
-   Neighbours: schedule_p3.c before, usbh_usr.c after; src/lib/usb_otg and src/lib/usb_host.
+   Neighbours: scheduler.c before, usbh_usr.c after; src/lib/usb_otg and src/lib/usb_host.
 
    name: original. ST's usb_bsp.c (map/filenames.tsv). Two parts joined, the joined file compiles
    to the same bytes. */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/stdperiph.h"
 #include "../../include/usb.h"

@@ -22,7 +22,7 @@
    match: this file declares USBH_CtlReq as returning uchar (OWN_ define): it was compiled
    against that.
    name: original (map/filenames.tsv). */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_types.h"
 #include "../../../include/usbh_msc_types.h"

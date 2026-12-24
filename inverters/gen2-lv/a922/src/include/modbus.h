@@ -5,7 +5,7 @@
 #ifndef MODBUS_H
 #define MODBUS_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* Modbus function codes modbus_slave_process answers */
 #define MB_READ_HOLDING 3
@@ -82,19 +82,19 @@
 #define HR_CHARGE_TARGET_SOC 116
 
 /* data */
-extern uchar g_20000060[];
+extern uchar hr84_86_bytes[];
 extern int meter_swap_a;
 extern int meter_swap_b;
 extern ushort meter_dir_changed;
 extern ushort adc_rms_ch0;
-extern ushort g_2000015E;
+extern ushort modbus_ir243_value;
 extern uchar hr31_value;
 extern ushort i_rms_ch5;
-extern ushort g_2000026A;
+extern ushort fault_ac_readback;
 extern uchar rtc_set_pending;
 extern uint p_pv_total_calc;
 extern ushort eeprom_save_delay;
-extern uchar g_20001A24[];
+extern uchar modbus_unused_records[];
 extern uchar meter_in_day_start;
 extern ushort hr_regs[60]; /* HR0-59 as served (modbus_hr_update fills it) */
 extern ushort ir_regs[60]; /* IR0-59 as served (modbus_ir_update fills it) */

@@ -50,5 +50,7 @@ python3 tools/gate.py
 
 Run these from this directory. The settings are the same as D319's: see `toolchain.example.toml`
 and the [toolchain page](../../../docs/development/toolchains.md). `docs/rebuild.json` records the
-hashes of the last proof. `map/names.tsv` and `map/filenames.tsv` are the naming record carried
-over from Gen 3; their addresses are Gen 3's. `map/functions.tsv` and `map/data.tsv` hold D922's.
+hashes of the last proof. `map/functions.tsv` and `map/data.tsv` list every
+function and global with its address. `map/names.tsv` records where each name comes from, at D922's
+addresses; its `old` column keeps the placeholder name from the first extraction, which was a Gen 3
+one. `map/filenames.tsv` does the same for the files.

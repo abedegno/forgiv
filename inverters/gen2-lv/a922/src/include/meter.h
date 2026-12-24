@@ -5,7 +5,7 @@
 #ifndef METER_H
 #define METER_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* one meter's readings (meter_data[8], 0x2E bytes each): filled by meter_parse_fc04 from the
    meter's function 4 replies (big-endian floats scaled to integers) and meter_parse_fc03.
@@ -35,8 +35,8 @@ extern ushort num_mppt_phases;
 extern uchar g_20000488;
 extern uchar g_20000489;
 extern ushort g_20000498;
-extern uchar g_2000049A[];
-extern uchar g_2000049B[];
+extern uchar meter_retries[];
+extern uchar meter_read_function[];
 extern uchar meter_fc04_addr;
 extern uchar meter_fc03_addr;
 extern ushort meter_rx_crc;

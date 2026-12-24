@@ -5,7 +5,7 @@
 #ifndef UART_H
 #define UART_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 #include "a922_types.h"
 
 /* data */
@@ -28,7 +28,7 @@ extern int adc_sum_ch5;
 extern uchar output_enabled;
 extern uchar aux_tx_repeat_count;
 extern ushort aux_tx_restart_count;
-extern uchar g_2000031B;
+extern uchar usb_task_tick_count;
 extern ushort pd2_high_count;
 extern ushort pd2_low_count;
 extern uchar rs485_meter_de_hold;

@@ -4,41 +4,47 @@
    and the battery firmware relay state.
 
    Defined in: control/measure.c (bms_poll, bms_modules), comm/dsp_link.c (the DSP values),
-   control/monitor.c (SOC), control/schedule_p3.c (night recovery, batt_auto_judge_type),
+   control/monitor.c (SOC), control/scheduler.c (night recovery, batt_auto_judge_type),
    usb/usbh_usr.c (the firmware relay). a316/docs/battery.md has the whole picture.
    name: descriptive (readability step 1). */
 #ifndef BATTERY_H
 #define BATTERY_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* one battery module's BMS record (bms_modules[6], 0x8B bytes each; packs 1-5 are polled): the
    bytes the DSP relays on its page 5, unpacked. Names follow the battery input registers
    modbus_fill_battery_regs serves from each field (the public GivEnergy battery register list,
    IR60-114 of slaves 0x32-0x36) */
 typedef __packed struct {
-    ushort f00; /* block 1 data 32-33: status word, bit 0 counts the pack in bms_packs_online */
+    /* block 1 data 32-33: status word, bit 0 counts the pack in bms_packs_online */
+    ushort pack_status_word;
     uchar serial[10]; /* +0x02 IR110-114 */
     uchar f0C[0x20];  /* bms_poll copies 21 serial bytes from +0x02, so the serial runs into this */
     uchar num_cells;  /* +0x2C IR97 */
     ushort num_cycles;   /* +0x2D IR96 */
     int v_out;           /* +0x2F IR82/83 */
     ushort v_cells_sum;  /* +0x33 IR80 */
-    int f35;             /* +0x35 IR95 = f35 / 10 */
+    int pack_current_raw;             /* +0x35 signed; IR95 divides it by 10 */
     uint cap_calibrated; /* +0x39 IR84/85 */
     uint cap_design;     /* +0x3D IR86/87, IR101/102 */
     uint cap_remaining;  /* +0x41 IR88/89 */
     uchar soc;           /* +0x45 IR100 */
     uchar status[9];     /* +0x46 IR90-94: status 1-7, warning 1-2 */
-    ushort f4F;          /* highest cell (checked against 0..699, so never stored) */
-    ushort f51;          /* lowest cell (the same) */
+    /* highest cell; only 0..699 is accepted, so a reading in millivolts is not */
+    ushort maximum_cell_voltage;
+    ushort minimum_cell_voltage;          /* lowest cell; the same check */
     ushort v_cell[16];   /* +0x53 IR60-75 */
     ushort temp_max;     /* +0x73 IR103 */
     ushort temp_min;     /* +0x75 IR104 */
     ushort fw_version;   /* +0x77 IR98 */
     ushort temp[5];      /* +0x79 IR76-79 cell temperatures, IR81 the MOS temperature */
-    uint f83;            /* +0x83 block 1 data 38-41, big-endian; no register */
-    int f87;             /* +0x87 block 1 data 36-37, signed */
+    /* +0x83 block 1 data 36-39: the BMS charge limit / 10, then the discharge limit / 10, 16
+       bits each; no register */
+    uint current_limits;
+    /* +0x87 block 1 data 34-35: the BMS precharge failure flag, then its SOC voltage hold flag;
+       no register */
+    int precharge_hold_flags;
 } bms_t;
 
 /* data */

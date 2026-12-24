@@ -6,9 +6,11 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
-/* EEPROM block 1 (0xD7 bytes at 0x20001AEE): the holding registers the inverter keeps. Each field's comment gives the HR that modbus_fc06_write_reg stores there; the names of HR0-116 follow the public GivEnergy register list, the rest are named by register number */
+/* EEPROM block 1 (0xD7 bytes at 0x20001AEE): the holding registers the inverter keeps. Each
+   field's comment gives the HR that modbus_fc06_write_reg stores there; the names of HR0-116
+   follow the public GivEnergy register list, the rest are named by register number */
 typedef __packed struct {
     ushort inverter_module_h; /* +0x00 HR1 */
     ushort inverter_module_l; /* +0x02 HR2 */
@@ -67,14 +69,14 @@ typedef __packed struct {
     ushort v_10_min_protection;                /* +0x65 HR83 */
     uchar modbus_address;                      /* +0x67 HR30 */
     uchar hr101;                               /* +0x68 HR101 */
-    ushort f69;                                /* +0x69 from the grid table, DSP page 4 */
-    ushort f6B;                                /* +0x6B from the grid table, DSP page 4 */
+    ushort dci_limit;                                /* +0x69 from the grid table, DSP page 4 */
+    ushort dci_limit_b;                                /* +0x6B from the grid table, DSP page 4 */
     uchar hr121;                               /* +0x6D HR121 */
     uchar hr143;                               /* +0x6E HR143 */
     uchar hr125;                               /* +0x6F HR125 */
     ushort inverter_restart_delay;             /* +0x70 HR62 */
     uchar hr166;                               /* +0x72 HR166: 1 keeps many writes in RAM only */
-    uchar f73;                                 /* +0x73 HR167 (FC16 only, 0..4) */
+    uchar hr167;                                 /* +0x73 HR167 (FC16 only, 0..4) */
     uchar f74;                                 /* +0x74 DSP page 0 */
     ushort hr321;                              /* +0x75 HR321 */
     uchar hr113;                               /* +0x77 HR113 */
@@ -111,11 +113,11 @@ typedef __packed struct {
     uchar meter_type;                          /* +0xA0 HR47 */
     uchar reverse_115_meter_dir;               /* +0xA1 HR48 */
     uchar reverse_418_meter_dir;               /* +0xA2 HR49 */
-    uchar fA3;                                 /* +0xA3 served as HR43; 3 after an HR48/49 change */
+    uchar hr43;                                /* +0xA3 served as HR43; 3 after an HR48/49 change */
     uchar enable_auto_judge_battery_type;      /* +0xA4 HR58 */
     uchar enable_charge_target;                /* +0xA5 HR20 */
     uchar charge_target_soc;                   /* +0xA6 HR116 */
-    uchar fA7;                                 /* +0xA7 layout version: cfg_load_all resets HR97/98
+    uchar settings_layout_version;             /* +0xA7 layout version: cfg_load_all resets HR97/98
                                              while it is <= 0x14 */
     ushort hr300;                              /* +0xA8 HR300 */
     ushort hr301;                              /* +0xAA HR301 */
@@ -143,13 +145,14 @@ typedef __packed struct {
     ushort hr326;                              /* +0xCD HR326 */
     ushort hr328;                              /* +0xCF HR328 */
     uchar hr330;                               /* +0xD1 HR330 */
-    uchar fD2;                                 /* +0xD2 HR332 (1 lead acid), DSP page 2 */
+    uchar hr332;                                 /* +0xD2 HR332 (1 lead acid), DSP page 2 */
     uchar hr351;                               /* +0xD3 HR351 */
     uchar hr352;                               /* +0xD4 HR352 */
     ushort hr353;                              /* +0xD5 HR353 */
 } settings_t;
 
-/* EEPROM block 2 (0x44 bytes at 0x20001BC5): calibration, a gain (around 0x400) and an offset per channel, written by HR4097-4385; byte +0x34 is the stored "BMS update failed" flag */
+/* EEPROM block 2 (0x44 bytes at 0x20001BC5): calibration, a gain (around 0x400) and an offset
+   per channel, written by HR4097-4385; byte +0x34 is the stored "BMS update failed" flag */
 typedef __packed struct {
     ushort gain0;  /* +0x00 HR4097 */
     short offset0; /* +0x02 HR4354 */

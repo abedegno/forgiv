@@ -22,14 +22,14 @@
      blocks in cdc_rx_count. The upstream class hands on every block.
    - CDC_SendData counts calls made while the transmitter is still busy (cdc_tx_busy_count).
      After four it sets usb_cdc_timer (the dongle link timer) to 5000, past the limit at which
-     sys_tick_1s power-cycles the USB port; if the transmitter is still stuck after that, it
+     scheduler_periodic_update power-cycles the USB port; if the transmitter is still stuck after that, it
      sets bit 0 of cfg_changed_flags.
    - CDC_ProcessReception clears RxBuf[1] after each block. I take it for GivEnergy's as well.
    match: the volatile len and unused locals are dead stores the image has (a316/docs/matching.md,
    round 4). CDC_ProcessTransmission's len is a static in RAM (cdc_tx_len); the #define gives it
    the local name. This file declares USBH_BulkSendData as returning uchar (OWN_ define).
    name: original (map/filenames.tsv). */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_types.h"
 #include "../../../include/usbh_cdc_types.h"

@@ -29,11 +29,18 @@ anything specific against this source.
 - **Time slots:** one charge slot (HR94/95) and two discharge slots (HR56/57 and HR44/45), with no
   SoC target for each slot. The extra slots (HR230, HR240 to 299), the half-hour tables (HR322 to
   325, HR360 to 479) and HR180 to 186 and HR331 are refused on write and read as zero.
+- **Slots of no length:** a slot whose start and end are equal is active for that one minute. A slot
+  left at 00:00 to 00:00 is therefore active at 00:00 while its enable is set. A319 leaves such a
+  slot out.
 - **Battery mode sent to the DSP:** with HR110 = 100 % and HR27 = 1, the mode is 1 inside the
   discharge slots and 0 outside them. A 4 % stop SoC is worked out for those slots, but nothing
   reads it; the DSP is always sent HR110.
 - **HR104:** a request flag for the BMS, sent to the DSP as bit 11 of HR102 and cleared by the DSP's
   answer. A319 has it too, and A316 does not.
+- **Saving after a grid code change or factory reset:** the ARM still marks A316's block 6 for saving,
+  and nothing clears that mark here. From the source, it writes the settings and energy blocks again
+  and again until the DSP resets the board, about 15 seconds later. This has not been seen on an
+  inverter.
 - **HR124 and HR494:** kept in RAM only, so a restart clears them.
 - **Pack records:** the current has no range check, two more fields are stored, and the DSP's
   battery fault bit clears all six records. While it is set, the two energy totals in the pack
@@ -43,7 +50,7 @@ anything specific against this source.
 - **Auxiliary MCU link:** the demand response inputs arrive only in the capture's last word, not in
   the page header.
 - **HR51 and HR167:** a single write accepts HR51 up to 50, not 60, and HR167 can be written only by
-  a single write.
+  a single write. A multiple write does not check the range of HR168 or HR494.
 
 ## Rebuilding
 
@@ -57,6 +64,9 @@ python3 tools/gate.py --whole
 Run these from this directory with a Python that has Exhume's dependencies. The settings are the
 same as A316's: see `toolchain.example.toml` and the
 [toolchain page](../../../docs/development/toolchains.md). `--whole` needs a licensed MDK and says
-SKIPPED without one. `docs/rebuild.json` records the hashes of the last proof. `map/names.tsv` and
-`map/filenames.tsv` are the naming record carried over from A316; their addresses are A316's.
-`map/functions.tsv` and `map/data.tsv` hold A922's.
+SKIPPED without one. `docs/rebuild.json` records the hashes of the last proof. 
+`map/functions.tsv` and `map/data.tsv` list every function and global with its address.
+`map/names.tsv` records where each name comes from, at A922's addresses; its `old` column keeps
+the placeholder name from the first extraction, which for most rows was A316's. `map/filenames.tsv`
+does the same for the files. Eighteen globals still have an address for a name, because the
+firmware only ever clears them.

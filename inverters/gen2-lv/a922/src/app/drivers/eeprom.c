@@ -33,7 +33,7 @@
    settings).
 
    name: likely (map/filenames.tsv). */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/eeprom.h"
 #include "../../include/energy.h"
@@ -127,9 +127,9 @@ uint eeprom_unpack_header() {
     if (!((eeprom_get_be(eeprom_buf, 0x1e, 2) & 0xffff) == crc)) {
         return 0;
     }
-    cfg_settings.inverter_module_h = (undefined2)eeprom_get_be(eeprom_buf, 2, 2);
-    cfg_settings.inverter_module_l = (undefined2)eeprom_get_be(eeprom_buf, 4, 2);
-    cfg_settings.modbus_address = (undefined1)eeprom_get_be(eeprom_buf, 6, 1);
+    cfg_settings.inverter_module_h = (ushort)eeprom_get_be(eeprom_buf, 2, 2);
+    cfg_settings.inverter_module_l = (ushort)eeprom_get_be(eeprom_buf, 4, 2);
+    cfg_settings.modbus_address = (uchar)eeprom_get_be(eeprom_buf, 6, 1);
     return 1;
 }
 
@@ -177,7 +177,7 @@ int eeprom_unpack_block(uchar *buf, uchar *data, int len, int tag) {
     return 1;
 }
 
-/* Writes 8 bytes to one EEPROM page (block, offset), inverted when inv is 1. Offsets that are
+/* Writes 8 bytes to one EEPROM page (block, offset), inverted unless invert is 0. Offsets that are
    not a multiple of 8 are ignored. Returns 1 when every byte was acknowledged. */
 int eeprom_write_page(int block, uchar *data, int invert, int offset) {
     int ack_ok;
@@ -211,7 +211,8 @@ int eeprom_write_page(int block, uchar *data, int invert, int offset) {
     return ack_ok;
 }
 
-/* Reads one 8-byte page back and compares it with buf (inverted when inv is 1). Returns 1 when
+/* Reads one 8-byte page back and compares it with data (inverted unless invert is 0). Returns 1
+   when
    equal. */
 int eeprom_verify_page(int block, uchar *data, int invert, int offset) {
     int match_ok;
@@ -293,7 +294,8 @@ int eeprom_write_block(int block, uchar *data, int len, int invert, int offset) 
 /* Writes every block whose bit is set in eeprom_dirty and clears the bit of each block written
    and verified. The header copy (0x10) is written after block 1. Block 2 holds two images (gains
    and fault log) and its bit is cleared only when both were written. Returns what is still dirty
-   (0 when all went well). Its argument is not used. */
+   (0 when all went well); a bit with no block here, such as task_monitor's 0x20, stays set. Its
+   argument is not used. */
 int eeprom_save_dirty(int unused_arg) {
     int block_len;
     int fault_len;
@@ -464,9 +466,9 @@ int eeprom_read_block(int block, uchar *buf, uchar *data, int len, int invert, i
 }
 
 /* Loads block n (1-5; 5 is the header copy) from the EEPROM into RAM with up to tries attempts.
-   Returns 1 when loaded, 0 when not; block 2
-   returns a mask, 1 for the gains and 2 for the fault log. For n == 5 the retry counter attempt is
-   used without being set to 0 first, so the number of tries depends on what was on the stack
+   Returns 1 when loaded, 0 when not; block 2 returns a mask, 1 for the gains and 2 for the fault
+   log. For n == 5 the retry counter attempt is used without being set to 0 first, so the number
+   of tries depends on what was on the stack
    (a316/docs/findings.md). */
 int eeprom_load(int block, int tries) {
     int block_len;

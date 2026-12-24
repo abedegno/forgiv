@@ -20,7 +20,7 @@
    match: in USBH_MSC_Read10 the status is a static variable in RAM (msc_scsi_status), where
    USBH_MSC_Write10 has a local; the #define keeps the local name.
    name: original (map/filenames.tsv). */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_msc_types.h"
 #include "../../../include/usb.h"

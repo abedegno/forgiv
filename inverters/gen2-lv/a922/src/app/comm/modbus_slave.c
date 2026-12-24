@@ -1,6 +1,6 @@
 // clang-format off
 /* at: crc16_modbus 0x08017EE0, systick_int_disable 0x08017F12, systick_disable 0x08017F24, modbus_fill_meter_regs 0x08017F36, modbus_fc22_read_meter 0x0801829A, modbus_fc16_write_regs 0x0801872A, modbus_fc06_write_reg 0x0801AD44, modbus_fill_battery_regs 0x0801D31E, modbus_fill_bcu_regs 0x0801D8CC, modbus_fill_slave30_regs 0x0801DBF4, modbus_fill_meter_ir 0x0801DEFC, modbus_fc04_read_input 0x0801E28A, modbus_fc03_read_holding 0x0801ECBC, modbus_slave_process 0x0801FF18, task_modbus_rs485 0x0802023C */
-/* at: g_20000060 0x20000060, modbus_no_reply 0x20000068, modbus_rx_byte 0x2000007A, modbus_rx_idle 0x2000007B, modbus_crc 0x2000007C, modbus_ir_slave 0x20000082, modbus_batt_index 0x20000084, modbus_meter_index 0x20000086, adc_rms_ch0 0x2000015C, g_2000015E 0x2000015E, save_req_pending 0x200001B4, inv_run_mode 0x200001BA, i_rms_ch5 0x200001C8, bus_p_voltage 0x200001E8, dsp_p4_b02 0x20000256, dsp_p4_w03 0x20000258, dsp_p4_w07 0x2000025A, dsp_p4_w14 0x2000025E, dsp_p4_w12 0x20000260, dsp_p4_w05 0x20000262, dsp_p4_w10 0x20000264, dsp_p4_b09 0x20000268, g_2000026A 0x2000026A, sys_mode 0x200002DE, charge_status 0x200002E1, dsp_warning_word 0x200002E2, batt_voltage 0x200002E8, batt_soc 0x200002EE, batt_capacity_bms 0x200002F0, bus_hv_voltage 0x200002F4, modbus_src 0x20000317, usb_cdc_timer 0x2000031C, p_inverter_out 0x2000032C, p_battery 0x20000330, p_load_demand 0x20000368, modbus_usb_wait 0x200003A0, board_init_done 0x200003A2, bms_packs_online 0x200003B6, p_pv_total_calc 0x200003D0, eeprom_save_delay 0x200003E2, ir_regs 0x2000061A, hr_regs 0x20000692, modbus_rx_buf 0x200010F2, modbus_tx_buf 0x2000121F, g_20001A24 0x20001A24, dsp_fault_words 0x20001FD0, modbus_err_reply 0x2000006C, meter_swap_a 0x20000070, meter_swap_b 0x20000074, meter_dir_changed 0x20000078, modbus_fc22_slave 0x2000007E, modbus_fc22_index 0x20000080, cfg_changed_flags 0x200001A8, cfg_reset_mode 0x200001A9, grid_country 0x200001B7, hr31_value 0x200001B8, pv1_power 0x20000200, pv2_power 0x20000204, hr4000_value 0x20000212, modbus_rx_idx 0x20000232, modbus_req_len 0x20000234, modbus_reply_len 0x20000236, auto_test_state 0x20000255, eeprom_dirty 0x2000026E, rtc_time 0x2000029B, peek_chip 0x200002FB, peek_addr 0x200002FE, rtc_set_pending 0x20000318, batt_cal_request 0x200003A3, hr200_request 0x200003B5, force_state_hr329 0x200003D8, batt_power_remote 0x200003DA, bms_charge_limit_a 0x200003DD, bms_discharge_limit_a 0x200003DE, hr201_request 0x200003E0, os_task_dly_idx 0x200004DC, modbus_reg_buf 0x20000598, bms_modules 0x200007B4, event_log 0x20000FF8, modbus_reply 0x200012B6, fault_log 0x200019F7, cfg_settings 0x20001AEE, cfg_serial_and_settings 0x20001B01, cal_gains 0x20001BC5, energy_totals 0x20001C09, meter_in_day_start 0x20001C86, meter_data 0x200038DE, task_tbl 0x200078D0 */
+/* at: hr84_86_bytes 0x20000060, modbus_no_reply 0x20000068, modbus_rx_byte 0x2000007A, modbus_rx_idle 0x2000007B, modbus_crc 0x2000007C, modbus_ir_slave 0x20000082, modbus_batt_index 0x20000084, modbus_meter_index 0x20000086, adc_rms_ch0 0x2000015C, modbus_ir243_value 0x2000015E, save_req_pending 0x200001B4, inv_run_mode 0x200001BA, i_rms_ch5 0x200001C8, bus_p_voltage 0x200001E8, dsp_p4_b02 0x20000256, dsp_p4_w03 0x20000258, dsp_p4_w07 0x2000025A, dsp_p4_w14 0x2000025E, dsp_p4_w12 0x20000260, dsp_p4_w05 0x20000262, dsp_p4_w10 0x20000264, dsp_p4_b09 0x20000268, fault_ac_readback 0x2000026A, sys_mode 0x200002DE, charge_status 0x200002E1, dsp_warning_word 0x200002E2, batt_voltage 0x200002E8, batt_soc 0x200002EE, batt_capacity_bms 0x200002F0, bus_hv_voltage 0x200002F4, modbus_src 0x20000317, usb_cdc_timer 0x2000031C, p_inverter_out 0x2000032C, p_battery 0x20000330, p_load_demand 0x20000368, modbus_usb_wait 0x200003A0, board_init_done 0x200003A2, bms_packs_online 0x200003B6, p_pv_total_calc 0x200003D0, eeprom_save_delay 0x200003E2, ir_regs 0x2000061A, hr_regs 0x20000692, modbus_rx_buf 0x200010F2, modbus_tx_buf 0x2000121F, modbus_unused_records 0x20001A24, dsp_fault_words 0x20001FD0, modbus_err_reply 0x2000006C, meter_swap_a 0x20000070, meter_swap_b 0x20000074, meter_dir_changed 0x20000078, modbus_fc22_slave 0x2000007E, modbus_fc22_index 0x20000080, cfg_changed_flags 0x200001A8, cfg_reset_mode 0x200001A9, grid_country 0x200001B7, hr31_value 0x200001B8, pv1_power 0x20000200, pv2_power 0x20000204, hr4000_value 0x20000212, modbus_rx_idx 0x20000232, modbus_req_len 0x20000234, modbus_reply_len 0x20000236, auto_test_state 0x20000255, eeprom_dirty 0x2000026E, rtc_time 0x2000029B, peek_chip 0x200002FB, peek_addr 0x200002FE, rtc_set_pending 0x20000318, batt_cal_request 0x200003A3, hr200_request 0x200003B5, force_state_hr329 0x200003D8, batt_power_remote 0x200003DA, bms_charge_limit_a 0x200003DD, bms_discharge_limit_a 0x200003DE, hr201_request 0x200003E0, os_task_dly_idx 0x200004DC, modbus_reg_buf 0x20000598, bms_modules 0x200007B4, event_log 0x20000FF8, modbus_reply 0x200012B6, fault_log 0x200019F7, cfg_settings 0x20001AEE, cfg_serial_and_settings 0x20001B01, cal_gains 0x20001BC5, energy_totals 0x20001C09, meter_in_day_start 0x20001C86, meter_data 0x200038DE, task_tbl 0x200078D0 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* modbus_slave.c: the Modbus RTU slave that the app, the cloud and GivTCP talk to, on two
@@ -33,13 +33,13 @@
      HR4080-4199, HR4340-4399   calibration gains and offsets
      IR0-59      ir_regs (modbus_ir_update)
      IR60-119    per slave: 1-8 meters, 0x30 system, 0x31 battery unit, 0x32-0x36 packs 1-5
-     IR120-179   13 records from g_20001A24 (never written: always zero)
+     IR120-179   13 records from modbus_unused_records (never written: always zero)
      IR180-239   DSP fault words (IR217-224) and DSP page 4 values
      IR240-299   RMS values, total PV power, calibration offsets
 
    name: likely (map/filenames.tsv). The 45 KB file is above MDK-Lite's 32 KB link limit, so the
    gate proves it by placing armcc's own object (tools/objplace.py). */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/a922_types.h"
 #include "../../include/battery.h"
@@ -559,17 +559,19 @@ void modbus_fc22_read_meter(uchar *req) {
     modbus_reply[j + 1] = crc >> 8;
 }
 
-/* match: AAE.t[i][j] is cfg_settings.inverter_serial[i][j] and PX the meters' day-start counters
+/* match: SETTINGS_SERIAL.t[i][j] is cfg_settings.inverter_serial[i][j] and METER_DAY_START the
+   meters' day-start counters
    (energy_totals.meter_in_day_start, reached from cfg_settings' address); written as those
    fields the bytes differ */
-#define AAE (*(struct aae *)&cfg_settings)
+#define SETTINGS_SERIAL (*(struct settings_serial_view *)&cfg_settings)
 
-#define PX ((*(aaeb_t *)&cfg_settings).a)
+#define METER_DAY_START ((*(settings_energy_view_t *)&cfg_settings).a)
 #define NVIC ((nvic_t *)NVIC_ISER_ADDR)
 /* Function 16: writes count registers from start, each through the same checks as
-   modbus_fc06_write_reg (see there for the register rules). Difference from FC6:
-   HR167 (+0x73, 0..4) can only be written there. The values are taken
-   from bytes 6 + 2i (there is no byte count); the index stops at byte 150, so a write of more
+   modbus_fc06_write_reg (see there for the register rules). Three registers differ: HR167 can only
+   be written by FC6 (here it is accepted and nothing is stored); HR168 is not range checked here;
+   HR494 stores any value here, where FC6 turns values above 1 into 0. The values are taken from
+   bytes 6 + 2i (there is no byte count); the index stops at byte 150, so a write of more
    than 73 registers repeats byte 150 for the rest. The first refused register stops the write
    (the ones before it stay written) and the reply becomes the 0x90 error. The count is the
    request's own, not the one modbus_slave_process capped at 100. */
@@ -644,24 +646,24 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             write_error = 1;
             break;
         case 13:
-            AAE.t[0][0] = (uint)reg_value >> 8;
-            AAE.t[0][1] = reg_value;
+            SETTINGS_SERIAL.t[0][0] = (uint)reg_value >> 8;
+            SETTINGS_SERIAL.t[0][1] = reg_value;
             break;
         case 14:
-            AAE.t[1][0] = (uint)reg_value >> 8;
-            AAE.t[1][1] = reg_value;
+            SETTINGS_SERIAL.t[1][0] = (uint)reg_value >> 8;
+            SETTINGS_SERIAL.t[1][1] = reg_value;
             break;
         case 15:
-            AAE.t[2][0] = (uint)reg_value >> 8;
-            AAE.t[2][1] = reg_value;
+            SETTINGS_SERIAL.t[2][0] = (uint)reg_value >> 8;
+            SETTINGS_SERIAL.t[2][1] = reg_value;
             break;
         case 16:
-            AAE.t[3][0] = (uint)reg_value >> 8;
-            AAE.t[3][1] = reg_value;
+            SETTINGS_SERIAL.t[3][0] = (uint)reg_value >> 8;
+            SETTINGS_SERIAL.t[3][1] = reg_value;
             break;
         case 17:
-            AAE.t[4][0] = (uint)reg_value >> 8;
-            AAE.t[4][1] = reg_value;
+            SETTINGS_SERIAL.t[4][0] = (uint)reg_value >> 8;
+            SETTINGS_SERIAL.t[4][1] = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
             break;
         case HR_ENABLE_CHARGE_TARGET:
@@ -685,7 +687,8 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             if (reg_value >= 0xc000 && reg_value <= 0xe000 && peek_chip[0] == 0) {
                 peek_addr = reg_value;
             } else {
-                if ((reg_value > 0 || reg_value == 0) && reg_value <= 0x10000 && peek_chip[0] == 1) {
+                if ((reg_value > 0 || reg_value == 0) && reg_value <= 0x10000 &&
+                    peek_chip[0] == 1) {
                     peek_addr = reg_value;
                 } else {
                     write_error = 1;
@@ -887,18 +890,18 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
                 meter_dir_changed = cfg_settings.reverse_115_meter_dir ^ reg_value;
                 for (i = 0; i < 8; i++) {
                     if ((1 << i == 1 << i & meter_dir_changed) != 0) {
-                        meter_swap_a = PX[0][i];
-                        meter_swap_b = PX[1][i];
-                        PX[0][i] = meter_swap_b;
-                        PX[1][i] = meter_swap_a;
+                        meter_swap_a = METER_DAY_START[0][i];
+                        meter_swap_b = METER_DAY_START[1][i];
+                        METER_DAY_START[0][i] = meter_swap_b;
+                        METER_DAY_START[1][i] = meter_swap_a;
                     }
                 }
                 cfg_settings.reverse_115_meter_dir = reg_value;
-                cfg_settings.fA3 = 3;
+                cfg_settings.hr43 = 3;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 if (reg_value == 0xaa) {
-                    cfg_settings.fA3 = 0;
+                    cfg_settings.hr43 = 0;
                     eeprom_dirty = eeprom_dirty | 1;
                 } else {
                     write_error = 1;
@@ -910,14 +913,14 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
                 meter_dir_changed = cfg_settings.reverse_418_meter_dir ^ reg_value;
                 for (i = 0; i < 8; i++) {
                     if ((1 << i == 1 << i & meter_dir_changed) != 0) {
-                        meter_swap_a = PX[0][i];
-                        meter_swap_b = PX[1][i];
-                        PX[0][i] = meter_swap_b;
-                        PX[1][i] = meter_swap_a;
+                        meter_swap_a = METER_DAY_START[0][i];
+                        meter_swap_b = METER_DAY_START[1][i];
+                        METER_DAY_START[0][i] = meter_swap_b;
+                        METER_DAY_START[1][i] = meter_swap_a;
                     }
                 }
                 cfg_settings.reverse_418_meter_dir = reg_value;
-                cfg_settings.fA3 = 3;
+                cfg_settings.hr43 = 3;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 if (reg_value == 0xaa) {
@@ -1986,11 +1989,11 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             if (reg_value < 2) {
                 if (reg_value == 0) {
                     cfg_settings.hr305 = 0;
-                    cfg_settings.fD2 = 0;
+                    cfg_settings.hr332 = 0;
                     cfg_settings.battery_type = 1;
                 } else {
                     cfg_settings.hr305 = 1;
-                    cfg_settings.fD2 = 1;
+                    cfg_settings.hr332 = 1;
                     cfg_settings.battery_type = 0;
                     cfg_settings.battery_capacity = 0x7d;
                 }
@@ -2503,16 +2506,17 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
         modbus_err_reply = 1;
     }
 }
-#undef AAE
-#undef PX
+#undef SETTINGS_SERIAL
+#undef METER_DAY_START
 #undef NVIC
 
-/* match: AAE.t[i][j] is cfg_settings.inverter_serial[i][j] and PX the meters' day-start counters
+/* match: SETTINGS_SERIAL.t[i][j] is cfg_settings.inverter_serial[i][j] and METER_DAY_START the
+   meters' day-start counters
    (energy_totals.meter_in_day_start, reached from cfg_settings' address); written as those
    fields the bytes differ */
-#define AAE (*(struct aae *)&cfg_settings)
+#define SETTINGS_SERIAL (*(struct settings_serial_view *)&cfg_settings)
 
-#define PX ((*(aaeb_t *)&cfg_settings).a)
+#define METER_DAY_START ((*(settings_energy_view_t *)&cfg_settings).a)
 #define NVIC ((nvic_t *)NVIC_ISER_ADDR)
 /* Function 6: writes one holding register. A value outside the register's range is refused with
    the 0x86 error reply (a few return code 2 instead, which also answers with the error). Writes
@@ -2605,24 +2609,24 @@ void modbus_fc06_write_reg(uchar *req) {
         write_error = 1;
         break;
     case 13:
-        AAE.t[0][0] = (uint)reg_value >> 8;
-        AAE.t[0][1] = reg_value;
+        SETTINGS_SERIAL.t[0][0] = (uint)reg_value >> 8;
+        SETTINGS_SERIAL.t[0][1] = reg_value;
         break;
     case 14:
-        AAE.t[1][0] = (uint)reg_value >> 8;
-        AAE.t[1][1] = reg_value;
+        SETTINGS_SERIAL.t[1][0] = (uint)reg_value >> 8;
+        SETTINGS_SERIAL.t[1][1] = reg_value;
         break;
     case 15:
-        AAE.t[2][0] = (uint)reg_value >> 8;
-        AAE.t[2][1] = reg_value;
+        SETTINGS_SERIAL.t[2][0] = (uint)reg_value >> 8;
+        SETTINGS_SERIAL.t[2][1] = reg_value;
         break;
     case 16:
-        AAE.t[3][0] = (uint)reg_value >> 8;
-        AAE.t[3][1] = reg_value;
+        SETTINGS_SERIAL.t[3][0] = (uint)reg_value >> 8;
+        SETTINGS_SERIAL.t[3][1] = reg_value;
         break;
     case 17:
-        AAE.t[4][0] = (uint)reg_value >> 8;
-        AAE.t[4][1] = reg_value;
+        SETTINGS_SERIAL.t[4][0] = (uint)reg_value >> 8;
+        SETTINGS_SERIAL.t[4][1] = reg_value;
         eeprom_dirty = eeprom_dirty | 1;
         break;
     case HR_ENABLE_CHARGE_TARGET:
@@ -2682,7 +2686,8 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
-    /* HR29 calibration stage: only with lithium (HR54 = 1); a non-zero value is ORed into the stored
+    /* HR29 calibration stage: only with lithium (HR54 = 1); a non-zero value is ORed into the
+       stored
      bits, 0 clears them. task_dsp_rx advances it from the DSP's warning bits. */
     case HR_SOC_FORCE_ADJUST:
         if (reg_value <= 7 && cfg_settings.battery_type == 1) {
@@ -2856,18 +2861,18 @@ void modbus_fc06_write_reg(uchar *req) {
             meter_dir_changed = cfg_settings.reverse_115_meter_dir ^ reg_value;
             for (i = 0; i < 8; i++) {
                 if ((1 << i == 1 << i & meter_dir_changed) != 0) {
-                    meter_swap_a = PX[0][i];
-                    meter_swap_b = PX[1][i];
-                    PX[0][i] = meter_swap_b;
-                    PX[1][i] = meter_swap_a;
+                    meter_swap_a = METER_DAY_START[0][i];
+                    meter_swap_b = METER_DAY_START[1][i];
+                    METER_DAY_START[0][i] = meter_swap_b;
+                    METER_DAY_START[1][i] = meter_swap_a;
                 }
             }
             cfg_settings.reverse_115_meter_dir = reg_value;
-            cfg_settings.fA3 = 3;
+            cfg_settings.hr43 = 3;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             if (reg_value == 0xaa) {
-                cfg_settings.fA3 = 0;
+                cfg_settings.hr43 = 0;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -2879,14 +2884,14 @@ void modbus_fc06_write_reg(uchar *req) {
             meter_dir_changed = cfg_settings.reverse_418_meter_dir ^ reg_value;
             for (i = 0; i < 8; i++) {
                 if ((1 << i == 1 << i & meter_dir_changed) != 0) {
-                    meter_swap_a = PX[0][i];
-                    meter_swap_b = PX[1][i];
-                    PX[0][i] = meter_swap_b;
-                    PX[1][i] = meter_swap_a;
+                    meter_swap_a = METER_DAY_START[0][i];
+                    meter_swap_b = METER_DAY_START[1][i];
+                    METER_DAY_START[0][i] = meter_swap_b;
+                    METER_DAY_START[1][i] = meter_swap_a;
                 }
             }
             cfg_settings.reverse_418_meter_dir = reg_value;
-            cfg_settings.fA3 = 3;
+            cfg_settings.hr43 = 3;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             if (reg_value == 0xaa) {
@@ -3689,7 +3694,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case 167:
         if (reg_value <= 4) {
-            cfg_settings.f73 = reg_value;
+            cfg_settings.hr167 = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -3978,11 +3983,11 @@ void modbus_fc06_write_reg(uchar *req) {
         if (reg_value < 2) {
             if (reg_value == 0) {
                 cfg_settings.hr305 = 0;
-                cfg_settings.fD2 = 0;
+                cfg_settings.hr332 = 0;
                 cfg_settings.battery_type = 1;
             } else {
                 cfg_settings.hr305 = 1;
-                cfg_settings.fD2 = 1;
+                cfg_settings.hr332 = 1;
                 cfg_settings.battery_type = 0;
                 cfg_settings.battery_capacity = 0x7d;
             }
@@ -4141,7 +4146,8 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
-    /* HR4097-4146 gains (0x366..0x499 around 0x400 = 1.0): a gain can only be changed when it is 1.0
+    /* HR4097-4146 gains (0x366..0x499 around 0x400 = 1.0): a gain can only be changed when it
+       is 1.0
      now or is being set to 1.0. */
     case 4097:
         if (reg_value == 0x400 || cal_gains.gain0 == 0x400) {
@@ -4488,32 +4494,32 @@ void modbus_fc06_write_reg(uchar *req) {
         return;
     }
 }
-#undef AAE
-#undef PX
+#undef SETTINGS_SERIAL
+#undef METER_DAY_START
 #undef NVIC
 
 typedef __packed struct {
     uchar b0[2];
-    uchar id[10];
+    uchar serial[10];
     uchar pad0[0x20];
-    uchar f2c;
-    ushort f2d;
-    int f2f;
-    ushort f33;
-    int f35;
-    uint f39;
-    uint f3d;
-    uint f41;
-    uchar f45;
-    uchar b46[9];
+    uchar num_cells;
+    ushort num_cycles;
+    int v_out;
+    ushort v_cells_sum;
+    int pack_current_raw;
+    uint cap_calibrated;
+    uint cap_design;
+    uint cap_remaining;
+    uchar soc;
+    uchar status[9];
     uchar pad1[4];
-    ushort w53[16];
-    ushort f73;
-    ushort f75;
-    ushort f77;
-    ushort w79[5];
-    uint f83;
-    int f87;
+    ushort v_cell[16];
+    ushort temp_max;
+    ushort temp_min;
+    ushort fw_version;
+    ushort temp[5];
+    uint current_limits;
+    int precharge_hold_flags;
 } dev_t;
 
 /* Fills IR60-119 of slaves 0x32-0x36 from pack record n (bms_modules[n], filled by bms_poll):
@@ -4643,7 +4649,7 @@ void modbus_fill_battery_regs(uchar n) {
         ((uchar *)&((dev_t *)((uchar *)bms_modules))[n])[0x4e];
     modbus_reg_buf[68] = v >> 8;
     modbus_reg_buf[69] = v;
-    batt_value = bms_modules[n].f35 / 10;
+    batt_value = bms_modules[n].pack_current_raw / 10;
     modbus_reg_buf[70] = batt_value >> 8;
     modbus_reg_buf[71] = batt_value;
     v = bms_modules[n].num_cycles;
@@ -5096,15 +5102,15 @@ void modbus_fill_slave30_regs() {
 }
 
 typedef __packed struct {
-    ushort h00;
-    ushort h02;
-    ushort h04;
-    int w06;
-    uint u0a;
-    uint u0e;
-    ushort h12;
-    int w14;
-    int w18;
+    ushort voltage;
+    ushort current;
+    ushort frequency;
+    int p_active;
+    uint q_reactive;
+    uint s_apparent;
+    ushort pf;
+    int e_import;
+    int e_export;
     int w1c;
     int w20;
     ushort h24;
@@ -5112,11 +5118,12 @@ typedef __packed struct {
     ushort h28;
     ushort h2a;
     ushort h2c;
-} PACK_080206A4;
+} meter_ir_view_t;
 
-/* match: PK is meter_data with q_reactive unsigned (u0a) and pf unsigned (h12); as meter_data[idx]
+/* match: PK is meter_data with q_reactive unsigned (q_reactive) and pf unsigned (pf); as
+   meter_data[idx]
    the division and the load are signed and the bytes differ */
-#define PK ((PACK_080206A4 *)((uchar *)&meter_data))
+#define PK ((meter_ir_view_t *)((uchar *)&meter_data))
 
 /* Fills IR60-119 of meter slaves 1-8 from meter_data[idx]: IR60 voltage, IR63 frequency, IR68
    active power / 10, IR72 apparent power / 10, IR76 +0x0A / 10, IR80 PF, IR84 current, IR85-88
@@ -5172,7 +5179,7 @@ void modbus_fill_meter_ir(uchar idx) {
     v = 0;
     modbus_reg_buf[30] = v >> 8;
     modbus_reg_buf[31] = v;
-    v = (ushort)(PK[idx].u0a / 10);
+    v = (ushort)(PK[idx].q_reactive / 10);
     modbus_reg_buf[32] = v >> 8;
     modbus_reg_buf[33] = v;
     v = 0;
@@ -5184,7 +5191,7 @@ void modbus_fill_meter_ir(uchar idx) {
     v = 0;
     modbus_reg_buf[38] = v >> 8;
     modbus_reg_buf[39] = v;
-    v = PK[idx].h12;
+    v = PK[idx].pf;
     modbus_reg_buf[40] = v >> 8;
     modbus_reg_buf[41] = v;
     v = 0;
@@ -5316,10 +5323,11 @@ typedef __packed struct {
     ushort f4;
     ushort f6;
     ushort f8;
-} REC_08020A32;
+} modbus_unused_record_t;
 
-/* g_20001A24 is a byte array nothing writes (a316/docs/findings.md); REC reads it as 5-word records */
-#define REC ((REC_08020A32 *)g_20001A24)
+/* modbus_unused_records is a byte array nothing writes (a316/docs/findings.md);
+   UNUSED_IR_RECORDS reads it as 5-word records */
+#define UNUSED_IR_RECORDS ((modbus_unused_record_t *)modbus_unused_records)
 
 /* Function 4: reads input registers. Count 1..60, no crossing of a 60-register boundary (else
    error 0x84). The block is built in modbus_reg_buf and the asked part copied after the 16-byte
@@ -5327,10 +5335,10 @@ typedef __packed struct {
 
      0-59     ir_regs
      60-119   by slave (header comment); slave 0x37 and others get zeros
-     120-179  13 records of g_20001A24, 4 words each (nothing writes them)
+     120-179  13 records of modbus_unused_records, 4 words each (nothing writes them)
      180-239  IR217-224 DSP fault words bytes 0-15, IR225 auto test state, then DSP page 4 values,
               IR227 = 0x012C
-     240-299  IR240 RMS of ADC ch0, IR243 g_2000015E, IR246 ch5 current, IR247/248 total PV
+     240-299  IR240 RMS of ADC ch0, IR243 modbus_ir243_value, IR246 ch5 current, IR247/248 total PV
               power / 10 (PV1 + PV2 + |meter 2| + |meter 3|), IR258-260 and 265-267 offsets
 
    For a start of 300 or above no branch sets j, and the uninitialised j is then used as the CRC
@@ -5583,14 +5591,14 @@ void modbus_fc04_read_input(uchar *req) {
             }
         } else if (start < 180) {
             for (i = 0; i < 13; i++) {
-                modbus_reg_buf[0 + i * 8] = REC[i].f2 >> 8;
-                modbus_reg_buf[1 + i * 8] = REC[i].f2;
-                modbus_reg_buf[2 + i * 8] = REC[i].f4 >> 8;
-                modbus_reg_buf[3 + i * 8] = REC[i].f4;
-                modbus_reg_buf[4 + i * 8] = REC[i].f6 >> 8;
-                modbus_reg_buf[5 + i * 8] = REC[i].f6;
-                modbus_reg_buf[6 + i * 8] = REC[i].f8 >> 8;
-                modbus_reg_buf[7 + i * 8] = REC[i].f8;
+                modbus_reg_buf[0 + i * 8] = UNUSED_IR_RECORDS[i].f2 >> 8;
+                modbus_reg_buf[1 + i * 8] = UNUSED_IR_RECORDS[i].f2;
+                modbus_reg_buf[2 + i * 8] = UNUSED_IR_RECORDS[i].f4 >> 8;
+                modbus_reg_buf[3 + i * 8] = UNUSED_IR_RECORDS[i].f4;
+                modbus_reg_buf[4 + i * 8] = UNUSED_IR_RECORDS[i].f6 >> 8;
+                modbus_reg_buf[5 + i * 8] = UNUSED_IR_RECORDS[i].f6;
+                modbus_reg_buf[6 + i * 8] = UNUSED_IR_RECORDS[i].f8 >> 8;
+                modbus_reg_buf[7 + i * 8] = UNUSED_IR_RECORDS[i].f8;
             }
             i = start * 2 - 240;
             j = 16;
@@ -5628,8 +5636,8 @@ void modbus_fc04_read_input(uchar *req) {
             modbus_reg_buf[99] = dsp_p4_w10 % 256;
             modbus_reg_buf[100] = dsp_p4_w14 / 256;
             modbus_reg_buf[101] = dsp_p4_w14 % 256;
-            modbus_reg_buf[102] = g_2000026A / 256;
-            modbus_reg_buf[103] = g_2000026A % 256;
+            modbus_reg_buf[102] = fault_ac_readback / 256;
+            modbus_reg_buf[103] = fault_ac_readback % 256;
             modbus_reg_buf[104] = dsp_p4_w05 / 256;
             modbus_reg_buf[105] = dsp_p4_w05 % 256;
             modbus_reg_buf[106] = dsp_p4_w12 / 256;
@@ -5653,7 +5661,7 @@ void modbus_fc04_read_input(uchar *req) {
             v = 0;
             modbus_reg_buf[4] = v >> 8;
             modbus_reg_buf[5] = v;
-            v = g_2000015E;
+            v = modbus_ir243_value;
             modbus_reg_buf[6] = v >> 8;
             modbus_reg_buf[7] = v;
             v = 0;
@@ -5746,7 +5754,7 @@ void modbus_fc04_read_input(uchar *req) {
         modbus_reply[j + 1] = crc >> 8;
     }
 }
-#undef REC
+#undef UNUSED_IR_RECORDS
 
 /* match: the cal_gains offset reads here load a word at the field and keep its low
    half, (ushort)(*(int *)&x.f); as (ushort)x.f the load is a halfword and the bytes differ */
@@ -5754,7 +5762,7 @@ void modbus_fc04_read_input(uchar *req) {
    error 0x83). Ranges:
 
      0-59      hr_regs
-     60-119    block 1 grid limits and battery settings; HR84-86 g_20000060
+     60-119    block 1 grid limits and battery settings; HR84-86 hr84_86_bytes
      120-179   block 1 power-quality settings, HR127 auto test, HR175 calibration request
      180-299   zeros (A316 has its extra slots and an external device here)
      300-359   block 1 (HR300-321, 326-330, 332, 351-353), HR329 forcing
@@ -6064,13 +6072,13 @@ void modbus_fc03_read_holding(uchar *req) {
             reg_value = cfg_settings.v_10_min_protection;
             modbus_reg_buf[46] = (uint)reg_value >> 8;
             modbus_reg_buf[47] = reg_value;
-            reg_value = g_20000060[1] | g_20000060[0] << 8;
+            reg_value = hr84_86_bytes[1] | hr84_86_bytes[0] << 8;
             modbus_reg_buf[48] = (uint)reg_value >> 8;
             modbus_reg_buf[49] = reg_value;
-            reg_value = g_20000060[3] | g_20000060[2] << 8;
+            reg_value = hr84_86_bytes[3] | hr84_86_bytes[2] << 8;
             modbus_reg_buf[50] = (uint)reg_value >> 8;
             modbus_reg_buf[51] = reg_value;
-            reg_value = g_20000060[5] | g_20000060[4] << 8;
+            reg_value = hr84_86_bytes[5] | hr84_86_bytes[4] << 8;
             modbus_reg_buf[52] = (uint)reg_value >> 8;
             modbus_reg_buf[53] = reg_value;
             reg_value = cfg_settings.charge_slot_1_start;
@@ -6088,7 +6096,8 @@ void modbus_fc03_read_holding(uchar *req) {
             reg_value = cfg_settings.battery_high_voltage_limit;
             modbus_reg_buf[76] = (uint)reg_value >> 8;
             modbus_reg_buf[77] = reg_value;
-            /* "+ 0x100 - 0x100" hides from armcc that the value fits a byte; with it the store below
+            /* "+ 0x100 - 0x100" hides from armcc that the value fits a byte; with it the store
+               below
          uses r1 directly (no mov r0, r1), as the image does */
             reg_value = cfg_settings.hr101 + 0x100 - 0x100;
             modbus_reg_buf[82] = (uint)reg_value >> 8;
@@ -6388,7 +6397,7 @@ void modbus_fc03_read_holding(uchar *req) {
             reg_value = 0;
             modbus_reg_buf[62] = (uint)reg_value >> 8;
             modbus_reg_buf[63] = reg_value;
-            reg_value = cfg_settings.fD2;
+            reg_value = cfg_settings.hr332;
             modbus_reg_buf[64] = (uint)reg_value >> 8;
             modbus_reg_buf[65] = reg_value;
             reg_value = cfg_settings.hr351;

@@ -4,7 +4,7 @@
 #ifndef EEPROM_H
 #define EEPROM_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* data */
 extern uchar eeprom_buf[];

@@ -4,13 +4,13 @@
 #ifndef BOARD_H
 #define BOARD_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* data */
 extern uchar board_init_done; /* set by board_init; then also the meter fault flag (1 = no meter
                                   answer) */
 extern uchar buzzer_div;
-extern uchar g_20000198;
+extern uchar settings_commit_flags;
 extern uchar g_200001AA;
 extern uchar hr32_value;
 extern uchar g_200001BB;
@@ -22,7 +22,8 @@ extern uchar g_20000271;
 extern uchar g_20000272;
 extern uchar g_20000273;
 extern uchar g_20000275[];
-extern uchar fault_recover_window; /* set after fault 25, 30 or 31 lasts 3 s (sys_tick_1s) */
+extern uchar
+    fault_recover_window; /* set after fault 25, 30 or 31 lasts 3 s (scheduler_periodic_update) */
 extern uchar g_20000296;
 extern uchar g_20000297;
 extern uchar g_200002A3;

@@ -4,7 +4,7 @@
 #ifndef FF_H
 #define FF_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 #include "usb_otg_types.h"
 #include "usbh_types.h"
 #include "fatfs_types.h"
@@ -38,7 +38,7 @@ int f_mount(int param_1, int param_2, int param_3);
 int f_open(FF_FIL *fp, const char *path, uchar mode);
 int f_opendir(int param_1, int param_2);
 int f_read(FF_FIL *fp, void *buff, uint btr, uint *br);
-int f_readdir(int *param_1, undefined4 *param_2);
+int f_readdir(int *param_1, uint *param_2);
 int f_rename(const char *path_old, const char *path_new);
 int f_stat(int param_1, int param_2);
 int f_sync(int param_1);

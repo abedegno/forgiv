@@ -5,7 +5,7 @@
    Job in this firmware: main calls it after board_init and before the eight OSTaskCreate calls.
    name: descriptive file name (map/filenames.tsv). The object sits between os_flag and os_task;
    it could be one file with os_task.c, which I have not tried. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/tasks.h"
 

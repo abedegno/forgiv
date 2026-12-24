@@ -10,7 +10,7 @@
    sets task 5's period to 20; task_monitor sets the others once the EEPROM settings are loaded,
    and several tasks change their own or another's period (a316/docs/subsystems/rtos.md).
    name: likely (map/filenames.tsv); os_task_delay is descriptive. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/rtos_types.h"
 #include "../include/cm3_inline.h"

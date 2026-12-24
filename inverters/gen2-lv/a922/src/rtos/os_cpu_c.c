@@ -10,11 +10,11 @@
    usbh_usr.c).
    Differences from the port: OS_ENTER_CRITICAL and OS_EXIT_CRITICAL are functions, not macros
    around OS_CPU_SR_Save and OS_CPU_SR_Restore. They call sys_irq_disable and sys_irq_enable
-   (main_p1.c), so they do not nest: an inner exit enables interrupts. Micrium's other hooks
+   (application_startup.c), so they do not nest: an inner exit enables interrupts. Micrium's other hooks
    (OSInitHookBegin, OSTaskCreateHook, OSTimeTickHook ...) are not in the image.
    name: likely (map/filenames.tsv). Three old parts joined; the joined file compiles to the same
    bytes. os_cpu_a.s follows this object in the image, as in Micrium's port. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/tasks.h"
 #include "../include/sys.h"
@@ -50,7 +50,7 @@ uint *OSTaskStkInit(void (*task)(void *p_arg), void *p_arg, uint *ptos)
   return (stk);
 }
 
-/* match: an empty function after OSTaskStkInit (bx lr at 0x0803043E); nothing calls it */
+/* match: an empty function after OSTaskStkInit (bx lr at 0x0802B992); nothing calls it */
 void OSTaskSwHook(void)
 {
 }

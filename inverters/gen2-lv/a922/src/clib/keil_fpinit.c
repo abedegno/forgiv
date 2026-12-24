@@ -10,7 +10,7 @@
    name: original (map/filenames.tsv, map/names.tsv). The member also defines
    __fp_init_empty and __fplib_config_pureend_doubles at this address. The stem is keil_fpinit
    so it does not clash with the member's own name. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/clib.h"
 

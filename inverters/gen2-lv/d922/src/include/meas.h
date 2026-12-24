@@ -57,7 +57,6 @@ extern Uint16 win_clear_idx;
 extern Uint16 win_len;
 extern Uint16 win_mode_prev;
 extern Uint16 win_restart;
-extern Uint16 win_settle;
 
 /* rcmu_fast_check.c */
 void rcmu_fast_check(void);

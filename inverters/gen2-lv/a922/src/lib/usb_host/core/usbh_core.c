@@ -37,7 +37,7 @@
    the #define gives it ST's local name.
    name: original (map/filenames.tsv); seven old parts joined, and the joined file compiles to
    the same bytes. */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usb.h"
 #include "../../../include/usb_otg_types.h"
@@ -114,16 +114,16 @@ static uint usbh_read_line_state(USB_OTG_CORE_HANDLE *pdev);
 /* Start the host: board set-up, VBUS off, state reset, keep the class and user
    callbacks, initialise the controller (HCD_Init), user Init, enable the OTG interrupt.
    task_usb calls it with CDC_cb or USBH_MSC_cb. */
-void USBH_Init(byte * param_1, int param_2, undefined1 * param_3, uint param_4, uint param_5)
+void USBH_Init(byte * param_1, int param_2, uchar * param_3, uint param_4, uint param_5)
 {
 
   USB_OTG_BSP_Init(param_1);
   USB_OTG_BSP_ConfigVBUS(0);
   USBH_DeInit((int)param_1,param_3);
-  *(undefined4 *)(param_3 + 0x8c) = param_4;
-  *(undefined4 *)(param_3 + 0x90) = param_5;
+  *(uint *)(param_3 + 0x8c) = param_4;
+  *(uint *)(param_3 + 0x90) = param_5;
   HCD_Init(param_1,param_2);
-  (*(code *)**(undefined4 **)(param_3 + 0x90))();
+  (*(code *)**(uint **)(param_3 + 0x90))();
   USB_OTG_BSP_EnableInterrupt(param_1);
   return;
 }
@@ -370,7 +370,7 @@ uchar USBH_HandleControl(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost)
 
 /* Class errors: unrecovered or speed errors go to the user callback and the error
    state (12); an application de-init request restarts the user layer. */
-void USBH_ErrorHandle(undefined1 * param_1, int param_2)
+void USBH_ErrorHandle(uchar * param_1, int param_2)
 {
 
   if ((param_2 == 5) || (param_2 == 4)) {
@@ -379,7 +379,7 @@ void USBH_ErrorHandle(undefined1 * param_1, int param_2)
   }
   else if (param_2 == 6) {
     *param_1 = 0xc;
-    (*(code *)**(undefined4 **)(param_1 + 0x90))();
+    (*(code *)**(uint **)(param_1 + 0x90))();
   }
   return;
 }

@@ -43,7 +43,7 @@
    callees' definitions in the same compile, and one file does not give the bytes.
    name: original (map/filenames.tsv). ChaN's function names. R0.12c and not an earlier R0.12:
    create_chain tests free_clst <= n_fatent - 2, and f_lseek moves fptr before following the chain. */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/ff.h"
 #include "../../include/fatfs_types.h"
@@ -179,13 +179,13 @@ int sync_fs(char * param_1)
       st_word(param_1 + 0x22e,0xaa55);
       st_dword(param_1 + 0x30,0x41615252);
       st_dword(param_1 + 0x214,0x61417272);
-      st_dword(param_1 + 0x218,*(undefined4 *)(param_1 + 0x10));
-      st_dword(param_1 + 0x21c,*(undefined4 *)(param_1 + 0xc));
+      st_dword(param_1 + 0x218,*(uint *)(param_1 + 0x10));
+      st_dword(param_1 + 0x21c,*(uint *)(param_1 + 0xc));
       *(int *)(param_1 + 0x2c) = *(int *)(param_1 + 0x1c) + 1;
-      disk_write((uint)(byte)param_1[1],param_1 + 0x30,*(undefined4 *)(param_1 + 0x2c),1);
+      disk_write((uint)(byte)param_1[1],param_1 + 0x30,*(uint *)(param_1 + 0x2c),1);
       param_1[4] = '\0';
     }
-    if ((disk_ioctl((uint)(byte)param_1[1],0,(undefined4 *)0x0)) != 0) {
+    if ((disk_ioctl((uint)(byte)param_1[1],0,(uint *)0x0)) != 0) {
       iVar1 = 1;
     }
   }

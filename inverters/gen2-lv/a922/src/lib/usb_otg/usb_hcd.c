@@ -20,11 +20,11 @@
    usb_class_code and task_usb starts the host again with the MSC class.
    Changes from ST: none found.
    name: original (map/filenames.tsv). HCD_Init, HCD_GetCurrentSpeed and HCD_ResetPort are the
-   second half of the old f08032550.c (from 0x0803316E, where usb_core.c ends); six pieces
-   joined, and the joined file compiles to the same bytes. */
+   second half of one piece of A316's first extraction (in A922 this file starts at 0x0802E6C2,
+   where usb_core.c ends); six pieces joined, and the joined file compiles to the same bytes. */
 #define OWN_USB_OTG_HC_Init   /* match: declared below as void(int,uint): this file compiled against that, not the header's int(USB_OTG_CORE_HANDLE *,uchar) */
 #define OWN_USB_OTG_HC_StartXfer   /* match: declared below as int(int,int): this file compiled against that, not the header's int(USB_OTG_CORE_HANDLE *,uchar) */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/usb_otg_types.h"
 #include "../../include/usb.h"
@@ -76,14 +76,14 @@ uint HCD_ResetPort(int param_1)
 uint HCD_IsDeviceConnected(int param_1)
 {
 
-  return *(undefined4 *)(param_1 + 0x310);
+  return *(uint *)(param_1 + 0x310);
 }
 
 /* Non-zero while the root port is enabled (host.PortEnabled). */
 uint HCD_IsPortEnabled(int param_1)
 {
 
-  return *(undefined4 *)(param_1 + 0x314);
+  return *(uint *)(param_1 + 0x314);
 }
 
 /* Current frame number (HFNUM). */
@@ -97,14 +97,14 @@ uint HCD_GetCurrentFrame(int param_1)
 uchar HCD_GetURB_State(int param_1, int param_2)
 {
 
-  return *(undefined1 *)(param_1 + 0x39f + param_2);
+  return *(uchar *)(param_1 + 0x39f + param_2);
 }
 
 /* Bytes moved by a channel's last transfer. */
 uint HCD_GetXferCnt(int param_1, int param_2)
 {
 
-  return *(undefined4 *)(param_1 + 0x354 + param_2 * 4);
+  return *(uint *)(param_1 + 0x354 + param_2 * 4);
 }
 
 void USB_OTG_HC_Init(int, uint);
@@ -114,7 +114,7 @@ int USB_OTG_HC_StartXfer(int, int);
 uchar HCD_GetHCState(int param_1, int param_2)
 {
 
-  return *(undefined1 *)(param_1 + 0x390 + param_2);
+  return *(uchar *)(param_1 + 0x390 + param_2);
 }
 
 /* Set up a host channel (USB_OTG_HC_Init). */

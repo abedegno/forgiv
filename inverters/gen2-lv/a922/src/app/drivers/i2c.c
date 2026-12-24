@@ -16,7 +16,7 @@
    name: likely (map/filenames.tsv). Two parts joined, the joined file compiles to the same
    bytes. */
 #define OWN_GPIO_ReadInputDataBit /* match: declared below as bool(): this file compiled against that, not the header's int(int,int) */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/eeprom.h"
 #include "../../include/stdperiph.h"

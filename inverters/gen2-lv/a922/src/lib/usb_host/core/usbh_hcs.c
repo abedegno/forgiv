@@ -20,10 +20,10 @@
    header's prototype out): it was compiled against that declaration, and the full prototype
    changes the call. USBH_GetFreeChannel is static, as in ST: a global callee defined earlier
    would let armcc save fewer registers in USBH_Alloc_Channel.
-   name: original (map/filenames.tsv). The old file f08034A48.c held the end of this file and
-   the start of usbh_ioreq.c; it was split at 0x08034A82 (2 mod 4, no pool there). */
+   name: original (map/filenames.tsv). The end of this file is where usbh_ioreq.c
+   starts, 0x0802FFD6 in A922 (2 mod 4, so there is no literal pool between them). */
 #define OWN_USB_OTG_HC_Init   /* match: declared below as int(): this file compiled against that, not the header's int(USB_OTG_CORE_HANDLE *,uchar) */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usb_otg_types.h"
 #include "../../../include/usb.h"
@@ -120,7 +120,7 @@ uint USBH_DeAllocate_AllChannel(int param_1)
   int uVar1;
   
   for (uVar1 = 2; uVar1 < 8; uVar1 = uVar1 + 1 & 0xff) {
-    *(undefined2 *)(param_1 + 0x590 + uVar1 * 2) = 0;
+    *(ushort *)(param_1 + 0x590 + uVar1 * 2) = 0;
   }
   return 0;
 }

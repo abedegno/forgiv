@@ -1,14 +1,17 @@
 /* energy.h: the energy counters (day and total, 0.1 kWh): EEPROM block 4 and the derived values
-   the input registers serve. energy_accumulate (control/schedule_p3.c) integrates them;
+   the input registers serve. energy_accumulate (control/scheduler.c) integrates them;
    power_flow_update (control/monitor.c) takes the meter-based ones.
    name: descriptive (readability step 1). */
 #ifndef ENERGY_H
 #define ENERGY_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 #include "a922_types.h"
 
-/* EEPROM block 4 (0xBD bytes at 0x20001BC5): energy counters. energy_accumulate adds power/2 every 0.5 s into each acc and moves whole units (3600000 = 0.1 kWh, inference) into day and total; the day counters are cleared when last_day differs from the RTC day. Which counter is which comes from the input registers modbus_ir_update serves from them */
+/* EEPROM block 4 (0xBD bytes at 0x20001C09): energy counters. energy_accumulate adds power/2
+   every 0.5 s into each acc and moves whole units (3600000 = 0.1 kWh, inference) into day and
+   total; the day counters are cleared when last_day differs from the RTC day. Which counter is
+   which comes from the input registers modbus_ir_update serves from them */
 typedef __packed struct {
     int work_time;            /* +0x00 half seconds; IR47/48 = work_time / 7200 */
     uint pv1_acc;             /* +0x04 */
@@ -40,12 +43,13 @@ typedef __packed struct {
     short grid_in_day;        /* +0x5C e_grid_in */
     int grid_in_total;        /* +0x5E */
     int calc6_acc;            /* +0x62 */
-    short calc6_day;          /* +0x66 from g_200002C4 (meaning not known) */
+    short calc6_day;          /* +0x66 from load_power_estimate (meaning not known) */
     int calc6_total;          /* +0x68 */
     uchar last_day;           /* +0x6C the RTC day the day counters belong to */
     uchar f6D[16];
-    int meter_in_day_start
-        [8]; /* +0x7D each meter's import counter at the start of the day (also the symbol meter_in_day_start) */
+    /* +0x7D each meter's import counter at the start of the day (also the symbol
+       meter_in_day_start) */
+    int meter_in_day_start[8];
     int meter_out_day_start[8]; /* +0x9D each meter's export counter at the start of the day */
 } energy_t;
 

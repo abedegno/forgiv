@@ -24,7 +24,7 @@
    transmit-complete interrupt; uart_tx_start waits while the port is busy.
 
    name: likely (map/filenames.tsv). */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/a922_types.h"
 #include "../../include/dsp_link.h"
@@ -42,8 +42,8 @@ void uart_rx_reset(int ch, int size) {
     }
     p = &uart_rx_q[ch];
     p->busy = 1;
-    p->a = 0;
-    p->b = 0;
+    p->pending_count = 0;
+    p->write_index = 0;
     p->idx = 0;
     p->buf = uart_rx_buf[ch];
     p->size = size;
@@ -128,28 +128,28 @@ void uart_rx_isr(int ch) {
     uchar f;
 
     if (ch == 0) {
-        if (p->b < p->size) {
-            p->buf[p->b] = USART_ReceiveData(USART1_BASE);
-            p->b++;
-            p->a++;
+        if (p->write_index < p->size) {
+            p->buf[p->write_index] = USART_ReceiveData(USART1_BASE);
+            p->write_index++;
+            p->pending_count++;
         } else {
             USART_ReceiveData(USART1_BASE);
         }
         p->busy = 0;
     } else if (ch == 1) {
-        if (p->b < p->size) {
-            p->buf[p->b] = USART_ReceiveData(USART2_BASE);
-            p->b++;
-            p->a++;
+        if (p->write_index < p->size) {
+            p->buf[p->write_index] = USART_ReceiveData(USART2_BASE);
+            p->write_index++;
+            p->pending_count++;
         } else {
             USART_ReceiveData(USART2_BASE);
         }
         p->busy = 0;
     } else if (ch == 2) {
-        if (p->b < p->size) {
-            p->buf[p->b] = USART_ReceiveData(USART3_BASE);
-            p->b++;
-            p->a++;
+        if (p->write_index < p->size) {
+            p->buf[p->write_index] = USART_ReceiveData(USART3_BASE);
+            p->write_index++;
+            p->pending_count++;
         } else {
             USART_ReceiveData(USART3_BASE);
         }
@@ -175,25 +175,25 @@ void uart_rx_isr(int ch) {
             }
         } else if (f == 0) {
             c = USART_ReceiveData(UART4_BASE);
-            p->buf[p->b] = c;
+            p->buf[p->write_index] = c;
             if (dsp_flash_step > 0) {
                 if (dsp_flash_step >= 2 && uart_rx_buf[ch][0] == 0xa) {
-                    if (p->b < p->size)
-                        p->b++;
+                    if (p->write_index < p->size)
+                        p->write_index++;
                     p->busy = 0;
-                    if (p->b >= 5)
+                    if (p->write_index >= 5)
                         dsp_flash_reply = 1;
                 }
             } else if (uart_rx_buf[ch][0] == 0x44) {
-                if (p->b < p->size)
-                    p->b++;
+                if (p->write_index < p->size)
+                    p->write_index++;
                 p->busy = 0;
-                if (p->b >= 0x2d) {
+                if (p->write_index >= 0x2d) {
                     task_tbl[TASK_DSP_RX].FlagsRdy |= 8;
                     OSRdyGrp |= 2;
                 }
             } else {
-                p->b = 0;
+                p->write_index = 0;
                 uart_rx_buf[2][0] = 0;
             }
         } else {
@@ -215,20 +215,20 @@ int uart_rx_getc(int ch, uchar *out) {
             *out = p->buf[p->idx];
             p->idx++;
             OS_ENTER_CRITICAL();
-            if (p->a > 0)
-                p->a--;
-            if (p->a == 0) {
+            if (p->pending_count > 0)
+                p->pending_count--;
+            if (p->pending_count == 0) {
                 p->busy = 1;
-                p->b = 0;
+                p->write_index = 0;
                 p->idx = 0;
             }
             OS_EXIT_CRITICAL();
         } else {
             OS_ENTER_CRITICAL();
             p->busy = 1;
-            p->b = 0;
+            p->write_index = 0;
             p->idx = 0;
-            p->a = 0;
+            p->pending_count = 0;
             OS_EXIT_CRITICAL();
         }
         return 0;
@@ -241,21 +241,21 @@ int uart_rx_getc(int ch, uchar *out) {
             *out = p->buf[p->idx];
             p->idx++;
             OS_ENTER_CRITICAL();
-            if (p->a < p->size)
-                p->a++;
-            if (p->a == p->b) {
+            if (p->pending_count < p->size)
+                p->pending_count++;
+            if (p->pending_count == p->write_index) {
                 p->busy = 1;
-                p->b = 0;
+                p->write_index = 0;
                 p->idx = 0;
-                p->a = 0;
+                p->pending_count = 0;
             }
             OS_EXIT_CRITICAL();
         } else {
             OS_ENTER_CRITICAL();
             p->busy = 1;
-            p->b = 0;
+            p->write_index = 0;
             p->idx = 0;
-            p->a = 0;
+            p->pending_count = 0;
             OS_EXIT_CRITICAL();
         }
         return 0;

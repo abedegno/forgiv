@@ -49,7 +49,7 @@
    callees' definitions in the same compile, and one file does not give the bytes.
    name: original (map/filenames.tsv). ChaN's function names. R0.12c and not an earlier R0.12:
    create_chain tests free_clst <= n_fatent - 2, and f_lseek moves fptr before following the chain. */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/ff.h"
 #include "../../include/fatfs_types.h"
@@ -150,9 +150,9 @@ uint dir_next(int * param_1, int param_2)
         if ((sync_window(iVar3)) != 0) {
           return 1;
         }
-        mem_set((undefined1 *)(iVar3 + 0x30),0,0x200);
+        mem_set((uchar *)(iVar3 + 0x30),0,0x200);
         for (uVar5 = 0, *(int *)(iVar3 + 0x2c) = (clust2sect(iVar3,uVar1)); uVar5 < *(ushort *)(iVar3 + 10); uVar5 = uVar5 + 1, *(int *)(iVar3 + 0x2c) = *(int *)(iVar3 + 0x2c) + 1) {
-          *(undefined1 *)(iVar3 + 3) = 1;
+          *(uchar *)(iVar3 + 3) = 1;
           if ((sync_window(iVar3)) != 0) {
             return 1;
           }
@@ -217,9 +217,9 @@ int ld_clust(int param_1, int param_2)
 void st_clust(char * param_1, int param_2, uint param_3)
 {
 
-  st_word((undefined1 *)(param_2 + 0x1a),param_3 & 0xffff);
+  st_word((uchar *)(param_2 + 0x1a),param_3 & 0xffff);
   if (*param_1 == '\x03') {
-    st_word((undefined1 *)(param_2 + 0x14),param_3 >> 0x10);
+    st_word((uchar *)(param_2 + 0x14),param_3 >> 0x10);
   }
   return;
 }
@@ -321,8 +321,8 @@ int dir_remove(int * param_1)
   iVar2 = *param_1;
   iVar1 = move_window(iVar2,param_1[6]);
   if (iVar1 == 0) {
-    *(undefined1 *)param_1[7] = 0xe5;
-    *(undefined1 *)(iVar2 + 3) = 1;
+    *(uchar *)param_1[7] = 0xe5;
+    *(uchar *)(iVar2 + 3) = 1;
   }
   return iVar1;
 }
@@ -1176,14 +1176,14 @@ int f_closedir(int * param_1)
 
 
 /* Read the next directory entry into a FILINFO. No callers. */
-int f_readdir(int * param_1, undefined4 * param_2)
+int f_readdir(int * param_1, uint * param_2)
 {
   int iVar1;
   int iStack_18;
   
   iVar1 = validate(param_1,&iStack_18);
   if (iVar1 == 0) {
-    if (param_2 == (undefined4 *)0x0) {
+    if (param_2 == (uint *)0x0) {
       iVar1 = dir_sdi(param_1,0);
     }
     else {

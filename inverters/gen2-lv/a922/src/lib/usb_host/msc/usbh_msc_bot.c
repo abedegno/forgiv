@@ -19,7 +19,7 @@
    match: this file declares USBH_BulkSendData and USBH_BulkReceiveData as returning uchar
    (OWN_ defines): it was compiled against those declarations.
    name: original (map/filenames.tsv). */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_msc_types.h"
 #define OWN_USBH_BulkReceiveData   /* match: declared below as uchar(void *,uchar *,ushort,uchar): this file compiled against that, not the header's int(int,int,int,int) */

@@ -1,6 +1,6 @@
 // clang-format off
 /* at: USBH_USR_Init 0x08025704, USBH_USR_DeviceAttached 0x08025712, USBH_USR_UnrecoveredError 0x08025714, USBH_USR_DeviceDisconnected 0x08025716, USBH_USR_ResetDevice 0x08025746, USBH_USR_DeviceSpeedDetected 0x08025748, USBH_USR_Device_DescAvailable 0x08025752, USBH_USR_DeviceAddressAssigned 0x08025754, USBH_USR_Configuration_DescAvailable 0x08025756, USBH_USR_Manufacturer_String 0x08025782, USBH_USR_Product_String 0x08025784, USBH_USR_SerialNum_String 0x08025786, USBH_USR_EnumerationDone 0x08025788, USBH_USR_DeviceNotSupported 0x08025790, USBH_USR_UserInput 0x08025792, USBH_USR_OverCurrentDetected 0x08025796, usb_disk_getfree 0x08025798, usb_check_update_files 0x080257E2, USBH_USR_MSC_Application 0x08025978, USBH_USR_DeInit 0x08025A54, usb_read_msn_file 0x08025A5C, dsp_fw_update_process 0x08025A7E, arm_fw_update_arm_bootflag 0x08025F98, bms_fw_update_process 0x0802603E */
-/* at: bms_update_crc32 0x200000F0, cfg_changed_flags 0x200001A8, save_req_pending 0x200001B4, fault_led_on 0x200001BF, dsp_fw_version 0x20000252, eeprom_dirty 0x2000026E, usb_device_inserted 0x200002FA, arm_update_state 0x20000313, dsp_flash_step 0x20000314, dsp_flash_reply 0x20000315, usb_class_code 0x20000316, g_20000319 0x20000319, g_2000031A 0x2000031A, usb_sn_written 0x2000031E, bms_chip_version 0x200003A6, dsp_flash_ok 0x200003B0, bms_update_last 0x200003B1, bms_update_pending 0x200003B2, bms_update_failed 0x200003B4, USBH_USR_ApplicationState 0x200003F0, usb_usr_init_done 0x20000444, dsp_update_timeout 0x20000446, bms_update_state 0x2000045C, bms_update_cur 0x20000464, bms_update_end 0x20000468, bms_update_block 0x20000470, bms_update_end_count 0x20000474, bms_update_timeout 0x20000476, os_task_dly_idx 0x200004DC, usb_line_stuck 0x20000510, UserCb 0x20000560, dsp_tx_frame 0x2000137A, uart_rx_buf 0x20001790, cfg_serial_and_settings 0x20001B01, cal_gains 0x20001BC5, usb_fatfs 0x20001FE0, fil_tmp 0x20002210, fil_msn 0x20002438, usb_file_buf 0x20002660, fil_arm_image 0x20002A60, fil_update 0x20002C88, USB_OTG_Core 0x200030D8, USB_Host 0x20003688, task_tbl 0x200078D0 */
+/* at: bms_update_crc32 0x200000F0, cfg_changed_flags 0x200001A8, save_req_pending 0x200001B4, fault_led_on 0x200001BF, dsp_fw_version 0x20000252, eeprom_dirty 0x2000026E, usb_device_inserted 0x200002FA, arm_update_state 0x20000313, dsp_flash_step 0x20000314, dsp_flash_reply 0x20000315, usb_class_code 0x20000316, usb_storage_initialized 0x20000319, usb_cdc_configured 0x2000031A, usb_sn_written 0x2000031E, bms_chip_version 0x200003A6, dsp_flash_ok 0x200003B0, bms_update_last 0x200003B1, bms_update_pending 0x200003B2, bms_update_failed 0x200003B4, USBH_USR_ApplicationState 0x200003F0, usb_usr_init_done 0x20000444, dsp_update_timeout 0x20000446, bms_update_state 0x2000045C, bms_update_cur 0x20000464, bms_update_end 0x20000468, bms_update_block 0x20000470, bms_update_end_count 0x20000474, bms_update_timeout 0x20000476, os_task_dly_idx 0x200004DC, usb_line_stuck 0x20000510, UserCb 0x20000560, dsp_tx_frame 0x2000137A, uart_rx_buf 0x20001790, cfg_serial_and_settings 0x20001B01, cal_gains 0x20001BC5, usb_fatfs 0x20001FE0, fil_tmp 0x20002210, fil_msn 0x20002438, usb_file_buf 0x20002660, fil_arm_image 0x20002A60, fil_update 0x20002C88, USB_OTG_Core 0x200030D8, USB_Host 0x20003688, task_tbl 0x200078D0 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* usbh_usr.c: ST's USB host user callbacks (USR_cb, in slot order), and GivEnergy's USB stick
@@ -27,7 +27,7 @@
      0:MSN.txt       factory mode (inference): its presence deletes the image files after use
 
    name: original. ST's example usbh_usr.c with the application added (map/filenames.tsv). */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/battery.h"
 #include "../../include/board.h"
@@ -64,8 +64,8 @@ void USBH_USR_DeviceDisconnected() {
 
     arm_update_state = 0;
     dsp_flash_step = 0;
-    g_20000319 = 0;
-    g_2000031A = 0;
+    usb_storage_initialized = 0;
+    usb_cdc_configured = 0;
     usb_device_inserted = 0;
     usb_class_code = 2;
     if (usb_sn_written == '\x01') {
@@ -247,17 +247,17 @@ int USBH_USR_MSC_Application() {
     case 0:
         if (usb_class_code == 2) {
             usb_device_inserted = 2;
-            if (g_2000031A == 0) {
+            if (usb_cdc_configured == 0) {
                 CDC_ChangeStateToIssueSetConfig(&USB_OTG_Core[0], &USB_Host[0]);
             }
             if (usb_line_stuck != 0) {
                 usb_line_stuck = 0;
                 CDC_ChangeStateToIssueSetConfig(&USB_OTG_Core[0], &USB_Host[0]);
             }
-            g_2000031A = 1;
+            usb_cdc_configured = 1;
         } else if (usb_class_code == 8) {
             usb_device_inserted = 8;
-            if (g_20000319 == 0) {
+            if (usb_storage_initialized == 0) {
                 if (f_mount(&usb_fatfs[0], "0:", 0) != 0) {
                     return -1;
                 }
@@ -277,7 +277,7 @@ int USBH_USR_MSC_Application() {
                     }
                     __nop();
                 }
-                g_20000319 = 1;
+                usb_storage_initialized = 1;
             }
         }
         break;
@@ -546,7 +546,8 @@ void arm_fw_update_arm_bootflag() {
      state 2     a read error: failed after 300 calls
 
    A failure sets the stored "update failed" word (block 2 +0x34). Three faults are in this code
-   (a316/docs/findings.md): the CRC-32 table is never built, so the CRC sent is a constant; the second
+   (a316/docs/findings.md): the CRC-32 table is never built, so the CRC sent is a constant; the
+   second
    END frame inverts the CRC again; and a skipped 0xFF block gets no answer, which ends in a
    timeout. */
 void bms_fw_update_process() {

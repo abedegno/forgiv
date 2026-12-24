@@ -3,21 +3,22 @@
 /* at: bit_reflect 0x0802445C */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
-/* schedule_p1.c: the first two CRC-32 helpers.
+/* crc32_helpers.c: the first two CRC-32 helpers.
 
    Entry points: crc32_init (bms_fw_update_process), bit_reflect (crc32_table_init, which has no
    caller). Data: none.
-   Neighbours: measure.c before, schedule_p3.c after (crc32_table_init, crc32_update).
+   Neighbours: control/measure.c before, control/scheduler.c after (crc32_table_init and
+   crc32_update are there).
 
-   name: descriptive (map/filenames.tsv). It cannot be joined with schedule_p3.c: with
-   bit_reflect earlier in the same file armcc saves r4-r7 in crc32_table_init, the image saves
-   r4-r8. So this object may be a crc32.c of its own. */
-#include "../../include/ghidra_types.h"
+   match: keep this file separate from scheduler.c. With bit_reflect earlier in the same file
+   armcc saves r4-r7 in crc32_table_init, and the image saves r4-r8.
+   name: descriptive, the name A319 uses (map/filenames.tsv). */
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/schedule.h"
 
 /* Starts a CRC-32: *crc = 0xFFFFFFFF. */
-void crc32_init(undefined4 *crc) {
+void crc32_init(uint *crc) {
 
     *crc = 0xffffffff;
     return;

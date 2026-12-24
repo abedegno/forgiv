@@ -16,7 +16,7 @@
    match: this file declares USBH_CtlReq as returning uchar (OWN_ define): it was compiled
    against that.
    name: original (map/filenames.tsv). */
-#include "../../../include/ghidra_types.h"
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_types.h"
 #define OWN_USBH_CtlReq   /* match: declared below as uchar(void *,USBH_HOST *,uchar *,ushort): this file compiled against that, not the header's int(void *,USBH_HOST *,uchar *,ushort) */
@@ -75,7 +75,7 @@ extern uchar CDC_ReqState[];
 
 /* Go back to the class request state (6) and send SET_LINE_CODING next. usbh_usr.c
    calls it once per connection and when usb_line_stuck is set. */
-void CDC_ChangeStateToIssueSetConfig(uint param_1, undefined1 * param_2)
+void CDC_ChangeStateToIssueSetConfig(uint param_1, uchar * param_2)
 {
 
   param_2[1] = *param_2;
@@ -87,7 +87,7 @@ void CDC_ChangeStateToIssueSetConfig(uint param_1, undefined1 * param_2)
 extern uchar CDC_ReqState[];
 
 /* Go back to the class request state and send GET_LINE_CODING next. No callers. */
-void CDC_IssueGetConfig(uint param_1, undefined1 * param_2)
+void CDC_IssueGetConfig(uint param_1, uchar * param_2)
 {
 
   param_2[1] = *param_2;

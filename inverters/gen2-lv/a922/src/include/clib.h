@@ -4,7 +4,7 @@
 #ifndef CLIB_H
 #define CLIB_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* functions */
 void __use_two_region_memory();
@@ -12,7 +12,7 @@ void _fp_init();
 int abs(int);
 int strcmp(int, int);
 void strcpy(int, int);
-void sub_08031DBE();
-void sub_08031DC0();
+void keil_heap_escrow_two_region();
+void keil_heap_expand_two_region();
 
 #endif

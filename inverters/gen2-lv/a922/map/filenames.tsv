@@ -45,3 +45,8 @@ src/auto/f08036188.c	src/lib/usb_host/cdc/usbh_cdc_core.c	original	ST CDC host u
 src/auto/f080366AC.c	src/lib/usb_host/cdc/usbh_cdc_funct.c	original	ST CDC host usbh_cdc_funct.c: GET/SET LineCoding, SETControlLineState, ChangeStateToIssueSetConfig, IssueGetConfig
 src/auto/f08036868.c, src/auto/f0803686C.c	src/clib/keil_heapauxi.c	original	Keil c_w.l member heapauxi.o: its three bx lr stubs (__use_two_region_memory ...). Also linked from the library; stem kept apart from the member name. Two parts joined, the joined file compiles to the same bytes (gate PASS)
 src/auto/f0803692C.c	src/clib/keil_fpinit.c	original	Keil fz_ws.l member fpinit.o (_fp_init, bx lr). Also linked from the library
+src/app/main_p1.c	src/app/application_startup.c	descriptive	Named for what the whole file holds: the start-up helpers and main. The same name as in A319; the contents and compiler boundary are unchanged.
+src/app/main_p4.c	src/app/drivers/delay.c	descriptive	Named for what the whole file holds: the unused delay loop. The same name as in A319; the contents and compiler boundary are unchanged.
+src/app/control/schedule_p1.c	src/app/comm/crc32_helpers.c	descriptive	Named for what the whole file holds: crc32_init and bit_reflect. The same name as in A319; the contents and compiler boundary are unchanged.
+src/app/control/schedule_p3.c	src/app/control/scheduler.c	descriptive	Named for what the whole file holds: task_schedule and what it calls. The same name as in A319; the contents and compiler boundary are unchanged.
+src/include/ghidra_types.h	src/include/firmware_types.h	descriptive	Named for what the whole file holds: the short integer type names. The same name as in A319; the contents and compiler boundary are unchanged.

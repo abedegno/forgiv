@@ -23,10 +23,9 @@
    match: the USB_OTG_*_TypeDef union locals and the register structs (src/include/
    usb_otg_types.h) are what make armcc order the register writes as the image does; the
    functions still written with offsets from pdev compile the same (a316/docs/matching.md, round 4).
-   name: original (map/filenames.tsv). The old file f08032550.c held the end of usb_core.c and
-   the start of usb_hcd.c; it was split at 0x0803316E, where usb_hcd.c starts (2 mod 4, no
-   literal pool there), and its first half joined with f0803251C.c. */
-#include "../../include/ghidra_types.h"
+   name: original (map/filenames.tsv). The end of this file is where usb_hcd.c starts,
+   0x0802E6C2 in A922 (2 mod 4, so there is no literal pool between them). */
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/usb.h"
 #include "../../include/usb_otg_types.h"
@@ -368,7 +367,7 @@ int USB_OTG_ReadCoreItr(int param_1)
 uint USB_OTG_ReadOtgItr(int param_1)
 {
 
-  return *(undefined4 *)(*(int *)(param_1 + 0xc) + 4);
+  return *(uint *)(*(int *)(param_1 + 0xc) + 4);
 }
 
 
@@ -527,7 +526,7 @@ uint USB_OTG_IsEvenFrame(int param_1)
 uint USB_OTG_ReadHostAllChannels_intr(int param_1)
 {
 
-  return *(undefined4 *)(*(int *)(param_1 + 0x14) + 0x14);
+  return *(uint *)(*(int *)(param_1 + 0x14) + 0x14);
 }
 
 /* Set up host channel hc_num: interrupt mask by endpoint type, HCCHAR (address,

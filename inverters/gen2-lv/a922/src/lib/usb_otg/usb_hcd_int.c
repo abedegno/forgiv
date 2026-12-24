@@ -25,7 +25,7 @@
    image keeps it on the stack.
    name: original (map/filenames.tsv). Five old parts joined; the joined file compiles to the
    same bytes. */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/usb_otg_types.h"
 #include "../../include/usb.h"

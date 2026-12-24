@@ -8,8 +8,8 @@
    RTC_Set). The RTC counts seconds since 1970-01-01 from the 32.768 kHz LSE; rtc_time holds the
    broken-down time, with the year as years since 2000.
 
-   Entry points: RTC_Init (task_schedule, once the settings are loaded), RTC_Get (sys_tick_1s,
-   every second), RTC_Set (the HR40 write in the Modbus handlers), RTC_IRQHandler (vector table;
+   Entry points: RTC_Init (task_schedule, once the settings are loaded), RTC_Get
+   (scheduler_periodic_update, every second), RTC_Set (the HR40 write in the Modbus handlers), RTC_IRQHandler (vector table;
    the RTC interrupt is never enabled, since RTC_NVIC_Config has no caller). Dead:
    RTC_NVIC_Config, RTC_Alarm_Set.
    Data: rtc_time (rtc_cal_t, rtc.h), rtc_daycnt; the tables table_week and mon_table.
@@ -20,7 +20,7 @@
 
    name: likely (map/filenames.tsv). Two parts joined, the joined file compiles to the same
    bytes. */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/rtc.h"
 #include "../../include/stdperiph.h"

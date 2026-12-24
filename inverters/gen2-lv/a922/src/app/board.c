@@ -1,6 +1,6 @@
 // clang-format off
 /* at: sys_runtime_vars_init 0x08020764, uart_init_all 0x080207D4, gpio_pc9_set 0x08020AD0, gpio_pc9_init 0x08020AEE, adc_dma_init 0x08020B1C, tim3_init 0x08020D1A, cal_gain_validate 0x08020D5C, cal_gains_validate_all 0x08020D7E, grid_load_country_bytes 0x08020E00, grid_load_country_limits 0x08020E36, grid_country_from_setting 0x08021168, cfg_defaults_grid 0x080211DC, cfg_load_defaults 0x08021308, cfg_load_all 0x08021526, gpio_pc3_set 0x08021774, gpio_pc3_init 0x0802178E, buzzer_pin_set 0x080217BA, buzzer_gpio_init 0x080217D4, i2c_gpio_init 0x08021800, gpio_pd2_init 0x08021854, led_fault_gpio_init 0x0802187A, led_set 0x080218A2, led_gpio_init 0x080218E4, panel_gpio_init 0x08021908, board_init 0x08021992, hex_nibble_to_ascii 0x080219E0, cfg_limit_check 0x080219F6, rs485_modbus_de_set 0x080219FC, rs485_meter_de_set 0x08021A1C, led_fault_set 0x08021A3C, tim4_init 0x08021A5A */
-/* at: g_20000198 0x20000198, grid_country_byte_a 0x200001A6, grid_country_byte_b 0x200001A7, g_200001AA 0x200001AA, grid_table_set 0x200001AF, g_200001B0 0x200001B0, eeprom_load_failed 0x200001B2, eeprom_load_ok 0x200001B3, hr31_value 0x200001B8, hr32_value 0x200001B9, inv_run_mode 0x200001BA, g_200001BB 0x200001BB, g_200001BC 0x200001BC, g_200001BE 0x200001BE, g_200001DE 0x200001DE, g_200001E2 0x200001E2, output_enabled 0x200001E4, pv1_voltage 0x200001EC, dsp_rx_pages_seen 0x2000023A, rs485_modbus_de_hold 0x2000024F, rs485_meter_de_hold 0x20000250, eeprom_dirty 0x2000026E, g_2000026F 0x2000026F, g_20000270 0x20000270, g_20000271 0x20000271, g_20000272 0x20000272, g_20000273 0x20000273, g_20000275 0x20000275, fault_recover_window 0x20000294, g_20000296 0x20000296, g_20000297 0x20000297, g_200002A3 0x200002A3, usb_start_delay 0x20000312, board_init_done 0x200003A2, adc_dma_buf 0x2000070A, fault_log 0x200019F7, cfg_settings 0x20001AEE, cal_gains 0x20001BC5, energy_totals 0x20001C09 */
+/* at: settings_commit_flags 0x20000198, grid_country_byte_a 0x200001A6, grid_country_byte_b 0x200001A7, g_200001AA 0x200001AA, grid_table_set 0x200001AF, dsp_reserved_page4_word 0x200001B0, eeprom_load_failed 0x200001B2, eeprom_load_ok 0x200001B3, hr31_value 0x200001B8, hr32_value 0x200001B9, inv_run_mode 0x200001BA, g_200001BB 0x200001BB, dsp_ignored_mode_byte 0x200001BC, g_200001BE 0x200001BE, dsp_output_permitted 0x200001DE, g_200001E2 0x200001E2, output_enabled 0x200001E4, pv1_voltage 0x200001EC, dsp_rx_pages_seen 0x2000023A, rs485_modbus_de_hold 0x2000024F, rs485_meter_de_hold 0x20000250, eeprom_dirty 0x2000026E, g_2000026F 0x2000026F, g_20000270 0x20000270, g_20000271 0x20000271, g_20000272 0x20000272, g_20000273 0x20000273, g_20000275 0x20000275, fault_recover_window 0x20000294, g_20000296 0x20000296, g_20000297 0x20000297, g_200002A3 0x200002A3, usb_start_delay 0x20000312, board_init_done 0x200003A2, adc_dma_buf 0x2000070A, fault_log 0x200019F7, cfg_settings 0x20001AEE, cal_gains 0x20001BC5, energy_totals 0x20001C09 */
 /* at: nvic_init 0x08021A9C */
 /* at: stub_noop_1 0x08021B68, stub_noop_2 0x08021B6A */
 /* at: stub_noop_3 0x08021B6C, stub_noop_4 0x08021B6E */
@@ -14,7 +14,8 @@
    Entry points: board_init (from main); cfg_load_defaults (also from the Modbus write handlers
    for HR2 and HR163); grid_load_country_limits (also from HR2, HR28 and HR163 writes);
    calib_table_defaults lives in monitor.c. The NVIC set-up, the panel LED driver and the
-   empty stubs are in this file too: they share its literal pools. Small drivers used from everywhere: led_set,
+   empty stubs are in this file too: they share its literal pools. Small drivers used from
+   everywhere: led_set,
    led_fault_set, buzzer_pin_set, gpio_pc3_set, gpio_pc9_set, rs485_modbus_de_set,
    rs485_meter_de_set. Dead: hex_nibble_to_ascii, tim4_init.
    Data: the four grid tables grid_limits_tbl..tbl4 (const, flash); it defines most of the RAM
@@ -35,7 +36,7 @@
      ADC: PA0, PA1, PA6, PC0, PC1, PC4, PC5: 8 conversions a scan by DMA
 
    name: descriptive (map/filenames.tsv). The original file is not known. */
-#include "../include/ghidra_types.h"
+#include "../include/firmware_types.h"
 #include "../include/stdperiph_types.h"
 #include "../include/board.h"
 #include "../include/dsp_link.h"
@@ -133,15 +134,15 @@ const ushort grid_limits_tbl4[29] = {2530, 2530, 2530, 2580, 2530, 2530, 2530, 2
                                      2580, 2580, 2530, 2530, 2530, 2530, 2530, 2530, 2530};
 
 /* Puts the run-time state in its start values: buzzer off, run mode 0, counters and flags
-   cleared. The
-   uncommented g_ bytes are cleared here and used in a few places I could not tie to a meaning. */
+   cleared. The globals that still have a g_ address for a name are only ever cleared: nothing
+   in the image reads them for a purpose, so they have no meaning to name. */
 void sys_runtime_vars_init() {
 
     buzzer_off();
     g_200001BB = 0;
     pv1_voltage = 0;
     pv1_voltage = 0;
-    g_200001DE = 0;
+    dsp_output_permitted = 0;
     hr124_value = 0;
     inv_run_mode = 0;
     g_20000273 = 0;
@@ -153,15 +154,15 @@ void sys_runtime_vars_init() {
     g_20000271 = 0;
     g_200001AA = 0;
     g_200001E2 = 0;
-    g_200001BC = 0xff;
+    dsp_ignored_mode_byte = 0xff;
     g_200001BE = 0;
     dsp_rx_pages_seen = 0;
-    g_20000198 = 0;
+    settings_commit_flags = 0;
     output_enabled = 0;
     g_200002A3 = 0;
     g_20000296 = 0;
     g_20000297 = 0;
-    g_200001B0 = 0;
+    dsp_reserved_page4_word = 0;
     usb_start_delay = 0;
 }
 
@@ -282,7 +283,8 @@ void uart_init_all() {
     uart_rx_reset(3, 0x96);
 }
 
-/* Drives PC9. panel_led_pc9_set (panel_led.c) drives the same pin; sys_tick_1s sets it to 1
+/* Drives PC9. panel_led_pc9_set (panel_led.c) drives the same pin; scheduler_periodic_update
+   sets it to 1
    every pass after the first 3 s and status_outputs_update then sets it from the load power. */
 void gpio_pc9_set(int level) {
 
@@ -462,8 +464,8 @@ void grid_load_country_limits() {
     cfg_settings.f_ac_high_c =
         grid_limits_tbl3[grid_country][3] + cfg_settings.enable_60hz_freq_mode * 1000;
     cfg_settings.v_10_min_protection = grid_limits_tbl4[grid_country];
-    cfg_settings.f69 = grid_limits_tbl[grid_table_set][grid_country][10];
-    cfg_settings.f6B = grid_limits_tbl2[grid_country][8];
+    cfg_settings.dci_limit = grid_limits_tbl[grid_table_set][grid_country][10];
+    cfg_settings.dci_limit_b = grid_limits_tbl2[grid_country][8];
 }
 
 /* Takes the grid code from HR2: grid_country is the high byte when it is below 29 and the low
@@ -577,7 +579,7 @@ void cfg_load_defaults(int block) {
         cfg_settings.hr31 = 0x14;
         cfg_settings.f06 = 1;
         cfg_settings.hr166 = 0;
-        cfg_settings.f73 = 1;
+        cfg_settings.hr167 = 1;
         cfg_settings.battery_type = 1;
         cfg_settings.battery_capacity = 0x64;
         cfg_settings.battery_power_mode = 1;
@@ -610,7 +612,7 @@ void cfg_load_defaults(int block) {
         cfg_settings.hr177 = 0;
         cfg_settings.reverse_115_meter_dir = 0;
         cfg_settings.reverse_418_meter_dir = 0;
-        cfg_settings.fA3 = 0;
+        cfg_settings.hr43 = 0;
         cfg_settings.enable_auto_judge_battery_type = 1;
         cfg_settings.enable_charge_target = 0;
         cfg_settings.charge_target_soc = 4;
@@ -645,7 +647,7 @@ void cfg_load_defaults(int block) {
         }
         cfg_settings.hr330 = 0;
         cfg_settings.hr101 = 0x64;
-        cfg_settings.fD2 = 0;
+        cfg_settings.hr332 = 0;
         if (grid_country == 4 || grid_country == 0x12) {
             cfg_settings.hr302 = 0x64;
             cfg_settings.hr306 = 0x64;
@@ -675,10 +677,10 @@ void cfg_load_defaults(int block) {
    - the gains are range checked (cal_gains_validate_all);
    - HR53 inverter_state is forced to 1: f09 is cleared just before it is tested, so the "0"
      branch is dead;
-   - version byte +0xA7 (fA7): below 0x13 sets HR47 = 1, HR109 = 1; at or below 0x14 sets
-     HR97 = 43.20 V, HR98 = 58.50 V and marks block 1 dirty. Nothing in the image ever sets fA7
-     above 0x14, so this runs on every boot and HR97/HR98 written over Modbus last only until the
-     next restart (a316/docs/findings.md);
+   - version byte +0xA7 (settings_layout_version): below 0x13 sets HR47 = 1, HR109 = 1; at or
+     below 0x14 sets HR97 = 43.20 V, HR98 = 58.50 V and marks block 1 dirty. Nothing in the image
+     ever sets settings_layout_version above 0x14, so this runs on every boot and HR97/HR98
+     written over Modbus last only until the next restart (a316/docs/findings.md);
    - HR101 outside 1..255 becomes 100 with bit 6 of HR102 cleared. */
 void cfg_load_all() {
     int i;
@@ -774,14 +776,14 @@ void cfg_load_all() {
     }
     hr31_value = cfg_settings.hr31 >> 4;
     hr32_value = cfg_settings.hr31 & 0xf;
-    if (cfg_settings.fA7 < 0x13) { /* settings layout version (inference) */
-        cfg_settings.fA7 = 0x14;
+    if (cfg_settings.settings_layout_version < 0x13) { /* settings layout version (inference) */
+        cfg_settings.settings_layout_version = 0x14;
         cfg_settings.meter_type = 1;
         cfg_settings.hr109 = 1;
         eeprom_dirty = eeprom_dirty | 1;
     }
-    if (cfg_settings.fA7 <= 0x14) {
-        cfg_settings.fA7 = 0x14;
+    if (cfg_settings.settings_layout_version <= 0x14) {
+        cfg_settings.settings_layout_version = 0x14;
         cfg_settings.battery_low_voltage_limit = 0x10e0;
         cfg_settings.battery_high_voltage_limit = 0x16da;
         eeprom_dirty = eeprom_dirty | 1;

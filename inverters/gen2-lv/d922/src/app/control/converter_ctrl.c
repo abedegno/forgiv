@@ -788,7 +788,7 @@ void pv_ctrl_reset(void) {
 /* The isolated stage (EPWM7/EPWM8): while soft_start_phase is 4 or has bits 0x32 set (50), both
    modules get CMPA = period - soft_duty and CMPB = soft_duty and are released; during a battery
    calibration request (HR175, batt_cal_request) EPWM8 is forced low and only EPWM7 runs.
-   Otherwise, when EPWM8's counter is in 1055..1153 (a fixed point of the period), both are forced
+   Otherwise, when EPWM8's counter is in 966..1064 (a fixed point of the period), both are forced
    low and the duty is reset to 1, so a restart begins from the minimum. */
 void iso_dcdc_pwm(void) {
     if (soft_start_phase == 4 || (soft_start_phase & 0x32) == 0x32) {
@@ -926,7 +926,7 @@ void grid_v_check(void) {
 #pragma CODE_SECTION(pv_bus_limit, "ramfuncs");
 /* The PV bus limiter, on slot 6: while a boost runs, a PI holds the bus at bus_v_ref + 10.0 V
    (op_state 7) or + 20.0 V (op_state 5 or 0xD178 bit 14): kp 2.32, ki 0.08, output +-1300
-   (15.00 A), which pv1_ctrl and pv2_ctrl take as a ceiling on their current references. It also
+   (13.00 A), which pv1_ctrl and pv2_ctrl take as a ceiling on their current references. It also
    clamps both MPPT voltage references to 120.0..545.0 V. */
 void pv_bus_limit(void) {
     float off;

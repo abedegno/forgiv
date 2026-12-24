@@ -24,8 +24,8 @@
    returning uchar (OWN_ define): it was compiled against that.
    name: original (map/filenames.tsv). Six old files were one object: only USBH_ParseCfgDesc has
    a literal pool, which gives the whole .text the 4-byte alignment the image shows at
-   0x08034E2A. */
-#include "../../../include/ghidra_types.h"
+   0x08030380. */
+#include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_types.h"
 #include "../../../include/usb_otg_types.h"
@@ -35,7 +35,7 @@ uchar USBH_CtlReq(void *, USBH_HOST *, uchar *, ushort);
 static void USBH_ParseStringDesc(uchar *psrc, uchar *pdest, ushort length);
 
 /* Copy the device descriptor fields out of the receive buffer (8 or 18 bytes). */
-static void USBH_ParseDevDesc(undefined1 * param_1, undefined1 * param_2, int param_3)
+static void USBH_ParseDevDesc(uchar * param_1, uchar * param_2, int param_3)
 {
 
   *param_1 = *param_2;
@@ -88,13 +88,13 @@ uchar USBH_Get_DevDesc(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost, uchar length
                              pdev->host.Rx_Buffer,
                              length)) == 0)
   {
-    USBH_ParseDevDesc((undefined1 *)&phost->device_prop.Dev_Desc, pdev->host.Rx_Buffer, length);
+    USBH_ParseDevDesc((uchar *)&phost->device_prop.Dev_Desc, pdev->host.Rx_Buffer, length);
   }
   return status;
 }
 
 /* Copy one endpoint descriptor. */
-static void USBH_ParseEPDesc(undefined1 * param_1, undefined1 * param_2)
+static void USBH_ParseEPDesc(uchar * param_1, uchar * param_2)
 {
 
   *param_1 = *param_2;
@@ -107,7 +107,7 @@ static void USBH_ParseEPDesc(undefined1 * param_1, undefined1 * param_2)
 }
 
 /* Copy one interface descriptor. */
-static void USBH_ParseInterfaceDesc(undefined1 * param_1, undefined1 * param_2)
+static void USBH_ParseInterfaceDesc(uchar * param_1, uchar * param_2)
 {
 
   *param_1 = *param_2;
@@ -179,7 +179,7 @@ static uchar USBH_ParseCfgDesc(USBH_CfgDesc_TypeDef *cfg_desc,
 
           if ((*((uchar *)pdesc + 3)) < 3)
           {
-            USBH_ParseInterfaceDesc((undefined1 *)&temp_pif, (uchar *)pdesc);
+            USBH_ParseInterfaceDesc((uchar *)&temp_pif, (uchar *)pdesc);
             ep_ix = 0;
 
             if (temp_pif.bNumEndpoints <= 3)
@@ -194,7 +194,7 @@ static uchar USBH_ParseCfgDesc(USBH_CfgDesc_TypeDef *cfg_desc,
                   if ((*(uchar *)prev_itf) != if_ix)
                   {
                     (*(uchar *)prev_itf) = if_ix;
-                    USBH_ParseInterfaceDesc((undefined1 *)pif, (uchar *)&temp_pif);
+                    USBH_ParseInterfaceDesc((uchar *)pif, (uchar *)&temp_pif);
                   }
                   else
                   {
@@ -204,10 +204,10 @@ static uchar USBH_ParseCfgDesc(USBH_CfgDesc_TypeDef *cfg_desc,
                     }
                     else
                     {
-                      USBH_ParseInterfaceDesc((undefined1 *)pif, (uchar *)&temp_pif);
+                      USBH_ParseInterfaceDesc((uchar *)pif, (uchar *)&temp_pif);
                     }
                   }
-                  USBH_ParseEPDesc((undefined1 *)pep, (uchar *)pdesc);
+                  USBH_ParseEPDesc((uchar *)pep, (uchar *)pdesc);
                   (*(ushort *)prev_ep_size) = (((ushort)(*(uchar *)((uchar *)pdesc + 4))) + (((ushort)(*(((uchar *)((uchar *)pdesc + 4)) + 1))) << 8));
                   ep_ix++;
                 }

@@ -790,7 +790,7 @@ void grid_support_update(void) {
 /* A derate on the DC bus voltage: 0.2 % of rated per V above 520.0 V, 0.4 % per V (of the excess
    over 520 V) above 560.0 V, 28 % above 570.0 V, at most 70 %. While charging (batt_state_cmd 1)
    two PIs cap the AC power: the PV power over its rating (kp 0.3125, ki 0.1) and the larger PV
-   current over 18.00 A (kp 3.125, ki 1.0); the larger output is taken off rated, slewed 10 W per
+   current over 16.00 A (kp 3.125, ki 1.0); the larger output is taken off rated, slewed 10 W per
    tick. */
 float dc_side_power_limit(void) {
     float r = rated_ac_power, k = 0.0f;

@@ -9,7 +9,7 @@
    Entry point: pv_mppt_step (meas_task.c). Data: none of its own; it writes pv_phase[].i_limit,
    the mppt block (meas.h) and state_flags bits 12/13.
    Neighbours: mppt.c, dc_measure.c (PV mode, voltages), op_states.c (op_state, state_flags).
-   Units: voltages 0.1 V, i_limit in the units of pv_phase[].i_max (1500 in every preset).
+   Units: voltages 0.1 V, i_limit in the units of pv_phase[].i_max (1300 in every preset).
    name: descriptive (map/filenames.tsv: src/mppt_c.c). */
 // clang-format on
 #include "F2806x_Device.h"

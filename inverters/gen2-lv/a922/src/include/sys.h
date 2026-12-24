@@ -1,10 +1,11 @@
-/* sys.h: system start-up, clocks, interrupts and small helpers (main_p1.c, main_p4.c, util.c,
+/* sys.h: system start-up, clocks, interrupts and small helpers (application_startup.c, delay.c,
+   util.c,
    cmsis/system_stm32f10x.c, board.c).
    name: descriptive (readability step 1). */
 #ifndef SYS_H
 #define SYS_H
 
-#include "ghidra_types.h"
+#include "firmware_types.h"
 
 /* data */
 extern uint SystemCoreClock;

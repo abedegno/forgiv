@@ -12,7 +12,8 @@
 
    Entry points: task_meter (task 4, every 5 ticks); modbus_regs_update (every fifth pass).
    Dead: bin_to_bcd.
-   Data: meter_data[8] (meter_t, meter.h), the poll state (meter_poll_step, meter_poll_addr, meter_poll_inflight, timers),
+   Data: meter_data[8] (meter_t, meter.h), the poll state (meter_poll_step, meter_poll_addr,
+   meter_poll_inflight, timers),
    meter_rx_buf, meter_tx_buf.
    Neighbours: drivers/uart.c (port 1), board.c (rs485_meter_de_set), control/monitor.c
    (power_flow_update turns meter_data into grid, PV and load power and energy), the Modbus slave
@@ -27,7 +28,7 @@
 
    name: descriptive (map/filenames.tsv). Three parts joined, the joined file compiles to the
    same bytes. */
-#include "../../include/ghidra_types.h"
+#include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/meter.h"
 #include "../../include/rtc.h"
@@ -116,9 +117,9 @@ void meter_poll() {
     regs[15] = 0x524;
     regs[16] = 0x525;
     if (cfg_settings.meter_type == 0) {
-        g_2000049B[0] = 4;
+        meter_read_function[0] = 4;
     } else {
-        g_2000049B[0] = 3;
+        meter_read_function[0] = 3;
     }
     if (cfg_settings.enable_ammeter == 0) {
         meter_silence = 0;
@@ -149,12 +150,12 @@ void meter_poll() {
                     meter_poll_resume = meter_poll_step;
                 }
                 if (meter_poll_step == meter_poll_inflight) {
-                    g_2000049A[0] = g_2000049A[0] + 1;
-                    if (g_2000049A[0] >= 10) {
+                    meter_retries[0] = meter_retries[0] + 1;
+                    if (meter_retries[0] >= 10) {
                         g_20000498 = 0;
                     }
                 } else {
-                    g_2000049A[0] = 0;
+                    meter_retries[0] = 0;
                 }
                 meter_poll_inflight = meter_poll_step;
                 switch (meter_poll_step) {
@@ -359,7 +360,7 @@ void meter_poll() {
                 case 9:
                     reg = regs[10];
                     meter_tx_buf[0] = meter_poll_addr[0];
-                    meter_tx_buf[1] = g_2000049B[0];
+                    meter_tx_buf[1] = meter_read_function[0];
                     meter_tx_buf[2] = reg >> 8;
                     meter_tx_buf[3] = reg;
                     meter_tx_buf[4] = 0;
@@ -381,7 +382,7 @@ void meter_poll() {
                 case 10:
                     reg = regs[11];
                     meter_tx_buf[0] = meter_poll_addr[0];
-                    meter_tx_buf[1] = g_2000049B[0];
+                    meter_tx_buf[1] = meter_read_function[0];
                     meter_tx_buf[2] = reg >> 8;
                     meter_tx_buf[3] = reg;
                     meter_tx_buf[4] = 0;
@@ -403,7 +404,7 @@ void meter_poll() {
                 case 11:
                     reg = regs[12];
                     meter_tx_buf[0] = meter_poll_addr[0];
-                    meter_tx_buf[1] = g_2000049B[0];
+                    meter_tx_buf[1] = meter_read_function[0];
                     meter_tx_buf[2] = reg >> 8;
                     meter_tx_buf[3] = reg;
                     meter_tx_buf[4] = 0;
@@ -425,7 +426,7 @@ void meter_poll() {
                 case 12:
                     reg = regs[13];
                     meter_tx_buf[0] = meter_poll_addr[0];
-                    meter_tx_buf[1] = g_2000049B[0];
+                    meter_tx_buf[1] = meter_read_function[0];
                     meter_tx_buf[2] = reg >> 8;
                     meter_tx_buf[3] = reg;
                     meter_tx_buf[4] = 0;
@@ -447,7 +448,7 @@ void meter_poll() {
                 case 13:
                     reg = regs[14];
                     meter_tx_buf[0] = meter_poll_addr[0];
-                    meter_tx_buf[1] = g_2000049B[0];
+                    meter_tx_buf[1] = meter_read_function[0];
                     meter_tx_buf[2] = reg >> 8;
                     meter_tx_buf[3] = reg;
                     meter_tx_buf[4] = 0;
@@ -469,7 +470,7 @@ void meter_poll() {
                 case 14:
                     reg = regs[15];
                     meter_tx_buf[0] = meter_poll_addr[0];
-                    meter_tx_buf[1] = g_2000049B[0];
+                    meter_tx_buf[1] = meter_read_function[0];
                     meter_tx_buf[2] = reg >> 8;
                     meter_tx_buf[3] = reg;
                     meter_tx_buf[4] = 0;
@@ -491,7 +492,7 @@ void meter_poll() {
                 case 15:
                     reg = regs[16];
                     meter_tx_buf[0] = meter_poll_addr[0];
-                    meter_tx_buf[1] = g_2000049B[0];
+                    meter_tx_buf[1] = meter_read_function[0];
                     meter_tx_buf[2] = reg >> 8;
                     meter_tx_buf[3] = reg;
                     meter_tx_buf[4] = 0;
@@ -660,15 +661,15 @@ void meter_poll() {
   /* at: __aeabi_fmul 0x08031EFC, __aeabi_f2uiz 0x08031EBC, __aeabi_f2iz 0x08031E84 */
 // clang-format on
 typedef __packed struct {
-    ushort f0;
-    ushort f2;
-    ushort f4;
-    int f6;
-    uint fa;
-    uint fe;
-    short f12;
-    int f14;
-    int f18;
+    ushort voltage;
+    ushort current;
+    ushort frequency;
+    int p_active;
+    uint reactive_unsigned;
+    uint s_apparent;
+    short pf;
+    int e_import;
+    int e_export;
     int f1c;
     int f20;
     ushort f24;
@@ -676,10 +677,11 @@ typedef __packed struct {
     ushort f28;
     ushort f2a;
     ushort f2c;
-} PACK_0802C0D6;
-/* match: PK is meter_data with q_reactive unsigned (fa): the float converts with __aeabi_f2uiz;
+} meter_fc04_view_t;
+/* match: PK is meter_data with q_reactive unsigned (reactive_unsigned): the float converts with
+   __aeabi_f2uiz;
    as meter_data[n].q_reactive (int) it would be __aeabi_f2iz */
-#define PK ((PACK_0802C0D6 *)((uchar *)meter_data))
+#define PK ((meter_fc04_view_t *)((uchar *)meter_data))
 
 /* Takes a function 4 reply from meter 1-8 into meter_data[address - 1], by the step that asked
    for it (meter_poll_inflight). Floats are scaled to integers: voltage x10, current x100,
@@ -734,16 +736,16 @@ void meter_parse_fc04(uchar *frame) {
             if (cfg_settings.meter_type == 1) {
                 if ((cfg_settings.reverse_115_meter_dir & 1 << meter_fc04_addr) ==
                     1 << meter_fc04_addr) {
-                    PK[meter_fc04_addr].fa = v * 10.0f;
+                    PK[meter_fc04_addr].reactive_unsigned = v * 10.0f;
                 } else {
-                    PK[meter_fc04_addr].fa = v * 10.0f;
+                    PK[meter_fc04_addr].reactive_unsigned = v * 10.0f;
                 }
             } else {
                 if ((cfg_settings.reverse_418_meter_dir & 1 << meter_fc04_addr) ==
                     1 << meter_fc04_addr) {
-                    PK[meter_fc04_addr].fa = v * 10000.0f;
+                    PK[meter_fc04_addr].reactive_unsigned = v * 10000.0f;
                 } else {
-                    PK[meter_fc04_addr].fa = v * 10000.0f;
+                    PK[meter_fc04_addr].reactive_unsigned = v * 10000.0f;
                 }
             }
             break;
@@ -1025,7 +1027,7 @@ void modbus_hr_update() {
     hr_regs[40] = rtc_time.sec;
     hr_regs[HR_ENABLE_DRM_RJ45] = cfg_settings.enable_drm_rj45;
     hr_regs[HR_ENABLE_REVERSE_CT_CLAMP] = cfg_settings.enable_reverse_ct_clamp;
-    hr_regs[HR_CHARGE_SOC] = cfg_settings.fA3;
+    hr_regs[HR_CHARGE_SOC] = cfg_settings.hr43;
     hr_regs[HR_DISCHARGE_SLOT_2_START] = cfg_settings.discharge_slot_2_start;
     hr_regs[HR_DISCHARGE_SLOT_2_END] = cfg_settings.discharge_slot_2_end;
     hr_regs[46] = bms_chip_version;

@@ -1,17 +1,17 @@
 addr	kind	old	new	basis	note
-0x3EE5C3	function	any_fault	has_batt_fault	descriptive	B: CF15 or 0xD502 bit 11: battery faults only, so the old name misleads
-0x3EC96D	function	charge_taper_soc	soc_power_limits	descriptive	B: charge power limit 0xD51A by SoC (90..98 %) and HR20 bit 2 (full); discharge limit 0xD51C to 10 % on HR20 bit 3 (empty). The old name misses the discharge half
-0x3ED967	function	cpu_timer_config	ConfigCpuTimer	original	B: TI F2806x_CpuTimers.c
-0x3ED31B	function	ctl_step1	status_led_and_reset	descriptive	B: toggles GPIO22 (LED, faster in BMS mode); sets GPIO27 (reset request, likely) after a settings change, "END" in 0xCF42, CF18 bit 2 for 600 s, or 0xD901
-0x3ED314	function	ctl_step2	hv_current_max_set	descriptive	B: 0xC20E = 150 (15.0 A, the HV-side current command bound)
-0x3ED2F4	function	ctl_step3	ctl_voltage_limits_set	descriptive	B: voltage window for the current controller (copied to 0xC24E/0xC250 by converter_ctrl.c): 0xC208 = 560 (540 aging mode 2, 500 aging mode 1), 0xC20A = 460; in 0.1 V that is 56.0/46.0 V, likely battery voltage, fixed whatever HR98/HR97 say (open question)
-0x3ED0E0	function	ctl_step6	full_current_trim	descriptive	B: while charge is blocked (CF19 bit 8) integrates the BMS pack current into a 0..2.0 A trim 0xC206; off after 250 checks at <= -5 A
-0x3EC8D7	function	ctl_step9	aging_test_update	descriptive	B: with 0xD8EF (HR332 via ARM fD2) = 1, after 2 s sets 0xD8F0 = 1 (both PV >= 160 V) or 2; looks like a factory burn-in mode
-0x3EC908	function	fault_hold	soft_start_permit	descriptive	B: 0xD52E = 1 (soft start allowed) when no battery fault and HV-side voltage >= 220 V, or after 6000 passes (120 s); 0 on a battery fault
-0x3EC92F	function	force_charge_power	batt_power_blocks	descriptive	B: applies the CF19 blocks to the power command: force charge >= 300 W (bit 9, or BMS mode with HR19 bit 2 clear), no discharge (bit 11), no charge (bit 8); HR19 bit 5 forces discharge >= 120 W
-0x3ECDE3	function	forced_charge_discharge	batt_power_setpoint	descriptive	B: the battery power command 0xD4FA in every mode 0xD8CE (0 self-consumption from the ARM setpoint, 1 forced charge HR313, 2 forced discharge HR314), converted to the current command 0xC216
-0x3EEFC3	function	init_rating	init_ac_meas	descriptive	B: clears the AC accumulators and 0xD3C0 block; HR309 default 0xD400 = 6000 (60.00 A). The old name fits poorly
-0x3F0BEB	function	status_d903	batt_warning_update	descriptive	C: name had an address: copies fault_batt bits 6, 2, 5, 9 and fault_stop1 bit 6 into batt_warning bits 1, 2, 3, 5, 7
+0x3EEE70	function	any_fault	has_batt_fault	descriptive	B: CF15 or 0xD502 bit 11: battery faults only, so the old name misleads
+0x3EC977	function	charge_taper_soc	soc_power_limits	descriptive	B: charge power limit 0xD51A by SoC (90..98 %) and HR20 bit 2 (full); discharge limit 0xD51C to 10 % on HR20 bit 3 (empty). The old name misses the discharge half
+0x3ED97D	function	cpu_timer_config	ConfigCpuTimer	original	B: TI F2806x_CpuTimers.c
+0x3ED331	function	ctl_step1	status_led_and_reset	descriptive	B: toggles GPIO22 (LED, faster in BMS mode); sets GPIO27 (reset request, likely) after a settings change, "END" in 0xCF42, CF18 bit 2 for 600 s, or 0xD901
+0x3ED32A	function	ctl_step2	hv_current_max_set	descriptive	B: 0xC20E = 150 (15.0 A, the HV-side current command bound)
+0x3ED30A	function	ctl_step3	ctl_voltage_limits_set	descriptive	B: voltage window for the current controller (copied to 0xC24E/0xC250 by converter_ctrl.c): 0xC208 = 560 (540 aging mode 2, 500 aging mode 1), 0xC20A = 460; in 0.1 V that is 56.0/46.0 V, likely battery voltage, fixed whatever HR98/HR97 say (open question)
+0x3ED0F6	function	ctl_step6	full_current_trim	descriptive	B: while charge is blocked (CF19 bit 8) integrates the BMS pack current into a 0..2.0 A trim 0xC206; off after 250 checks at <= -5 A
+0x3EC8E1	function	ctl_step9	aging_test_update	descriptive	B: with 0xD8EF (HR332 via ARM fD2) = 1, after 2 s sets 0xD8F0 = 1 (both PV >= 160 V) or 2; looks like a factory burn-in mode
+0x3EC912	function	fault_hold	soft_start_permit	descriptive	B: 0xD52E = 1 (soft start allowed) when no battery fault and HV-side voltage >= 220 V, or after 6000 passes (120 s); 0 on a battery fault
+0x3EC939	function	force_charge_power	batt_power_blocks	descriptive	B: applies the CF19 blocks to the power command: force charge >= 300 W (bit 9, or BMS mode with HR19 bit 2 clear), no discharge (bit 11), no charge (bit 8); HR19 bit 5 forces discharge >= 120 W
+0x3ECDED	function	forced_charge_discharge	batt_power_setpoint	descriptive	B: the battery power command 0xD4FA in every mode 0xD8CE (0 self-consumption from the ARM setpoint, 1 forced charge HR313, 2 forced discharge HR314), converted to the current command 0xC216
+0x3EE687	function	init_rating	init_ac_meas	descriptive	B: clears the AC accumulators and 0xD3C0 block; HR309 default 0xD400 = 6000 (60.00 A). The old name fits poorly
+0x3F07EA	function	status_d903	batt_warning_update	descriptive	C: name had an address: copies fault_batt bits 6, 2, 5, 9 and fault_stop1 bit 6 into batt_warning bits 1, 2, 3, 5, 7
 0x3E802B	function	sub_3E802B	grid_reconnect_check	descriptive	A: sets CF14 bit 7 while grid V (D3CA) or f (D31C) is outside the reconnect limits HR80/HR79/HR82/HR81; clears after 100 calls inside; idle in states 5/6 and during an auto test
 0x3E8075	function	sub_3E8075	ctl_timers_tick	descriptive	A: task 4 timers: uptime count to 500, auto-test elapsed ms (+20), Italian over-frequency delay timer against HR300
 0x3E809D	function	sub_3E809D	active_power_rate_limit	descriptive	A: HR50 % of rated power, gradient-limited per call by grid code; result CD7E
@@ -56,180 +56,180 @@ addr	kind	old	new	basis	note
 0x3EABE1	function	sub_3EABE1	arm_fault_word_build	likely	A: builds the 32-bit fault word for D frame bytes 3-6 (ARM: "fault word") from CF17/CF18 bits
 0x3EAC1D	function	sub_3EAC1D	arm_run_mode	likely	A: D frame byte 1 (ARM inv_run_mode): 0 waiting, 1 normal, 3 fault, 4 firmware update, from CF0D
 0x3EAC2F	function	sub_3EAC2F	arm_charge_status	likely	A: D frame byte 2 (ARM charge_status): 7 V mismatch, 6 battery warning, 0 converter off, 5 discharging, 4/3/2/1 by SoC
-0x3EB0E8	function	sub_3EB0E8	arm_frame_parse	likely	A: parses a 0x43 frame: header bytes 1-6 and the page bytes through arm_page_handlers
-0x3EB17E	function	sub_3EB17E	arm_run_command	likely	A: C frame byte 1 run mode: 4 (x6) posts event 6, 10 posts event 4; stores D8EB
-0x3EBE17	function	sub_3EBE17	meas_batt_dcdc	descriptive	B: battery voltage 0xD212, DC-DC HV-side voltage/current 0xD214/0xD216, battery power filter 0xD218; gains 0xD808/0xD809
-0x3EBE95	function	sub_3EBE95	pv_ref_max_update	descriptive	B: MPPT upper reference = open-circuit voltage + 2.0 V for each input (0xD166/0xD164)
-0x3EBEA6	function	sub_3EBEA6	pv_iso_check	descriptive	B: PV insulation-resistance test: toggles GPIO56/GPIO20, averages 0xD160, computes 0xD172; < 50 sets CF17 bit 1
-0x3EBF82	function	sub_3EBF82	pv_input_detect	descriptive	B: classifies PV inputs by voltage (>120 V present) into 0xD8E9 (1 PV1, 2 PV2, 0 none, 4 parallel/5 independent per HR305)
-0x3EC018	function	sub_3EC018	pv_input_detect_run	descriptive	B: runs pv_input_detect in run modes 5/7 or when forced (0xD178 bit 14)
-0x3EC026	function	sub_3EC026	pv_boost_select	descriptive	B: per PV input: boost on/off flags 0xC01E/0xC018 and the bus voltage reference handed to the ISR (0xC40C)
-0x3EC18C	function	sub_3EC18C	pv_voltage_check	descriptive	B: PV over-voltage (CF17 bit 4, above 0xD8A8 + 35 V) and PV-low/absent (CF16 bit 5, below PV start voltage 0xD803)
-0x3EC2E3	function	sub_3EC2E3	bus_voltage_check	descriptive	B: DC bus over-voltage CF17 bit 3 (0xD8C2 + 10 V), clears CF12 bit 3, posts event 4 when the bus sags 30 V below its reference in states 5/6
-0x3EC357	function	sub_3EC357	ntc_temp_check	descriptive	B: dead check: compares the constant fmax(2437,2437) with 3350, so CF17 bit 2 is never set; 2437 is a breakpoint of ntc_to_temp, so probably an NTC check with the reading stubbed out
-0x3EC38A	function	sub_3EC38A	temp_check	descriptive	B: heatsink (0xD22C, CF17 bit 7) and charger (0xD22E, CF17 bit 6) over-temperature; battery temperature counter 0xD157 set but never read
-0x3EC416	function	sub_3EC416	pv_power_limit_update	descriptive	B: PV power limit 0xD89E from the rated PV power 0xD89C, derated when the highest PV voltage exceeds 0xD8A2 (480 V)
-0x3EC4C2	function	sub_3EC4C2	bus_voltage_filter	descriptive	B: filters the bus voltage into 0xD162 (300..585 V) and gives the ISR its modulation gain 0xCC7A/0xC40E = PWM period / Vbus
-0x3EC4F7	function	sub_3EC4F7	pv_short_check	descriptive	B: PV voltage < 30 V with current > 3 A for 5 passes sets CF17 bit 14 (PV1) / bit 15 (PV2); cleared above 120 V
-0x3EC54C	function	sub_3EC54C	pv_power_limit_flags	descriptive	B: sets 0xD178 bits 0/1 when PV power 0xD226 exceeds the limit 0xD89E (MPPT then steps the reference up)
-0x3EC599	function	sub_3EC599	meas_iso	descriptive	B: insulation-test sample 0xD160 from channel f14
-0x3EC5A6	function	sub_3EC5A6	meas_aux_f16	descriptive	B: channel f16 average into 0xD232 and 0.001x into 0xD48A; meaning unknown
-0x3EC5BB	function	sub_3EC5BB	meas_pv	descriptive	B: PV1/PV2 voltages and currents, calibrated by 0xD80A..0xD80D, max/min PV voltage, zeroed below 10 V / 0.3 A
-0x3EC6B9	function	sub_3EC6B9	meas_pv_power	descriptive	B: PV1/PV2 power (filtered 0.6/0.4, gains 0xD80E/0xD80F) and the total 0xD226
-0x3EC721	function	sub_3EC721	meas_bus_voltage	descriptive	B: DC bus voltage 0xD210 with gain 0xD818
-0x3EC74F	function	sub_3EC74F	ntc_to_temp	descriptive	B: unreferenced piecewise-linear table (10 segments, ADC counts to temperature)
-0x3EC80A	function	sub_3EC80A	meas_init	descriptive	B: clears the DC accumulators, MPPT block and flags; MPPT step 5 V, hysteresis 60000, 384 samples
-0x3EC834	function	sub_3EC834	eps_bus_voltage_check	descriptive	B: in EPS states 7/8: bus below 0.79/0.75 x grid-nominal peak or below HV-side voltage + 20 V sets CF14 bit 11
-0x3EC8A0	function	sub_3EC8A0	iso_fault_clear	descriptive	B: clears the insulation fault CF17 bit 1 after 15000 passes (150 s)
-0x3ED419	function	sub_3ED419	XtalOscSel	original	B: TI F2806x_SysCtrl.c
-0x3ED42D	function	sub_3ED42D	InitPll	original	B: TI F2806x_SysCtrl.c (val, divsel)
-0x3ED47F	function	sub_3ED47F	InitPeripheralClocks	original	B: TI F2806x_SysCtrl.c, trimmed to the peripherals used
-0x3ED4E8	function	sub_3ED4E8	AdcOffsetSelfCal	original	B: TI F2806x_Adc.c
-0x3ED50F	function	sub_3ED50F	AdcChanSelect	original	B: TI F2806x_Adc.c
-0x3ED567	function	sub_3ED567	AdcConversion	original	B: TI F2806x_Adc.c (512 samples, ACQPS 40)
-0x3ED67D	function	sub_3ED67D	InitAdc	likely	B: TI InitAdc (Device_cal, power-up, AdcOffsetSelfCal) plus the application SOC set-up and buffer clears
-0x3ED7B8	function	sub_3ED7B8	InitGpio	likely	B: TI-style GPIO set-up written for this board
-0x3ED98A	function	sub_3ED98A	InitECap	likely	B: eCAP1 capture set-up (grid zero-cross period, 0xC026)
-0x3ED9BF	function	sub_3ED9BF	InitEPwm	likely	B: ePWM set-up
-0x3EDBBC	function	sub_3EDBBC	epwm_trip_force	descriptive	B: one-shot trip on ePWM1..6 (outputs off), ePWM3 OST interrupt off
-0x3EDC48	function	sub_3EDC48	epwm_trip_clear	descriptive	B: clears the one-shot trips on ePWM1..6 and re-enables the ePWM3 OST interrupt
-0x3EDCC1	function	sub_3EDCC1	InitDmaAdc	descriptive	B: DMA channel 1: ADC results to 0xDB86
-0x3EDCDC	function	sub_3EDCDC	adc_offset_measure	descriptive	B: after 500 ms, 128 forced conversions give the offsets of ADC results 8, 15, 2, 3, 7 (0xCC9C)
-0x3EDD81	function	sub_3EDD81	state0_idle	descriptive	B: state 0: converters off, reads the board id (GPIO32/33), waits for a mode request 0xD8EA, goes to state 1
-0x3EDDF7	function	sub_3EDDF7	state1_start	descriptive	B: state 1: runs the start check of the requested mode (5..8) until it returns the next state
-0x3EDE39	function	sub_3EDE39	state5_grid_pv	descriptive	B: state 5: on grid with PV; event 4 (grid lost) goes to 7
-0x3EDF09	function	sub_3EDF09	state6_grid_batt	descriptive	B: state 6: on grid without PV; event 4 goes to 8
-0x3EDFA0	function	sub_3EDFA0	state7_eps_pv	descriptive	B: state 7: off grid (EPS) with PV; event 8 (PV lost) goes to 8
-0x3EE006	function	sub_3EE006	state8_eps_batt	descriptive	B: state 8: off grid (EPS) without PV
-0x3EE061	function	sub_3EE061	state3_fault	descriptive	B: state 3: everything off until the stop faults clear
-0x3EE08C	function	sub_3EE08C	state4_update	descriptive	B: state 4: everything off; event 0x80 runs boot_update (firmware update)
-0x3EE0BB	function	sub_3EE0BB	converters_stop	descriptive	B: stops all converters and resets the start-up state (pf 1.000, soft start 0)
-0x3EE0EA	function	sub_3EE0EA	start_grid_pv	descriptive	B: mode 5 start check: countdown 0xD8CB with grid in range, PV boost precharge or soft start, relay test, returns 5
-0x3EE1DA	function	sub_3EE1DA	start_grid_batt	descriptive	B: mode 6 start check, returns 6
-0x3EE272	function	sub_3EE272	start_eps_pv	descriptive	B: mode 7 start check (bus > 320 V), returns 7
-0x3EE344	function	sub_3EE344	start_eps_batt	descriptive	B: mode 8 start check (grid and PV both absent), returns 8
-0x3EE3DD	function	sub_3EE3DD	state_init	descriptive	B: clears the state and fault words; sets the initial faults CF18 bit 2, CF16 bit 5, CF13 bit 15, CF15 bit 2
-0x3EE41A	function	sub_3EE41A	relay_test_step	descriptive	B: relay self-test sequence over 0xD8EE (0..450 passes); sets CF0E bit 3 when done
-0x3EE48D	function	sub_3EE48D	pv_boost_precharge	descriptive	B: raises the PV boost duty (0xD240 blocks) by 2/pass to 700 until the bus is within 15 V of its reference
-0x3EE529	function	sub_3EE529	grid_in_range	descriptive	B: 1 unless (no auto test, country in the list) and grid voltage/frequency are outside 0xD824..0xD827
-0x3EE57F	function	sub_3EE57F	has_pv_fault	descriptive	B: CF16 non-zero (posts event 8)
-0x3EE58B	function	sub_3EE58B	has_grid_fault	descriptive	B: CF12 high byte, CF13, CF14 low byte (posts event 4; the ARM gets !this as grid OK)
-0x3EE5A0	function	sub_3EE5A0	has_stop_fault	descriptive	B: CF17, CF18 low byte (posts event 2 -> state 3)
-0x3EE5B1	function	sub_3EE5B1	has_fault_cf12_low	descriptive	B: CF12 low byte; unreferenced
-0x3EE5BA	function	sub_3EE5BA	has_eps_fault	descriptive	B: CF14 high byte (posts event 0x20, ends the EPS states)
-0x3EE5D5	function	sub_3EE5D5	set_grid_fault_flag	descriptive	B: CF0E bit 0
-0x3EE5DC	function	sub_3EE5DC	set_pv_fault_flag	descriptive	B: CF0E bit 1
-0x3EE698	function	sub_3EE698	relay_test_abort	descriptive	B: clears the relay test flags (CF0E bits 3..5, 0xD7C1 bit 3) and relay command 0xC034
-0x3EE716	function	sub_3EE716	relays_off_when_disabled	descriptive	B: inverter disabled (0xD8CD = 0) or ARM run mode 10 for 5 passes: relay commands off
-0x3EE73A	function	sub_3EE73A	arm_power_check	descriptive	B: compares the ARM-supplied power 0xD414 with 1.1/1.5 x rated (0.9 in forced charge); sets CF19 bit 7 and trips 0xC036; retries twice then waits 1 h
-0x3EE8A5	function	sub_3EE8A5	eps_voltage_rms	descriptive	B: 0xD3E8 and its filter 0xD3EA
-0x3EE8C8	function	sub_3EE8C8	eps_current_rms	descriptive	B: 0xD3EC
-0x3EE8D7	function	sub_3EE8D7	eps_dc_clear	descriptive	B: 0xD3F2 = 0
-0x3EE8DD	function	sub_3EE8DD	eps_power_calc	descriptive	B: EPS active 0xD3F0 and apparent 0xD3EE power, zero outside states 7/8
-0x3EE910	function	sub_3EE910	grid_voltage_rms	descriptive	B: 0xD3C8, calibrated 0xD3CA (gain 0xD810), filtered 0xD3CC
-0x3EE93B	function	sub_3EE93B	grid_freq_measure	descriptive	B: median of three eCAP periods -> grid frequency 0xD31C (0.01 Hz, 0 below 41 Hz)
-0x3EE995	function	sub_3EE995	clear_d3e6	descriptive	B: 0xD3E6 = 0 (unused value)
-0x3EE99B	function	sub_3EE99B	clear_d3e4	descriptive	B: 0xD3E4 = 0 (unused value)
-0x3EE9A1	function	sub_3EE9A1	inv_voltage_rms	descriptive	B: inverter-side voltage 0xD3CE
-0x3EE9B0	function	sub_3EE9B0	grid_current_rms	descriptive	B: 0xD3D0
-0x3EE9BF	function	sub_3EE9BF	dc_component_calc	descriptive	B: 0xD3FA (sent to the ARM as |x|, page 3)
-0x3EE9CE	function	sub_3EE9CE	current2_rms	descriptive	B: 0xD3D2 and 0.001x 0xD488; which current is unknown
-0x3EE9E5	function	sub_3EE9E5	grid_power_filter	descriptive	B: filtered apparent/active power, load % 0xD484, reactive power 0xD410
-0x3EEA6F	function	sub_3EEA6F	eps_output_check	descriptive	B: EPS over/under-voltage (CF14 bits 13/8), overload (CF14 bit 12, CF19 bit 7), short (CF17 bit 8); 3 trips lock EPS for 1 h (0xD7C1 bit 6)
-0x3EEC07	function	sub_3EEC07	eps_dc_offset_trim	descriptive	B: in EPS: trims 0xD320 by +-1 when the DC component exceeds 30
-0x3EEC62	function	sub_3EEC62	bus_voltage_ref_update	descriptive	B: bus reference 0xD20C: 430 V, or 1.414 x Vgrid + 40 V (370..420) when 0xD805 set, 400 V in EPS; rate-limited 5 V/pass
-0x3EECB0	function	sub_3EECB0	grid_freq_detect	descriptive	B: sets 50/60 Hz (0xD8ED) after 25 passes in 46..54 or 56..64 Hz; 0xD309 = frequency valid
-0x3EECEF	function	sub_3EECEF	relay_test_check	descriptive	B: relay test phases (CF0E bits 4/5): inverter vs grid voltage; 5 failures set CF17 bit 11 for 1 h
-0x3EED6B	function	sub_3EED6B	grid_loss_watchdog	descriptive	B: counts passes without a grid-cycle event; over the limit (2, 15 for country 25) sets CF0E bit 8, posts event 2, zeroes the AC values
-0x3EEDBB	function	sub_3EEDBB	grid_loss_watchdog_kick	descriptive	B: resets 0xD486 each grid cycle; clears CF0E bit 8 after 3
-0x3EEDCC	function	sub_3EEDCC	grid_power_pf_calc	descriptive	B: active power 0xD40C (gain 0xD813), apparent 0xD3FC, power factor 0xD482 (x1000) and its code 0xD483
-0x3EEE8D	function	sub_3EEE8D	eps_voltage_control	descriptive	B: EPS voltage reference ramp 0xD3F4 (to 0xD882) and its PI 0xD416.. -> 0xCC76
-0x3EEF4D	function	sub_3EEF4D	grid_power_limit_pi	descriptive	B: on grid: PI on output power limit 0xCF2C - |P| -> 0xD3F6
-0x3EEFE0	function	sub_3EEFE0	mppt_po_pv1	descriptive	B: perturb and observe step for PV1 (state 0xD131)
-0x3EF125	function	sub_3EF125	mppt_po_pv2	descriptive	B: perturb and observe step for PV2 (state 0xD133)
-0x3EF26A	function	sub_3EF26A	mppt_pv1	descriptive	B: PV1 MPPT: start sweep, power averaging, P&O, reference resync; 0xC00D = reference
-0x3EF3DF	function	sub_3EF3DF	mppt_pv2	descriptive	B: PV2 MPPT (follows PV1 in parallel mode 4); 0xC008 = reference
-0x3EF54A	function	sub_3EF54A	pv_mppt_step	descriptive	[not: B mppt_pv_dispatch] B: range C; called by task3_measure; uses 0xD136/0xD137 of mppt.c; outside B, suggestion only | C: task 3 once per grid cycle: PV current-limit ramp (f02 += 5/50 to f04), Voc capture 25 runs after a rescan (refs = 0.83 Voc), MPPT dispatch by pv_input_mode, rescan after 50 runs with both PV < 120.0 V
-0x3EF687	function	sub_3EF687	app_vars_init	descriptive	C: ring resets (150), HR19 bits 0-1 cleared, batt_type_lithium/pv_input_mode 0, boost flags off, dcdc_soft_duty 1, bus ref 380.0 V
-0x3EF6AF	function	sub_3EF6AF	settings_defaults	descriptive	C: defaults of the 0xD801..0xD85B settings (grid protection limits/times, cal gains 1.0, P(f), PF curve)
-0x3EF77E	function	sub_3EF77E	app_init	descriptive	C: called by main after init_system: inv_off, sub_3EE698, app_vars_init, settings_defaults, init_defaults, rcmu_init
-0x3EF78B	function	sub_3EF78B	rating_apply	descriptive	C: CF17 bit 10 when preset_index is 0 (model unknown), start delay HR61/HR62 x50 ticks (1500 during an auto test), then the preset through rating_presets[]; init_rating already exists elsewhere
-0x3EF7CF	function	sub_3EF7CF	preset_5kw	likely	C: preset_index 5 (ARM HR2 low byte 50): 5000 W AC, 3600 W battery path
-0x3EF86B	function	sub_3EF86B	preset_4k6w	likely	C: preset_index 4 (HR2 byte 46): 4600 W
-0x3EF907	function	sub_3EF907	preset_3k6w	likely	C: preset_index 3 (HR2 byte 36): 3600 W
-0x3EF9A3	function	sub_3EF9A3	preset_3kw	likely	C: preset_index 2: 3000 W AC, 2500 W rated_power; no ARM code selects it in this image
-0x3EFA3F	function	sub_3EFA3F	preset_2kw	likely	C: preset_index 1: 2000 W; no ARM code selects it in this image
-0x3EFADB	function	sub_3EFADB	preset_none	descriptive	C: empty; table slots 0 and 6..8
-0x3EFBCF	function	sub_3EFBCF	arm_run_mode_set	descriptive	C: stores the ARM frame byte 1 run mode (dsp_settings.arm_run_mode); called by sub_3EB17E
-0x3EFBD3	function	sub_3EFBD3	run_mode_req_get	descriptive	C: returns dsp_settings.run_mode_req; unreferenced
-0x3EFBD7	function	sub_3EFBD7	grid_freq_setup	likely	[not: B set_grid_freq_params] B: range C; called with 0xD8ED (50/60 Hz); outside B, suggestion only | C: (grid_60hz): samples per grid cycle 384/320 at 19.2 kHz and the two relay sync sample points
-0x3EFBF2	function	sub_3EFBF2	eps_vctl_init	likely	C: off-grid (EPS) voltage controller init: PI gains/limits at 0xCC50/0xCC62, delay line 0xC868 cleared, cycle length 384/320 by grid_f_nominal; the file comment calls it the grid PLL, which it is not
-0x3EFCAD	function	sub_3EFCAD	pv_ctrl_init	likely	C: both PV phase blocks cleared and their four PI blocks set; PV bus-limit PI gains; pwm_period = 2343
-0x3EFD82	function	sub_3EFD82	pv_ctrl_reset	descriptive	[not: B pv_boost_stop] B: range C; called before an MPPT rescan and on PV loss (state 5 event 8); outside B, suggestion only | C: clears the PV loops, ramps and boost flags (MPPT rescan, fast fault)
-0x3EFDF1	function	sub_3EFDF1	grid_ctrl_init	likely	C: grid-tied controller init: 0xC400 block (bus PI, repetitive filter), PLL 0xC100, anti-islanding 0xC04E, reactive loop 0xC180, ring 0xC452 cleared
-0x3EFF2B	function	sub_3EFF2B	inv_off	descriptive	C: clears the inverter start requests (state_flags bits 12/13) and inv_on
-0x3EFF33	function	sub_3EFF33	pv1_stop	descriptive	C: EPWM1A forced, PV1 loops cleared, pv1_boost_on = 0
-0x3EFF6F	function	sub_3EFF6F	pv2_stop	descriptive	C: EPWM1B forced, PV2 loops cleared, pv2_boost_on = 0
-0x3EFFAD	function	sub_3EFFAD	pv_stop_all	descriptive	C: both PV boosts off and cleared
-0x3F0009	function	sub_3F0009	dcdc_ctrl_init	likely	C: battery converter PI gains/limits: the seven blocks at 0xC26A.. and the two at 0xC218/0xC22A
-0x3F00E9	function	sub_3F00E9	rcmu_init	likely	C: residual current monitor state cleared; all three blocks read rcmu_i[]
-0x3F00FB	function	sub_3F00FB	rcmu_step	likely	C: runs the zero calibration, the self-test and the watch in turn (called from grid_support.c)
-0x3F0102	function	sub_3F0102	rcmu_zero_step	likely	C: enables the zero calibration (rcmu_enable and no self-test failure); result to rcmu_offset
-0x3F0130	function	sub_3F0130	rcmu_selftest_step	likely	C: runs the self-test unless fault_stop2 bit 2; result to run_status bit 7
-0x3F0162	function	sub_3F0162	rcmu_watch_step	likely	C: arms the watch in grid states 5/6 once the self-test passed; limit 0.3 A; baselines from the self-test
-0x3F01A1	function	sub_3F01A1	rcmu_zero_cal	likely	C: mean of 8 samples of meas[1] after 5; |mean| > 0.06 A is taken as 0
-0x3F01EF	function	sub_3F01EF	rcmu_selftest	likely	C: GPIO52 closes the test circuit; the reading must move 0.02..0.15 A; two failed rounds set the failed flag; was RELAY_TEST, it is the RCMU self-test
-0x3F0323	function	sub_3F0323	rcmu_watch	likely	C: residual-current trips at 0.9 x VDE 0126-1-1 levels: 300 mA continuous (limit), 0.135 A (150 mA) at once, 0.054 A x3 (60 mA), 0.027 A x10 (30 mA); clears after 250 quiet runs
-0x3F107D	function	sub_3F107D	cal_gain_or_unity	descriptive	C: returns 0x400 (1.0 in 1/1024) unless 719 <= x <= 1126; unreferenced
-0x3F1162	function	sub_3F1162	tz_trip_isr	likely	[not: B epwm3_tzint_isr] B: range C; PIE vector EPWM3_TZINT (INT2.3), set by init_system; outside B, suggestion only | C: PIE slot 0x2A (EPWM3_TZINT): forces every PWM off, stops conversion, counts tz_trip_count, fault_grid1 bit 4, clears the one-shot trips
-0x3F170C	function	sub_3F170C	os_post	descriptive	[not: B os_post_delayed] B: range C; called as (0, 4) by relay_test_check; same callee as the BMS parser (0); outside B, suggestion only
-0x3F1B96	function	sub_3F1B96	iq_consts_init	descriptive	C: sets 0x1000 and the IQ values 1/6 and 1/12 at 0xCCB4; nothing reads them
-0x3F1D93	function	sub_3F1D93	pll_step	likely	C: single-phase PLL: phase detector in*cos(theta), two first-order filters, incremental PI to omega; lock after 20 good cycles, unlock after 10 bad
-0x3F1E6B	function	sub_3F1E6B	pi_step	likely	B: range C ramfunc; PI step on a 9-float block (err, kp, ki, ?, max, min, ?, integ, out); outside B, suggestion only | C: positional PI with clamped integrator and output; returns u
-0x3F1EB9	function	sub_3F1EB9	pid_pos_step	descriptive	C: positional PID; unreferenced
-0x3F1F11	function	sub_3F1F11	pi_reset	descriptive	C: e1 = i = u = 0; unreferenced
-0x3F1F20	function	sub_3F1F20	avg_win_step	descriptive	C: mean |in| over 80/96 samples (a quarter cycle) with a min/max window check after 0x9600 samples
-0x3F1FB9	function	sub_3F1FB9	pi_inc_step	likely	C: incremental PI (velocity form); the PLL uses it
-0x3F1FEF	function	sub_3F1FEF	pid_inc_step	descriptive	C: incremental PID; unreferenced
-0x3F2037	function	sub_3F2037	pi_reset_b	descriptive	C: same body as pi_reset; unreferenced
-0x3F2046	function	sub_3F2046	island_detect	likely	C: anti-islanding: third difference of the PLL frequency; out = gain*d clamped (injected into the reactive reference); trips after limit counts above thr
-0x3F20AF	function	sub_3F20AF	q_loop_step	descriptive	C: reactive current loop: per cycle (n == 20) the reference sum minus the sum of i*cos, incremental PI on that error
-0x3F2118	function	sub_3F2118	rep_filter_step	descriptive	C: repetitive-control delay line: y = low-pass of in, buf[w] = b*buf[w] + y, out = gain*buf[r], clamped
-0x3F2176	function	sub_3F2176	eps_vctl_run	likely	C: fills the EPS controller inputs (amplitude sqrt2*eps_v_ref, sin(theta), inverter V and I) and runs eps_vctl
-0x3F21B5	function	sub_3F21B5	grid_ictl_run	likely	C: fills the grid controller inputs (grid V + lead, inverter I, bus V, sin/cos, injections), limits the amplitude to 23.5 A while the bus is high, runs grid_ictl
-0x3F221B	function	sub_3F221B	inv_pwm_update	likely	C: H-bridge: inv_duty clamped to +-pwm_period and split into the EPWM3/EPWM4 CMPA values with their load modes (unipolar)
-0x3F22CA	function	sub_3F22CA	grid_pll_run	likely	C: grid V in volts into the PLL; copies sin/cos to pll_sin/pll_cos
-0x3F22E5	function	sub_3F22E5	q_loop_run	descriptive	C: feeds q_cmd, inverter I, cos and the PLL sample index to q_loop_step
-0x3F22FC	function	sub_3F22FC	iso_dcdc_pwm	descriptive	C: EPWM7/EPWM8 compare = period - dcdc_soft_duty / dcdc_soft_duty while soft_start_phase is 4 or 50 (phase-shifted isolated stage); else forced low at a counter window and the duty reset to 1
-0x3F24FF	function	sub_3F24FF	dcdc_ctrl_reset	descriptive	C: clears every battery converter loop and dcdc_duty
-0x3F2584	function	sub_3F2584	adc_scale	likely	C: each ADC channel = mean of its two DMA samples less its offset; scaled floats into meas; grid V lead term
-0x3F2734	function	sub_3F2734	eps_rms_accum	likely	C: EPS-port V^2, I^2, V*I summed per output cycle; handed to task 1 (event 2) on the cycle wrap
-0x3F2783	function	sub_3F2783	grid_rms_accum	likely	C: inverter V^2, I^2, grid V^2, grid P, residual I^2, DC injection sum per grid cycle; cleared while state_flags bit 8
-0x3F27D5	function	sub_3F27D5	dc_acc_step	likely	C: ten DC channels summed; after one grid cycle copied to dc_acc and task 3 gets event 1
-0x3F289F	function	sub_3F289F	eps_vctl_clear	descriptive	C: clears the EPS controller PI states and outputs
-0x3F28CD	function	sub_3F28CD	grid_ictl_clear	descriptive	C: clears the grid controller outputs and one repetitive-buffer word per call (430-word sweep)
-0x3F292A	function	sub_3F292A	relay_drive	likely	C: GPIO12 (relay_a) set at a sync sample, then toggled after 50 cycles (pulse drive); GPIO21 and GPIO53 set/toggle/clear by relay_b/relay_c
-0x3F2981	function	sub_3F2981	island_detect_run	likely	C: once per cycle (PLL n == 100) in grid states 5/6 with arm_option bit 11 (HR115): runs island_detect; a trip stops the inverter and asks for an MPPT rescan
-0x3F29C1	function	sub_3F29C1	pv_bus_limit	likely	C: slot 6: PI on bus_vref + 10/20 V - bus V, output +-1500 caps both PV current references; clamps the MPPT refs to 120.0..545.0 V. Known bug: offset unset unless op_state 5/7 or mppt_flags bit 14 (latent: control_isr tests the same condition before the call)
-0x3F2A67	function	sub_3F2A67	pv1_ctrl	likely	C: PV1 boost: soft current ceiling, MPPT voltage PI (or bus PI when pv_bus_mode), current PI with gain switch at 2/3 A, CMPA pending for control_isr
-0x3F2B37	function	sub_3F2B37	pv2_ctrl	likely	C: PV2 boost, as pv1_ctrl on slot 1; in parallel mode (pv_input_mode 4) PV2 follows PV1 current ref
-0x3F2C31	function	sub_3F2C31	meas_avg8	likely	C: eight-sample sums -> averages (with cal gains); bus voltage notch filter (50/60 Hz coefficients); duty feed-forward hv_v/bus_v * period
-0x3F2E5E	function	sub_3F2E5E	grid_v_check	likely	C: grid voltage: |v| > 396.0 V for 77 samples (or with eps_cfg bit 10 the quarter-cycle mean outside 91..345 V) sets fault_grid1 bit 12
-0x3F2EAF	function	sub_3F2EAF	grid_angle_update	likely	C: in grid states the EPS angle/cycle counters follow the PLL; otherwise free-run by grid_omega_step with wrap flag
-0x3F2F01	function	sub_3F2F01	grid_period_isr	likely	[not: B ecap1_isr] B: range C; PIE vector ECAP1_INT (INT4.1): grid period; outside B, suggestion only | C: PIE slot 0x38 (ECAP1_INT): grid period from CAP1, AC sums of the last period handed to task 1, toggles GPIO10
-0x3F2F9C	function	sub_3F2F9C	control_isr	likely	[not: B epwm4_isr] B: range C; PIE vector EPWM4_INT (INT3.4); outside B, suggestion only | C: PIE slot 0x33 (EPWM4_INT, 19.2 kHz): waits ADCINT1, adc_scale, averages, PLL, fault checks, battery converter, inverter (grid or EPS), PV boosts, RMS sums
-0x3F3153	function	sub_3F3153	grid_ictl	likely	C: grid-tied controller: slot-0 bus voltage PI -> current amplitude (or ramp), active/reactive references by sin/cos, current error kp + repetitive filter + feed-forward -> v_cmd
-0x3F3229	function	sub_3F3229	eps_vctl	likely	C: off-grid voltage controller: amplitude ramp 2.5/step, voltage PI + repetitive filter, current limit, current PI -> duty
-0x3F32EF	function	sub_3F32EF	rcmu_fast_check	likely	C: fast residual-current mean (rcmu_i[2]) more than 0.135 A from the filtered value sets the fast trip; fault_stop2 bit 6 = either trip
+0x3EB0E2	function	sub_3EB0E8	arm_frame_parse	likely	A: parses a 0x43 frame: header bytes 1-6 and the page bytes through arm_page_handlers
+0x3EB178	function	sub_3EB17E	arm_run_command	likely	A: C frame byte 1 run mode: 4 (x6) posts event 6, 10 posts event 4; stores D8EB
+0x3EBE21	function	sub_3EBE17	meas_batt_dcdc	descriptive	B: battery voltage 0xD212, DC-DC HV-side voltage/current 0xD214/0xD216, battery power filter 0xD218; gains 0xD808/0xD809
+0x3EBE9F	function	sub_3EBE95	pv_ref_max_update	descriptive	B: MPPT upper reference = open-circuit voltage + 2.0 V for each input (0xD166/0xD164)
+0x3EBEB0	function	sub_3EBEA6	pv_iso_check	descriptive	B: PV insulation-resistance test: toggles GPIO56/GPIO20, averages 0xD160, computes 0xD172; < 50 sets CF17 bit 1
+0x3EBF8C	function	sub_3EBF82	pv_input_detect	descriptive	B: classifies PV inputs by voltage (>120 V present) into 0xD8E9 (1 PV1, 2 PV2, 0 none, 4 parallel/5 independent per HR305)
+0x3EC022	function	sub_3EC018	pv_input_detect_run	descriptive	B: runs pv_input_detect in run modes 5/7 or when forced (0xD178 bit 14)
+0x3EC030	function	sub_3EC026	pv_boost_select	descriptive	B: per PV input: boost on/off flags 0xC01E/0xC018 and the bus voltage reference handed to the ISR (0xC40C)
+0x3EC196	function	sub_3EC18C	pv_voltage_check	descriptive	B: PV over-voltage (CF17 bit 4, above 0xD8A8 + 35 V) and PV-low/absent (CF16 bit 5, below PV start voltage 0xD803)
+0x3EC2ED	function	sub_3EC2E3	bus_voltage_check	descriptive	B: DC bus over-voltage CF17 bit 3 (0xD8C2 + 10 V), clears CF12 bit 3, posts event 4 when the bus sags 30 V below its reference in states 5/6
+0x3EC361	function	sub_3EC357	ntc_temp_check	descriptive	B: dead check: compares the constant fmax(2437,2437) with 3350, so CF17 bit 2 is never set; 2437 is a breakpoint of ntc_to_temp, so probably an NTC check with the reading stubbed out
+0x3EC394	function	sub_3EC38A	temp_check	descriptive	B: heatsink (0xD22C, CF17 bit 7) and charger (0xD22E, CF17 bit 6) over-temperature; battery temperature counter 0xD157 set but never read
+0x3EC420	function	sub_3EC416	pv_power_limit_update	descriptive	B: PV power limit 0xD89E from the rated PV power 0xD89C, derated when the highest PV voltage exceeds 0xD8A2 (480 V)
+0x3EC4CC	function	sub_3EC4C2	bus_voltage_filter	descriptive	B: filters the bus voltage into 0xD162 (300..585 V) and gives the ISR its modulation gain 0xCC7A/0xC40E = PWM period / Vbus
+0x3EC501	function	sub_3EC4F7	pv_short_check	descriptive	B: PV voltage < 30 V with current > 3 A for 5 passes sets CF17 bit 14 (PV1) / bit 15 (PV2); cleared above 120 V
+0x3EC556	function	sub_3EC54C	pv_power_limit_flags	descriptive	B: sets 0xD178 bits 0/1 when PV power 0xD226 exceeds the limit 0xD89E (MPPT then steps the reference up)
+0x3EC5A3	function	sub_3EC599	meas_iso	descriptive	B: insulation-test sample 0xD160 from channel f14
+0x3EC5B0	function	sub_3EC5A6	meas_aux_f16	descriptive	B: channel f16 average into 0xD232 and 0.001x into 0xD48A; meaning unknown
+0x3EC5C5	function	sub_3EC5BB	meas_pv	descriptive	B: PV1/PV2 voltages and currents, calibrated by 0xD80A..0xD80D, max/min PV voltage, zeroed below 10 V / 0.3 A
+0x3EC6C3	function	sub_3EC6B9	meas_pv_power	descriptive	B: PV1/PV2 power (filtered 0.6/0.4, gains 0xD80E/0xD80F) and the total 0xD226
+0x3EC72B	function	sub_3EC721	meas_bus_voltage	descriptive	B: DC bus voltage 0xD210 with gain 0xD818
+0x3EC759	function	sub_3EC74F	ntc_to_temp	descriptive	B: unreferenced piecewise-linear table (10 segments, ADC counts to temperature)
+0x3EC814	function	sub_3EC80A	meas_init	descriptive	B: clears the DC accumulators, MPPT block and flags; MPPT step 5 V, hysteresis 60000, 384 samples
+0x3EC83E	function	sub_3EC834	eps_bus_voltage_check	descriptive	B: in EPS states 7/8: bus below 0.79/0.75 x grid-nominal peak or below HV-side voltage + 20 V sets CF14 bit 11
+0x3EC8AA	function	sub_3EC8A0	iso_fault_clear	descriptive	B: clears the insulation fault CF17 bit 1 after 15000 passes (150 s)
+0x3ED42F	function	sub_3ED419	XtalOscSel	original	B: TI F2806x_SysCtrl.c
+0x3ED443	function	sub_3ED42D	InitPll	original	B: TI F2806x_SysCtrl.c (val, divsel)
+0x3ED495	function	sub_3ED47F	InitPeripheralClocks	original	B: TI F2806x_SysCtrl.c, trimmed to the peripherals used
+0x3ED4FE	function	sub_3ED4E8	AdcOffsetSelfCal	original	B: TI F2806x_Adc.c
+0x3ED525	function	sub_3ED50F	AdcChanSelect	original	B: TI F2806x_Adc.c
+0x3ED57D	function	sub_3ED567	AdcConversion	original	B: TI F2806x_Adc.c (512 samples, ACQPS 40)
+0x3ED693	function	sub_3ED67D	InitAdc	likely	B: TI InitAdc (Device_cal, power-up, AdcOffsetSelfCal) plus the application SOC set-up and buffer clears
+0x3ED7CE	function	sub_3ED7B8	InitGpio	likely	B: TI-style GPIO set-up written for this board
+0x3ED9A0	function	sub_3ED98A	InitECap	likely	B: eCAP1 capture set-up (grid zero-cross period, 0xC026)
+0x3ED9D5	function	sub_3ED9BF	InitEPwm	likely	B: ePWM set-up
+0x3EDBD2	function	sub_3EDBBC	epwm_trip_force	descriptive	B: one-shot trip on ePWM1..6 (outputs off), ePWM3 OST interrupt off
+0x3EDC5E	function	sub_3EDC48	epwm_trip_clear	descriptive	B: clears the one-shot trips on ePWM1..6 and re-enables the ePWM3 OST interrupt
+0x3EDCD7	function	sub_3EDCC1	InitDmaAdc	descriptive	B: DMA channel 1: ADC results to 0xDB86
+0x3EDCF2	function	sub_3EDCDC	adc_offset_measure	descriptive	B: after 500 ms, 128 forced conversions give the offsets of ADC results 8, 15, 2, 3, 7 (0xCC9C)
+0x3EE6D3	function	sub_3EDD81	state0_idle	descriptive	B: state 0: converters off, reads the board id (GPIO32/33), waits for a mode request 0xD8EA, goes to state 1
+0x3EE749	function	sub_3EDDF7	state1_start	descriptive	B: state 1: runs the start check of the requested mode (5..8) until it returns the next state
+0x3EE78B	function	sub_3EDE39	state5_grid_pv	descriptive	B: state 5: on grid with PV; event 4 (grid lost) goes to 7
+0x3EE806	function	sub_3EDF09	state6_grid_batt	descriptive	B: state 6: on grid without PV; event 4 goes to 8
+0x3EE853	function	sub_3EDFA0	state7_eps_pv	descriptive	B: state 7: off grid (EPS) with PV; event 8 (PV lost) goes to 8
+0x3EE8B6	function	sub_3EE006	state8_eps_batt	descriptive	B: state 8: off grid (EPS) without PV
+0x3EE90E	function	sub_3EE061	state3_fault	descriptive	B: state 3: everything off until the stop faults clear
+0x3EE939	function	sub_3EE08C	state4_update	descriptive	B: state 4: everything off; event 0x80 runs boot_update (firmware update)
+0x3EE968	function	sub_3EE0BB	converters_stop	descriptive	B: stops all converters and resets the start-up state (pf 1.000, soft start 0)
+0x3EE997	function	sub_3EE0EA	start_grid_pv	descriptive	B: mode 5 start check: countdown 0xD8CB with grid in range, PV boost precharge or soft start, relay test, returns 5
+0x3EEA87	function	sub_3EE1DA	start_grid_batt	descriptive	B: mode 6 start check, returns 6
+0x3EEB1F	function	sub_3EE272	start_eps_pv	descriptive	B: mode 7 start check (bus > 320 V), returns 7
+0x3EEBF1	function	sub_3EE344	start_eps_batt	descriptive	B: mode 8 start check (grid and PV both absent), returns 8
+0x3EEC8A	function	sub_3EE3DD	state_init	descriptive	B: clears the state and fault words; sets the initial faults CF18 bit 2, CF16 bit 5, CF13 bit 15, CF15 bit 2
+0x3EECC7	function	sub_3EE41A	relay_test_step	descriptive	B: relay self-test sequence over 0xD8EE (0..450 passes); sets CF0E bit 3 when done
+0x3EED3A	function	sub_3EE48D	pv_boost_precharge	descriptive	B: raises the PV boost duty (0xD240 blocks) by 2/pass to 700 until the bus is within 15 V of its reference
+0x3EEDD6	function	sub_3EE529	grid_in_range	descriptive	B: 1 unless (no auto test, country in the list) and grid voltage/frequency are outside 0xD824..0xD827
+0x3EEE2C	function	sub_3EE57F	has_pv_fault	descriptive	B: CF16 non-zero (posts event 8)
+0x3EEE38	function	sub_3EE58B	has_grid_fault	descriptive	B: CF12 high byte, CF13, CF14 low byte (posts event 4; the ARM gets !this as grid OK)
+0x3EEE4D	function	sub_3EE5A0	has_stop_fault	descriptive	B: CF17, CF18 low byte (posts event 2 -> state 3)
+0x3EEE5E	function	sub_3EE5B1	has_fault_cf12_low	descriptive	B: CF12 low byte; unreferenced
+0x3EEE67	function	sub_3EE5BA	has_eps_fault	descriptive	B: CF14 high byte (posts event 0x20, ends the EPS states)
+0x3EEE82	function	sub_3EE5D5	set_grid_fault_flag	descriptive	B: CF0E bit 0
+0x3EEE89	function	sub_3EE5DC	set_pv_fault_flag	descriptive	B: CF0E bit 1
+0x3EEF45	function	sub_3EE698	relay_test_abort	descriptive	B: clears the relay test flags (CF0E bits 3..5, 0xD7C1 bit 3) and relay command 0xC034
+0x3EDDDA	function	sub_3EE716	relays_off_when_disabled	descriptive	B: inverter disabled (0xD8CD = 0) or ARM run mode 10 for 5 passes: relay commands off
+0x3EDDFE	function	sub_3EE73A	arm_power_check	descriptive	B: compares the ARM-supplied power 0xD414 with 1.1/1.5 x rated (0.9 in forced charge); sets CF19 bit 7 and trips 0xC036; retries twice then waits 1 h
+0x3EDF69	function	sub_3EE8A5	eps_voltage_rms	descriptive	B: 0xD3E8 and its filter 0xD3EA
+0x3EDF8C	function	sub_3EE8C8	eps_current_rms	descriptive	B: 0xD3EC
+0x3EDF9B	function	sub_3EE8D7	eps_dc_clear	descriptive	B: 0xD3F2 = 0
+0x3EDFA1	function	sub_3EE8DD	eps_power_calc	descriptive	B: EPS active 0xD3F0 and apparent 0xD3EE power, zero outside states 7/8
+0x3EDFD4	function	sub_3EE910	grid_voltage_rms	descriptive	B: 0xD3C8, calibrated 0xD3CA (gain 0xD810), filtered 0xD3CC
+0x3EDFFF	function	sub_3EE93B	grid_freq_measure	descriptive	B: median of three eCAP periods -> grid frequency 0xD31C (0.01 Hz, 0 below 41 Hz)
+0x3EE059	function	sub_3EE995	clear_d3e6	descriptive	B: 0xD3E6 = 0 (unused value)
+0x3EE05F	function	sub_3EE99B	clear_d3e4	descriptive	B: 0xD3E4 = 0 (unused value)
+0x3EE065	function	sub_3EE9A1	inv_voltage_rms	descriptive	B: inverter-side voltage 0xD3CE
+0x3EE074	function	sub_3EE9B0	grid_current_rms	descriptive	B: 0xD3D0
+0x3EE083	function	sub_3EE9BF	dc_component_calc	descriptive	B: 0xD3FA (sent to the ARM as |x|, page 3)
+0x3EE092	function	sub_3EE9CE	current2_rms	descriptive	B: 0xD3D2 and 0.001x 0xD488; which current is unknown
+0x3EE0A9	function	sub_3EE9E5	grid_power_filter	descriptive	B: filtered apparent/active power, load % 0xD484, reactive power 0xD410
+0x3EE133	function	sub_3EEA6F	eps_output_check	descriptive	B: EPS over/under-voltage (CF14 bits 13/8), overload (CF14 bit 12, CF19 bit 7), short (CF17 bit 8); 3 trips lock EPS for 1 h (0xD7C1 bit 6)
+0x3EE2CB	function	sub_3EEC07	eps_dc_offset_trim	descriptive	B: in EPS: trims 0xD320 by +-1 when the DC component exceeds 30
+0x3EE326	function	sub_3EEC62	bus_voltage_ref_update	descriptive	B: bus reference 0xD20C: 430 V, or 1.414 x Vgrid + 40 V (370..420) when 0xD805 set, 400 V in EPS; rate-limited 5 V/pass
+0x3EE374	function	sub_3EECB0	grid_freq_detect	descriptive	B: sets 50/60 Hz (0xD8ED) after 25 passes in 46..54 or 56..64 Hz; 0xD309 = frequency valid
+0x3EE3B3	function	sub_3EECEF	relay_test_check	descriptive	B: relay test phases (CF0E bits 4/5): inverter vs grid voltage; 5 failures set CF17 bit 11 for 1 h
+0x3EE42F	function	sub_3EED6B	grid_loss_watchdog	descriptive	B: counts passes without a grid-cycle event; over the limit (2, 15 for country 25) sets CF0E bit 8, posts event 2, zeroes the AC values
+0x3EE47F	function	sub_3EEDBB	grid_loss_watchdog_kick	descriptive	B: resets 0xD486 each grid cycle; clears CF0E bit 8 after 3
+0x3EE490	function	sub_3EEDCC	grid_power_pf_calc	descriptive	B: active power 0xD40C (gain 0xD813), apparent 0xD3FC, power factor 0xD482 (x1000) and its code 0xD483
+0x3EE551	function	sub_3EEE8D	eps_voltage_control	descriptive	B: EPS voltage reference ramp 0xD3F4 (to 0xD882) and its PI 0xD416.. -> 0xCC76
+0x3EE611	function	sub_3EEF4D	grid_power_limit_pi	descriptive	B: on grid: PI on output power limit 0xCF2C - |P| -> 0xD3F6
+0x3EEF51	function	sub_3EEFE0	mppt_po_pv1	descriptive	B: perturb and observe step for PV1 (state 0xD131)
+0x3EF096	function	sub_3EF125	mppt_po_pv2	descriptive	B: perturb and observe step for PV2 (state 0xD133)
+0x3EF1DB	function	sub_3EF26A	mppt_pv1	descriptive	B: PV1 MPPT: start sweep, power averaging, P&O, reference resync; 0xC00D = reference
+0x3EF350	function	sub_3EF3DF	mppt_pv2	descriptive	B: PV2 MPPT (follows PV1 in parallel mode 4); 0xC008 = reference
+0x3EF4BB	function	sub_3EF54A	pv_mppt_step	descriptive	[not: B mppt_pv_dispatch] B: range C; called by task3_measure; uses 0xD136/0xD137 of mppt.c; outside B, suggestion only | C: task 3 once per grid cycle: PV current-limit ramp (f02 += 5/50 to f04), Voc capture 25 runs after a rescan (refs = 0.83 Voc), MPPT dispatch by pv_input_mode, rescan after 50 runs with both PV < 120.0 V
+0x3EF5F8	function	sub_3EF687	app_vars_init	descriptive	C: ring resets (150), HR19 bits 0-1 cleared, batt_type_lithium/pv_input_mode 0, boost flags off, dcdc_soft_duty 1, bus ref 380.0 V
+0x3EF629	function	sub_3EF6AF	settings_defaults	descriptive	C: defaults of the 0xD801..0xD85B settings (grid protection limits/times, cal gains 1.0, P(f), PF curve)
+0x3EF6F8	function	sub_3EF77E	app_init	descriptive	C: called by main after init_system: inv_off, sub_3EE698, app_vars_init, settings_defaults, init_defaults, rcmu_init
+0x3EF705	function	sub_3EF78B	rating_apply	descriptive	C: CF17 bit 10 when preset_index is 0 (model unknown), start delay HR61/HR62 x50 ticks (1500 during an auto test), then the preset through rating_presets[]; init_rating already exists elsewhere
+0x3EF749	function	sub_3EF7CF	preset_5kw	likely	C: preset_index 5 (ARM HR2 low byte 50): 5000 W AC, 3600 W battery path
+0x3EF7DD	function	sub_3EF86B	preset_4k6w	likely	C: preset_index 4 (HR2 byte 46): 4600 W
+0x3EF873	function	sub_3EF907	preset_3k6w	likely	C: preset_index 3 (HR2 byte 36): 3600 W
+0x3EF909	function	sub_3EF9A3	preset_3kw	likely	C: preset_index 2: 3000 W AC, 2500 W rated_power; no ARM code selects it in this image
+0x3EF99F	function	sub_3EFA3F	preset_2kw	likely	C: preset_index 1: 2000 W; no ARM code selects it in this image
+0x3EFA35	function	sub_3EFADB	preset_none	descriptive	C: empty; table slots 0 and 6..8
+0x3EFB23	function	sub_3EFBCF	arm_run_mode_set	descriptive	C: stores the ARM frame byte 1 run mode (dsp_settings.arm_run_mode); called by sub_3EB17E
+0x3EFB27	function	sub_3EFBD3	run_mode_req_get	descriptive	C: returns dsp_settings.run_mode_req; unreferenced
+0x3EFB2B	function	sub_3EFBD7	grid_freq_setup	likely	[not: B set_grid_freq_params] B: range C; called with 0xD8ED (50/60 Hz); outside B, suggestion only | C: (grid_60hz): samples per grid cycle 384/320 at 19.2 kHz and the two relay sync sample points
+0x3EFB46	function	sub_3EFBF2	eps_vctl_init	likely	C: off-grid (EPS) voltage controller init: PI gains/limits at 0xCC50/0xCC62, delay line 0xC868 cleared, cycle length 384/320 by grid_f_nominal; the file comment calls it the grid PLL, which it is not
+0x3EFC01	function	sub_3EFCAD	pv_ctrl_init	likely	C: both PV phase blocks cleared and their four PI blocks set; PV bus-limit PI gains; pwm_period = 2343
+0x3EFCD6	function	sub_3EFD82	pv_ctrl_reset	descriptive	[not: B pv_boost_stop] B: range C; called before an MPPT rescan and on PV loss (state 5 event 8); outside B, suggestion only | C: clears the PV loops, ramps and boost flags (MPPT rescan, fast fault)
+0x3EFD45	function	sub_3EFDF1	grid_ctrl_init	likely	C: grid-tied controller init: 0xC400 block (bus PI, repetitive filter), PLL 0xC100, anti-islanding 0xC04E, reactive loop 0xC180, ring 0xC452 cleared
+0x3EFE7F	function	sub_3EFF2B	inv_off	descriptive	C: clears the inverter start requests (state_flags bits 12/13) and inv_on
+0x3EFE87	function	sub_3EFF33	pv1_stop	descriptive	C: EPWM1A forced, PV1 loops cleared, pv1_boost_on = 0
+0x3EFEC3	function	sub_3EFF6F	pv2_stop	descriptive	C: EPWM1B forced, PV2 loops cleared, pv2_boost_on = 0
+0x3EFF01	function	sub_3EFFAD	pv_stop_all	descriptive	C: both PV boosts off and cleared
+0x3EFF5D	function	sub_3F0009	dcdc_ctrl_init	likely	C: battery converter PI gains/limits: the seven blocks at 0xC26A.. and the two at 0xC218/0xC22A
+0x3F003D	function	sub_3F00E9	rcmu_init	likely	C: residual current monitor state cleared; all three blocks read rcmu_i[]
+0x3F004F	function	sub_3F00FB	rcmu_step	likely	C: runs the zero calibration, the self-test and the watch in turn (called from grid_support.c)
+0x3F0056	function	sub_3F0102	rcmu_zero_step	likely	C: enables the zero calibration (rcmu_enable and no self-test failure); result to rcmu_offset
+0x3F0084	function	sub_3F0130	rcmu_selftest_step	likely	C: runs the self-test unless fault_stop2 bit 2; result to run_status bit 7
+0x3F00B6	function	sub_3F0162	rcmu_watch_step	likely	C: arms the watch in grid states 5/6 once the self-test passed; limit 0.3 A; baselines from the self-test
+0x3F00F5	function	sub_3F01A1	rcmu_zero_cal	likely	C: mean of 8 samples of meas[1] after 5; |mean| > 0.06 A is taken as 0
+0x3F0143	function	sub_3F01EF	rcmu_selftest	likely	C: GPIO52 closes the test circuit; the reading must move 0.02..0.15 A; two failed rounds set the failed flag; was RELAY_TEST, it is the RCMU self-test
+0x3F0277	function	sub_3F0323	rcmu_watch	likely	C: residual-current trips at 0.9 x VDE 0126-1-1 levels: 300 mA continuous (limit), 0.135 A (150 mA) at once, 0.054 A x3 (60 mA), 0.027 A x10 (30 mA); clears after 250 quiet runs
+0x3F1017	function	sub_3F107D	cal_gain_or_unity	descriptive	C: returns 0x400 (1.0 in 1/1024) unless 719 <= x <= 1126; unreferenced
+0x3F10FC	function	sub_3F1162	tz_trip_isr	likely	[not: B epwm3_tzint_isr] B: range C; PIE vector EPWM3_TZINT (INT2.3), set by init_system; outside B, suggestion only | C: PIE slot 0x2A (EPWM3_TZINT): forces every PWM off, stops conversion, counts tz_trip_count, fault_grid1 bit 4, clears the one-shot trips
+0x3F16A6	function	sub_3F170C	os_post	descriptive	[not: B os_post_delayed] B: range C; called as (0, 4) by relay_test_check; same callee as the BMS parser (0); outside B, suggestion only
+0x3F1B30	function	sub_3F1B96	iq_consts_init	descriptive	C: sets 0x1000 and the IQ values 1/6 and 1/12 at 0xCCB4; nothing reads them
+0x3F1D2D	function	sub_3F1D93	pll_step	likely	C: single-phase PLL: phase detector in*cos(theta), two first-order filters, incremental PI to omega; lock after 20 good cycles, unlock after 10 bad
+0x3F1E05	function	sub_3F1E6B	pi_step	likely	B: range C ramfunc; PI step on a 9-float block (err, kp, ki, ?, max, min, ?, integ, out); outside B, suggestion only | C: positional PI with clamped integrator and output; returns u
+0x3F1E53	function	sub_3F1EB9	pid_pos_step	descriptive	C: positional PID; unreferenced
+0x3F1EAB	function	sub_3F1F11	pi_reset	descriptive	C: e1 = i = u = 0; unreferenced
+0x3F1F47	function	sub_3F1F20	avg_win_step	descriptive	C: mean |in| over 80/96 samples (a quarter cycle) with a min/max window check after 0x9600 samples
+0x3F1EBA	function	sub_3F1FB9	pi_inc_step	likely	C: incremental PI (velocity form); the PLL uses it
+0x3F1EF0	function	sub_3F1FEF	pid_inc_step	descriptive	C: incremental PID; unreferenced
+0x3F1F38	function	sub_3F2037	pi_reset_b	descriptive	C: same body as pi_reset; unreferenced
+0x3F1FCA	function	sub_3F2046	island_detect	likely	C: anti-islanding: third difference of the PLL frequency; out = gain*d clamped (injected into the reactive reference); trips after limit counts above thr
+0x3F2033	function	sub_3F20AF	q_loop_step	descriptive	C: reactive current loop: per cycle (n == 20) the reference sum minus the sum of i*cos, incremental PI on that error
+0x3F209C	function	sub_3F2118	rep_filter_step	descriptive	C: repetitive-control delay line: y = low-pass of in, buf[w] = b*buf[w] + y, out = gain*buf[r], clamped
+0x3F20FA	function	sub_3F2176	eps_vctl_run	likely	C: fills the EPS controller inputs (amplitude sqrt2*eps_v_ref, sin(theta), inverter V and I) and runs eps_vctl
+0x3F2139	function	sub_3F21B5	grid_ictl_run	likely	C: fills the grid controller inputs (grid V + lead, inverter I, bus V, sin/cos, injections), limits the amplitude to 23.5 A while the bus is high, runs grid_ictl
+0x3F219F	function	sub_3F221B	inv_pwm_update	likely	C: H-bridge: inv_duty clamped to +-pwm_period and split into the EPWM3/EPWM4 CMPA values with their load modes (unipolar)
+0x3F224E	function	sub_3F22CA	grid_pll_run	likely	C: grid V in volts into the PLL; copies sin/cos to pll_sin/pll_cos
+0x3F2269	function	sub_3F22E5	q_loop_run	descriptive	C: feeds q_cmd, inverter I, cos and the PLL sample index to q_loop_step
+0x3F2280	function	sub_3F22FC	iso_dcdc_pwm	descriptive	C: EPWM7/EPWM8 compare = period - dcdc_soft_duty / dcdc_soft_duty while soft_start_phase is 4 or 50 (phase-shifted isolated stage); else forced low at a counter window and the duty reset to 1
+0x3F2483	function	sub_3F24FF	dcdc_ctrl_reset	descriptive	C: clears every battery converter loop and dcdc_duty
+0x3F2508	function	sub_3F2584	adc_scale	likely	C: each ADC channel = mean of its two DMA samples less its offset; scaled floats into meas; grid V lead term
+0x3F26B8	function	sub_3F2734	eps_rms_accum	likely	C: EPS-port V^2, I^2, V*I summed per output cycle; handed to task 1 (event 2) on the cycle wrap
+0x3F2707	function	sub_3F2783	grid_rms_accum	likely	C: inverter V^2, I^2, grid V^2, grid P, residual I^2, DC injection sum per grid cycle; cleared while state_flags bit 8
+0x3F2759	function	sub_3F27D5	dc_acc_step	likely	C: ten DC channels summed; after one grid cycle copied to dc_acc and task 3 gets event 1
+0x3F2823	function	sub_3F289F	eps_vctl_clear	descriptive	C: clears the EPS controller PI states and outputs
+0x3F2851	function	sub_3F28CD	grid_ictl_clear	descriptive	C: clears the grid controller outputs and one repetitive-buffer word per call (430-word sweep)
+0x3F28AE	function	sub_3F292A	relay_drive	likely	C: GPIO12 (relay_a) set at a sync sample, then toggled after 50 cycles (pulse drive); GPIO21 and GPIO53 set/toggle/clear by relay_b/relay_c
+0x3F2905	function	sub_3F2981	island_detect_run	likely	C: once per cycle (PLL n == 100) in grid states 5/6 with arm_option bit 11 (HR115): runs island_detect; a trip stops the inverter and asks for an MPPT rescan
+0x3F2945	function	sub_3F29C1	pv_bus_limit	likely	C: slot 6: PI on bus_vref + 10/20 V - bus V, output +-1500 caps both PV current references; clamps the MPPT refs to 120.0..545.0 V. Known bug: offset unset unless op_state 5/7 or mppt_flags bit 14 (latent: control_isr tests the same condition before the call)
+0x3F29EB	function	sub_3F2A67	pv1_ctrl	likely	C: PV1 boost: soft current ceiling, MPPT voltage PI (or bus PI when pv_bus_mode), current PI with gain switch at 2/3 A, CMPA pending for control_isr
+0x3F2ABB	function	sub_3F2B37	pv2_ctrl	likely	C: PV2 boost, as pv1_ctrl on slot 1; in parallel mode (pv_input_mode 4) PV2 follows PV1 current ref
+0x3F2BB5	function	sub_3F2C31	meas_avg8	likely	C: eight-sample sums -> averages (with cal gains); bus voltage notch filter (50/60 Hz coefficients); duty feed-forward hv_v/bus_v * period
+0x3F2DE2	function	sub_3F2E5E	grid_v_check	likely	C: grid voltage: |v| > 396.0 V for 77 samples (or with eps_cfg bit 10 the quarter-cycle mean outside 91..345 V) sets fault_grid1 bit 12
+0x3F2E33	function	sub_3F2EAF	grid_angle_update	likely	C: in grid states the EPS angle/cycle counters follow the PLL; otherwise free-run by grid_omega_step with wrap flag
+0x3F2E85	function	sub_3F2F01	grid_period_isr	likely	[not: B ecap1_isr] B: range C; PIE vector ECAP1_INT (INT4.1): grid period; outside B, suggestion only | C: PIE slot 0x38 (ECAP1_INT): grid period from CAP1, AC sums of the last period handed to task 1, toggles GPIO10
+0x3F2F20	function	sub_3F2F9C	control_isr	likely	[not: B epwm4_isr] B: range C; PIE vector EPWM4_INT (INT3.4); outside B, suggestion only | C: PIE slot 0x33 (EPWM4_INT, 19.2 kHz): waits ADCINT1, adc_scale, averages, PLL, fault checks, battery converter, inverter (grid or EPS), PV boosts, RMS sums
+0x3F30D7	function	sub_3F3153	grid_ictl	likely	C: grid-tied controller: slot-0 bus voltage PI -> current amplitude (or ramp), active/reactive references by sin/cos, current error kp + repetitive filter + feed-forward -> v_cmd
+0x3F31AD	function	sub_3F3229	eps_vctl	likely	C: off-grid voltage controller: amplitude ramp 2.5/step, voltage PI + repetitive filter, current limit, current PI -> duty
+0x3F3273	function	sub_3F32EF	rcmu_fast_check	likely	C: fast residual-current mean (rcmu_i[2]) more than 0.135 A from the filtered value sets the fast trip; fault_stop2 bit 6 = either trip
 0x3F5004	function	sub_3F5004	boot_flash_loader	descriptive	C: boot loader RAM routine (runs at 0x0400): clocks/PIE/flash/SCI-A set-up, frames S/D/W/F/E with Flash_Program/Flash_Erase
 0x3FFEBB	function	sub_3FFEBB	Flash_Program	original	C: TI F2806x boot ROM flash API (4 arguments at the call); boot_flash_loader.c already #defines it
 0x3FFEBD	function	sub_3FFEBD	Flash_Erase	original	C: TI F2806x boot ROM flash API (sector mask 0xFE = B..H)
-0x3EE6A4	function	task1	task1_ac_measure	descriptive	B: RTOS task 1 (20 ms): AC RMS, power, frequency, EPS control, state selection
-0x3F1BB7	var	c_3F1BB7	RamfuncsLoadStart	original	B: TI linker symbol
+0x3EDD68	function	task1	task1_ac_measure	descriptive	B: RTOS task 1 (20 ms): AC RMS, power, frequency, EPS control, state selection
+0x3F1B51	var	c_3F1BB7	RamfuncsLoadStart	original	B: TI linker symbol
 0x3F5004	var	c_3F5004	BootRamfuncsLoadStart	likely	C: TI example name RamfuncsLoadStart in the boot project; prefixed because the application (device_init.c) takes RamfuncsLoadStart in this single-link tree
 0x3F5226	var	c_3F5226	BootRamfuncsLoadEnd	likely	C: TI RamfuncsLoadEnd, prefixed as above
-0x17B8	var	d_17B8	RamfuncsLoadSize	original	B: TI linker symbol
-0x3F3E46	var	fptrs_3F3E46	rating_presets	descriptive	C: table of 9 preset functions by preset_index; rating_presets.c comment wrongly says sub_3EF6AF calls it (rating_apply does)
+0x17A2	var	d_17B8	RamfuncsLoadSize	original	B: TI linker symbol
+0x3F3DC6	var	fptrs_3F3E46	rating_presets	descriptive	C: table of 9 preset functions by preset_index; rating_presets.c comment wrongly says sub_3EF6AF calls it (rating_apply does)
 0x007052	var	p_7052	SciaRegs_SCIHBAUD	original	A: F2806x SciaRegs.SCIHBAUD (TI F2806x_Sci.h); better replaced by SciaRegs.SCIHBAUD.all; task5 sends only while it is not 2
 0x8000	var	ram_8000	RamfuncsRunStart	original	B: TI linker symbol
 0x00CDD4	var	ram_CDD4	rocof_blk	descriptive	A: struct a_cdd4 instance defined in grid_support.c
@@ -302,7 +302,6 @@ addr	kind	old	new	basis	note
 0xC269	var	var_C269	eps_start_ok	descriptive	B: set after the first soft start in state 5
 0xC300	var	var_C300	grid_v_win	descriptive	C: grid voltage window average (avg_win_step)
 0xC400	var	var_C400	grid_ictl_blk	descriptive	C: grid-tied controller block (0xC400..0xC83A, one object)
-0xC400	var	var_C400_hdr	grid_ictl_blk_hdr	descriptive	C: macro-renamed header declaration in converter_ctrl.c; goes away if c_ctrl.h declares the one object
 0xC408	var	var_C408	q_current_ref	descriptive	[not: B q_cmd] A: shared (converter_ctrl.c,ctrl_glue.c,ac_measure.c); alias of ram_C400.v_C408; reactive current reference, rate limited, under DINT | B: sign selects the pf sign; range A
 0xC40C	var	var_C40C	bus_ref_isr	descriptive	
 0xC40E	var	var_C40E	mod_gain_isr	descriptive	
@@ -310,7 +309,6 @@ addr	kind	old	new	basis	note
 0xC414	macro	var_C414	i_ref_min	descriptive	A: shared (converter_ctrl.c); alias of ram_C400.v_C414; current reference lower bound (charge/import)
 0xC42A	macro	var_C42A	dci_offset	descriptive	A: alias of ram_C400.v_C42A; DC injection correction for the ISR
 0xC440	var	var_C440	grid_rep	descriptive	C: header view of the repetitive filter at 0xC440 (converter_ctrl.c aliases it to grid_ictl_blk)
-0xC440	var	var_C440_hdr	grid_rep_hdr	descriptive	C: as above
 0xC452	var	var_C452	grid_rep_buf	descriptive	C: 500-float delay line (430 cleared per sweep)
 0xC800	var	var_C800	grid_rep_tail	descriptive	C: page view whose only used word is ctrl_slot (0xC83A)
 0xC83A	var	var_C83A	ctrl_slot	likely	C: eight-slot counter of meas_avg8; slow loops run on fixed slots (0 PV1, 1 PV2, 2 precharge, 4 battery outer loops, 6 PV bus limit); also grid_ictl_t.slot
@@ -558,16 +556,16 @@ addr	kind	old	new	basis	note
 0xCE26	macro	var_CE26	uv_resp_power	descriptive	A: field a_blk_CE00.v_CE26
 0xCE28	macro	var_CE28	resp_restore_power	descriptive	A: shared (power_limits.c); field a_blk_CE00.v_CE28; written by power_limits.c (= -D4FA)
 0xCE40	var	var_CE40	v10_slots	descriptive	A: 200 x 3 s means of grid V; .cinit 2300 each
-0xCF08	var	var_CF08	start_wait_count	descriptive	B: state 0: passes waiting for the battery-wake request (HR175) to clear, max 1500; shared view field
-0xCF09	var	var_CF09	standby_count	descriptive	B: state 0: 500 passes before going to state 1 in modes 5/6
-0xCF0A	var	var_CF0A	precharge_duty	descriptive	B: PV boost precharge duty (to 700)
-0xCF0B	var	var_CF0B	soft_start_step	descriptive	B: soft-start duty step (1 or 50)
-0xCF0C	var	var_CF0C	soft_start_timeout	descriptive	B: soft-start pass count; > 8000 sets CF15 bit 5
-0xCF0D	var	var_CF0D	op_state	likely	A: shared (arm_page_write.c,b_common.h,power_limits.c,converter_ctrl.c,dc_measure.c,mppt.c,mppt_step.c,rcmu.c,ac_measure.c,eps_rms_accum.c,op_states.c,state_task.c,meas_task.c); b_common.h "operating state": 0..8; 3 fault, 4 update, 5/6 on-grid run, 7/8 EPS | B: operating state 0..8; shared (A, C) | C: 0 idle, 3 fault, 4 update, 5 grid+PV, 6 grid battery-only, 7 EPS+PV, 8 EPS battery-only (A/B name); shared (A/B also use it)
-0xCF0E	var	var_CF0E	state_flags	descriptive	A: shared (app_init.c,b_common.h,converter_ctrl.c,mppt_step.c,ac_measure.c,eps_rms_accum.c,grid_rms_accum.c,op_states.c,meas_task.c); state machine flag word (bit 8 hardware, 13 fast trip) | B: bit 0 grid fault, 1 PV fault, 3 relay test done, 4/5 relay test phases, 8 grid-cycle watchdog, 12 output on, 13 grid start, 15; shared | C: bit 8 hold AC sums, 12 start EPS inverter, 13 start grid inverter, 15 bridge follows grid V (A/B name); shared (A/B also use it)
-0xCF0F	var	var_CF0F	board_id	descriptive	B: GPIO32 + 6 x GPIO33 (the code adds GPIO33<<2 and <<1)
-0xCF10	var	var_CF10	soft_start_state	descriptive	B: 0..3 | C: B name; shared (A/B also use it)
-0xCF11	var	var_CF11	soft_start_duty	descriptive	B: to 1054, copied to 0xC23C
+0xCF0D	var	var_CF08	start_wait_count	descriptive	B: state 0: passes waiting for the battery-wake request (HR175) to clear, max 1500; shared view field
+0xCF0A	var	var_CF09	standby_count	descriptive	B: state 0: 500 passes before going to state 1 in modes 5/6
+0xCF0C	var	var_CF0A	precharge_duty	descriptive	B: PV boost precharge duty (to 700)
+0xCF08	var	var_CF0B	soft_start_step	descriptive	B: soft-start duty step (1 or 50)
+0xCF0E	var	var_CF0C	soft_start_timeout	descriptive	B: soft-start pass count; > 8000 sets CF15 bit 5
+0xCF10	var	var_CF0D	op_state	likely	A: shared (arm_page_write.c,b_common.h,power_limits.c,converter_ctrl.c,dc_measure.c,mppt.c,mppt_step.c,rcmu.c,ac_measure.c,eps_rms_accum.c,op_states.c,state_task.c,meas_task.c); b_common.h "operating state": 0..8; 3 fault, 4 update, 5/6 on-grid run, 7/8 EPS | B: operating state 0..8; shared (A, C) | C: 0 idle, 3 fault, 4 update, 5 grid+PV, 6 grid battery-only, 7 EPS+PV, 8 EPS battery-only (A/B name); shared (A/B also use it)
+0xCF0F	var	var_CF0E	state_flags	descriptive	A: shared (app_init.c,b_common.h,converter_ctrl.c,mppt_step.c,ac_measure.c,eps_rms_accum.c,grid_rms_accum.c,op_states.c,meas_task.c); state machine flag word (bit 8 hardware, 13 fast trip) | B: bit 0 grid fault, 1 PV fault, 3 relay test done, 4/5 relay test phases, 8 grid-cycle watchdog, 12 output on, 13 grid start, 15; shared | C: bit 8 hold AC sums, 12 start EPS inverter, 13 start grid inverter, 15 bridge follows grid V (A/B name); shared (A/B also use it)
+0xCF0B	var	var_CF0F	board_id	descriptive	B: GPIO32 + 6 x GPIO33 (the code adds GPIO33<<2 and <<1)
+0xCF11	var	var_CF10	soft_start_state	descriptive	B: 0..3 | C: B name; shared (A/B also use it)
+0xCF09	var	var_CF11	soft_start_duty	descriptive	B: to 1054, copied to 0xC23C
 0xCF12	var	var_CF12	fault_words	descriptive	[not: A fault_grid] A: shared (b_common.h,bms_link.c,c_bms.h,rcmu_fast_check.c,power_limits.c,converter_ctrl.c,dc_measure.c,rcmu.c,ac_measure.c,op_states.c,meas_task.c); alias of ram_CF12.v_CF12; bit 12 grid V, 15 grid f; D frame page 4 offsets 21-22 (ARM bms_info_bytes 0-1) | B: 0xCF12..0xCF19 (union B_FW[8]); shared A/C (C: STATUS_WORDS var_CF12) | C: 0xCF12..0xCF1A (B name); shared (A/B also use it)
 0xCF12	macro	var_CF12	fault_grid1	descriptive	[not: A fault_grid, B fault_words, C fault_words] A: shared (b_common.h,bms_link.c,c_bms.h,rcmu_fast_check.c,power_limits.c,converter_ctrl.c,dc_measure.c,rcmu.c,ac_measure.c,op_states.c,meas_task.c); alias of ram_CF12.v_CF12; bit 12 grid V, 15 grid f; D frame page 4 offsets 21-22 (ARM bms_info_bytes 0-1) | B: 0xCF12..0xCF19 (union B_FW[8]); shared A/C (C: STATUS_WORDS var_CF12) | C: 0xCF12..0xCF1A (B name); shared (A/B also use it)
 0xCF13	macro	var_CF13	fault_grid2	descriptive	[not: A fault_w13] A: alias of ram_CF12.v_CF13; bit 15 from CF0E bit 8; D frame page 4 offsets 23-24
@@ -590,11 +588,10 @@ addr	kind	old	new	basis	note
 0xCF2E	macro	var_CF2E	lim_by_q	descriptive	A: alias of ram_CF1C.v_CF2E
 0xCF30	macro	var_CF30	lim_rate	descriptive	A: alias of ram_CF1C.v_CF30
 0xCF32	macro	var_CF32	p_rate_limit_prev	descriptive	A: alias of ram_CF1C.v_CF32
-0xCF3A	var	var_CF3A	win_restart	descriptive	C: avg_win_step: clear the window (100 steps)
-0xCF3B	var	var_CF3B	win_mode_prev	descriptive	
-0xCF3C	var	var_CF3C	win_settle	descriptive	C: samples before the window check, to 0x9600
-0xCF3D	var	var_CF3D	win_len	descriptive	C: 80 or 96
-0xCF3E	var	var_CF3E	win_clear_idx	descriptive	
+0xCF3B	var	var_CF3A	win_restart	descriptive	C: avg_win_step: clear the window (100 steps)
+0xCF3C	var	var_CF3B	win_mode_prev	descriptive	
+0xCF3E	var	var_CF3D	win_len	descriptive	C: 80 or 96
+0xCF3A	var	var_CF3E	win_clear_idx	descriptive	
 0xCF40	macro	var_CF40	arm_rx_len	descriptive	A: alias of ram_CF40.v_CF40; byte count of the 0x43 frame being assembled; sci.c defines it as sci_flag (unused there)
 0xCF41	macro	var_CF41	sci_tx_done	original	A: alias of ram_CF40.v_CF41; already named in sci.c / c_sci.h: port 0 frame sent
 0xCF42	var	var_CF42	upgrade_tag	descriptive	B: END ends a firmware upgrade (then GPIO27 reset); shared
@@ -783,50 +780,49 @@ addr	kind	old	new	basis	note
 0xD488	var	var_D488	rcmu_i	likely	C: residual current inputs in A: [0] RMS, [1] mean (0x48A), [2] 10-sample mean (0x48C); B calls 0xD488 i2_k; shared (A/B also use it)
 0xD48A	var	var_D48A	aux_f16_k	descriptive	B: = ac_meas.fCA; 0.001 x 0xD232
 0xD48C	var	var_D48C	rcmu_i_fast	likely	C: rcmu_i[2]
-0xD4C0	var	var_D4C0	vmis_set_count	descriptive	B: battery voltage mismatch/low set (5)
-0xD4C1	var	var_D4C1	vmis_clear_count	descriptive	B: clear (5 or 500)
-0xD4C2	var	var_D4C2	no_dis_count	descriptive	B: SoC <= floor + 3 for 250 -> CF19 bit 11
-0xD4C3	var	var_D4C3	force_chg_count	descriptive	B: SoC <= floor for 250 -> CF19 bit 9
-0xD4C4	var	var_D4C4	aging_delay	descriptive	
-0xD4C5	var	var_D4C5	start_hold_count	descriptive	B: 6000 passes
-0xD4C6	var	var_D4C6	soc_floor_latch	descriptive	B: bit 3: SoC floor reached, blocks EPS (0xD7C0 bit 9) until clear 30000 passes; shared A
-0xD4C7	var	var_D4C7	ov_slow_count	descriptive	B: max + 1.0 V, 50
-0xD4C8	var	var_D4C8	uv_clear_count	descriptive	
-0xD4C9	var	var_D4C9	ov_clear_count	descriptive	B: 500 below max
-0xD4CA	var	var_D4CA	uv_clear_limit	descriptive	B: 150, or 500 with 0xD90A
-0xD4CB	var	var_D4CB	full_trim_div	descriptive	B: divide by 10
-0xD4CC	var	var_D4CC	ov_fast_count	descriptive	B: max + 2.0 V, 2
-0xD4CD	var	var_D4CD	floor_latch_set_count	descriptive	
-0xD4CE	var	var_D4CE	full_set_count	descriptive	B: 1500 -> CF19 bit 8
-0xD4CF	var	var_D4CF	force_chg_soc	descriptive	B: floor - 3 (min 1); copied to 0xC00E
-0xD4D0	var	var_D4D0	full_dis_count	descriptive	B: pack current <= -5 A while full
-0xD4D1	var	var_D4D1	uv_set_count	descriptive	
-0xD4D2	var	var_D4D2	floor_latch_clear_count	descriptive	
-0xD4D3	var	var_D4D3	cfg_reset_count	descriptive	
-0xD4D4	var	var_D4D4	led_count	descriptive	
-0xD4D5	var	var_D4D5	cf18b2_reset_count	descriptive	
-0xD4D6	var	var_D4D6	upgrade_end_count	descriptive	
-0xD4D7	var	var_D4D7	start_permit_count	descriptive	B: 500 -> 0xD52D
-0xD4D8	var	var_D4D8	cf15b3_clear_count	descriptive	
-0xD4D9	var	var_D4D9	dcdc_ratio_count	descriptive	B: CF15 bit 4 set
-0xD4DA	var	var_D4DA	full_clear_count	descriptive	B: 250 at SoC < 99
-0xD4DB	var	var_D4DB	dcdc_ratio_clear_count	descriptive	
+0xD4DA	var	var_D4C0	vmis_set_count	descriptive	B: battery voltage mismatch/low set (5)
+0xD4D7	var	var_D4C1	vmis_clear_count	descriptive	B: clear (5 or 500)
+0xD4CB	var	var_D4C2	no_dis_count	descriptive	B: SoC <= floor + 3 for 250 -> CF19 bit 11
+0xD4CA	var	var_D4C3	force_chg_count	descriptive	B: SoC <= floor for 250 -> CF19 bit 9
+0xD4C9	var	var_D4C4	aging_delay	descriptive	
+0xD4C8	var	var_D4C5	start_hold_count	descriptive	B: 6000 passes
+0xD4C7	var	var_D4C6	soc_floor_latch	descriptive	B: bit 3: SoC floor reached, blocks EPS (0xD7C0 bit 9) until clear 30000 passes; shared A
+0xD4D3	var	var_D4C7	ov_slow_count	descriptive	B: max + 1.0 V, 50
+0xD4D6	var	var_D4C8	uv_clear_count	descriptive	
+0xD4D9	var	var_D4C9	ov_clear_count	descriptive	B: 500 below max
+0xD4C4	var	var_D4CA	uv_clear_limit	descriptive	B: 150, or 500 with 0xD90A
+0xD4C3	var	var_D4CB	full_trim_div	descriptive	B: divide by 10
+0xD4D4	var	var_D4CC	ov_fast_count	descriptive	B: max + 2.0 V, 2
+0xD4C1	var	var_D4CE	full_set_count	descriptive	B: 1500 -> CF19 bit 8
+0xD4C2	var	var_D4CF	force_chg_soc	descriptive	B: floor - 3 (min 1); copied to 0xC00E
+0xD4C6	var	var_D4D0	full_dis_count	descriptive	B: pack current <= -5 A while full
+0xD4D5	var	var_D4D1	uv_set_count	descriptive	
+0xD4C0	var	var_D4D2	floor_latch_clear_count	descriptive	
+0xD4D1	var	var_D4D3	cfg_reset_count	descriptive	
+0xD4D2	var	var_D4D4	led_count	descriptive	
+0xD4D0	var	var_D4D5	cf18b2_reset_count	descriptive	
+0xD4D8	var	var_D4D6	upgrade_end_count	descriptive	
+0xD4CC	var	var_D4D7	start_permit_count	descriptive	B: 500 -> 0xD52D
+0xD4CD	var	var_D4D8	cf15b3_clear_count	descriptive	
+0xD4CE	var	var_D4D9	dcdc_ratio_count	descriptive	B: CF15 bit 4 set
+0xD4C5	var	var_D4DA	full_clear_count	descriptive	B: 250 at SoC < 99
+0xD4CF	var	var_D4DB	dcdc_ratio_clear_count	descriptive	
 0xD4DC	var	var_D4DC	full_trim_integ	descriptive	
-0xD4DE	var	var_D4DE	full_trim_out	descriptive	B: 0..20 -> 0xC206
-0xD4E0	var	var_D4E0	chg_plim_pv_prev	descriptive	B: rate limiter state
-0xD4E2	var	var_D4E2	chg_plim_pv	descriptive	B: charge power cap from the PV-power and PV-current PIs
-0xD4E4	var	var_D4E4	pv_current_max	descriptive	B: max(PV1, PV2 current)
-0xD4E6	var	var_D4E6	pv_pi_max	descriptive	
-0xD4E8	var	var_D4E8	chg_lowv_taper	descriptive	B: (48.0 V - V) x 0.0225 filtered, 0..0.9, applied to the HR26 limit
-0xD4EA	var	var_D4EA	hr19b5_chg_ramp	descriptive	B: HR19 bit 5: charge bound ramps -5..1 by bus voltage
-0xD4EC	var	var_D4EC	bus_ov_derate	descriptive	B: bus above 520 V
-0xD4EE	var	var_D4EE	force_chg_cap	descriptive	B: capacity x HR111 x V
+0xD4E0	var	var_D4DE	full_trim_out	descriptive	B: 0..20 -> 0xC206
+0xD4F8	var	var_D4E0	chg_plim_pv_prev	descriptive	B: rate limiter state
+0xD4E4	var	var_D4E2	chg_plim_pv	descriptive	B: charge power cap from the PV-power and PV-current PIs
+0xD4EC	var	var_D4E4	pv_current_max	descriptive	B: max(PV1, PV2 current)
+0xD4F6	var	var_D4E6	pv_pi_max	descriptive	
+0xD4EA	var	var_D4E8	chg_lowv_taper	descriptive	B: (48.0 V - V) x 0.0225 filtered, 0..0.9, applied to the HR26 limit
+0xD4E6	var	var_D4EA	hr19b5_chg_ramp	descriptive	B: HR19 bit 5: charge bound ramps -5..1 by bus voltage
+0xD4DE	var	var_D4EC	bus_ov_derate	descriptive	B: bus above 520 V
+0xD4FA	var	var_D4EE	force_chg_cap	descriptive	B: capacity x HR111 x V
 0xD4F0	var	var_D4F0	batt_current_cmd	descriptive	B: 0.1 A HV side; -> 0xC216
-0xD4F2	var	var_D4F2	pack_current_filt	descriptive	
-0xD4F4	var	var_D4F4	force_dis_cap	descriptive	B: capacity x HR112 x V
-0xD4F6	var	var_D4F6	dis_highv_taper	descriptive	B: (V - 54.5 V) x 0.0257 filtered, 0..0.9, applied to the HR27 limit
-0xD4F8	var	var_D4F8	arm_setpoint_prev	descriptive	B: last 0xD8B8
-0xD4FA	var	var_D4FA	batt_power_cmd	descriptive	B: 0.1 W, positive = charge
+0xD4E2	var	var_D4F2	pack_current_filt	descriptive	
+0xD4EE	var	var_D4F4	force_dis_cap	descriptive	B: capacity x HR112 x V
+0xD4E8	var	var_D4F6	dis_highv_taper	descriptive	B: (V - 54.5 V) x 0.0257 filtered, 0..0.9, applied to the HR27 limit
+0xD4F2	var	var_D4F8	arm_setpoint_prev	descriptive	B: last 0xD8B8
+0xD4F4	var	var_D4FA	batt_power_cmd	descriptive	B: 0.1 W, positive = charge
 0xD500	var	var_D500	bms	descriptive	B: 0xD500 page; shared C (bms_link.c) | C: B name; shared (A/B also use it)
 0xD501	var	var_D501	bms_hr19	descriptive	B: = bms.vD501 (separate extern in power_limits.c/op_states.c)
 0xD502	var	var_D502	bms_status2	descriptive	B: = bms.vD502; no writer found
@@ -1010,69 +1006,65 @@ addr	kind	old	new	basis	note
 0xD8EF	var	var_D8EF	aging_test_enable	likely	[not: A lead_acid_mode] A: shared (power_limits.c,converter_ctrl.c); alias of ram_D800.v_D8EF; C frame page 2 offset 32: ARM fD2, HR332 "1 lead acid" | B: ARM cfg fD2 = HR332 (page 2 byte 39); ARM docs call it lead acid, the DSP uses it for the aging/burn-in mode
 0xD8F0	var	var_D8F0	aging_test_mode	descriptive	[not: A factory_test_mode] A: shared (power_limits.c,converter_ctrl.c,mppt.c,op_states.c); alias of ram_D800.v_D8F0; 1/2 override the power rate; 1 also bypasses faults (converter_ctrl.c) | B: 0, 1 forced charge with PV, 2 forced discharge
 0xD8F1	macro	var_D8F1	model_power_code	descriptive	A: shared (settings.c); alias of ram_D800.v_D8F1; HR2 low byte 36/46/50 -> 3/4/5; else CF17 bit 10
-0xD900	var	var_D900	bms_relay_idle	descriptive	[not: B bms_hr14_timer] B: 15000 passes with 0xD901 -> GPIO27; shared C | C: BMS pass-through idle counter (15000 ends it); B: bms_hr14_timer; shared (A/B also use it)
-0xD901	var	var_D901	bms_relay_active	descriptive	[not: B bms_hr14_flag] A: shared (bms_link.c,power_limits.c,sci.c); 1 pauses this task and the BMS link while the battery firmware relay runs | B: HR14 == 1 (set by arm_link_frame); shared A/C | C: A name; BMS firmware pass-through while HR14 = 1; shared (A/B also use it)
-0xD902	var	var_D902	bms_present	likely	A: shared (bms_link.c); research "valid reply seen"; page 4 offset 17 (ARM bms_present) | C: A name; shared (A/B also use it)
+0xD902	var	var_D900	bms_relay_idle	descriptive	[not: B bms_hr14_timer] B: 15000 passes with 0xD901 -> GPIO27; shared C | C: BMS pass-through idle counter (15000 ends it); B: bms_hr14_timer; shared (A/B also use it)
+0xD905	var	var_D901	bms_relay_active	descriptive	[not: B bms_hr14_flag] A: shared (bms_link.c,power_limits.c,sci.c); 1 pauses this task and the BMS link while the battery firmware relay runs | B: HR14 == 1 (set by arm_link_frame); shared A/C | C: A name; BMS firmware pass-through while HR14 = 1; shared (A/B also use it)
+0xD900	var	var_D902	bms_present	likely	A: shared (bms_link.c); research "valid reply seen"; page 4 offset 17 (ARM bms_present) | C: A name; shared (A/B also use it)
 0xD903	var	var_D903	batt_warning	likely	A: shared (bms_link.c); bits from CF15/CF17 (bms_link.c); D frame byte 8 (ARM dsp_warning_word low byte) | C: A name; bits to the ARM; shared (A/B also use it)
-0xD904	var	var_D904	bms_update_pending	likely	A: shared (bms_link.c,ac_measure.c); C frame page 4 offset 19 (ARM name); FC6 register 2 | B: ARM bms_update_pending (page 4 byte 26), FC6 reg 2 value; shared C | C: A/B name; FC6 HR2 value; shared (A/B also use it)
-0xD905	var	var_D905	hr200_request	likely	A: shared (bms_link.c); page 4 offset 20 (ARM name); FC6 register 3 | C: A name; FC6 HR3 value; shared (A/B also use it)
-0xD906	var	var_D906	bms_tx_state	descriptive	C: 1 sent, 2 RS485 driver released
-0xD907	var	var_D907	batt_cal_stage	likely	A: shared (arm_page_write.c,bms_link.c,power_limits.c,dc_measure.c); HR29 battery_calibration_stage (research) | B: HR29 battery_calibration_stage (page 2 byte 38); shared | C: HR29 (A/B name); shared (A/B also use it)
-0xD908	var	var_D908	bms_alarm	likely	A: shared (bms_link.c); BMS HR20 alarms; D frame byte 7 (ARM dsp_warning_word high byte) | C: HR20 (A name); shared (A/B also use it)
-0xD909	var	var_D909	batt_cal_request	likely	[not: B force_charge_req] A: shared (arm_page_write.c,bms_link.c,power_limits.c,converter_ctrl.c,op_states.c); HR175 (ARM batt_cal_request) | B: HR175 batt_cal_request (page 4 byte 16); shared A/C | C: HR175 (A name; B force_charge_req); shared (A/B also use it)
-0xD90A	var	var_D90A	low_batt_wake	descriptive	[not: A batt_cal_lowv] A: shared (bms_link.c,power_limits.c,converter_ctrl.c,ac_measure.c,op_states.c); calibration low-voltage phase (40.0..46.0 V) | B: HR175 latched by battery voltage 40..46 V (arm_page4); shared | C: B name; converter regulates batt 56.0 V / bus 320 V from PV; shared (A/B also use it)
-0xD90B	var	var_D90B	bms_wake_on	descriptive	C: FC6 HR1=1 every 21 ticks after batt_cal_request rises
-0xD90C	var	var_D90C	bms_wake_count	descriptive	
+0xD901	var	var_D904	bms_update_pending	likely	A: shared (bms_link.c,ac_measure.c); C frame page 4 offset 19 (ARM name); FC6 register 2 | B: ARM bms_update_pending (page 4 byte 26), FC6 reg 2 value; shared C | C: A/B name; FC6 HR2 value; shared (A/B also use it)
+0xD90A	var	var_D905	hr200_request	likely	A: shared (bms_link.c); page 4 offset 20 (ARM name); FC6 register 3 | C: A name; FC6 HR3 value; shared (A/B also use it)
+0xD90B	var	var_D906	bms_tx_state	descriptive	C: 1 sent, 2 RS485 driver released
+0xD908	var	var_D907	batt_cal_stage	likely	A: shared (arm_page_write.c,bms_link.c,power_limits.c,dc_measure.c); HR29 battery_calibration_stage (research) | B: HR29 battery_calibration_stage (page 2 byte 38); shared | C: HR29 (A/B name); shared (A/B also use it)
+0xD906	var	var_D908	bms_alarm	likely	A: shared (bms_link.c); BMS HR20 alarms; D frame byte 7 (ARM dsp_warning_word high byte) | C: HR20 (A name); shared (A/B also use it)
+0xD914	var	var_D909	batt_cal_request	likely	[not: B force_charge_req] A: shared (arm_page_write.c,bms_link.c,power_limits.c,converter_ctrl.c,op_states.c); HR175 (ARM batt_cal_request) | B: HR175 batt_cal_request (page 4 byte 16); shared A/C | C: HR175 (A name; B force_charge_req); shared (A/B also use it)
+0xD907	var	var_D90A	low_batt_wake	descriptive	[not: A batt_cal_lowv] A: shared (bms_link.c,power_limits.c,converter_ctrl.c,ac_measure.c,op_states.c); calibration low-voltage phase (40.0..46.0 V) | B: HR175 latched by battery voltage 40..46 V (arm_page4); shared | C: B name; converter regulates batt 56.0 V / bus 320 V from PV; shared (A/B also use it)
+0xD90C	var	var_D90B	bms_wake_on	descriptive	C: FC6 HR1=1 every 21 ticks after batt_cal_request rises
+0xD911	var	var_D90C	bms_wake_count	descriptive	
 0xD90D	var	var_D90D	bms_wake_off	descriptive	C: FC6 HR1=0 on even counts after it falls
-0xD90E	var	var_D90E	bms_hr2_count	descriptive	C: pacing of FC6 HR2 (10)
-0xD90F	var	var_D90F	bms_wake_off_count	descriptive	
+0xD90F	var	var_D90E	bms_hr2_count	descriptive	C: pacing of FC6 HR2 (10)
+0xD916	var	var_D90F	bms_wake_off_count	descriptive	
 0xD910	var	var_D910	bms_hr3_count	descriptive	C: pacing of FC6 HR3 (20)
-0xD911	var	var_D911	hr201_request	likely	A: shared (bms_link.c); C frame page 5 byte 42 (ARM name); FC6 register 4 | C: A name; FC6 HR4 = 1; shared (A/B also use it)
-0xD912	var	var_D912	batt_cal_request_prev	descriptive	C: edge detector
-0xD913	var	var_D913	bms_hr15	likely	B: BMS HR15 (bit 0 cleared below 100 % SoC); shared C | C: A/B name; shared (A/B also use it)
-0xD914	var	var_D914	bms_crc	descriptive	
-0xD915	var	var_D915	bms_lost_count	likely	C: ticks since the last good reply (750 = 30 s)
-0xD916	var	var_D916	bms_poll_div	likely	C: request every 6th tick (240 ms)
-0xD917	var	var_D917	bms_poll_count	likely	C: FC3 count 28 or 9
-0xD918	var	var_D918	bms_poll_start	likely	C: FC3 start 0 or 17
-0xD919	var	var_D919	bms_rx_len	likely	
-0xD91A	var	var_D91A	bms_fc4_count	likely	C: count of the forwarded FC4 request (<= 26)
-0xD91B	var	var_D91B	bms_rx_expect	likely	C: expected reply length
-0xD91C	var	var_D91C	bms_reply_count	likely	A: shared (bms_link.c,power_limits.c); research: replies since loss, to 50 | B: first 50 replies; shared C | C: A/B name; shared (A/B also use it)
-0xD91D	var	var_D91D	bms_tx_len	descriptive	C: 8
-0xD91E	var	var_D91E	bms_hr17	descriptive	C: never read
-0xD91F	var	var_D91F	bms_alarm_masked	descriptive	C: HR20 & 0xF3, never read
-0xD920	var	var_D920	bms_hr18	descriptive	C: never read
-0xD921	var	var_D921	bms_tx_pos	descriptive	C: sci_tx index
-0xD940	var	var_D940	bms_rx_buf	likely	C: one byte per word
-0xD9C0	var	var_D9C0	bms_tx_buf	likely	
+0xD904	var	var_D911	hr201_request	likely	A: shared (bms_link.c); C frame page 5 byte 42 (ARM name); FC6 register 4 | C: A name; FC6 HR4 = 1; shared (A/B also use it)
+0xD909	var	var_D912	batt_cal_request_prev	descriptive	C: edge detector
+0xD917	var	var_D913	bms_hr15	likely	B: BMS HR15 (bit 0 cleared below 100 % SoC); shared C | C: A/B name; shared (A/B also use it)
+0xD915	var	var_D914	bms_crc	descriptive	
+0xD921	var	var_D915	bms_lost_count	likely	C: ticks since the last good reply (750 = 30 s)
+0xD90E	var	var_D916	bms_poll_div	likely	C: request every 6th tick (240 ms)
+0xD918	var	var_D917	bms_poll_count	likely	C: FC3 count 28 or 9
+0xD919	var	var_D918	bms_poll_start	likely	C: FC3 start 0 or 17
+0xD91A	var	var_D919	bms_rx_len	likely	
+0xD91B	var	var_D91A	bms_fc4_count	likely	C: count of the forwarded FC4 request (<= 26)
+0xD91C	var	var_D91B	bms_rx_expect	likely	C: expected reply length
+0xD91E	var	var_D91C	bms_reply_count	likely	A: shared (bms_link.c,power_limits.c); research: replies since loss, to 50 | B: first 50 replies; shared C | C: A/B name; shared (A/B also use it)
+0xD922	var	var_D91D	bms_tx_len	descriptive	C: 8
+0xD91D	var	var_D91E	bms_hr17	descriptive	C: never read
+0xD920	var	var_D91F	bms_alarm_masked	descriptive	C: HR20 & 0xF3, never read
+0xD91F	var	var_D920	bms_hr18	descriptive	C: never read
+0xD923	var	var_D921	bms_tx_pos	descriptive	C: sci_tx index
+0xD9C0	var	var_D940	bms_rx_buf	likely	C: one byte per word
+0xD940	var	var_D9C0	bms_tx_buf	likely	
 0xDA80	var	var_DA80	os_tcb0	descriptive	B: C: os_tcb
 0xDAAC	var	var_DAAC	arm_rx_block	descriptive	C: long; bit 3 drops ARM bytes; nothing else writes it
-0xDAC0	var	var_DAC0	run_cmd4_cnt	descriptive	A: counts run command 4 frames; >5 posts event 6
-0xDAC1	var	var_DAC1	arm_rx_fail_cnt	descriptive	A: bad or missing frames; 300 sets CF18 bit 2 (ARM link lost)
-0xDAC2	var	var_DAC2	arm_rx_idle_cnt	descriptive	A: periods without a frame; >5 resets the ring
-0xDAC3	var	var_DAC3	arm_tx_tick	descriptive	A: sends every 4th tick
-0xDAC4	var	var_DAC4	arm_tx_stop	descriptive	A: set after a send in state 4 (firmware update)
-0xDAC5	var	var_DAC5	arm_crc_err_cnt	descriptive	
-0xDAC6	var	var_DAC6	arm_rx_ok_cnt	descriptive	A: good frames to 40; clears CF18 bit 2
-0xDAC7	var	var_DAC7	bms_fc4_subpage	likely	A: D frame page 5 byte 2 (ARM dsp_bms_subpage)
-0xDAC8	var	var_DAC8	peek_addr	likely	A: HR24 peek address from C frame page 3, clamped 0xC000..0xE000; word sent in D frame bytes 10-11 (ARM peek_addr/peek_value)
-0xDAC9	var	var_DAC9	bms_fc4_idx	descriptive	A: loop index kept in RAM
-0xDACA	var	var_DACA	autotest_done_cnt	descriptive	
-0xDACB	var	var_DACB	arm_tx_halted	descriptive	
-0xDACC	var	var_DACC	cal_lowv_cnt	descriptive	A: battery 40.0..46.0 V count for D90A
-0xDACD	var	var_DACD	cal_highv_cnt	descriptive	A: battery > 46.0 V count for D90A
+0xDAC6	var	var_DAC0	run_cmd4_cnt	descriptive	A: counts run command 4 frames; >5 posts event 6
+0xDAC3	var	var_DAC1	arm_rx_fail_cnt	descriptive	A: bad or missing frames; 300 sets CF18 bit 2 (ARM link lost)
+0xDAC1	var	var_DAC2	arm_rx_idle_cnt	descriptive	A: periods without a frame; >5 resets the ring
+0xDACC	var	var_DAC3	arm_tx_tick	descriptive	A: sends every 4th tick
+0xDAC5	var	var_DAC4	arm_tx_stop	descriptive	A: set after a send in state 4 (firmware update)
+0xDAC2	var	var_DAC5	arm_crc_err_cnt	descriptive	
+0xDAC0	var	var_DAC6	arm_rx_ok_cnt	descriptive	A: good frames to 40; clears CF18 bit 2
+0xDACA	var	var_DAC7	bms_fc4_subpage	likely	A: D frame page 5 byte 2 (ARM dsp_bms_subpage)
+0xDAC4	var	var_DAC8	peek_addr	likely	A: HR24 peek address from C frame page 3, clamped 0xC000..0xE000; word sent in D frame bytes 10-11 (ARM peek_addr/peek_value)
+0xDAC7	var	var_DAC9	bms_fc4_idx	descriptive	A: loop index kept in RAM
+0xDACB	var	var_DACA	autotest_done_cnt	descriptive	
+0xDACD	var	var_DACB	arm_tx_halted	descriptive	
+0xDAC8	var	var_DACC	cal_lowv_cnt	descriptive	A: battery 40.0..46.0 V count for D90A
+0xDAC9	var	var_DACD	cal_highv_cnt	descriptive	A: battery > 46.0 V count for D90A
 0xDACE	var	var_DACE	arm_fault_word	likely	[not: B fault_record] A: shared (ac_measure.c); D frame bytes 3-6 (ARM "fault word") | B: 32-bit word sent to the ARM; bit 3 ARM overpower
 0xDAD0	var	var_DAD0	bms_serial	likely	A: shared (bms_link.c); BMS HR5-HR9 bytes (full poll); D frame page 3 offsets 20-29, which the ARM names dsp_version_bytes (HR8-12) | C: HR5..HR9 (A name); shared (A/B also use it)
 0xDB00	var	var_DB00	arm_tx_frame	likely	A: D (0x44) frame, 45 words; ARM dsp_rx_frame
 0xDB40	var	var_DB40	rcmu	likely	C: residual current monitor state: zero cal, self-test, watch (was "offset calibration")
 0xDB86	var	var_DB86	adc_dma_buf	descriptive	B: DMA destination | C: B name; 2 x 16 results by DMA; shared (A/B also use it)
 0xCF40	var	sci_flag	arm_rx_len	likely	sci.c defined it as sci_flag and never used it; arm_link.c counts the bytes of the incoming 0x43 frame in it (A: arm_rx_len)
-	macro	B_FAULT_STRUCT	FAULT_WORDS_UNION	descriptive	B: set in power_limits.c before b_common.h
-	macro	B_STATE_FILE	STATE_MACHINE_FILE	descriptive	B: set in op_states.c before b_common.h
 	macro	C_CTRL_CC40_TO_CC82	C_CTRL_EPS_TAIL_WITH_CYCLE	descriptive	C: c_ctrl.h: eps_cycle words appended to the 0xCC40 view
-	macro	C_CTRL_NO_CC80	C_CTRL_NO_EPS_CYCLE_PAGE	descriptive	C: c_ctrl.h
-	macro	C_CTRL_OWN_C000	C_CTRL_OWN_GLOBALS	descriptive	C: c_ctrl.h: converter_ctrl.c defines the 0xC000 globals itself
 	macro	DINT_	DINT	original	B: duplicate of DINT in b_sysctrl.h; drop
 	macro	FB_A	GRID_FAULTS	descriptive	B: ac_measure.c: CF12 hi | CF13 | CF14 lo, the same set as has_grid_fault
 	macro	G	CC_I_WORK	descriptive	C: current_ctrl.c alias of var_CCBE
@@ -1105,17 +1097,14 @@ addr	kind	old	new	basis	note
 	type	B_BITS16	bits16	descriptive	B: generic 16 bit fields b0..b15
 	type	B_BITS16_U	bits16_u	descriptive	
 	type	B_BYTES	word_bytes	descriptive	
-	type	B_C030	ctl_c030_t	descriptive	B: 0xC030..0xC036 cleared by state_init
 	type	B_C034	relay_cmd_t	descriptive	B: 0xC034..0xC036
 	type	B_C0C0	adc_buf_c0c0_t	descriptive	B: 44 words cleared by InitAdc
 	type	B_C16A	pv_gain_copy_t	descriptive	B: 0xC16A/0xC16C
 	type	B_C16E	dc_gain_copy_t	descriptive	B: 0xC16E..0xC172
-	type	B_C1C0	adc_buf_c1c0_t	descriptive	B: 60 words cleared by InitAdc
 	type	B_C208	isr_limits_t	descriptive	B: 0xC208..0xC215
 	type	B_CAL	adc_offset_t	descriptive	B: offset, sum
 	type	B_CALS	adc_offsets_t	descriptive	B: 0xCC9C
 	type	B_CE00	freq_resp_t	descriptive	[not: B remote_cmd_t] B: 0xCE00 page: remote power command
-	type	B_CF08	state_page	descriptive	B: view of 0xCF08..0xCF19 (non-state files)
 	type	B_CF1A	power_limits_t	descriptive	B: 0xCF1A..0xCF33
 	type	B_CH	dc_acc_t	descriptive	B: one DC accumulator block (count, 1/count, sums)
 	type	B_CH2	dc_acc_pair_t	descriptive	B: 0xD180: a (task copy), b (ISR)
@@ -1147,22 +1136,16 @@ addr	kind	old	new	basis	note
 	type	B_ECCTL2_BITS	ECCTL2_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_ECEINT_BITS	ECEINT_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_EPWM_REGS	EPWM_REGS	original	B: TI; better: drop the b_ copy and include the TI header
-	type	B_ETCLR_BITS	ETCLR_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_ETCLR_REG	ETCLR_REG	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_ETPS_BITS	ETPS_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_ETPS_REG	ETPS_REG	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_ETSEL_BITS	ETSEL_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_ETSEL_REG	ETSEL_REG	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_FAULTS	fault_words_u	descriptive	B: 0xCF12..0xCF19 as array w[] and named words s
-	type	B_FW	fault_word	descriptive	B: fault word: all / bit / lo,hi bytes
 	type	B_GPADAT_BITS	GPADAT_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_GPADAT_REG	GPADAT_REG	original	B: TI; better: drop the b_ copy and include the TI header
-	type	B_GPAMUX1_BITS	GPAMUX1_BITS	original	B: TI; better: drop the b_ copy and include the TI header
-	type	B_GPAMUX2_BITS	GPAMUX2_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_GPBDAT_BITS	GPBDAT_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_GPBDAT_REG	GPBDAT_REG	original	B: TI; better: drop the b_ copy and include the TI header
-	type	B_GPBMUX1_BITS	GPBMUX1_BITS	original	B: TI; better: drop the b_ copy and include the TI header
-	type	B_GPBMUX2_BITS	GPBMUX2_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_GPIO_CTRL_REGS	GPIO_CTRL_REGS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_GPIO_DATA_REGS	GPIO_DATA_REGS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_HALF_CMPA	CMPA_HRPWM_REG	original	B: TI; better: drop the b_ copy and include the TI header
@@ -1190,7 +1173,6 @@ addr	kind	old	new	basis	note
 	type	B_TBCTL_REG	TBCTL_REG	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_TBPHS_GROUP	TBPHS_HRPWM_GROUP	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_TCR_BITS	TCR_BITS	original	B: TI; better: drop the b_ copy and include the TI header
-	type	B_TZCLR_BITS	TZCLR_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_TZCLR_REG	TZCLR_REG	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_TZCTL_BITS	TZCTL_BITS	original	B: TI; better: drop the b_ copy and include the TI header
 	type	B_TZCTL_REG	TZCTL_REG	original	B: TI; better: drop the b_ copy and include the TI header
@@ -1232,7 +1214,6 @@ addr	kind	old	new	basis	note
 	type	PAGE_CC80	eps_cycle_page_t	descriptive	C: cycle counters, ADC offsets (B: adc_offsets_t at 0xCC9C), 0xCCB2..0xCCBE
 	type	PARAMS_D8C0	dsp_settings_t	descriptive	C: B name
 	type	PHASE	pv_phase_t	descriptive	C: B name
-	type	PID_CTRL	pid_blk_t	descriptive	C: pid_inc.c / pid_pos.c variants
 	type	PI_CTRL	PI_BLK	descriptive	C: pi_ctrl.c/pll.c copy of PI_BLK (u volatile); keep separate only where the volatility differs
 	type	RELAY_TEST	rcmu_selftest_t	likely	C: merge with CAL_B
 	type	RES	rep_filter_t	descriptive	C: repetitive-control delay line
@@ -1279,16 +1260,16 @@ addr	kind	old	new	basis	note
 0xCE1D	field	B_CE00.vCE1D	uv_resp_active	descriptive	[not: B remote_cmd_t.cmd_d] 
 0xCE1E	field	B_CE00.vCE1E	grid_resp_power	descriptive	[not: B remote_cmd_t.power] B: remote battery power (discharge positive)
 0xCE28	field	B_CE00.vCE28	resp_restore_power	descriptive	[not: B remote_cmd_t.setpoint_echo] B: -0xD4FA
-0xCF08	field	B_CF08.vCF08	start_wait_count	descriptive	[not: B state_page.start_wait_count] 
-0xCF09	field	B_CF08.vCF09	standby_count	descriptive	[not: B state_page.standby_count] 
-0xCF0A	field	B_CF08.vCF0A	precharge_duty	descriptive	[not: B state_page.precharge_duty] 
-0xCF0B	field	B_CF08.vCF0B	soft_start_step	descriptive	[not: B state_page.soft_start_step] 
-0xCF0C	field	B_CF08.vCF0C	soft_start_timeout	descriptive	[not: B state_page.soft_start_timeout] 
-0xCF0D	field	B_CF08.vCF0D	op_state	descriptive	[not: B state_page.op_state] 
-0xCF0E	field	B_CF08.vCF0E	state_flags	descriptive	[not: B state_page.state_flags] 
-0xCF0F	field	B_CF08.vCF0F	board_id	descriptive	[not: B state_page.board_id] 
-0xCF10	field	B_CF08.vCF10	soft_start_state	descriptive	[not: B state_page.soft_start_state] 
-0xCF11	field	B_CF08.vCF11	soft_start_duty	descriptive	[not: B state_page.soft_start_duty] 
+0xCF0D	field	B_CF08.vCF08	start_wait_count	descriptive	[not: B state_page.start_wait_count] 
+0xCF0A	field	B_CF08.vCF09	standby_count	descriptive	[not: B state_page.standby_count] 
+0xCF0C	field	B_CF08.vCF0A	precharge_duty	descriptive	[not: B state_page.precharge_duty] 
+0xCF08	field	B_CF08.vCF0B	soft_start_step	descriptive	[not: B state_page.soft_start_step] 
+0xCF0E	field	B_CF08.vCF0C	soft_start_timeout	descriptive	[not: B state_page.soft_start_timeout] 
+0xCF10	field	B_CF08.vCF0D	op_state	descriptive	[not: B state_page.op_state] 
+0xCF0F	field	B_CF08.vCF0E	state_flags	descriptive	[not: B state_page.state_flags] 
+0xCF0B	field	B_CF08.vCF0F	board_id	descriptive	[not: B state_page.board_id] 
+0xCF11	field	B_CF08.vCF10	soft_start_state	descriptive	[not: B state_page.soft_start_state] 
+0xCF09	field	B_CF08.vCF11	soft_start_duty	descriptive	[not: B state_page.soft_start_duty] 
 0xCF12	field	B_CF08.vCF12	fault_grid1	descriptive	[not: B state_page.fault_grid1] B: lo byte: has_fault_cf12_low; hi byte grid
 0xCF13	field	B_CF08.vCF13	fault_grid2	descriptive	[not: B state_page.fault_grid2] 
 0xCF14	field	B_CF08.vCF14	fault_grid_eps	descriptive	[not: B state_page.fault_grid_eps] 
@@ -1326,7 +1307,6 @@ addr	kind	old	new	basis	note
 0xD19A	field	B_CH.f1A	acc_1A	descriptive	[not: B dc_acc_t.acc_1A] 
 	field	B_CH.v0	n	descriptive	[not: B dc_acc_t.n] B: samples (0x180)
 	field	B_CHN.wC	duty	descriptive	[not: B pv_phase_t.duty] B: compare value
-	field	B_CHN.wD	duty_load	descriptive	[not: B pv_phase_t.duty_load] 
 0xD1C0	field	B_D1C0.vD1C0	rescan	descriptive	[not: B mppt_state_t.rescan] B: 1 request, 2 settling
 0xD1C2	field	B_D1C0.vD1C2	pv1_ref	descriptive	[not: B mppt_state_t.pv1_ref] B: 0.1 V
 0xD1C4	field	B_D1C0.vD1C4	pv2_ref	descriptive	[not: B mppt_state_t.pv2_ref] 
@@ -1410,34 +1390,18 @@ addr	kind	old	new	basis	note
 0xD418	field	B_D3C0.f58	eps_pi_kp	descriptive	[not: B ac_meas_t.eps_pi_kp] 
 0xD41A	field	B_D3C0.f5A	eps_pi_ki	descriptive	[not: B ac_meas_t.eps_pi_ki] 
 0xD41C	field	B_D3C0.f5C	eps_pi_kd	descriptive	[not: B ac_meas_t.eps_pi_kd] 
-0xD41E	field	B_D3C0.f5E	eps_pi_max	descriptive	[not: B ac_meas_t.eps_pi_max] 
-0xD420	field	B_D3C0.f60	eps_pi_min	descriptive	[not: B ac_meas_t.eps_pi_min] 
-0xD424	field	B_D3C0.f64	eps_pi_integ	descriptive	[not: B ac_meas_t.eps_pi_integ] 
-0xD426	field	B_D3C0.f66	eps_pi_out	descriptive	[not: B ac_meas_t.eps_pi_out] 
 0xD428	field	B_D3C0.f68	grid_pi	descriptive	[not: B ac_meas_t.grid_pi] B: PI block f68..f78
 0xD42A	field	B_D3C0.f6A	grid_pi_kp	descriptive	[not: B ac_meas_t.grid_pi_kp] 
 0xD42C	field	B_D3C0.f6C	grid_pi_ki	descriptive	[not: B ac_meas_t.grid_pi_ki] 
 0xD42E	field	B_D3C0.f6E	grid_pi_kd	descriptive	[not: B ac_meas_t.grid_pi_kd] 
-0xD430	field	B_D3C0.f70	grid_pi_max	descriptive	[not: B ac_meas_t.grid_pi_max] 
-0xD432	field	B_D3C0.f72	grid_pi_min	descriptive	[not: B ac_meas_t.grid_pi_min] 
-0xD436	field	B_D3C0.f76	grid_pi_integ	descriptive	[not: B ac_meas_t.grid_pi_integ] 
-0xD438	field	B_D3C0.f78	grid_pi_out_raw	descriptive	[not: B ac_meas_t.grid_pi_out_raw] 
 0xD44C	field	B_D3C0.f8C	pvp_pi	descriptive	[not: B ac_meas_t.pvp_pi] B: PI block f8C..f9C: PV power over rating
 0xD44E	field	B_D3C0.f8E	pvp_pi_kp	descriptive	[not: B ac_meas_t.pvp_pi_kp] 
 0xD450	field	B_D3C0.f90	pvp_pi_ki	descriptive	[not: B ac_meas_t.pvp_pi_ki] 
 0xD452	field	B_D3C0.f92	pvp_pi_kd	descriptive	[not: B ac_meas_t.pvp_pi_kd] 
-0xD454	field	B_D3C0.f94	pvp_pi_max	descriptive	[not: B ac_meas_t.pvp_pi_max] 
-0xD456	field	B_D3C0.f96	pvp_pi_min	descriptive	[not: B ac_meas_t.pvp_pi_min] 
-0xD45A	field	B_D3C0.f9A	pvp_pi_integ	descriptive	[not: B ac_meas_t.pvp_pi_integ] 
-0xD45C	field	B_D3C0.f9C	pvp_pi_out	descriptive	[not: B ac_meas_t.pvp_pi_out] 
-0xD470	field	B_D3C0.fB0	pvi_pi	descriptive	[not: B ac_meas_t.pvi_pi] B: PI block fB0..fC0: PV current over 18 A
+0xD470	field	B_D3C0.fB0	pvi_pi	descriptive	[not: B ac_meas_t.pvi_pi] B: PI block fB0..fC0: PV current over 16 A
 0xD472	field	B_D3C0.fB2	pvi_pi_kp	descriptive	[not: B ac_meas_t.pvi_pi_kp] 
 0xD474	field	B_D3C0.fB4	pvi_pi_ki	descriptive	[not: B ac_meas_t.pvi_pi_ki] 
 0xD476	field	B_D3C0.fB6	pvi_pi_kd	descriptive	[not: B ac_meas_t.pvi_pi_kd] 
-0xD478	field	B_D3C0.fB8	pvi_pi_max	descriptive	[not: B ac_meas_t.pvi_pi_max] 
-0xD47A	field	B_D3C0.fBA	pvi_pi_min	descriptive	[not: B ac_meas_t.pvi_pi_min] 
-0xD47E	field	B_D3C0.fBE	pvi_pi_integ	descriptive	[not: B ac_meas_t.pvi_pi_integ] 
-0xD480	field	B_D3C0.fC0	pvi_pi_out	descriptive	[not: B ac_meas_t.pvi_pi_out] 
 0xD488	field	B_D3C0.fC8	i2_k	descriptive	[not: B ac_meas_t.i2_k] B: 0.001 x f12
 0xD48A	field	B_D3C0.fCA	aux_f16_k	descriptive	[not: B ac_meas_t.aux_f16_k] B: 0.001 x 0xD232
 0xD482	field	B_D3C0.iC2	pf_x1000	descriptive	[not: B ac_meas_t.pf_x1000] B: ARM pf_dsp
@@ -1521,7 +1485,6 @@ addr	kind	old	new	basis	note
 0xD89E	field	B_D880.vD89E	pv_power_limit	descriptive	[not: B rating_params_t.pv_power_limit] 
 0xD8A0	field	B_D880.vD8A0	cfg_d8a0	descriptive	[not: B rating_params_t.cfg_d8a0] B: 3400
 0xD8A2	field	B_D880.vD8A2	pv_derate_voltage	descriptive	[not: B rating_params_t.pv_derate_voltage] 
-0xD8A4	field	B_D880.vD8A4	cfg_d8a4	descriptive	[not: B rating_params_t.cfg_d8a4] 
 0xD8A6	field	B_D880.vD8A6	cfg_d8a6	descriptive	[not: B rating_params_t.cfg_d8a6] 
 0xD8A8	field	B_D880.vD8A8	pv_ov_limit	descriptive	[not: B rating_params_t.pv_ov_limit] 
 0xD8AA	field	B_D880.vD8AA	batt_temp_limit	descriptive	[not: B rating_params_t.batt_temp_limit] 
@@ -1530,11 +1493,8 @@ addr	kind	old	new	basis	note
 0xD8B0	field	B_D880.vD8B0	charger_temp_derate	descriptive	[not: B rating_params_t.charger_temp_derate] B: 87.0: 5 %/deg above
 0xD8B2	field	B_D880.vD8B2	heatsink_temp_limit	descriptive	[not: B rating_params_t.heatsink_temp_limit] 
 0xD8B4	field	B_D880.vD8B4	heatsink_temp_clear	descriptive	[not: B rating_params_t.heatsink_temp_clear] 
-0xD8B6	field	B_D880.vD8B6	cfg_d8b6	descriptive	[not: B rating_params_t.cfg_d8b6] B: 2200
 0xD8B8	field	B_D880.vD8B8	arm_batt_setpoint	likely	[not: B rating_params_t.arm_batt_setpoint] B: ARM frame bytes 5-6 x 10 (HR495 or -grid power/10)
 0xD8BA	field	B_D880.vD8BA	grid_port_max_power	likely	[not: B rating_params_t.grid_port_max_power] B: ARM grid_port_max_power x 10 (page 2 bytes 35-36)
-0xD8BC	field	B_D880.vD8BC	cfg_d8bc	descriptive	[not: B rating_params_t.cfg_d8bc] 
-0xD8BE	field	B_D880.vD8BE	cfg_d8be	descriptive	[not: B rating_params_t.cfg_d8be] 
 0xD8C0	field	B_D8C0.vD8C0	inv_power_abs	descriptive	[not: B dsp_settings_t.cfg_d8c0] B: float, not used in B
 0xD8C2	field	B_D8C0.vD8C2	bus_ov_limit	descriptive	[not: B dsp_settings_t.bus_ov_limit] B: 585.0 V
 0xD8C4	field	B_D8C0.vD8C4	cfg_d8c4	descriptive	[not: B dsp_settings_t.cfg_d8c4] B: preset 10
@@ -1985,7 +1945,6 @@ addr	kind	old	new	basis	note
 0xCCA8	field	PAGE_CC80.xCCA8	pv2_i_ofs	descriptive	[not: C PAGE_CC80.pv2_i_ofs] 
 0xCCAC	field	PAGE_CC80.xCCAC	inv_i_ofs	descriptive	[not: C PAGE_CC80.inv_i_ofs] 
 0xD8C2	field	PARAMS_D8C0.xD8C2	bus_ov_limit	descriptive	[not: C PARAMS_D8C0.bus_ov_limit] C: B name; 585.0 V; shared (A/B also use it)
-0xD8C4	field	PARAMS_D8C0.xD8C4	spare_param	descriptive	[not: C PARAMS_D8C0.spare_param] C: B name; 10, no reader (B cfg_d8c4)
 0xD8C5	field	PARAMS_D8C0.xD8C5	batt_charge_limit_pct	descriptive	[not: C PARAMS_D8C0.batt_charge_limit_pct] C: B name; HR111; shared (A/B also use it)
 0xD8C6	field	PARAMS_D8C0.xD8C6	batt_discharge_limit_pct	descriptive	[not: C PARAMS_D8C0.batt_discharge_limit_pct] C: B name; HR112; shared (A/B also use it)
 0xD8C7	field	PARAMS_D8C0.xD8C7	charge_target_soc_now	descriptive	[not: C PARAMS_D8C0.charge_target_soc_now] C: B name; ; shared (A/B also use it)
@@ -2145,7 +2104,7 @@ addr	kind	old	new	basis	note
 0xD8B2	field	var_D880.xD8B2	heatsink_temp_limit	descriptive	[not: C var_D880.heatsink_temp_limit] C: B name; shared (A/B also use it)
 0xD8B4	field	var_D880.xD8B4	heatsink_temp_clear	descriptive	[not: C var_D880.heatsink_temp_clear] C: B name; shared (A/B also use it)
 0xD8B6	field	var_D880.xD8B6	vw_v_ref	descriptive	[not: C var_D880.vw_v_ref] C: 2200: a_ctl scales power below it (B cfg_d8b6); shared (A/B also use it)
-0x3F1487	function	sub_3F1487	sci_send	original	task5_arm_link called it without a declaration; a_funcs.h now has the sci.c prototype (port, len, buf, src) and the call passes (0, 45, &sci_tx_buf0, p): the same registers as before
+0x3F1421	function	sub_3F1487	sci_send	original	task5_arm_link called it without a declaration; a_funcs.h now has the sci.c prototype (port, len, buf, src) and the call passes (0, 45, &sci_tx_buf0, p): the same registers as before
 0xC02E	macro	var_C02E	leak_fast_acc_sum	descriptive	readability pass: the word is leak_fast_acc.sum in the struct views; used by no code reference found
 0xC035	macro	var_C035	relay_ctl_relay_b	descriptive	readability pass: the word is relay_ctl.relay_b in the struct views; used by converters_stop, relay_test_step, relays_off_when_disabled, start_eps_batt, start_eps_pv, state5_grid_pv
 0xC042	macro	var_C042	pv_bus_pi_kp	descriptive	readability pass: the word is pv_bus_pi.kp in the struct views; used by pv_ctrl_init

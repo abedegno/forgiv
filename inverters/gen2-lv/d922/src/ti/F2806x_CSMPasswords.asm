@@ -7,7 +7,7 @@
 ; after reset. CsmUnlock (boot/boot_csm.c) writes the same words as keys before the update
 ; routine runs from RAM. The words sit in sector A, which the update never erases or writes
 ; (boot_flash_loader.c). They are in the clear in DSPStore.bin, which is the whole flash
-; image 0x3E8000..0x3F7FFF (D316_DSPStore.bin).
+; image 0x3E8000..0x3F7FFF.
 ; Entry points: none (data). Neighbours: boot/boot_csm.c.
 ; name: original (map/filenames.tsv): TI's file name.
 
