@@ -107,3 +107,20 @@ base = 0x08014000
 entry = 0x08014000
 sha256 = "0f3a2a513420bd4a4295be787257c39f4dee9549b608d11c8b004177392d3772"
 dest = "gen3-lv/A319.hex"
+
+# Gen 2 hybrid inverter, version 922. The DSP half has a matched source tree.
+[[package]]
+id = "gen2-lv-922"
+firmware = ["inverters/gen2-lv/d922"]
+repo = "https://github.com/DJBenson/giv-firmware"
+path = "Firmware/Inverter/Hybrid Gen2/A922-D922-02-Sept-2025.zip"
+commit = "9553767d57718a7b9858137d5419ce462c955334"
+url = "https://raw.githubusercontent.com/DJBenson/giv-firmware/9553767d57718a7b9858137d5419ce462c955334/Firmware/Inverter/Hybrid%20Gen2/A922-D922-02-Sept-2025.zip"
+fallback_url = "https://raw.githubusercontent.com/DJBenson/giv-firmware/main/Firmware/Inverter/Hybrid%20Gen2/A922-D922-02-Sept-2025.zip"
+sha256 = "b8668b8c7f5b8fc5b3460655718afd665e0f96c689f3b826f096c020e766cdd3"
+
+[[package.member]]
+name = "A922-D922 02 Sept 2025/DSPStore.bin"
+size = 131072
+sha256 = "f33767a303f608cd0bd5d61e3a54578ec5bbca2fa8708cde1b64153c442cb00c"
+dest = "gen2-lv/D922_DSPStore.bin"
