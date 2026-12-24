@@ -5,9 +5,9 @@ typedef unsigned short ushort;
 typedef unsigned char uchar, byte;
 typedef int bool;
 #include "../include/stdperiph_types.h"
-extern uchar g_2000004D;
-extern uchar g_2000004E;
-extern uchar g_2000009D;
+extern uchar usart3_tx_done;
+extern uchar usart1_tx_done;
+extern uchar shutdown_request_flags;
 extern ushort os_task_dly_idx;
 extern ushort adc_dma_buf[];
 extern struct usb_line_config_type {

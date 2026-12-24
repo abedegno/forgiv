@@ -11,7 +11,6 @@ extern ushort measurement_minimum_cell_voltage;
 extern ushort measurement_pack_voltage;
 extern ushort measurement_maximum_temperature;
 extern ushort measurement_minimum_temperature;
-void measurement_compensate_cell_voltages(void);
 void measurement_update_voltage_summary(void);
 void measurement_update_temperature_summary(void);
 void measurement_detect_cell_voltage_steps(void);

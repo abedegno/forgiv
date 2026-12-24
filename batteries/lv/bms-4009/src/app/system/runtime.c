@@ -1,7 +1,7 @@
 /* at: crc_table_initialize 0x0801530C, crc_update 0x0801533A, bcd_to_byte 0x08015360, byte_to_bcd 0x08015372, hex_digit_to_ascii 0x08015388, runtime_timers_tick 0x08015398, runtime_timer_start 0x080153CE, runtime_timer_stop 0x080153E4, runtime_set_all_indicators 0x080153F4, runtime_update_soc_indicators 0x08015418, runtime_update_status_outputs 0x080154FC, runtime_update_buzzer 0x08015790, runtime_publish_date 0x08015804, runtime_read_pack_address 0x08015822, runtime_count_run_hours 0x08015874, runtime_slow_tick 0x080158AC, shutdown_before_reset 0x08015A5C, runtime_check_reset_requests 0x08015AC0, runtime_check_reference_voltage 0x08015D92, runtime_task 0x08015E38, NVIC_SystemReset 0x08015ECE */
-/* at: rtc_initialized 0x20000020, low_soc_blink_count 0x20000021, charge_blink_phase 0x20000022, status_blink_count 0x20000023, alarm_blink_done 0x20000024, alarm_blink_count 0x20000025, alarm_blink_phase 0x20000026, rtc_set_delay 0x20000027, rtc_read_phase 0x20000028, rtc_init_retries 0x20000029, run_led_phase 0x2000002A, rtc_saved_day 0x2000002B, rtc_last_second 0x2000002C, rtc_stall_count 0x2000002D, reference_fault_ticks 0x2000002E, slow_tick_divider 0x2000002F, buzzer_ticks 0x20000030, buzzer_hold_ticks 0x20000032, run_hour_ticks 0x20000034, reset_delay_limit 0x20000036, shutdown_ticks 0x20000038, master_start_ticks 0x2000003A, run_hours 0x2000003C */
-/* at: bit_reflect 0x080152E8, afe_apply_config 0x0802AB0E, board_set_control_output 0x0802630C, sub_08026398 0x08026398, board_set_pb9 0x08026210, GPIO_ReadInputDataBit 0x080314A8, GPIO_ResetBits 0x080314D4, eeprom_read_value32 0x080245C6, eeprom_write_value32 0x080245E8, eeprom_write_word 0x080245A2, sub_08024BA2 0x08024BA2, RTC_Init 0x08017704, RTC_Get 0x0801756E, RTC_Set 0x08017642, board_set_pb2 0x080261A6, board_set_pa8 0x080261C2, board_set_pc9 0x080263AE, f_close 0x08034472, os_task_delay 0x080331CE, snapshot_publish 0x08018618, eeprom_log_write_record 0x0802460C, os_flags_pend 0x08032FBC, eeprom_log_poll 0x08024972, pack_update_summary 0x080284F4, firmware_clear_marker_and_reset 0x08016804 */
-/* at: crc_table 0x20000794, timer_tick_pending 0x20000099, g_20000F9C 0x200010AC, afe_config 0x20004834, v_20000113 0x20000113, state_of_charge 0x200001B4, v_200000A9 0x200000A9, model_code 0x20000084, v_200001C9 0x200001C9, v_20000057 0x20000057, v_200000F3 0x200000F3, protection_flag_bytes 0x20000354, limit_flag_bytes 0x20000332, v_200000AA 0x200000AA, v_200000A7 0x200000A7, v_200005E3 0x200005E3, date_now 0x200001BC, rtc_time 0x20000119, v_200000FC 0x200000FC, pack_address 0x20000191, v_20000068 0x20000068, v_200000DE 0x200000DE, v_200000DF 0x200000DF, v_200000FF 0x200000FF, v_200000E0 0x200000E0, v_200000DC 0x200000DC, v_2000006E 0x2000006E, rtc_set_request 0x20000698, v_20000050 0x20000050, v_20000058 0x20000058, v_200000E9 0x200000E9, v_200000EC 0x200000EC, peer_records 0x20003FC6, peer_flags 0x200043E7, v_20000062 0x20000062, v_20000061 0x20000061, v_20000060 0x20000060, log_file_a 0x20002EC4, log_file_b 0x20002C9C, os_task_dly_idx 0x200006FE, remaining_capacity 0x2000019C, learned_capacity 0x2000018C, v_200000F8 0x200000F8, v_200000EB 0x200000EB, v_200000FD 0x200000FD, v_200000F6 0x200000F6, v_200000C5 0x200000C5, log_record_index 0x200001B8, v_20000102 0x20000102, v_20000100 0x20000100, v_2000012C 0x2000012C, pack_states 0x20003FBA, v_200000FE 0x200000FE, v_20000056 0x20000056, task_heartbeat_ticks 0x20000BA0, os_tcb_bytes 0x20007AD8 */
+/* at: rtc_initialized 0x20000020, low_soc_blink_count 0x20000021, charge_blink_phase 0x20000022, status_blink_count 0x20000023, alarm_blink_done 0x20000024, alarm_blink_count 0x20000025, alarm_blink_phase 0x20000026, rtc_set_delay 0x20000027, rtc_read_phase 0x20000028, rtc_init_retries 0x20000029, run_led_phase 0x2000002A, rtc_saved_day 0x2000002B, rtc_last_second 0x2000002C, rtc_running_count 0x2000002D, reference_fault_ticks 0x2000002E, slow_tick_divider 0x2000002F, buzzer_ticks 0x20000030, buzzer_hold_ticks 0x20000032, run_hour_ticks 0x20000034, reset_delay_limit 0x20000036, shutdown_ticks 0x20000038, master_start_ticks 0x2000003A, run_hours 0x2000003C */
+/* at: bit_reflect 0x080152E8, afe_apply_config 0x0802AB0E, board_set_control_output 0x0802630C, board_set_pc13_output 0x08026398, board_set_pb9 0x08026210, GPIO_ReadInputDataBit 0x080314A8, GPIO_ResetBits 0x080314D4, eeprom_read_value32 0x080245C6, eeprom_write_value32 0x080245E8, eeprom_write_word 0x080245A2, event_log_flush 0x08024BA2, RTC_Init 0x08017704, RTC_Get 0x0801756E, RTC_Set 0x08017642, board_set_pb2 0x080261A6, board_set_pa8 0x080261C2, board_set_pc9 0x080263AE, f_close 0x08034472, os_task_delay 0x080331CE, snapshot_publish 0x08018618, eeprom_log_write_record 0x0802460C, os_flags_pend 0x08032FBC, eeprom_log_poll 0x08024972, pack_update_summary 0x080284F4, firmware_clear_marker_and_reset 0x08016804 */
+/* at: crc_table 0x20000794, timer_tick_pending 0x20000099, runtime_timers 0x200010AC, afe_config 0x20004834, indicators_overridden 0x20000113, state_of_charge 0x200001B4, measurement_current_mode 0x200000A9, model_code 0x20000084, usr_record_dump 0x200001C9, usb_class 0x20000057, update_status 0x200000F3, protection_flag_bytes 0x20000354, limit_flag_bytes 0x20000332, capacity_operating_status 0x200000AA, shutdown_request_flags 0x200000A7, reverse_auxiliary_voltage 0x200005E3, date_now 0x200001BC, rtc_time 0x20000119, pack_address_read 0x200000FC, pack_address 0x20000191, exti0_latched 0x20000068, afe_calibration_ready 0x200000DE, settings_initialized 0x200000DF, measurement_ready 0x200000FF, output_enable_delay 0x200000E0, slow_tick_count 0x200000DC, exti0_arm_ticks 0x2000006E, rtc_set_request 0x20000698, rtc_running 0x20000050, rtc_set_pending 0x20000058, update_comm_hold 0x200000E9, update_mode 0x200000EC, peer_records 0x20003FC6, peer_flags 0x200043E7, pa15_output_state 0x20000062, pb3_output_state 0x20000061, pc8_output_state 0x20000060, log_file_a 0x20002EC4, log_file_b 0x20002C9C, os_task_dly_idx 0x200006FE, remaining_capacity 0x2000019C, learned_capacity 0x2000018C, update_idle_ticks 0x200000F8, coordination_reply_enable 0x200000EB, update_relay_finished 0x200000FD, update_timeout_ticks 0x200000F6, shutdown_in_progress 0x200000C5, log_record_index 0x200001B8, peer_restart_request 0x20000102, restart_request 0x20000100, reference_voltage_adc 0x2000012C, pack_states 0x20003FBA, update_start_request 0x200000FE, firmware_ready 0x20000056, task_heartbeat_ticks 0x20000BA0, os_tcb_bytes 0x20007AD8 */
 /* Runtime CRC, software timers, indicators and the runtime task. */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
 /* I follow software timers, BCD helpers, RTC publication and shutdown checks here. Serial, logging and chain tasks use these services.
@@ -33,7 +33,7 @@ uchar rtc_init_retries = 0;
 uchar run_led_phase = 0;
 uchar rtc_saved_day = 0;
 uchar rtc_last_second = 0;
-uchar rtc_stall_count = 0;
+uchar rtc_running_count = 0;
 uchar reference_fault_ticks = 0;
 uchar slow_tick_divider = 0;
 ushort buzzer_ticks = 0;
@@ -81,67 +81,67 @@ typedef __packed struct {
 
 extern uint crc_table[256];
 extern uchar timer_tick_pending;
-extern uchar v_20000113;
+extern uchar indicators_overridden;
 extern uchar state_of_charge;
-extern uchar v_200000A9;
+extern uchar measurement_current_mode;
 extern uchar model_code[];
-extern uchar v_200001C9;
-extern uchar v_20000057;
-extern uchar v_200000F3;
+extern uchar usr_record_dump;
+extern uchar usb_class;
+extern uchar update_status;
 extern volatile uchar protection_flag_bytes[];
 extern uchar limit_flag_bytes[];
-extern uchar v_200000AA;
-extern volatile uchar v_200000A7;
-extern uchar v_200005E3;
-extern uchar v_200000FC;
+extern uchar capacity_operating_status;
+extern volatile uchar shutdown_request_flags;
+extern uchar reverse_auxiliary_voltage;
+extern uchar pack_address_read;
 extern uchar pack_address;
-extern uchar v_20000068;
-extern uchar v_200000DE;
-extern uchar v_200000DF;
-extern uchar v_200000FF;
-extern ushort v_200000E0;
-extern ushort v_200000DC;
-extern uchar v_2000006E;
-extern uchar v_20000050;
-extern uchar v_20000058;
-extern uchar v_200000E9;
-extern uchar v_200000EC;
+extern uchar exti0_latched;
+extern uchar afe_calibration_ready;
+extern uchar settings_initialized;
+extern uchar measurement_ready;
+extern ushort output_enable_delay;
+extern ushort slow_tick_count;
+extern uchar exti0_arm_ticks;
+extern uchar rtc_running;
+extern uchar rtc_set_pending;
+extern uchar update_comm_hold;
+extern uchar update_mode;
 extern PeerRecord peer_records[];
 extern PeerCommands peer_flags[];
-extern uchar v_20000062;
-extern uchar v_20000061;
-extern uchar v_20000060;
+extern uchar pa15_output_state;
+extern uchar pb3_output_state;
+extern uchar pc8_output_state;
 extern uchar log_file_a[];
 extern uchar log_file_b[];
 extern uchar os_task_dly_idx;
 extern float remaining_capacity;
 extern float learned_capacity;
-extern ushort v_200000F8;
-extern uchar v_200000EB;
-extern uchar v_200000FD;
-extern ushort v_200000F6;
-extern uchar v_200000C5;
+extern ushort update_idle_ticks;
+extern uchar coordination_reply_enable;
+extern uchar update_relay_finished;
+extern ushort update_timeout_ticks;
+extern uchar shutdown_in_progress;
 extern ushort log_record_index;
-extern ushort v_20000102;
-extern ushort v_20000100;
-extern ushort v_2000012C;
+extern ushort peer_restart_request;
+extern ushort restart_request;
+extern ushort reference_voltage_adc;
 extern uchar pack_states[][2];
-extern uchar v_200000FE;
-extern uchar v_20000056;
+extern uchar update_start_request;
+extern uchar firmware_ready;
 extern ushort task_heartbeat_ticks[6];
 extern uchar os_tcb_bytes[];
 
 uint bit_reflect(uint, int);
 void afe_apply_config(void);
 void board_set_control_output(int, int);
-void sub_08026398(int);
+void board_set_pc13_output(int);
 void board_set_pb9(int);
 uchar GPIO_ReadInputDataBit(int, ushort);
 void GPIO_ResetBits(int, ushort);
 float eeprom_read_value32(int);
 void eeprom_write_value32(int, float);
 void eeprom_write_word(int, ushort);
-void sub_08024BA2(void);
+void event_log_flush(void);
 int RTC_Init(void);
 void RTC_Get(void);
 void RTC_Set(int, int, int, int, int, int);
@@ -167,6 +167,7 @@ static __inline void NVIC_SystemReset(void) {
     }
 }
 
+/* Builds the 256-entry table for a reflected CRC-32 with the given polynomial. */
 void crc_table_initialize(uint polynomial) {
     int i, j;
     uint value;
@@ -183,22 +184,26 @@ void crc_table_initialize(uint polynomial) {
     }
 }
 
+/* Adds length bytes to a running CRC-32. */
 void crc_update(uint *crc, uchar *data, ushort length) {
     ushort i;
     for (i = 0; i < length; i++)
         *crc = crc_table[*data++ ^ (uchar)*crc] ^ (*crc >> 8);
 }
 
+/* Converts a BCD byte to binary. */
 uchar bcd_to_byte(uchar value) {
     uint high = (value >> 4) * 10;
     return high + (value & 15);
 }
 
+/* Converts a value from 0 to 99 to BCD. */
 uchar byte_to_bcd(uchar value) {
     uint high = (value / 10) * 16;
     return high + value % 10;
 }
 
+/* Converts 0 to 15 to its upper-case hexadecimal character. */
 uint hex_digit_to_ascii(uint nibble) {
 
     if (nibble < 10) {
@@ -207,31 +212,35 @@ uint hex_digit_to_ascii(uint nibble) {
     return nibble + 0x37 & 0xff;
 }
 
+/* Counts down the 31 software timers. A timer that runs out is stopped and marked as elapsed.
+   */
 void runtime_timers_tick(void) {
     uchar i;
     timer_tick_pending = 1;
     for (i = 0; i < 31; i++) {
-        if (g_20000F9C[i].enabled) {
-            if (g_20000F9C[i].left > 1)
-                g_20000F9C[i].left--;
+        if (runtime_timers[i].enabled) {
+            if (runtime_timers[i].left > 1)
+                runtime_timers[i].left--;
             else {
-                g_20000F9C[i].enabled = 0;
-                g_20000F9C[i].elapsed = 1;
+                runtime_timers[i].enabled = 0;
+                runtime_timers[i].elapsed = 1;
             }
         }
     }
 }
 
+/* Starts or restarts a software timer. */
 void runtime_timer_start(int timer_index, uint duration) {
-    g_20000F9C[timer_index].elapsed = 0;
-    g_20000F9C[timer_index].left = duration;
-    g_20000F9C[timer_index].enabled = 1;
+    runtime_timers[timer_index].elapsed = 0;
+    runtime_timers[timer_index].left = duration;
+    runtime_timers[timer_index].enabled = 1;
     return;
 }
 
+/* Stops a software timer and clears its elapsed mark. */
 void runtime_timer_stop(int timer_index) {
-    g_20000F9C[timer_index].enabled = 0;
-    g_20000F9C[timer_index].elapsed = 0;
+    runtime_timers[timer_index].enabled = 0;
+    runtime_timers[timer_index].elapsed = 0;
     return;
 }
 
@@ -254,14 +263,14 @@ void runtime_set_all_indicators(int on) {
 /* Shows the state of charge on the four LEDs, unless another pattern is shown. While
    charging, the top lit LED blinks; below 5% the lowest LED flashes. */
 void runtime_update_soc_indicators(void) {
-    if (v_20000113 != 0) {
+    if (indicators_overridden != 0) {
         return;
     }
     if (state_of_charge >= 75 && state_of_charge <= 100) {
         afe_config.led1 = 1;
         afe_config.led2 = 1;
         afe_config.led3 = 1;
-        if (v_200000A9 == 1) {
+        if (measurement_current_mode == 1) {
             if (charge_blink_phase != 0) {
                 charge_blink_phase = 0;
                 afe_config.led4 = 1;
@@ -277,7 +286,7 @@ void runtime_update_soc_indicators(void) {
     if (state_of_charge >= 50) {
         afe_config.led1 = 1;
         afe_config.led2 = 1;
-        if (v_200000A9 == 1) {
+        if (measurement_current_mode == 1) {
             if (charge_blink_phase != 0) {
                 charge_blink_phase = 0;
                 afe_config.led3 = 1;
@@ -293,7 +302,7 @@ void runtime_update_soc_indicators(void) {
     }
     if (state_of_charge >= 25) {
         afe_config.led1 = 1;
-        if (v_200000A9 == 1) {
+        if (measurement_current_mode == 1) {
             if (charge_blink_phase != 0) {
                 charge_blink_phase = 0;
                 afe_config.led2 = 1;
@@ -309,7 +318,7 @@ void runtime_update_soc_indicators(void) {
         return;
     }
     if (state_of_charge >= 5) {
-        if (v_200000A9 == 1) {
+        if (measurement_current_mode == 1) {
             if (charge_blink_phase != 0) {
                 charge_blink_phase = 0;
                 afe_config.led1 = 1;
@@ -325,7 +334,7 @@ void runtime_update_soc_indicators(void) {
         afe_config.led4 = 0;
         return;
     }
-    if (v_200000A9 == 1) {
+    if (measurement_current_mode == 1) {
         if (charge_blink_phase != 0) {
             charge_blink_phase = 0;
             afe_config.led1 = 1;
@@ -350,21 +359,21 @@ void runtime_update_soc_indicators(void) {
 }
 
 /* Drives the alarm and fault outputs (control outputs 1 and 2) and the LED patterns that
-   override the state of charge: blinking while v_200000F3 reports a state, all off on a
-   protection fault, a blink pattern for 250 ticks after v_200000AA is set, and all on for a
+   override the state of charge: blinking while update_status reports a state, all off on a
+   protection fault, a blink pattern for 250 ticks after capacity_operating_status is set, and all on for a
    limit warning. Packs whose model code starts F, A or P have no output 1. */
 void runtime_update_status_outputs(void) {
     if (model_code[0] == 'F' || model_code[0] == 'A' || model_code[0] == 'P') {
-        if (v_200001C9 != 0) {
-            if (v_20000057 == 8) {
+        if (usr_record_dump != 0) {
+            if (usb_class == 8) {
                 runtime_set_all_indicators(1);
                 board_set_control_output(2, 1);
                 return;
             }
-            v_200001C9 = 0;
+            usr_record_dump = 0;
             return;
         }
-        if (v_200000F3 == 5) {
+        if (update_status == 5) {
             status_blink_count++;
             if (status_blink_count < 13) {
                 runtime_set_all_indicators(0);
@@ -375,8 +384,8 @@ void runtime_update_status_outputs(void) {
             } else {
                 status_blink_count = 0;
             }
-            v_20000113 = 1;
-        } else if (v_200000F3 == 1 || v_200000F3 == 2 || v_200000F3 == 3 || v_200000F3 == 4) {
+            indicators_overridden = 1;
+        } else if (update_status == 1 || update_status == 2 || update_status == 3 || update_status == 4) {
             status_blink_count++;
             if (status_blink_count < 13) {
                 runtime_set_all_indicators(0);
@@ -387,13 +396,13 @@ void runtime_update_status_outputs(void) {
             } else {
                 status_blink_count = 0;
             }
-            v_20000113 = 1;
+            indicators_overridden = 1;
         } else if (protection_flag_bytes[0] != 0 || protection_flag_bytes[1] != 0 ||
                    protection_flag_bytes[4] != 0) {
             runtime_set_all_indicators(0);
             board_set_control_output(2, 1);
-            v_20000113 = 1;
-        } else if (alarm_blink_done == 0 && v_200000AA == 1) {
+            indicators_overridden = 1;
+        } else if (alarm_blink_done == 0 && capacity_operating_status == 1) {
             alarm_blink_count++;
             if (alarm_blink_count <= 250) {
                 if (alarm_blink_count % 20 == 0) {
@@ -404,29 +413,29 @@ void runtime_update_status_outputs(void) {
                 } else {
                     runtime_set_all_indicators(1);
                 }
-                v_20000113 = 1;
+                indicators_overridden = 1;
             } else {
                 alarm_blink_done = 1;
             }
         } else {
-            if (v_200000AA == 0) {
+            if (capacity_operating_status == 0) {
                 alarm_blink_done = 0;
             }
             alarm_blink_count = 0;
             alarm_blink_phase = 0;
             if (limit_flag_bytes[0] != 0 || limit_flag_bytes[1] != 0) {
                 board_set_control_output(2, 0);
-                v_20000113 = 0;
+                indicators_overridden = 0;
             } else if (limit_flag_bytes[2] & 0xdf) {
                 runtime_set_all_indicators(1);
                 board_set_control_output(2, 1);
-                v_20000113 = 1;
+                indicators_overridden = 1;
             } else {
                 board_set_control_output(2, 0);
-                v_20000113 = 0;
+                indicators_overridden = 0;
             }
         }
-    } else if (v_200000F3 == 5) {
+    } else if (update_status == 5) {
         status_blink_count++;
         if (status_blink_count < 13) {
             board_set_control_output(1, 0);
@@ -439,7 +448,7 @@ void runtime_update_status_outputs(void) {
             return;
         }
         status_blink_count = 0;
-    } else if (v_200000F3 == 1 || v_200000F3 == 2 || v_200000F3 == 3 || v_200000F3 == 4) {
+    } else if (update_status == 1 || update_status == 2 || update_status == 3 || update_status == 4) {
         status_blink_count++;
         if (status_blink_count < 13) {
             board_set_control_output(1, 0);
@@ -464,35 +473,36 @@ void runtime_update_status_outputs(void) {
     }
 }
 
-/* Sounds the buzzer for a short or long pulse; while v_200000A7 holds a fault, for 50 ticks
+/* Sounds the buzzer for a short or long pulse; while shutdown_request_flags holds a fault, for 50 ticks
    and then switches PB9 off. */
 void runtime_update_buzzer(void) {
-    if (v_200000A7 == 0) {
-        if (v_200005E3 == 1) {
+    if (shutdown_request_flags == 0) {
+        if (reverse_auxiliary_voltage == 1) {
             if (buzzer_ticks < 1500) {
                 buzzer_ticks++;
-                sub_08026398(1);
+                board_set_pc13_output(1);
             } else
-                sub_08026398(0);
+                board_set_pc13_output(0);
         } else {
             if (buzzer_ticks < 15) {
                 buzzer_ticks++;
-                sub_08026398(1);
+                board_set_pc13_output(1);
             } else
-                sub_08026398(0);
+                board_set_pc13_output(0);
         }
         buzzer_hold_ticks = 0;
         return;
     }
     if (buzzer_hold_ticks < 50) {
         buzzer_hold_ticks++;
-        sub_08026398(1);
+        board_set_pc13_output(1);
         return;
     }
-    sub_08026398(0);
+    board_set_pc13_output(0);
     board_set_pb9(0);
 }
 
+/* Copies the clock reading into date_now, which the event log uses. */
 void runtime_publish_date(void) {
     date_now.d[0] = rtc_time.year;
     date_now.d[1] = rtc_time.month;
@@ -506,7 +516,7 @@ void runtime_publish_date(void) {
 /* Reads the pack address from the DIP switch on PC4, PC5, PB0 and PB1 (active low). */
 void runtime_read_pack_address(void) {
     uchar pin_level;
-    v_200000FC = 1;
+    pack_address_read = 1;
     pin_level = GPIO_ReadInputDataBit(0x40011000, 0x10);
     if (pin_level == '\0') {
         pack_address = 1;
@@ -545,26 +555,26 @@ void runtime_count_run_hours(void) {
 void runtime_slow_tick(void) {
     uchar i;
 
-    if (!run_led_phase && !v_200000A7 && !v_20000068) {
+    if (!run_led_phase && !shutdown_request_flags && !exti0_latched) {
         run_led_phase = 1;
     } else {
         run_led_phase = 0;
     }
-    if (v_200000DE == 1 && v_200000DF == 1) {
+    if (afe_calibration_ready == 1 && settings_initialized == 1) {
         runtime_update_soc_indicators();
     }
     runtime_read_pack_address();
     runtime_count_run_hours();
-    sub_08024BA2();
-    if (v_200000E0 < 30 && v_200000DE == 1 && v_200000DF == 1 && v_200000FF == 1) {
-        v_200000E0++;
+    event_log_flush();
+    if (output_enable_delay < 30 && afe_calibration_ready == 1 && settings_initialized == 1 && measurement_ready == 1) {
+        output_enable_delay++;
     }
-    if (v_200000DC < 320)
-        v_200000DC++;
+    if (slow_tick_count < 320)
+        slow_tick_count++;
     else
-        v_200000DC = 0;
-    if (v_2000006E < 10)
-        v_2000006E++;
+        slow_tick_count = 0;
+    if (exti0_arm_ticks < 10)
+        exti0_arm_ticks++;
     if (!rtc_initialized) {
         if (RTC_Init()) {
             rtc_saved_day = rtc_time.day;
@@ -578,24 +588,24 @@ void runtime_slow_tick(void) {
             }
         }
     }
-    if (rtc_set_request.pending == 0xaa && v_20000050 == 1 &&
+    if (rtc_set_request.pending == 0xaa && rtc_running == 1 &&
         (rtc_set_request.year != rtc_time.year || rtc_set_request.month != rtc_time.month ||
          rtc_set_request.day != rtc_time.day || rtc_set_request.hour != rtc_time.hour ||
          rtc_time.day != rtc_saved_day)) {
-        v_20000058 = 1;
+        rtc_set_pending = 1;
     }
     rtc_saved_day = rtc_set_request.day;
-    if (v_200000E9 == 1 || v_200000EC == 1) {
-        v_20000058 = 0;
+    if (update_comm_hold == 1 || update_mode == 1) {
+        rtc_set_pending = 0;
         rtc_set_delay = 0;
     }
-    if (v_20000058 != 0) {
+    if (rtc_set_pending != 0) {
         if (rtc_set_delay < 120) {
             rtc_set_delay++;
         } else {
             rtc_set_delay = 0;
-            { unsigned int z; z = (unsigned int)((void *)&rtc_init_retries != (void *)&v_20000050); }
-            v_20000058 = 0;
+            { unsigned int z; z = (unsigned int)((void *)&rtc_init_retries != (void *)&rtc_running); }
+            rtc_set_pending = 0;
             RTC_Set(rtc_set_request.year + 2000, rtc_set_request.month, rtc_set_request.day,
                     rtc_set_request.hour, rtc_set_request.minute, rtc_set_request.second);
             RTC_Get();
@@ -614,15 +624,15 @@ void runtime_slow_tick(void) {
             rtc_read_phase = 0;
             RTC_Get();
             if (rtc_time.second != rtc_last_second) {
-                if (rtc_stall_count++ >= 10) {
-                    rtc_stall_count = 10;
-                    v_20000050 = 1;
+                if (rtc_running_count++ >= 10) {
+                    rtc_running_count = 10;
+                    rtc_running = 1;
                 }
             } else {
-                if (rtc_stall_count == 0) {
-                    v_20000050 = 0;
+                if (rtc_running_count == 0) {
+                    rtc_running = 0;
                 }
-                rtc_stall_count = 0;
+                rtc_running_count = 0;
             }
             rtc_last_second = rtc_time.second;
         }
@@ -632,13 +642,13 @@ void runtime_slow_tick(void) {
 /* Before a reset: marks the shutdown, switches the outputs off, closes both log files and
    waits for them to be written. */
 void shutdown_before_reset(void) {
-    v_200000A7 |= 0x10;
+    shutdown_request_flags |= 0x10;
     GPIO_ResetBits(0x40010800, 0x8000);
-    v_20000062 = 0;
+    pa15_output_state = 0;
     GPIO_ResetBits(0x40010C00, 8);
-    v_20000061 = 0;
+    pb3_output_state = 0;
     GPIO_ResetBits(0x40011000, 0x100);
-    v_20000060 = 0;
+    pc8_output_state = 0;
     board_set_pb2(0);
     board_set_pa8(0);
     board_set_pc9(0);
@@ -653,10 +663,10 @@ void runtime_check_reset_requests(void) {
     uchar i;
 
     i = 0;
-    if (pack_address == 0 && (v_200000E9 == 1 || v_200000EB == 0)) {
-        v_200000F8++;
-        if (v_200000F8 > 12000) {
-            v_200000F8 = 0;
+    if (pack_address == 0 && (update_comm_hold == 1 || coordination_reply_enable == 0)) {
+        update_idle_ticks++;
+        if (update_idle_ticks > 12000) {
+            update_idle_ticks = 0;
             eeprom_write_word(6, (uint)remaining_capacity);
             eeprom_write_word(0x12, (uint)learned_capacity);
             shutdown_before_reset();
@@ -664,19 +674,19 @@ void runtime_check_reset_requests(void) {
             NVIC_SystemReset();
         }
     } else {
-        v_200000F8 = 0;
+        update_idle_ticks = 0;
     }
     if (pack_address == 0) {
         reset_delay_limit = 9000;
     } else {
         reset_delay_limit = 6000;
     }
-    if (v_200000FD == 1 && v_200000EC == 1) {
+    if (update_relay_finished == 1 && update_mode == 1) {
         reset_delay_limit = 500;
     }
-    if (v_200000EC == 1) {
-        if (++v_200000F6 > reset_delay_limit) {
-            v_200000F6 = 0;
+    if (update_mode == 1) {
+        if (++update_timeout_ticks > reset_delay_limit) {
+            update_timeout_ticks = 0;
             eeprom_write_word(6, (uint)remaining_capacity);
             eeprom_write_word(0x12, (uint)learned_capacity);
             os_task_delay((uchar)*(ushort *)&os_task_dly_idx, 100, 10);
@@ -685,16 +695,16 @@ void runtime_check_reset_requests(void) {
             NVIC_SystemReset();
         }
     } else {
-        v_200000F6 = 0;
+        update_timeout_ticks = 0;
     }
     if (pack_address == 0) {
-        if (v_20000100 != 1 && g_20000F9C[12].elapsed != 1) {
+        if (restart_request != 1 && runtime_timers[12].elapsed != 1) {
             shutdown_ticks = 0;
             return;
         }
         if (++shutdown_ticks == 1) {
             runtime_timer_stop(0x1a);
-            v_200000C5 = 1;
+            shutdown_in_progress = 1;
             protection_flag_bytes[2] |= 0x40;
             snapshot_publish();
             eeprom_log_write_record(&log_record_index, 0, 0);
@@ -708,20 +718,20 @@ void runtime_check_reset_requests(void) {
             } while (i < 7);
         }
         if (shutdown_ticks >= 1000) {
-            v_20000100 = 0;
+            restart_request = 0;
             shutdown_ticks = 0;
             shutdown_before_reset();
             __disable_fiq();
             NVIC_SystemReset();
         }
     } else {
-        if (v_20000102 != 1 && g_20000F9C[12].elapsed != 1) {
+        if (peer_restart_request != 1 && runtime_timers[12].elapsed != 1) {
             shutdown_ticks = 0;
             return;
         }
         if (++shutdown_ticks == 1) {
             runtime_timer_stop(0x1a);
-            v_200000C5 = 1;
+            shutdown_in_progress = 1;
             protection_flag_bytes[2] |= 0x40;
             snapshot_publish();
             eeprom_log_write_record(&log_record_index, 0, 0);
@@ -731,7 +741,7 @@ void runtime_check_reset_requests(void) {
             os_task_delay((uchar)*(ushort *)&os_task_dly_idx, 100, 10);
         }
         if (shutdown_ticks >= 200) {
-            v_20000102 = 0;
+            peer_restart_request = 0;
             shutdown_ticks = 0;
             shutdown_before_reset();
             __disable_fiq();
@@ -746,28 +756,28 @@ void runtime_check_reference_voltage(void) {
     uchar i;
 
     i = 0;
-    if ((uint)(v_2000012C - 0xf08) <= 0xf8) {
+    if ((uint)(reference_voltage_adc - 0xf08) <= 0xf8) {
         if (reference_fault_ticks >= 100) {
             reference_fault_ticks = 0;
-            v_200000A7 |= 2;
+            shutdown_request_flags |= 2;
         } else
             reference_fault_ticks++;
     } else {
         reference_fault_ticks = 0;
     }
-    if (v_200000A7 == 0) {
+    if (shutdown_request_flags == 0) {
         do {
             if ((peer_records[i].fault_flags & 0x80) && peer_records[i].reply_seen == 1) {
-                v_200000A7 |= 8;
+                shutdown_request_flags |= 8;
                 break;
             }
             i++;
         } while (i < 6);
     }
     if (pack_states[pack_address][0] & 4) {
-        v_200000A7 |= 8;
+        shutdown_request_flags |= 8;
     }
-    if (v_200000A7 != 0) {
+    if (shutdown_request_flags != 0) {
         i = 0;
         do {
             if (peer_records[i].reply_seen == 1) {
@@ -787,7 +797,7 @@ void runtime_task(void) {
         os_flags_pend(0);
         eeprom_log_poll();
         runtime_update_buzzer();
-        if (v_200000DE == 1 && v_200000DF == 1) {
+        if (afe_calibration_ready == 1 && settings_initialized == 1) {
             runtime_update_status_outputs();
         }
         runtime_check_reference_voltage();
@@ -796,15 +806,15 @@ void runtime_task(void) {
         } else {
             slow_tick_divider = 0;
             runtime_slow_tick();
-            if (v_200000FE == 1 && pack_address == 0 && master_start_ticks++ > 20) {
+            if (update_start_request == 1 && pack_address == 0 && master_start_ticks++ > 20) {
                 master_start_ticks = 0;
-                v_200000EC = 1;
-                v_200000E9 = 1;
-                v_200000FE = 0;
+                update_mode = 1;
+                update_comm_hold = 1;
+                update_start_request = 0;
             }
         }
         pack_update_summary();
-        if (v_20000056 != 0) {
+        if (firmware_ready != 0) {
             firmware_clear_marker_and_reset();
         }
         runtime_check_reset_requests();

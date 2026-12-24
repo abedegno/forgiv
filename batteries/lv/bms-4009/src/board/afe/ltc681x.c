@@ -46,6 +46,7 @@ const uint16_t crc15Table[256] = {
     0xa76f, 0x62f6, 0x69c4, 0xac5d, 0x7fa0, 0xba39, 0xb10b, 0x7492,
     0x5368, 0x96f1, 0x9dc3, 0x585a, 0x8ba7, 0x4e3e, 0x450c, 0x8095};
 
+/* Wakes the chips' serial link from idle by sending one byte to each. */
 void wakeup_idle(uint8_t total_ic) {
     int i;
 
@@ -56,6 +57,7 @@ void wakeup_idle(uint8_t total_ic) {
     }
 }
 
+/* Wakes the chips from sleep with a long select pulse for each. */
 void wakeup_sleep(uint8_t total_ic) {
     int i;
 
@@ -67,6 +69,8 @@ void wakeup_sleep(uint8_t total_ic) {
     }
 }
 
+/* The 15-bit packet error code, from the table. The result is shifted left one bit, as the chip
+   expects. */
 uint16_t pec15_calc(uint8_t len, uint8_t *data) {
     uint16_t remainder, addr;
     uint8_t i;
@@ -79,6 +83,7 @@ uint16_t pec15_calc(uint8_t len, uint8_t *data) {
     return remainder * 2;
 }
 
+/* Sends a 2-byte command with its PEC. */
 void cmd_68(uint8_t tx_cmd[2]) {
     uint8_t cmd[4];
     uint16_t cmd_pec;
@@ -93,6 +98,8 @@ void cmd_68(uint8_t tx_cmd[2]) {
     cs_high();
 }
 
+/* Sends a command and 6 bytes for each chip, each with a PEC. The last chip's data goes first.
+   */
 void write_68(uint8_t total_ic, uint8_t tx_cmd[2], uint8_t data[]) {
     const uint8_t BYTES_IN_REG = 6;
     const uint8_t CMD_LEN = 4 + 8 * total_ic;
@@ -124,6 +131,7 @@ void write_68(uint8_t total_ic, uint8_t tx_cmd[2], uint8_t data[]) {
     cs_high();
 }
 
+/* Sends a command and reads 8 bytes for each chip. Returns -1 if any PEC is wrong. */
 int8_t read_68(uint8_t total_ic, uint8_t tx_cmd[2], uint8_t *rx_data) {
     const uint8_t BYTES_IN_REG = 8;
     uint8_t cmd[4];
@@ -154,6 +162,7 @@ int8_t read_68(uint8_t total_ic, uint8_t tx_cmd[2], uint8_t *rx_data) {
     return pec_error;
 }
 
+/* Writes configuration register A of every chip. */
 void LTC681x_wrcfg(uint8_t total_ic, cell_asic ic[]) {
     uint8_t cmd[2] = {0x00, 0x01};
     uint8_t write_buffer[256];
@@ -176,6 +185,7 @@ void LTC681x_wrcfg(uint8_t total_ic, cell_asic ic[]) {
     write_68(total_ic, cmd, write_buffer);
 }
 
+/* Writes configuration register B of every chip. */
 void LTC681x_wrcfgb(uint8_t total_ic, cell_asic ic[]) {
     uint8_t cmd[2] = {0x00, 0x24};
     uint8_t write_buffer[256];
@@ -197,6 +207,7 @@ void LTC681x_wrcfgb(uint8_t total_ic, cell_asic ic[]) {
     write_68(total_ic, cmd, write_buffer);
 }
 
+/* Adds the PEC errors of the last read to the error counters. */
 void LTC681x_check_pec(uint8_t total_ic, uint8_t reg, cell_asic ic[]) {
     int current_ic;
     int i;
@@ -253,6 +264,7 @@ void LTC681x_check_pec(uint8_t total_ic, uint8_t reg, cell_asic ic[]) {
     }
 }
 
+/* Reads configuration register A of every chip and checks the PEC. */
 int8_t LTC681x_rdcfg(uint8_t total_ic, cell_asic ic[]) {
     uint8_t cmd[2] = {0x00, 0x02};
     uint8_t read_buffer[256];
@@ -282,6 +294,7 @@ int8_t LTC681x_rdcfg(uint8_t total_ic, cell_asic ic[]) {
     return pec_error;
 }
 
+/* Reads configuration register B of every chip and checks the PEC. */
 int8_t LTC681x_rdcfgb(uint8_t total_ic, cell_asic ic[]) {
     uint8_t cmd[2] = {0x00, 0x26};
     uint8_t read_buffer[256];
@@ -311,6 +324,7 @@ int8_t LTC681x_rdcfgb(uint8_t total_ic, cell_asic ic[]) {
     return pec_error;
 }
 
+/* Starts a cell voltage conversion. */
 void LTC681x_adcv(uint8_t MD, uint8_t DCP, uint8_t CH) {
     uint8_t cmd[4];
     uint8_t md_bits;
@@ -322,6 +336,7 @@ void LTC681x_adcv(uint8_t MD, uint8_t DCP, uint8_t CH) {
     cmd_68(cmd);
 }
 
+/* Starts a GPIO and reference conversion. */
 void LTC681x_adax(uint8_t MD, uint8_t CHG) {
     uint8_t cmd[4];
     uint8_t md_bits;
@@ -333,6 +348,7 @@ void LTC681x_adax(uint8_t MD, uint8_t CHG) {
     cmd_68(cmd);
 }
 
+/* Starts a status conversion. */
 void LTC681x_adstat(uint8_t MD, uint8_t CHST) {
     uint8_t cmd[4];
     uint8_t md_bits;
@@ -344,6 +360,7 @@ void LTC681x_adstat(uint8_t MD, uint8_t CHST) {
     cmd_68(cmd);
 }
 
+/* Starts a combined cell and sum of cells conversion. */
 void LTC681x_adcvsc(uint8_t MD, uint8_t DCP) {
     uint8_t cmd[2];
     uint8_t md_bits;
@@ -355,6 +372,7 @@ void LTC681x_adcvsc(uint8_t MD, uint8_t DCP) {
     cmd_68(cmd);
 }
 
+/* Starts a combined cell and GPIO conversion. */
 void LTC681x_adcvax(uint8_t MD, uint8_t DCP) {
     uint8_t cmd[2];
     uint8_t md_bits;
@@ -366,6 +384,8 @@ void LTC681x_adcvax(uint8_t MD, uint8_t DCP) {
     cmd_68(cmd);
 }
 
+/* Unpacks one chip's register of three readings and checks its PEC. Returns 1 if the PEC is
+   wrong. */
 int8_t parse_cells(uint8_t current_ic, uint8_t cell_reg, uint8_t cell_data[],
                    uint16_t *cell_codes, uint8_t *ic_pec) {
     const uint8_t BYT_IN_REG = 6;
@@ -394,6 +414,7 @@ int8_t parse_cells(uint8_t current_ic, uint8_t cell_reg, uint8_t cell_data[],
     return pec_error;
 }
 
+/* Reads one cell voltage register group (1 to 6) from every chip. */
 void LTC681x_rdcv_reg(uint8_t reg, uint8_t total_ic, uint8_t *data) {
     const uint8_t REG_LEN = 8;
     uint8_t cmd[4];
@@ -426,6 +447,7 @@ void LTC681x_rdcv_reg(uint8_t reg, uint8_t total_ic, uint8_t *data) {
     cs_high();
 }
 
+/* Reads one cell voltage group, or all of them when reg is 0. */
 uint8_t LTC681x_rdcv(uint8_t reg, uint8_t total_ic, cell_asic ic[]) {
     int8_t pec_error = 0;
     uint8_t cell_data[256] = {0};
@@ -462,6 +484,7 @@ uint8_t LTC681x_rdcv(uint8_t reg, uint8_t total_ic, cell_asic ic[]) {
     return pec_error;
 }
 
+/* Reads one GPIO register group from every chip. */
 void LTC681x_rdaux_reg(uint8_t reg, uint8_t total_ic, uint8_t *data) {
     const uint8_t REG_LEN = 8;
     uint8_t cmd[4];
@@ -491,6 +514,8 @@ void LTC681x_rdaux_reg(uint8_t reg, uint8_t total_ic, uint8_t *data) {
     cs_high();
 }
 
+/* Reads one GPIO group, or all of them when reg is 0. It returns the PEC result of the last
+   register only. */
 int8_t LTC681x_rdaux(uint8_t reg, uint8_t total_ic, cell_asic ic[]) {
     uint8_t *data;
     int8_t pec_error = 0;
@@ -527,6 +552,7 @@ int8_t LTC681x_rdaux(uint8_t reg, uint8_t total_ic, cell_asic ic[]) {
     return pec_error;
 }
 
+/* Reads one status register group from every chip. */
 void LTC681x_rdstat_reg(uint8_t reg, uint8_t total_ic, uint8_t *data) {
     const uint8_t REG_LEN = 8;
     uint8_t cmd[4];
@@ -550,6 +576,7 @@ void LTC681x_rdstat_reg(uint8_t reg, uint8_t total_ic, uint8_t *data) {
     cs_high();
 }
 
+/* Reads one status group, or both when reg is 0. The buffer holds 12 bytes for each chip. */
 int8_t LTC681x_rdstat(uint8_t reg, uint8_t total_ic, cell_asic ic[]) {
     const uint8_t BYT_IN_REG = 6;
     const uint8_t GPIO_IN_REG = 3;
@@ -638,6 +665,7 @@ int8_t LTC681x_rdstat(uint8_t reg, uint8_t total_ic, cell_asic ic[]) {
     return pec_error;
 }
 
+/* Asks once whether a conversion is running. */
 uint8_t LTC681x_pladc(void) {
     uint8_t cmd[4];
     uint8_t adc_state = 0xff;
@@ -655,6 +683,7 @@ uint8_t LTC681x_pladc(void) {
     return adc_state;
 }
 
+/* Waits until the conversion finishes, or gives up after 20000 reads. */
 uint32_t LTC681x_pollAdc(void) {
     uint32_t counter = 0;
     uint8_t finished = 0;
@@ -680,6 +709,7 @@ uint32_t LTC681x_pollAdc(void) {
     return counter;
 }
 
+/* Starts an overlap conversion. */
 void LTC681x_adol(uint8_t MD, uint8_t DCP) {
     uint8_t cmd[2];
     uint8_t md_bits;
@@ -691,6 +721,7 @@ void LTC681x_adol(uint8_t MD, uint8_t DCP) {
     cmd_68(cmd);
 }
 
+/* Writes a PWM register of every chip. */
 void LTC681x_wrpwm(uint8_t total_ic, uint8_t pwmReg, cell_asic ic[]) {
     uint8_t cmd[2];
     uint8_t write_buffer[256];
@@ -719,6 +750,7 @@ void LTC681x_wrpwm(uint8_t total_ic, uint8_t pwmReg, cell_asic ic[]) {
     write_68(total_ic, cmd, write_buffer);
 }
 
+/* Reads a PWM register of every chip and checks the PEC. */
 int8_t LTC681x_rdpwm(uint8_t total_ic, uint8_t pwmReg, cell_asic ic[]) {
     uint8_t cmd[4];
     uint8_t read_buffer[256];
@@ -754,6 +786,7 @@ int8_t LTC681x_rdpwm(uint8_t total_ic, uint8_t pwmReg, cell_asic ic[]) {
     return pec_error;
 }
 
+/* Writes an S pin control register of every chip. */
 void LTC681x_wrsctrl(uint8_t total_ic, uint8_t sctrl_reg, cell_asic *ic) {
     uint8_t cmd[2];
     uint8_t write_buffer[256];
@@ -782,6 +815,7 @@ void LTC681x_wrsctrl(uint8_t total_ic, uint8_t sctrl_reg, cell_asic *ic) {
     write_68(total_ic, cmd, write_buffer);
 }
 
+/* Reads an S pin control register of every chip and checks the PEC. */
 int8_t LTC681x_rdsctrl(uint8_t total_ic, uint8_t sctrl_reg, cell_asic *ic) {
     uint8_t cmd[4];
     uint8_t read_buffer[256];
@@ -817,6 +851,7 @@ int8_t LTC681x_rdsctrl(uint8_t total_ic, uint8_t sctrl_reg, cell_asic *ic) {
     return pec_error;
 }
 
+/* Starts the S pin pulses. */
 void LTC681x_stsctrl(void) {
     uint8_t cmd[4];
     uint16_t cmd_pec;
@@ -831,12 +866,14 @@ void LTC681x_stsctrl(void) {
     cs_high();
 }
 
+/* Clears the S pin control registers. */
 void LTC681x_clrsctrl(void) {
     uint8_t cmd[2] = {0x00, 0x18};
 
     cmd_68(cmd);
 }
 
+/* Writes the COMM register, which holds data for the chip's own I2C or SPI port. */
 void LTC681x_wrcomm(uint8_t total_ic, cell_asic ic[]) {
     uint8_t cmd[2] = {0x07, 0x21};
     uint8_t write_buffer[256];
@@ -858,6 +895,7 @@ void LTC681x_wrcomm(uint8_t total_ic, cell_asic ic[]) {
     write_68(total_ic, cmd, write_buffer);
 }
 
+/* Reads the COMM register and checks the PEC. */
 int8_t LTC681x_rdcomm(uint8_t total_ic, cell_asic ic[]) {
     uint8_t cmd[2] = {0x07, 0x22};
     uint8_t read_buffer[256];
@@ -886,6 +924,7 @@ int8_t LTC681x_rdcomm(uint8_t total_ic, cell_asic ic[]) {
     return pec_error;
 }
 
+/* Sends the COMM data out, with three clock bytes for each data byte. */
 void LTC681x_stcomm(uint8_t len) {
     uint8_t cmd[4];
     uint16_t cmd_pec;
@@ -903,6 +942,7 @@ void LTC681x_stcomm(uint8_t len) {
     cs_high();
 }
 
+/* Clears the PEC error counters. */
 void LTC681x_reset_crc_count(uint8_t total_ic, cell_asic ic[]) {
     int current_ic;
     int i;
@@ -919,6 +959,7 @@ void LTC681x_reset_crc_count(uint8_t total_ic, cell_asic ic[]) {
     }
 }
 
+/* Clears configuration A for every chip. */
 void LTC681x_init_cfg(uint8_t total_ic, cell_asic ic[]) {
     uint8_t current_ic;
     int j;
@@ -929,6 +970,7 @@ void LTC681x_init_cfg(uint8_t total_ic, cell_asic ic[]) {
     }
 }
 
+/* Sets the overvoltage threshold, in steps of 16 counts. */
 void LTC681x_set_cfgr_ov(uint8_t nIC, cell_asic ic[], uint16_t ov) {
     uint16_t tmp = ov / 16;
 
@@ -937,6 +979,7 @@ void LTC681x_set_cfgr_ov(uint8_t nIC, cell_asic ic[], uint16_t ov) {
     ic[nIC].config.tx_data[2] = ic[nIC].config.tx_data[2] | ((0x000f & tmp) << 4);
 }
 
+/* Sets the undervoltage threshold, in steps of 16 counts. */
 void LTC681x_set_cfgr_uv(uint8_t nIC, cell_asic ic[], uint16_t uv) {
     uint16_t tmp = uv / 16 - 1;
 
@@ -945,6 +988,7 @@ void LTC681x_set_cfgr_uv(uint8_t nIC, cell_asic ic[], uint16_t uv) {
     ic[nIC].config.tx_data[2] = ic[nIC].config.tx_data[2] | ((0x0f00 & tmp) >> 8);
 }
 
+/* Sets the discharge timer bits. */
 void LTC681x_set_cfgr_dcto(uint8_t nIC, cell_asic ic[], bool dcto[4]) {
     int i;
 
@@ -956,6 +1000,8 @@ void LTC681x_set_cfgr_dcto(uint8_t nIC, cell_asic ic[], bool dcto[4]) {
     }
 }
 
+/* Sets the discharge bits: cells 1 to 12 in configuration A, and 13 to 16 in configuration B.
+   */
 void LTC681x_set_cfgr_dis(uint8_t nIC, cell_asic ic[], bool dcc[16]) {
     int i;
 
@@ -979,6 +1025,7 @@ void LTC681x_set_cfgr_dis(uint8_t nIC, cell_asic ic[], bool dcc[16]) {
     }
 }
 
+/* Sets the pull-down bits of GPIO 1 to 5. */
 void LTC681x_set_cfgr_gpio(uint8_t nIC, cell_asic ic[], bool gpio[5]) {
     int i;
 
@@ -990,6 +1037,7 @@ void LTC681x_set_cfgr_gpio(uint8_t nIC, cell_asic ic[], bool gpio[5]) {
     }
 }
 
+/* Sets the ADC mode option bit. */
 void LTC681x_set_cfgr_adcopt(uint8_t nIC, cell_asic ic[], bool adcopt) {
     if (adcopt)
         ic[nIC].config.tx_data[0] = ic[nIC].config.tx_data[0] | 0x01;
@@ -997,6 +1045,7 @@ void LTC681x_set_cfgr_adcopt(uint8_t nIC, cell_asic ic[], bool adcopt) {
         ic[nIC].config.tx_data[0] = ic[nIC].config.tx_data[0] & 0xfe;
 }
 
+/* Sets the bit that keeps the reference on. */
 void LTC681x_set_cfgr_refon(uint8_t nIC, cell_asic ic[], bool refon) {
     if (refon)
         ic[nIC].config.tx_data[0] = ic[nIC].config.tx_data[0] | 0x04;
@@ -1004,6 +1053,7 @@ void LTC681x_set_cfgr_refon(uint8_t nIC, cell_asic ic[], bool refon) {
         ic[nIC].config.tx_data[0] = ic[nIC].config.tx_data[0] & 0xfb;
 }
 
+/* Sets all the fields of configuration A. */
 void LTC681x_set_cfgr(uint8_t nIC, cell_asic ic[], bool refon, bool adcopt, bool gpio[5],
                       bool dcc[16], bool dcto[4], uint16_t uv, uint16_t ov) {
     LTC681x_set_cfgr_refon(nIC, ic, refon);

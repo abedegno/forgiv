@@ -2,13 +2,9 @@
 extern unsigned short measurement_protection_settings[];
 /* at: peer_auxiliary_gate_word 0x200001B0 */
 extern unsigned short peer_auxiliary_gate_word;
-/* at: current_substitution_active 0x200000F0, current_substitution_retries 0x200000F1 */
-/* at: settings_initialized 0x200000DF */
-extern unsigned char current_substitution_active;
-extern unsigned char current_substitution_retries;
-extern unsigned char settings_initialized;
+
 #include "../../include/bms_heating.h"
-/* at: battery_heating 0x20000196 */
+
 /* at: soc_model_curve_be_bk 0x080395C0, soc_model_curve_bj_dx 0x08039624, charge_rate_limits 0x08039688, discharge_rate_limits 0x08039730, ambient_rate_limits 0x080397B4, measurement_input_fault_flags 0x2000027C, primary_temperature_sensor_faults 0x2000027D, auxiliary_temperature_sensor_faults 0x2000027E, charge_overcurrent_retry_count 0x2000027F, discharge_overcurrent_retry_count 0x20000280, capacity_full_voltage_seen 0x20000281, soc_mean_voltage_offset 0x20000282, soc_correction_state 0x20000283, soc_correction_target 0x20000284, positive_current_output_fault_ticks 0x20000285, negative_current_output_fault_ticks 0x20000286, operating_status_ticks 0x20000287, capacity_empty_voltage_seen 0x20000288, soc_rest_history_index 0x20000289, soc_rest_positive_bin 0x2000028A, soc_rest_near_zero_bin 0x2000028B, soc_rest_negative1000_bin 0x2000028C, soc_rest_negative2000_bin 0x2000028D, soc_rest_negative3000_bin 0x2000028E, soc_high_cell_history_index 0x2000028F, soc_low_cell_history_index 0x20000290, discharge_maximum_temperature_band 0x20000291, discharge_minimum_temperature_band 0x20000292, discharge_cell_voltage_band 0x20000293, discharge_voltage_recovery_seen 0x20000294, charge_maximum_temperature_band 0x20000295, charge_minimum_temperature_band 0x20000296, charge_cell_voltage_band 0x20000297, charge_soc_difference_latch 0x20000298, peer_charge_excess_latch 0x20000299, peer_discharge_excess_latch 0x2000029A, peer_limit_startup_count 0x2000029B, soc_offset_mean_history_index 0x2000029C, soc_adjusted_mean_history_index 0x2000029D, capacity_full_low_current_ticks 0x2000029E, capacity_full_trip_ticks 0x2000029F, capacity_full_refresh_ticks 0x200002A0, capacity_empty_trip_ticks 0x200002A1, capacity_empty_clear_ticks 0x200002A2, capacity_deep_empty_ticks 0x200002A3, soc_correction_day_baseline 0x200002A4, soc_correction_day_count 0x200002A5, soc_correction_lock_state 0x200002A6, pack_undervoltage_limit_ticks 0x200002A7, pack_undervoltage_protection_ticks 0x200002A8, pack_undervoltage_normal_ticks 0x200002A9, cell_undervoltage_limit_ticks 0x200002AA, cell_undervoltage_protection_ticks 0x200002AB, cell_undervoltage_normal_ticks 0x200002AC, pack_overvoltage_limit_ticks 0x200002AD, pack_overvoltage_protection_ticks 0x200002AE, pack_overvoltage_normal_ticks 0x200002AF, cell_overvoltage_limit_ticks 0x200002B0, cell_overvoltage_protection_ticks 0x200002B1, cell_overvoltage_normal_ticks 0x200002B2, discharge_overcurrent_limit_ticks 0x200002B3, discharge_overcurrent_protection_ticks 0x200002B4, discharge_overcurrent_normal_ticks 0x200002B5, charge_overcurrent_limit_ticks 0x200002B6, charge_overcurrent_protection_ticks 0x200002B7, charge_overcurrent_normal_ticks 0x200002B8, charge_overtemperature_limit_ticks 0x200002B9, charge_overtemperature_protection_ticks 0x200002BA, charge_overtemperature_normal_ticks 0x200002BB, discharge_overtemperature_limit_ticks 0x200002BC, discharge_overtemperature_protection_ticks 0x200002BD, discharge_overtemperature_normal_ticks 0x200002BE, charge_undertemperature_limit_ticks 0x200002BF, charge_undertemperature_protection_ticks 0x200002C0, charge_undertemperature_normal_ticks 0x200002C1, discharge_undertemperature_limit_ticks 0x200002C2, discharge_undertemperature_protection_ticks 0x200002C3, discharge_undertemperature_normal_ticks 0x200002C4, mosfet_overtemperature_limit_ticks 0x200002C5, mosfet_overtemperature_protection_ticks 0x200002C6, mosfet_overtemperature_normal_ticks 0x200002C7, ambient_overtemperature_limit_ticks 0x200002C8, ambient_overtemperature_protection_ticks 0x200002C9, ambient_overtemperature_normal_ticks 0x200002CA, ambient_undertemperature_limit_ticks 0x200002CB, ambient_undertemperature_protection_ticks 0x200002CC, ambient_undertemperature_normal_ticks 0x200002CD, voltage_consistency_fault_ticks 0x200002CE, temperature_sensor_fault_ticks 0x200002CF, positive_current_activity_latch 0x200002D0, resistance_sample_index 0x200002D1, resistance_high_ticks 0x200002D2, resistance_normal_ticks 0x200002D3, resistance_current_range_ticks 0x200002D4, protection_cycle_phase 0x200002D5, protection_cycle_reserved_word 0x200002D6, cell_voltage_step_trip_ticks 0x200002D8, cell_voltage_step_clear_ticks 0x200002DA, secondary_current_zero_estimate 0x200002DC, primary_current_zero_estimate 0x200002DE, soc_rest_ticks 0x200002E0, soc_high_positive_current_ticks 0x200002E2, soc_correction_tick_divider 0x200002E4, ambient_temperature_held 0x200002E6, discharge_cell_voltage_held 0x200002E8, discharge_cell_voltage_hold_ticks 0x200002EA, discharge_maximum_temperature_held 0x200002EC, discharge_minimum_temperature_held 0x200002EE, discharge_maximum_temperature_hold_ticks 0x200002F0, discharge_minimum_temperature_hold_ticks 0x200002F2, full_voltage_release_ticks 0x200002F4, charge_cell_voltage_held 0x200002F6, charge_cell_voltage_hold_ticks 0x200002F8, charge_maximum_temperature_held 0x200002FA, charge_minimum_temperature_held 0x200002FC, charge_maximum_temperature_hold_ticks 0x200002FE, charge_minimum_temperature_hold_ticks 0x20000300, peer_charge_ramp_ticks 0x20000302, peer_charge_excess_ticks 0x20000304, peer_discharge_ramp_ticks 0x20000306, peer_discharge_excess_ticks 0x20000308, peer_charge_limit_previous 0x2000030A, peer_discharge_limit_previous 0x2000030C, capacity_low_voltage_hold_ticks 0x2000030E, capacity_hold_expiry_ticks 0x20000310, soc_correction_interval 0x20000312, soc_rest_correction_ticks 0x20000314, soc_full_capacity_refresh_ticks 0x20000316, soc_update_divider 0x20000318, soc_near_full_ticks 0x2000031A, soc_high_load_ticks 0x2000031C, protection_cycle_aux_reserved_word 0x2000031E, positive_current_activity_ticks 0x20000320, cold_low_soc_hold_ticks 0x20000322, cold_low_soc_release_ticks 0x20000324, cold_low_soc_divider 0x20000326, cold_low_soc_trip_ticks 0x20000328, cold_low_soc_clear_ticks 0x2000032A, pack_model_check_ticks 0x2000032C, pack_model_check_divider 0x2000032E, peer_balance_ticks 0x20000330, limit_flag_bytes 0x20000332, resistance_estimates 0x20000336, capacity_integrated_ticks 0x2000033C, capacity_display_integrated_ticks 0x20000340, soc_rest_integrated_current 0x20000344, soc_correction_elapsed 0x20000348, soc_correction_day_ticks 0x2000034C, cell_undervoltage_shutdown_state 0x20000350, protection_flag_bytes 0x20000354, protection_debounce_settings 0x2000035B, soc_fixed_mean_voltage_curve 0x20000364, soc_model_mean_voltage_curve 0x200003C8, soc_high_cell_curve 0x2000042C, soc_low_cell_curve 0x20000472, soc_voltage_limits 0x200004C6, resistance_current_history 0x20000504, resistance_cell_voltage_history 0x20000534, soc_rest_current_history 0x20003730, soc_high_cell_history 0x200037F8, soc_low_cell_history 0x20003802, discharge_duration_ticks 0x2000380C, soc_offset_mean_history 0x2000381A, soc_adjusted_mean_history 0x20003824, soc_voltage_hold_ticks 0x2000382E, peer_balance_trip_ticks 0x20003838, peer_active_ticks 0x20003844, peer_idle_ticks 0x20003850, peer_balance_clear_ticks 0x2000385C */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
 /* I keep filtering, current/temperature conversion and protection checks in one unit.
@@ -19,7 +15,7 @@ extern unsigned char settings_initialized;
 /* Measurement, temperature, protection and current-limit control.
    Matched as one source unit: 08017E40..0801D424 text, the 08030560 const tables,
    0x2F8 initialised bytes at 20000214 and 0x28A zero-init bytes at 20003360. */
-/* at: voltage_current_protection_flags 0x20000354, temperature_protection_flags 0x20000354, field_half_2CC 0x200002D4, field_half_2CE 0x200002D6, field_timer_2F0 0x200002F8, field_timer_2F2 0x200002FA, field_timer_2F4 0x200002FC, field_timer_2F6 0x200002FE, width_byte_237 0x2000023F, width_byte_238 0x20000240, width_byte_239 0x20000241, width_byte_23A 0x20000242, width_byte_23B 0x20000243, width_byte_23C 0x20000244, width_byte_23D 0x20000245, width_byte_23E 0x20000246, width_byte_23F 0x20000247, width_byte_240 0x20000248, width_byte_241 0x20000249, width_byte_242 0x2000024A, width_byte_243 0x2000024B, width_byte_244 0x2000024C, width_byte_245 0x2000024D, width_byte_246 0x2000024E, width_byte_247 0x2000024F, width_byte_248 0x20000250, width_byte_249 0x20000251, width_byte_24A 0x20000252, width_byte_24B 0x20000253, width_byte_24C 0x20000254, width_byte_24D 0x20000255, width_byte_24E 0x20000256, width_byte_24F 0x20000257, width_byte_250 0x20000258, width_byte_251 0x20000259, width_byte_252 0x2000025A, width_byte_253 0x2000025B, width_byte_254 0x2000025C, width_byte_255 0x2000025D, width_byte_256 0x2000025E, width_byte_257 0x2000025F, width_byte_258 0x20000260, width_byte_259 0x20000261, width_byte_25A 0x20000262, width_byte_25B 0x20000263, width_byte_25C 0x20000264, width_byte_25D 0x20000265, width_byte_25E 0x20000266, width_byte_25F 0x20000267, width_byte_260 0x20000268, width_byte_261 0x20000269, width_byte_262 0x2000026A, width_byte_263 0x2000026B, width_byte_264 0x2000026C, width_byte_265 0x2000026D, width_byte_266 0x2000026E, width_byte_267 0x2000026F, width_byte_268 0x20000270, width_byte_269 0x20000271, width_byte_26A 0x20000272, width_byte_26B 0x20000273, width_byte_26C 0x20000274, width_byte_26D 0x20000275, width_byte_26E 0x20000276, width_byte_26F 0x20000277, width_byte_270 0x20000278, width_byte_271 0x20000354, width_byte_272 0x20000354, width_half_2B2 0x200002BA, width_half_2B4 0x200002BC, width_half_2B6 0x200002BE, width_half_2B8 0x200002C0, width_half_2BA 0x200002C2, width_half_2BC 0x200002C4, width_half_2BE 0x200002C6, width_half_2C0 0x200002C8, width_field_half_2C2 0x200002CA, width_half_2C4 0x200002CC, width_half_2C6 0x200002CE, width_half_2C8 0x200002D0, width_half_2CA 0x200002D2, width_half_2CC 0x200002D4, width_half_2CE 0x200002D6, work_scalar_reserved_09E 0x200002BA, positive_compensation_current_floor 0x200002DC, negative_compensation_current_floor 0x200002E0, work_scalar_reserved_0D0 0x200002EC, scalar_reserved_003 0x2000021F, scalar_reserved_008 0x20000224, positive_voltage_history_ready 0x20000227, negative_voltage_history_ready 0x20000228, positive_voltage_history_index 0x20000229, negative_voltage_history_index 0x2000022A, scalar_reserved_023 0x2000023F, power_output_status_flags 0x20000354, scalar_reserved_060 0x2000027C, capacity_latch_flags 0x2000027E, voltage_current_limit_flags 0x20000332, scalar_reserved_064 0x20000280, extended_limit_flags 0x20000281, measurement_work294 0x2000029C, measurement_update_voltage_summary 0x080195D0, measurement_convert_primary_thermistor 0x08019740, measurement_convert_secondary_thermistor 0x080198B2, measurement_update_auxiliary_temperatures 0x08019962, measurement_update_temperature_summary 0x08019A4A, measurement_detect_cell_voltage_steps 0x08019AF0, measurement_update_voltage_and_temperature 0x08019B6A, measurement_update_current 0x08019B7A, capacity_integrate_current 0x08019DA0, capacity_update_cycle_count 0x0801A09C, capacity_update_operating_status 0x0801A15A, capacity_latch_full_voltage 0x0801A1A0, capacity_latch_empty_voltage 0x0801A342, soc_select_model_curve 0x0801A3C0, capacity_get_full_capacity 0x0801A444, capacity_read_full_capacity 0x0801A44A, soc_lookup_high_cell 0x0801A734, soc_average_high_cell 0x0801A9C6, soc_lookup_low_cell 0x0801AA44, soc_average_low_cell 0x0801ACFC, soc_correction_tick 0x0801AD7A, soc_evaluate_rest_correction 0x0801A4B8, current_limit_from_ambient_temperature 0x0801AD9C, discharge_temperature_band 0x0801AE18, discharge_voltage_band 0x0801AE92, discharge_limit_from_cell_conditions 0x0801AEDC, discharge_select_limit 0x0801B33A, discharge_update_current_limit 0x0801B372, charge_temperature_band 0x0801B48C, charge_voltage_band 0x0801B514, charge_limit_from_cell_conditions 0x0801B55A, charge_limit_from_capacity 0x0801B796, charge_select_limit 0x0801B7D0, charge_update_current_limit 0x0801B808, pack_aggregate_current_limits 0x0801B950, soc_lookup_adjusted_mean_voltage 0x0801BCEA, soc_lookup_offset_mean_voltage 0x0801BF2E, measurement_current 0x2000015C, measurement_cell_count 0x20000190, cell_adc_reference_scale 0x20000096, sampled_cell_voltages 0x20001164, compensated_cell_voltages 0x200014D8, averaged_cell_adc_codes 0x200010CC, cell_adc_accumulators 0x20001124, positive_cell_resistance 0x20001184, negative_cell_resistance 0x20001198, measurement_current_mode 0x200000A9, cell_voltage_corrections 0x200011AC, measurement_rated_capacity 0x200001B2, measurement_state_anchor 0x2000027C, adc_reference_scale 0x2000009C, independent_voltage_adc 0x20000134, independent_pack_voltage 0x20000130, auxiliary_voltage_adc 0x2000013C, auxiliary_voltage_reading 0x20000138, measurement_maximum_cell_voltage 0x20000124, measurement_minimum_cell_voltage 0x20000126, sorted_cell_voltages 0x20001518, maximum_selected_cell_voltage 0x20000124, sorted_selected_cell_voltages 0x20001518, minimum_selected_cell_voltage 0x20000126, maximum_reference_cell_voltage 0x2000011C, minimum_reference_cell_voltage 0x2000011E, pack_voltage_scale 0x20000158, measurement_pack_voltage 0x20000128, mean_cell_voltage 0x2000012A, raw_temperature_samples 0x20001542, temperature_readings 0x20001538, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, mean_temperature 0x20000142, cell_voltage_step_detected 0x20000104, current_adc_gain 0x200000C8, positive_current_scale 0x20000154, negative_current_scale 0x20000150, current_zero_calibrated 0x200000A6, primary_current_samples 0x200016DC, secondary_current_samples 0x2000154C, secondary_current_zero 0x20000180, primary_current_zero 0x20000182, secondary_current_reading 0x20000160, integrated_current 0x20000158, control_20000294 0x2000029C, remaining_capacity 0x2000019C, primary_soc 0x200001B4, displayed_soc 0x200001B5, soc_correction_gain 0x200000B0, displayed_capacity 0x2000018C, capacity_voltage_hold_active 0x200000A2, capacity_learning_active 0x200001B7, full_capacity 0x20000194, cycle_count_flags 0x200000B5, cycle_count 0x200000AC, cycle_integrated_capacity 0x20000198, capacity_operating_status 0x200000AA, full_capacity_recorded 0x200000B4, model_code 0x20000084, capacity_full_latch 0x200000A3, full_capacity_snapshot 0x200001A0, capacity_learning_ticks 0x200000C0, protection_cycle 0x0801EDAA, device_registers 0x200010AC, measurement_limit_settings 0x200018BC, upper_voltage_current_hold 0x2000014F, upper_voltage_hold_latched 0x2000014C, lower_voltage_current_hold 0x2000014E, capacity_empty_latch 0x200000A4, discharge_current_limit 0x20000148, charge_current_limit 0x20000144, model_current_limit_steps 0x20000090, measurement_peer_records 0x20003FC6, peer_current_excess_threshold 0x200000BC, combined_discharge_current_limit 0x20000154, combined_charge_current_limit 0x20000152, peer_mode_one_summary 0x20000150, peer_mode_two_summary 0x20000151, peer_auxiliary_state_present 0x2000014D, __aeabi_memclr8 0x0802F6BE, __aeabi_f2iz 0x08039048, __aeabi_ui2f 0x080390F0, __ARM_scalbnf 0x080394DE, __aeabi_f2uiz 0x08039080, __aeabi_i2f 0x080390C0, __aeabi_f2d 0x08038D84, __aeabi_d2f 0x08038654, eeprom_write_word 0x080245A2, __aeabi_ui2d 0x080388A8 */
+/* at: voltage_current_protection_flags 0x20000354, temperature_protection_flags 0x20000354, power_output_status_flags 0x20000354, capacity_latch_flags 0x2000027E, voltage_current_limit_flags 0x20000332, extended_limit_flags 0x20000281, measurement_update_voltage_summary 0x080195D0, measurement_convert_primary_thermistor 0x08019740, measurement_convert_secondary_thermistor 0x080198B2, measurement_update_auxiliary_temperatures 0x08019962, measurement_update_temperature_summary 0x08019A4A, measurement_detect_cell_voltage_steps 0x08019AF0, measurement_update_voltage_and_temperature 0x08019B6A, measurement_update_current 0x08019B7A, capacity_integrate_current 0x08019DA0, capacity_update_cycle_count 0x0801A09C, capacity_update_operating_status 0x0801A15A, capacity_latch_full_voltage 0x0801A1A0, capacity_latch_empty_voltage 0x0801A342, soc_select_model_curve 0x0801A3C0, capacity_get_full_capacity 0x0801A444, capacity_read_full_capacity 0x0801A44A, soc_lookup_high_cell 0x0801A734, soc_average_high_cell 0x0801A9C6, soc_lookup_low_cell 0x0801AA44, soc_average_low_cell 0x0801ACFC, soc_correction_tick 0x0801AD7A, soc_evaluate_rest_correction 0x0801A4B8, current_limit_from_ambient_temperature 0x0801AD9C, discharge_temperature_band 0x0801AE18, discharge_voltage_band 0x0801AE92, discharge_limit_from_cell_conditions 0x0801AEDC, discharge_select_limit 0x0801B33A, discharge_update_current_limit 0x0801B372, charge_temperature_band 0x0801B48C, charge_voltage_band 0x0801B514, charge_limit_from_cell_conditions 0x0801B55A, charge_limit_from_capacity 0x0801B796, charge_select_limit 0x0801B7D0, charge_update_current_limit 0x0801B808, pack_aggregate_current_limits 0x0801B950, soc_lookup_adjusted_mean_voltage 0x0801BCEA, soc_lookup_offset_mean_voltage 0x0801BF2E, measurement_current 0x2000015C, measurement_cell_count 0x20000190, compensated_cell_voltages 0x200014D8, measurement_current_mode 0x200000A9, measurement_rated_capacity 0x200001B2, adc_reference_scale 0x2000009C, independent_voltage_adc 0x20000134, independent_pack_voltage 0x20000130, auxiliary_voltage_adc 0x2000013C, auxiliary_voltage_reading 0x20000138, measurement_maximum_cell_voltage 0x20000124, measurement_minimum_cell_voltage 0x20000126, sorted_cell_voltages 0x20001518, maximum_selected_cell_voltage 0x20000124, sorted_selected_cell_voltages 0x20001518, minimum_selected_cell_voltage 0x20000126, measurement_pack_voltage 0x20000128, mean_cell_voltage 0x2000012A, raw_temperature_samples 0x20001542, temperature_readings 0x20001538, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, mean_temperature 0x20000142, cell_voltage_step_detected 0x20000104, current_zero_calibrated 0x200000A6, primary_current_samples 0x200016DC, secondary_current_samples 0x2000154C, secondary_current_zero 0x20000180, primary_current_zero 0x20000182, integrated_current 0x20000158, remaining_capacity 0x2000019C, primary_soc 0x200001B4, displayed_soc 0x200001B5, soc_correction_gain 0x200000B0, displayed_capacity 0x2000018C, capacity_voltage_hold_active 0x200000A2, capacity_learning_active 0x200001B7, full_capacity 0x20000194, cycle_count_flags 0x200000B5, cycle_count 0x200000AC, cycle_integrated_capacity 0x20000198, capacity_operating_status 0x200000AA, full_capacity_recorded 0x200000B4, model_code 0x20000084, capacity_full_latch 0x200000A3, full_capacity_snapshot 0x200001A0, capacity_learning_ticks 0x200000C0, protection_cycle 0x0801EDAA, runtime_timers 0x200010AC, measurement_limit_settings 0x200018BC, upper_voltage_current_hold 0x2000014F, upper_voltage_hold_latched 0x2000014C, lower_voltage_current_hold 0x2000014E, capacity_empty_latch 0x200000A4, discharge_current_limit 0x20000148, charge_current_limit 0x20000144, measurement_peer_records 0x20003FC6, peer_current_excess_threshold 0x200000BC, combined_discharge_current_limit 0x20000154, combined_charge_current_limit 0x20000152, peer_mode_one_summary 0x20000150, peer_mode_two_summary 0x20000151, peer_auxiliary_state_present 0x2000014D, eeprom_write_word 0x080245A2 */
 #include "bms_measurement_types.h"
 #include "../../include/bms_soc_state.h"
 #include "../../include/bms_control.h"
@@ -54,13 +50,13 @@ const ushort discharge_rate_limits[6][11] = {
 
 const ushort ambient_rate_limits[10] = {90, 80, 70, 60, 50, 40, 30, 20, 10, 5};
 /* Candidate initialized data view; source ownership remains unproved. */
-/* 4009 logs each limit and protection event: sub_08024AEA builds the record (event, kind,
-   flag, value, extra) and sub_08024BA2 queues it. */
-void sub_08024AEA(uchar, uchar, uchar, ushort, ushort);
-void sub_08024BA2(void);
+/* 4009 logs each limit and protection event: event_log_build_record builds the record (event, kind,
+   flag, value, extra) and event_log_flush queues it. */
+void event_log_build_record(uchar, uchar, uchar, ushort, ushort);
+void event_log_flush(void);
 extern uchar afe_config[];
 /* at: afe_config 0x20004834 */
-/* at: sub_08024AEA 0x08024AEA, sub_08024BA2 0x08024BA2 */
+/* at: event_log_build_record 0x08024AEA, event_log_flush 0x08024BA2 */
 extern uchar pack_address;
 extern uchar pack_states[][2];
 
@@ -533,7 +529,6 @@ void measurement_update_voltage_and_temperature(void)
     return;
 }
 
-
 /* Trims two 200-sample ADC histories and applies current calibration.
    match: The first-channel zero estimate subtracts the second-channel extrema.
    I retain that expression and the double-precision literal spellings. */
@@ -575,6 +570,9 @@ static __forceinline float read_first(int *sum)
     }
 }
 
+/* Averages 200 current samples from each of the two ranges, without the highest and lowest. The
+   low range is used up to 9500 mA and the high range above that. While both outputs are off it
+   also tracks the zero reading. */
 void measurement_update_current(void) {
     int max2;
     int min2;
@@ -634,9 +632,9 @@ void measurement_update_current(void) {
 
 #define capacity_learning_active_view (*(char *)(((uchar *)&capacity_learning_active) + 0))
 
+static __forceinline uint capacity_rated_x8(void) { return measurement_rated_capacity * 8; }
 /* Integrates current into remaining and displayed capacity with mode-dependent correction.
    match: I keep the unsigned qualifying test, wrap/cast forms and negated floating comparisons. */
-static __forceinline uint capacity_rated_x8(void) { return measurement_rated_capacity * 8; }
 void capacity_integrate_current(void) {
     uint cur;
     int integrated;
@@ -1591,8 +1589,8 @@ ushort discharge_limit_from_cell_conditions(void) {
 }
 
 /* Selects the discharge rate ceiling from rated capacity. */
-extern uchar v_200000B9, v_200000BA;
-/* at: v_200000B9 0x200000B9, v_200000BA 0x200000BA, discharge_limit_from_capacity 0x0801B0BA */
+extern uchar heating_inhibit, balance_mode;
+/* at: heating_inhibit 0x200000B9, balance_mode 0x200000BA, discharge_limit_from_capacity 0x0801B0BA */
 ushort discharge_duration_ticks[7];
 
 #define model_code_view (*(char *)(((uchar *)model_code) + 0))
@@ -1646,7 +1644,7 @@ uint discharge_limit_from_capacity(void) {
         if (discharge_duration_ticks[0] >= 300 || discharge_duration_ticks[1] >= 360 ||
             discharge_duration_ticks[2] >= 480 || discharge_duration_ticks[4] >= 5 ||
             primary_soc < 20 || (primary_soc < 50 && measurement_minimum_temperature < 0xba4) ||
-            (v_200000B9 | v_200000BA) == 0) {
+            (heating_inhibit | balance_mode) == 0) {
             if (discharge_duration_ticks[4] >= 5) {
                 limit = 70;
             } else {
@@ -1692,7 +1690,7 @@ uint discharge_limit_from_capacity(void) {
         if (discharge_duration_ticks[0] >= 300 || discharge_duration_ticks[1] >= 360 ||
             discharge_duration_ticks[2] >= 480 || discharge_duration_ticks[4] >= 5 ||
             primary_soc < 20 || (primary_soc < 50 && measurement_minimum_temperature < 0xba4) ||
-            (v_200000B9 | v_200000BA) == 0) {
+            (heating_inhibit | balance_mode) == 0) {
             if (discharge_duration_ticks[4] >= 5) {
                 limit = 70;
             } else {
@@ -2445,17 +2443,16 @@ uchar soc_lookup_offset_mean_voltage(void) {
 }
 
 /* ---- protection ---- */
-/* at: capacity_hold_inhibit 0x20000191, soc_voltage_hold 0x200000A5, measurement_protection_settings 0x200018EC, protection_event_counts 0x20001908, peer_command_bytes 0x20003D58 */
+/* at: capacity_hold_inhibit 0x20000191, soc_voltage_hold 0x200000A5, measurement_protection_settings 0x200018EC, protection_event_counts 0x20001908 */
 extern uchar capacity_hold_inhibit;
 extern char soc_voltage_hold;
 extern ushort measurement_protection_settings[];
 extern ushort protection_event_counts[];
-extern uchar peer_command_bytes[];
 #define true 1
 #define false 0
 int abs(int);
 /* at: soc_average_offset_mean_voltage 0x0801C198, soc_average_adjusted_mean_voltage 0x0801C206, pack_update_peer_participation_flags 0x0801C272, capacity_update_full_voltage_latches 0x0801C2EE, soc_update_voltage_hold 0x0801C562, capacity_update_empty_voltage_latches 0x0801C8B6, capacity_update_soc 0x0801D5A2, protection_update_pack_undervoltage 0x0801D6DC, protection_update_cell_undervoltage 0x0801D822, protection_update_pack_overvoltage 0x0801DA22, protection_update_cell_overvoltage 0x0801DB3C, protection_update_voltage 0x0801DC72, protection_update_discharge_overcurrent 0x0801DC86, protection_update_charge_overcurrent 0x0801DE2E, protection_update_current 0x0801DF90, protection_update_charge_overtemperature 0x0801DF9C, protection_update_discharge_overtemperature 0x0801E0B4, protection_update_charge_undertemperature 0x0801E1C6, protection_update_discharge_undertemperature 0x0801E316, protection_update_charge_discharge_temperature 0x0801E428, protection_update_mosfet_overtemperature 0x0801E43C, protection_update_ambient_overtemperature 0x0801E520, protection_update_ambient_undertemperature 0x0801E604, protection_update_ambient_temperature 0x0801E708, protection_update_temperature 0x0801E714, protection_check_voltage_consistency 0x0801E73A, protection_check_current_output_consistency 0x0801E7DC, protection_check_temperature_sensor_faults 0x0801E8D6, protection_get_voltage_current_flags 0x0801E928, protection_track_positive_current 0x0801E930, protection_check_peer_balance 0x0801E98E, measurement_estimate_cell_resistance 0x0801EBB4 */
-/* at: g_2000009F 0x200000A9, g_200000A4 0x200000A4, g_200000AA 0x200000A2, g_200000AB 0x200000A3, g_200000AC 0x200000A4, g_200000AD 0x200000A5, g_200000B0 0x200000C0, g_200000F6 0x20000104, g_2000010C 0x20000124, g_2000010E 0x20000126, g_20000110 0x20000128, g_20000112 0x2000012A, g_20000114 0x20000124, g_20000118 0x2000011C, g_2000011A 0x2000011E, g_2000011C 0x20000120, g_2000012A 0x2000013E, g_2000012C 0x20000140, g_2000012E 0x20000142, g_20000139 0x2000014F, g_2000013A 0x2000014C, g_20000148 0x2000015C, g_20000162 0x20000190, g_20000163 0x20000191, g_20000164 0x20000194, g_2000016C 0x2000019C, g_20000170 0x20000174, g_20000178 0x2000018C, g_20000182 0x200001B2, g_20000184 0x200001B4, g_20000185 0x200001B5, g_20000187 0x200001B7, g_20000214 0x2000027C, g_20000294 0x2000029C, g_200002F0 0x200002F8, g_200002F8 0x2000035B, g_20000F9C 0x200010AC, g_200010D4 0x20001518, g_200010F4 0x20001518, g_2000119E 0x20001538, limit_cell_overvoltage 0x200018BC, g_20001552 0x200018EC, g_2000156E 0x20001908, g_200035CC 0x2000381A, g_200035E0 0x2000382E, g_20003D40 0x20003D58, g_20003D52 0x20003FC6 */
+/* at: runtime_timers 0x200010AC, limit_cell_overvoltage 0x200018BC */
 uchar soc_lookup_offset_mean_voltage(void);
 uchar soc_lookup_adjusted_mean_voltage(void);
 float capacity_get_full_capacity(void);
@@ -2468,13 +2465,13 @@ void charge_update_current_limit(void);
 void pack_aggregate_current_limits(void);
 uint soc_update_voltage_average(uint, uint, int);
 uint soc_classify_current_rate(uint, uint);
-uint sub_0802E3D8(uint, int);
-uint sub_0802F6EE(uint, uint, int);
-void sub_0802FA44(uint, uint, uint);
-int sub_0802FDCC(uint, uint);
+uint soc_classify_charge_rate(uint, int);
+uint soc_update_wide_average_low(uint, uint, int);
+void soc_update_wide_average_high(uint, uint, uint);
+int soc_check_low_rate_hold(uint, uint);
 float capacity_read_full_capacity(void);
 extern float capacity_reference;
-/* at: soc_update_voltage_average 0x0802E35A, soc_classify_current_rate 0x0802F76E, sub_0802E3D8 0x0802E3D8, sub_0802F6EE 0x0802F6EE, sub_0802FA44 0x0802FA44, sub_0802FDCC 0x0802FDCC, capacity_reference 0x200001A8 */
+/* at: soc_update_voltage_average 0x0802E35A, soc_classify_current_rate 0x0802F76E, soc_classify_charge_rate 0x0802E3D8, soc_update_wide_average_low 0x0802F6EE, soc_update_wide_average_high 0x0802FA44, soc_check_low_rate_hold 0x0802FDCC, capacity_reference 0x200001A8 */
 void capacity_update_operating_status(void);
 void capacity_latch_full_voltage(void);
 void capacity_latch_empty_voltage(void);
@@ -2600,8 +2597,9 @@ typedef union {
         uchar b0 : 1, b1 : 1, b2 : 1, b3 : 1, b4 : 1, b5 : 1, b6 : 1, b7 : 1;
     } bit;
 } BatteryFlags;
-/* Counts participating peers and updates per-peer coordination bits. */
 #undef capacity_latch_flags
+/* Sets the charge hold flag for a pack that is taking part and has bit 0 of its capacity latch
+   set, while at least two packs are active. */
 void pack_update_peer_participation_flags() {
     uint peer_index;
     uint participating_count;
@@ -2725,7 +2723,6 @@ void capacity_update_full_voltage_latches(void) {
 }
 #undef capacity_full_latch_view
 #undef capacity_learning_active_view
-
 
 ushort soc_voltage_limits[5][6] = {
     {0, 3330, 3330, 3330, 3330, 3330},
@@ -3098,7 +3095,7 @@ void soc_reconcile_capacity(void) {
         if (measurement_minimum_temperature <= 2730) {
             soc_estimate = 0xff;
         } else {
-            soc_estimate = sub_0802E3D8(0, (int)measurement_current);
+            soc_estimate = soc_classify_charge_rate(0, (int)measurement_current);
         }
         if (soc_estimate <= 10) {
             reset_voltage = sorted_selected_cell_voltages[1];
@@ -3155,7 +3152,7 @@ void soc_reconcile_capacity(void) {
                 soc_correction_interval = 120;
                 return;
             }
-        } else if (sub_0802FDCC(soc_estimate, capacity_step) != 0 &&
+        } else if (soc_check_low_rate_hold(soc_estimate, capacity_step) != 0 &&
                    primary_soc - soc_estimate + 2 > 4 && primary_soc > soc_estimate &&
                    (!(extended_limit_flags & 0x20) ||
                     ((extended_limit_flags & 0x20) && soc_estimate <= 5))) {
@@ -3178,7 +3175,7 @@ void soc_reconcile_capacity(void) {
         }
         if (soc_estimate <= 10) {
             reset_voltage = sorted_selected_cell_voltages[14];
-            soc_estimate = sub_0802F6EE(
+            soc_estimate = soc_update_wide_average_low(
                 reset_voltage, measurement_minimum_temperature, soc_estimate);
             soc_correction_target = soc_estimate;
             if (soc_estimate >= 40) {
@@ -3204,9 +3201,9 @@ void soc_reconcile_capacity(void) {
                 return;
             }
         } else {
-            sub_0802F6EE(reset_voltage, measurement_minimum_temperature, soc_estimate);
+            soc_update_wide_average_low(reset_voltage, measurement_minimum_temperature, soc_estimate);
         }
-        sub_0802FA44(reset_voltage, measurement_minimum_temperature, 0xff);
+        soc_update_wide_average_high(reset_voltage, measurement_minimum_temperature, 0xff);
     } else {
         soc_rest_correction_ticks = 0;
         if (measurement_current_mode == BMS_CURRENT_MODE_POSITIVE) {
@@ -3266,9 +3263,9 @@ void soc_reconcile_capacity(void) {
 
 #undef capacity_learning_active_view
 
-extern uchar v_2000010C, precharge_failed;
-extern ushort v_2000010A;
-/* at: v_2000010C 0x2000010C, v_2000010A 0x2000010A, precharge_failed 0x20000069, protection_check_pack_models 0x0801D2D6, protection_update_cold_low_soc 0x0801D434 */
+extern uchar ascii_flag_fe, precharge_failed;
+extern ushort coordination_register_5;
+/* at: ascii_flag_fe 0x2000010C, coordination_register_5 0x2000010A, precharge_failed 0x20000069, protection_check_pack_models 0x0801D2D6, protection_update_cold_low_soc 0x0801D434 */
 
 /* New in 4009: the A and P families' B variant may only run in parallel with packs of the same
    variant. Hardware fault bit 5 is raised after two minutes without a peer of the expected kind,
@@ -3278,21 +3275,21 @@ void protection_check_pack_models(void) {
 
     if (++pack_model_check_divider >= 10) {
         pack_model_check_divider = 0;
-        if (v_2000010C == 1) {
+        if (ascii_flag_fe == 1) {
             if ((model_code[0] == 'A' || model_code[0] == 'P') && model_code[1] == 'B') {
-                v_2000010A = 1;
+                coordination_register_5 = 1;
             } else {
-                v_2000010A = 0;
+                coordination_register_5 = 0;
             }
         }
-        if (!(hardware_fault_flags & 0x20) && v_2000010C != 1 && pack_address == 0) {
+        if (!(hardware_fault_flags & 0x20) && ascii_flag_fe != 1 && pack_address == 0) {
             if ((model_code[0] == 'A' || model_code[0] == 'P') && model_code[1] == 'B') {
-                if (v_2000010A == 0) {
+                if (coordination_register_5 == 0) {
                     if (pack_model_check_ticks++ >= 120) {
                         pack_model_check_ticks = 0;
                         hardware_fault_flags |= 0x20;
-                        sub_08024AEA(3, 5, 0, v_2000010A, 0);
-                        sub_08024BA2();
+                        event_log_build_record(3, 5, 0, coordination_register_5, 0);
+                        event_log_flush();
                         return;
                     }
                 } else {
@@ -3303,18 +3300,18 @@ void protection_check_pack_models(void) {
                             ((peer->identification[0] == 'A' && peer->identification[1] != 'B') ||
                              (peer->identification[0] != 'P' && peer->identification[1] != 'B'))) {
                             hardware_fault_flags |= 0x20;
-                            sub_08024AEA(3, 5, 0, v_2000010A, 1);
-                            sub_08024BA2();
+                            event_log_build_record(3, 5, 0, coordination_register_5, 1);
+                            event_log_flush();
                         }
                         peer_index++;
                     } while (peer_index < 6);
                 }
-            } else if (v_2000010A == 1) {
+            } else if (coordination_register_5 == 1) {
                 if (pack_model_check_ticks++ >= 120) {
                     pack_model_check_ticks = 0;
                     hardware_fault_flags |= 0x20;
-                    sub_08024AEA(3, 5, 0, v_2000010A, 0);
-                    sub_08024BA2();
+                    event_log_build_record(3, 5, 0, coordination_register_5, 0);
+                    event_log_flush();
                     return;
                 }
             } else {
@@ -3325,8 +3322,8 @@ void protection_check_pack_models(void) {
                         (peer->identification[0] == 'A' || peer->identification[0] == 'P') &&
                         peer->identification[1] == 'B') {
                         hardware_fault_flags |= 0x20;
-                        sub_08024AEA(3, 5, 0, v_2000010A, 1);
-                        sub_08024BA2();
+                        event_log_build_record(3, 5, 0, coordination_register_5, 1);
+                        event_log_flush();
                     }
                     peer_index++;
                 } while (peer_index < 6);
@@ -3335,7 +3332,7 @@ void protection_check_pack_models(void) {
     }
 }
 
-/* 4009 adds a hold state in front: after three minutes of a request (v_200000B9) the pack sets
+/* 4009 adds a hold state in front: after three minutes of a request (heating_inhibit) the pack sets
    extended limit bit 3 until three minutes pass without limit bit 0, then a short release. */
 void protection_update_cold_low_soc(void) {
 
@@ -3343,36 +3340,36 @@ void protection_update_cold_low_soc(void) {
         cold_low_soc_divider = 0;
         if (pack_address == 0) {
             if (peer_auxiliary_gate_word <= 8) {
-                if (v_200000B9 != 0) {
+                if (heating_inhibit != 0) {
                     if (cold_low_soc_hold_ticks++ >= 180) {
                         cold_low_soc_hold_ticks = 0;
-                        v_200000BA = 1;
+                        balance_mode = 1;
                         extended_limit_flags |= 8;
                         cold_low_soc_release_ticks = 0;
-                        v_200000B9 = 0;
+                        heating_inhibit = 0;
                     }
                 } else {
                     cold_low_soc_hold_ticks = 0;
                 }
             }
-            if (v_200000BA == 1) {
+            if (balance_mode == 1) {
                 if (!(extended_limit_flags & 1)) {
                     if (cold_low_soc_release_ticks++ >= 180) {
                         cold_low_soc_release_ticks = 0;
                         cold_low_soc_hold_ticks = 0;
-                        v_200000BA = 2;
-                        v_200000B9 = 0;
+                        balance_mode = 2;
+                        heating_inhibit = 0;
                         precharge_failed = 0;
                         precharge_step = 0;
                     }
                 } else {
                     cold_low_soc_release_ticks = 0;
                 }
-                v_200000B9 = 0;
-            } else if (v_200000BA == 2) {
+                heating_inhibit = 0;
+            } else if (balance_mode == 2) {
                 if (cold_low_soc_release_ticks++ >= 10) {
                     cold_low_soc_release_ticks = 0;
-                    v_200000BA = 0;
+                    balance_mode = 0;
                     extended_limit_flags &= ~8;
                 }
             }
@@ -3448,13 +3445,16 @@ void capacity_update_soc(void) {
 #undef capacity_learning_ticks_view
 #undef capacity_learning_active_view
 
-extern uchar g_20000F9C[];
-#define undervoltage_shutdown_option (*(volatile uchar *)(g_20000F9C + 104))
+extern uchar runtime_timers[];
+#define undervoltage_shutdown_option (*(volatile uchar *)(runtime_timers + 104))
 extern uchar limit_cell_overvoltage[];
 #define limit_pack_undervoltage BMS_LIMIT_FIELD(measurement_limit_settings, pack_undervoltage)
 #define protection_pack_undervoltage                                                               \
     BMS_PROTECTION_FIELD(measurement_protection_settings, pack_undervoltage)
 
+/* Pack undervoltage: sets the limit flag, then the protection flag, each after its debounce
+   count. A trip starts timer 13, unless that option is off. It is skipped above 300 mA of
+   charge. */
 void protection_update_pack_undervoltage() {
 
     if (((int)((uint)protection_inhibit_flags << 0x1c) < 0) || (measurement_current > 300.0f)) {
@@ -3479,8 +3479,8 @@ void protection_update_pack_undervoltage() {
                     pack_undervoltage_limit_ticks = 0;
                     voltage_current_limit_flags =
                         voltage_current_limit_flags | BMS_LIMIT_PACK_UNDERVOLTAGE;
-                    sub_08024AEA(1, 3, 0, measurement_pack_voltage / 10, 0);
-                    sub_08024BA2();
+                    event_log_build_record(1, 3, 0, measurement_pack_voltage / 10, 0);
+                    event_log_flush();
                 }
             }
         } else {
@@ -3503,8 +3503,8 @@ void protection_update_pack_undervoltage() {
                     pack_undervoltage_protection_ticks = 0;
                     voltage_current_protection_flags =
                         voltage_current_protection_flags | BMS_PROTECTION_PACK_UNDERVOLTAGE;
-                    sub_08024AEA(2, 3, 0, measurement_pack_voltage / 10, 0);
-                    sub_08024BA2();
+                    event_log_build_record(2, 3, 0, measurement_pack_voltage / 10, 0);
+                    event_log_flush();
                     if (undervoltage_shutdown_option == '\0') {
                         if (measurement_pack_voltage < 15000) {
                             runtime_timer_start(0xd, 72000);
@@ -3530,13 +3530,16 @@ void protection_update_pack_undervoltage() {
 
 #define gpio_a_byte_view (*(volatile uchar *)0x40010800)
 #define cell_voltage_step_detected_view cell_voltage_step_detected
-extern uchar g_20000F9C[];
-#define undervoltage_shutdown_option (*(volatile uchar *)(g_20000F9C + 104))
+extern uchar runtime_timers[];
+#define undervoltage_shutdown_option (*(volatile uchar *)(runtime_timers + 104))
 extern uchar limit_cell_overvoltage[];
 #define limit_cell_undervoltage BMS_LIMIT_FIELD(measurement_limit_settings, cell_undervoltage)
 #define protection_cell_undervoltage                                                               \
     BMS_PROTECTION_FIELD(measurement_protection_settings, cell_undervoltage)
 
+/* Cell undervoltage. The two lowest cells must both be low, or one cell must be below 2400 mV
+   (limit, if no voltage step was detected) or 2000 mV (protection). A trip starts timer 13,
+   which is shorter below 1500 mV. */
 void protection_update_cell_undervoltage(void) {
     uchar flag = protection_inhibit_flags;
 
@@ -3559,9 +3562,9 @@ void protection_update_cell_undervoltage(void) {
                 cell_undervoltage_limit_ticks >= protection_debounce_settings[1]) {
                 cell_undervoltage_limit_ticks = 0;
                 voltage_current_limit_flags |= BMS_LIMIT_CELL_UNDERVOLTAGE;
-                sub_08024AEA(1, 1, 0, measurement_minimum_cell_voltage,
+                event_log_build_record(1, 1, 0, measurement_minimum_cell_voltage,
                              sorted_cell_voltages[measurement_cell_count - 2]);
-                sub_08024BA2();
+                event_log_flush();
             }
         }
     } else {
@@ -3585,9 +3588,9 @@ void protection_update_cell_undervoltage(void) {
             cell_undervoltage_protection_ticks >= protection_debounce_settings[1]) {
             cell_undervoltage_protection_ticks = 0;
             voltage_current_protection_flags |= BMS_PROTECTION_CELL_UNDERVOLTAGE;
-            sub_08024AEA(2, 1, 0, measurement_minimum_cell_voltage,
+            event_log_build_record(2, 1, 0, measurement_minimum_cell_voltage,
                          sorted_cell_voltages[measurement_cell_count - 2]);
-            sub_08024BA2();
+            event_log_flush();
             if (undervoltage_shutdown_option == 0) {
                 if (measurement_minimum_cell_voltage < 1500) {
                     runtime_timer_start(13, 72000);
@@ -3616,6 +3619,8 @@ extern uchar limit_cell_overvoltage[];
 #define protection_pack_overvoltage                                                                \
     BMS_PROTECTION_FIELD(measurement_protection_settings, pack_overvoltage)
 
+/* Pack overvoltage: limit flag, then protection flag. 59000 mV trips it whatever the setting
+   is. */
 void protection_update_pack_overvoltage(void) {
     if (protection_inhibit_flags & 4) {
         pack_overvoltage_limit_ticks = 0;
@@ -3632,8 +3637,8 @@ void protection_update_pack_overvoltage(void) {
                 pack_overvoltage_limit_ticks >= protection_debounce_settings[2]) {
                 pack_overvoltage_limit_ticks = 0;
                 voltage_current_limit_flags |= BMS_LIMIT_PACK_OVERVOLTAGE;
-                sub_08024AEA(1, 4, 0, measurement_pack_voltage / 10, 0);
-                sub_08024BA2();
+                event_log_build_record(1, 4, 0, measurement_pack_voltage / 10, 0);
+                event_log_flush();
             }
         }
     } else {
@@ -3656,8 +3661,8 @@ void protection_update_pack_overvoltage(void) {
             pack_overvoltage_protection_ticks >= protection_debounce_settings[2]) {
             pack_overvoltage_protection_ticks = 0;
             voltage_current_protection_flags |= BMS_PROTECTION_PACK_OVERVOLTAGE;
-            sub_08024AEA(2, 4, 0, measurement_pack_voltage / 10, 0);
-            sub_08024BA2();
+            event_log_build_record(2, 4, 0, measurement_pack_voltage / 10, 0);
+            event_log_flush();
             protection_event_counts[4]++;
             eeprom_write_word(100, protection_event_counts[4]);
             coordination_record_event(2);
@@ -3675,6 +3680,8 @@ extern uchar limit_cell_overvoltage[];
 #define protection_cell_overvoltage                                                                \
     BMS_PROTECTION_FIELD(measurement_protection_settings, cell_overvoltage)
 
+/* Cell overvoltage. The two highest cells must both be high, or one cell must be above 3700 mV
+   (limit, if no voltage step was detected) or 3750 mV (protection). */
 void protection_update_cell_overvoltage() {
 
     if ((protection_inhibit_flags & 1) == 0) {
@@ -3690,8 +3697,8 @@ void protection_update_cell_overvoltage() {
                 cell_overvoltage_limit_ticks = 0;
                 voltage_current_limit_flags =
                     voltage_current_limit_flags | BMS_LIMIT_CELL_OVERVOLTAGE;
-                    sub_08024AEA(1, 2, 0, measurement_maximum_cell_voltage, sorted_cell_voltages[1]);
-                    sub_08024BA2();
+                    event_log_build_record(1, 2, 0, measurement_maximum_cell_voltage, sorted_cell_voltages[1]);
+                    event_log_flush();
             }
         } else {
             cell_overvoltage_limit_ticks = 0;
@@ -3710,8 +3717,8 @@ void protection_update_cell_overvoltage() {
                     cell_overvoltage_protection_ticks = 0;
                     voltage_current_protection_flags =
                         voltage_current_protection_flags | BMS_PROTECTION_CELL_OVERVOLTAGE;
-                        sub_08024AEA(2, 2, 0, measurement_maximum_cell_voltage, sorted_cell_voltages[1]);
-                        sub_08024BA2();
+                        event_log_build_record(2, 2, 0, measurement_maximum_cell_voltage, sorted_cell_voltages[1]);
+                        event_log_flush();
                     protection_event_counts[4] = protection_event_counts[4] + 1;
                     eeprom_write_word(100, protection_event_counts[4]);
                     coordination_record_event(2);
@@ -3746,14 +3753,16 @@ void protection_update_voltage() {
     return;
 }
 
-extern uchar g_20000F9C[];
-#define discharge_overcurrent_retry_option (*(sbyte *)(g_20000F9C + 89))
+extern uchar runtime_timers[];
+#define discharge_overcurrent_retry_option (*(sbyte *)(runtime_timers + 89))
 extern uchar limit_cell_overvoltage[];
 #define limit_discharge_overcurrent                                                                \
     BMS_LIMIT_FIELD(measurement_limit_settings, discharge_overcurrent)
 #define protection_discharge_overcurrent                                                           \
     BMS_PROTECTION_FIELD(measurement_protection_settings, discharge_overcurrent)
 
+/* Discharge overcurrent, with negative limits in amps. A trip starts timer 11 before a retry.
+   When this check is inhibited the limit flag is set, where the other checks clear theirs. */
 void protection_update_discharge_overcurrent() {
 
     if ((int)((uint)protection_inhibit_flags << 0x1a) < 0) {
@@ -3775,8 +3784,8 @@ void protection_update_discharge_overcurrent() {
                 discharge_overcurrent_limit_ticks = 0;
                 voltage_current_limit_flags =
                     voltage_current_limit_flags | BMS_LIMIT_DISCHARGE_OVERCURRENT;
-                sub_08024AEA(1, 6, 0, (int)(measurement_current / 1000.0f), 0);
-                sub_08024BA2();
+                event_log_build_record(1, 6, 0, (int)(measurement_current / 1000.0f), 0);
+                event_log_flush();
             }
         } else {
             discharge_overcurrent_limit_ticks = 0;
@@ -3800,8 +3809,8 @@ void protection_update_discharge_overcurrent() {
                     discharge_overcurrent_protection_ticks = 0;
                     voltage_current_protection_flags =
                         voltage_current_protection_flags | BMS_PROTECTION_DISCHARGE_OVERCURRENT;
-                    sub_08024AEA(2, 6, 0, (int)(measurement_current / 1000.0f), 0);
-                    sub_08024BA2();
+                    event_log_build_record(2, 6, 0, (int)(measurement_current / 1000.0f), 0);
+                    event_log_flush();
                     if (discharge_overcurrent_retry_option != 0) {
                         discharge_overcurrent_retry_count = 0;
                     } else {
@@ -3824,14 +3833,15 @@ void protection_update_discharge_overcurrent() {
 #undef limit_discharge_overcurrent
 #undef protection_discharge_overcurrent
 
-extern uchar g_20000F9C[];
-#define charge_overcurrent_retry_option (*(sbyte *)(g_20000F9C + 81))
+extern uchar runtime_timers[];
+#define charge_overcurrent_retry_option (*(sbyte *)(runtime_timers + 81))
 extern uchar limit_cell_overvoltage[];
 #define limit_charge_overcurrent                                                                   \
     ((ushort)BMS_LIMIT_FIELD(measurement_limit_settings, charge_overcurrent))
 #define protection_charge_overcurrent                                                              \
     ((ushort)BMS_PROTECTION_FIELD(measurement_protection_settings, charge_overcurrent))
 
+/* Charge overcurrent, with limits in amps. A trip starts timer 10 before a retry. */
 void protection_update_charge_overcurrent() {
 
     if ((int)((uint)protection_inhibit_flags << 0x1b) < 0) {
@@ -3852,8 +3862,8 @@ void protection_update_charge_overcurrent() {
                 charge_overcurrent_limit_ticks = 0;
                 voltage_current_limit_flags =
                     voltage_current_limit_flags | BMS_LIMIT_CHARGE_OVERCURRENT;
-                sub_08024AEA(1, 5, 0, (uint)(measurement_current / 1000.0f), 0);
-                sub_08024BA2();
+                event_log_build_record(1, 5, 0, (uint)(measurement_current / 1000.0f), 0);
+                event_log_flush();
             }
         } else {
             charge_overcurrent_limit_ticks = 0;
@@ -3877,8 +3887,8 @@ void protection_update_charge_overcurrent() {
                     charge_overcurrent_protection_ticks = 0;
                     voltage_current_protection_flags =
                         voltage_current_protection_flags | BMS_PROTECTION_CHARGE_OVERCURRENT;
-                    sub_08024AEA(2, 5, 0, (uint)(measurement_current / 1000.0f), 0);
-                    sub_08024BA2();
+                    event_log_build_record(2, 5, 0, (uint)(measurement_current / 1000.0f), 0);
+                    event_log_flush();
                     if (charge_overcurrent_retry_option != 0) {
                         charge_overcurrent_retry_count = 0;
                     } else {
@@ -3914,6 +3924,8 @@ extern uchar limit_cell_overvoltage[];
 #define protection_charge_overtemperature                                                          \
     BMS_PROTECTION_FIELD(measurement_protection_settings, charge_overtemperature)
 
+/* Too hot to charge: limit flag after 4 passes, protection flag after 4 passes with charge
+   current flowing. */
 void protection_update_charge_overtemperature() {
 
     if (((int)((uint)protection_inhibit_flags << 0x19) < 0) ||
@@ -3932,8 +3944,8 @@ void protection_update_charge_overtemperature() {
             (++charge_overtemperature_limit_ticks >= 4)) {
             charge_overtemperature_limit_ticks = 0;
             temperature_limit_flags = temperature_limit_flags | BMS_LIMIT_CHARGE_OVERTEMPERATURE;
-            sub_08024AEA(1, 7, 0, measurement_maximum_temperature - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(1, 7, 0, measurement_maximum_temperature - 0xaaa, 0);
+            event_log_flush();
         }
     } else {
         charge_overtemperature_limit_ticks = 0;
@@ -3953,8 +3965,8 @@ void protection_update_charge_overtemperature() {
         if (++charge_overtemperature_protection_ticks >= 4) {
             charge_overtemperature_protection_ticks = 0;
             temperature_protection_flags |= BMS_PROTECTION_CHARGE_OVERTEMPERATURE;
-            sub_08024AEA(2, 7, 0, measurement_maximum_temperature - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(2, 7, 0, measurement_maximum_temperature - 0xaaa, 0);
+            event_log_flush();
             protection_event_counts[1]++;
             eeprom_write_word(0x6a, protection_event_counts[1]);
             coordination_record_event(6);
@@ -3973,6 +3985,8 @@ extern uchar limit_cell_overvoltage[];
 #define protection_discharge_overtemperature                                                       \
     BMS_PROTECTION_FIELD(measurement_protection_settings, discharge_overtemperature)
 
+/* Too hot to discharge: limit flag after 4 passes, protection flag after 4 passes with
+   discharge current flowing. */
 void protection_update_discharge_overtemperature() {
 
     if (((int)((uint)protection_inhibit_flags << 0x19) < 0) ||
@@ -3991,8 +4005,8 @@ void protection_update_discharge_overtemperature() {
             (++discharge_overtemperature_limit_ticks >= 4)) {
             discharge_overtemperature_limit_ticks = 0;
             temperature_limit_flags = temperature_limit_flags | BMS_LIMIT_DISCHARGE_OVERTEMPERATURE;
-            sub_08024AEA(1, 8, 0, measurement_maximum_temperature - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(1, 8, 0, measurement_maximum_temperature - 0xaaa, 0);
+            event_log_flush();
         }
     } else {
         discharge_overtemperature_limit_ticks = 0;
@@ -4014,8 +4028,8 @@ void protection_update_discharge_overtemperature() {
                 discharge_overtemperature_protection_ticks = 0;
                 temperature_protection_flags =
                     temperature_protection_flags | BMS_PROTECTION_DISCHARGE_OVERTEMPERATURE;
-                sub_08024AEA(2, 8, 0, measurement_maximum_temperature - 0xaaa, 0);
-                sub_08024BA2();
+                event_log_build_record(2, 8, 0, measurement_maximum_temperature - 0xaaa, 0);
+                event_log_flush();
                 protection_event_counts[1] = protection_event_counts[1] + 1;
                 eeprom_write_word(0x6a, protection_event_counts[1]);
                 coordination_record_event(7);
@@ -4036,6 +4050,8 @@ extern uchar limit_cell_overvoltage[];
 #define protection_charge_undertemperature                                                         \
     BMS_PROTECTION_FIELD(measurement_protection_settings, charge_undertemperature)
 
+/* Too cold to charge. The logged value is the highest temperature, although the check uses the
+   lowest. */
 void protection_update_charge_undertemperature() {
 
     if (((int)((uint)protection_inhibit_flags << 0x18) < 0) ||
@@ -4055,8 +4071,8 @@ void protection_update_charge_undertemperature() {
             (++charge_undertemperature_limit_ticks >= 4)) {
             charge_undertemperature_limit_ticks = 0;
             temperature_limit_flags = temperature_limit_flags | BMS_LIMIT_CHARGE_UNDERTEMPERATURE;
-            sub_08024AEA(1, 9, 0, measurement_maximum_temperature - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(1, 9, 0, measurement_maximum_temperature - 0xaaa, 0);
+            event_log_flush();
         }
     } else {
         charge_undertemperature_limit_ticks = 0;
@@ -4078,8 +4094,8 @@ void protection_update_charge_undertemperature() {
                 charge_undertemperature_protection_ticks = 0;
                 temperature_protection_flags =
                     temperature_protection_flags | BMS_PROTECTION_CHARGE_UNDERTEMPERATURE;
-                sub_08024AEA(2, 9, 0, measurement_maximum_temperature - 0xaaa, 0);
-                sub_08024BA2();
+                event_log_build_record(2, 9, 0, measurement_maximum_temperature - 0xaaa, 0);
+                event_log_flush();
                 protection_event_counts[1] = protection_event_counts[1] + 1;
                 eeprom_write_word(0x6a, protection_event_counts[1]);
                 coordination_record_event(8);
@@ -4100,6 +4116,8 @@ extern uchar limit_cell_overvoltage[];
 #define protection_discharge_undertemperature                                                      \
     BMS_PROTECTION_FIELD(measurement_protection_settings, discharge_undertemperature)
 
+/* Too cold to discharge: limit flag after 4 passes, protection flag after 4 passes with
+   discharge current flowing. */
 void protection_update_discharge_undertemperature() {
 
     if (((int)((uint)protection_inhibit_flags << 0x18) < 0) ||
@@ -4119,8 +4137,8 @@ void protection_update_discharge_undertemperature() {
             discharge_undertemperature_limit_ticks = 0;
             temperature_limit_flags =
                 temperature_limit_flags | BMS_LIMIT_DISCHARGE_UNDERTEMPERATURE;
-            sub_08024AEA(1, 10, 0, measurement_minimum_temperature - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(1, 10, 0, measurement_minimum_temperature - 0xaaa, 0);
+            event_log_flush();
         }
     } else {
         discharge_undertemperature_limit_ticks = 0;
@@ -4142,8 +4160,8 @@ void protection_update_discharge_undertemperature() {
                 discharge_undertemperature_protection_ticks = 0;
                 temperature_protection_flags =
                     temperature_protection_flags | BMS_PROTECTION_DISCHARGE_UNDERTEMPERATURE;
-                sub_08024AEA(2, 10, 0, measurement_minimum_temperature - 0xaaa, 0);
-                sub_08024BA2();
+                event_log_build_record(2, 10, 0, measurement_minimum_temperature - 0xaaa, 0);
+                event_log_flush();
                 protection_event_counts[1] = protection_event_counts[1] + 1;
                 eeprom_write_word(0x6a, protection_event_counts[1]);
                 coordination_record_event(9);
@@ -4175,6 +4193,7 @@ extern uchar limit_cell_overvoltage[];
 #define protection_mosfet_overtemperature                                                          \
     BMS_PROTECTION_FIELD(measurement_protection_settings, mosfet_overtemperature)
 
+/* MOSFET too hot, from temperature reading 3. */
 void protection_update_mosfet_overtemperature() {
 
     if ((int)temperature_readings[3] > (int)(uint)limit_mosfet_overtemperature) {
@@ -4184,8 +4203,8 @@ void protection_update_mosfet_overtemperature() {
             (++mosfet_overtemperature_limit_ticks >= 4)) {
             mosfet_overtemperature_limit_ticks = 0;
             temperature_limit_flags = temperature_limit_flags | BMS_LIMIT_MOSFET_OVERTEMPERATURE;
-            sub_08024AEA(1, 13, 0, temperature_readings[3] - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(1, 13, 0, temperature_readings[3] - 0xaaa, 0);
+            event_log_flush();
         }
     } else {
         mosfet_overtemperature_limit_ticks = 0;
@@ -4206,8 +4225,8 @@ void protection_update_mosfet_overtemperature() {
                 mosfet_overtemperature_protection_ticks = 0;
                 temperature_protection_flags =
                     temperature_protection_flags | BMS_PROTECTION_MOSFET_OVERTEMPERATURE;
-                sub_08024AEA(2, 13, 0, temperature_readings[3] - 0xaaa, 0);
-                sub_08024BA2();
+                event_log_build_record(2, 13, 0, temperature_readings[3] - 0xaaa, 0);
+                event_log_flush();
                 protection_event_counts[1] = protection_event_counts[1] + 1;
                 eeprom_write_word(0x6a, protection_event_counts[1]);
                 return;
@@ -4229,6 +4248,7 @@ extern uchar limit_cell_overvoltage[];
 #define protection_ambient_overtemperature                                                         \
     BMS_PROTECTION_FIELD(measurement_protection_settings, ambient_overtemperature)
 
+/* Ambient temperature too high. */
 void protection_update_ambient_overtemperature() {
 
     if ((int)ambient_temperature_view > (int)(uint)limit_ambient_overtemperature) {
@@ -4238,8 +4258,8 @@ void protection_update_ambient_overtemperature() {
             (++ambient_overtemperature_limit_ticks >= 4)) {
             ambient_overtemperature_limit_ticks = 0;
             temperature_limit_flags = temperature_limit_flags | BMS_LIMIT_AMBIENT_OVERTEMPERATURE;
-            sub_08024AEA(1, 11, 0, ambient_temperature_view - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(1, 11, 0, ambient_temperature_view - 0xaaa, 0);
+            event_log_flush();
         }
     } else {
         ambient_overtemperature_limit_ticks = 0;
@@ -4260,8 +4280,8 @@ void protection_update_ambient_overtemperature() {
                 ambient_overtemperature_protection_ticks = 0;
                 temperature_protection_flags =
                     temperature_protection_flags | BMS_PROTECTION_AMBIENT_OVERTEMPERATURE;
-                sub_08024AEA(2, 11, 0, ambient_temperature_view - 0xaaa, 0);
-                sub_08024BA2();
+                event_log_build_record(2, 11, 0, ambient_temperature_view - 0xaaa, 0);
+                event_log_flush();
                 protection_event_counts[1] = protection_event_counts[1] + 1;
                 eeprom_write_word(0x6a, protection_event_counts[1]);
                 return;
@@ -4284,6 +4304,7 @@ extern uchar limit_cell_overvoltage[];
 #define protection_ambient_undertemperature                                                        \
     BMS_PROTECTION_FIELD(measurement_protection_settings, ambient_undertemperature)
 
+/* Ambient temperature too low. */
 void protection_update_ambient_undertemperature() {
 
     if ((int)ambient_temperature_view < (int)(uint)limit_ambient_undertemperature) {
@@ -4293,8 +4314,8 @@ void protection_update_ambient_undertemperature() {
             (++ambient_undertemperature_limit_ticks >= 4)) {
             ambient_undertemperature_limit_ticks = 0;
             temperature_limit_flags = temperature_limit_flags | BMS_LIMIT_AMBIENT_UNDERTEMPERATURE;
-            sub_08024AEA(1, 12, 0, ambient_temperature_view - 0xaaa, 0);
-            sub_08024BA2();
+            event_log_build_record(1, 12, 0, ambient_temperature_view - 0xaaa, 0);
+            event_log_flush();
         }
     } else {
         ambient_undertemperature_limit_ticks = 0;
@@ -4315,8 +4336,8 @@ void protection_update_ambient_undertemperature() {
                 ambient_undertemperature_protection_ticks = 0;
                 temperature_protection_flags =
                     temperature_protection_flags | BMS_PROTECTION_AMBIENT_UNDERTEMPERATURE;
-                sub_08024AEA(2, 12, 0, ambient_temperature_view - 0xaaa, 0);
-                sub_08024BA2();
+                event_log_build_record(2, 12, 0, ambient_temperature_view - 0xaaa, 0);
+                event_log_flush();
                 protection_event_counts[1] = protection_event_counts[1] + 1;
                 eeprom_write_word(0x6a, protection_event_counts[1]);
                 return;
@@ -4369,8 +4390,8 @@ void protection_check_voltage_consistency(void) {
             if (++voltage_consistency_fault_ticks >= 20) {
                 voltage_consistency_fault_ticks = 0;
                 hardware_fault_flags |= 0x10;
-                sub_08024AEA(3, 4, 0, independent_pack_voltage / 10, measurement_pack_voltage / 10);
-                sub_08024BA2();
+                event_log_build_record(3, 4, 0, independent_pack_voltage / 10, measurement_pack_voltage / 10);
+                event_log_flush();
             } else {
                 measurement_input_fault_flags &= 0xfe;
             }
@@ -4389,9 +4410,9 @@ void protection_check_current_output_consistency() {
         if (++positive_current_output_fault_ticks >= 10) {
             positive_current_output_fault_ticks = 0;
             hardware_fault_flags |= 1;
-            sub_08024AEA(3, 2, 0, (uint)(low_range_current / 1000.0f),
+            event_log_build_record(3, 2, 0, (uint)(low_range_current / 1000.0f),
                          (uint)(high_range_current / 1000.0f));
-            sub_08024BA2();
+            event_log_flush();
         }
     } else
         positive_current_output_fault_ticks = 0;
@@ -4401,9 +4422,9 @@ void protection_check_current_output_consistency() {
         if (++negative_current_output_fault_ticks >= protection_cycle_aux_reserved_word) {
             negative_current_output_fault_ticks = 0;
             hardware_fault_flags = hardware_fault_flags | 2;
-            sub_08024AEA(3, 1, 0, (uint)(low_range_current / 1000.0f),
+            event_log_build_record(3, 1, 0, (uint)(low_range_current / 1000.0f),
                          (uint)(high_range_current / 1000.0f));
-            sub_08024BA2();
+            event_log_flush();
         }
         return;
     }
@@ -4422,9 +4443,9 @@ void protection_check_temperature_sensor_faults() {
         if (++temperature_sensor_fault_ticks >= 10) {
             temperature_sensor_fault_ticks = 0;
             hardware_fault_flags = hardware_fault_flags | 4;
-            sub_08024AEA(3, 3, 0, primary_temperature_sensor_faults,
+            event_log_build_record(3, 3, 0, primary_temperature_sensor_faults,
                          auxiliary_temperature_sensor_faults);
-            sub_08024BA2();
+            event_log_flush();
         }
     }
     return;
@@ -4461,7 +4482,6 @@ void protection_track_positive_current(void) {
 
 int resistance_current_history[12] = {0xffff};
 ushort resistance_cell_voltage_history[2][12] = {0xffff};
-
 
 extern uchar peer_imbalance_flags[6];
 /* at: peer_imbalance_flags 0x2000010D, pack_address 0x20000191, pack_states 0x20003FBA */
@@ -4551,8 +4571,8 @@ void protection_check_peer_balance(void) {
     }
     if (!(hardware_fault_flags & 0x40) && (pack_states[pack_address][1] & 2)) {
         hardware_fault_flags |= 0x40;
-        sub_08024AEA(3, 6, 0, 1, 0);
-        sub_08024BA2();
+        event_log_build_record(3, 6, 0, 1, 0);
+        event_log_flush();
     }
 }
 
@@ -4646,8 +4666,8 @@ void measurement_estimate_cell_resistance(void) {
             if (++resistance_high_ticks >= 2) {
                 resistance_high_ticks = 0;
                 extended_limit_flags |= 0x20;
-                sub_08024AEA(3, 5, 0, resistance_estimates[0], resistance_estimates[1]);
-                sub_08024BA2();
+                event_log_build_record(3, 5, 0, resistance_estimates[0], resistance_estimates[1]);
+                event_log_flush();
             }
         } else if (resistance_estimates[0] < 1000 && resistance_estimates[1] < 1000) {
             resistance_high_ticks = 0;
@@ -4662,7 +4682,7 @@ void measurement_estimate_cell_resistance(void) {
     }
 }
 
-extern uchar device_registers[];
+extern uchar runtime_timers[];
 void snapshot_publish(void);
 
 /* Runs staggered sensing/protection checks then publishes snapshot.
@@ -4670,7 +4690,7 @@ void snapshot_publish(void);
 void protection_cycle(void) {
     ushort unused_reserved_word;
 
-    if (device_registers[57] == 0) {
+    if (runtime_timers[57] == 0) {
         return;
     }
     runtime_timer_start(7, 4);

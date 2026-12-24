@@ -15,7 +15,7 @@
 /* at: usr_appstate 0x200001C8, usr_record_dump 0x200001C9, usr_init 0x200001CA, can_ack_count 0x200001CB, can_last_ack 0x200001CC, can_start_ticks 0x200001CD, can_frame_phase 0x200001CE, relay_start_ticks 0x200001CF, relay_end_count 0x200001D0, record_dump_index 0x200001D2, usr_file_wait 0x200001D4, usr_reply 0x200001D6, can_ack_peer 0x200001D8, can_relay_state 0x200001DA, can_block_length 0x200001DC, can_sent 0x200001DE, can_block_index 0x200001E0, can_peer 0x200001E2, can_last_peer 0x200001E4, can_end_wait 0x200001E6, can_crc 0x200001E8, can_frame_length 0x200001EA, can_ack_timeout 0x200001EC, can_retries 0x200001EE, relay_state 0x200001F0, relay_peer 0x200001F2, relay_last_peer 0x200001F4, relay_wait 0x200001F6, relay_retries 0x200001F8, record_file_offset 0x200001FC, usr_file_offset 0x20000200, usr_file_chunk 0x20000204, zh01_chunk 0x20000208, can_file_size 0x2000020C, can_relay_base 0x20000210, can_relay_cur 0x20000214, can_relay_end 0x20000218, relay_base 0x2000021C, relay_cur 0x20000220, relay_end 0x20000224, relay_chunk 0x20000228, relay_block 0x2000022C, USR_cb 0x20000230 */
 /* at: usr_buffer 0x200021E8, usr_fatfs 0x200025E8, usr_file_write 0x20002818, record_file_name 0x20002A40, usr_file_check 0x20002A74, usr_file_validate 0x20002C9C, usr_file_relay 0x20002EC4 */
 /* at: f_getfree 0x080346FA, f_open 0x08033F1C, f_read 0x080340D6, f_unlink 0x0803487C, f_close 0x08034472, f_mount 0x08033ED4, f_lseek 0x08034492, f_write 0x0803423A, f_rename 0x08034A72, crc32_init 0x080152E0, crc_update 0x0801533A, CDC_StartReception 0x08037ECE, CDC_ResumeTransfer 0x08037F5E, board_set_pb2 0x080261A6, board_set_pa8 0x080261C2, strcpy 0x08038164, __2sprintf 0x08038038, strlen 0x080381AC, strncat 0x08038140, __aeabi_memclr4 0x0803831C, __aeabi_memcpy4 0x08038274, USART_ITConfig 0x08032BE2, serial_rx_initialize 0x08014C24, serial_send 0x0801510C, eeprom_read_record_byte 0x08024576, eeprom_clear_records 0x08024B1C, eeprom_write_word 0x080245A2, __aeabi_f2uiz 0x08039080, os_task_delay 0x080331CE, OS_ENTER_CRITICAL 0x08032F20, OS_EXIT_CRITICAL 0x08032F24, FLASH_Unlock 0x08030EAE, FLASH_ClearFlag 0x080312F2, FLASH_ProgramWord 0x08031066, shutdown_before_reset 0x08015A5C, can_send_frame 0x0802D178, protocol_crc16 0x08026D14, _printf_percent 0x08014204, _printf_d 0x08014204, _printf_int_dec 0x080380C8 */
-/* at: v_20000055 0x20000055, firmware_ready 0x20000056, usb_class 0x20000057, usb_fs_mounted 0x20000059, usb_cdc_started 0x2000005A, UserCb 0x2000076C, USB_OTG_Core 0x200030EC, USB_Host 0x2000369C, firmware_marker 0x08013FFC, update_status 0x200000F3, crc_running 0x20000040, crc_stored 0x20000044, crc_relay 0x20000048, crc_check 0x2000004C, remaining_capacity 0x2000019C, learned_capacity 0x2000018C, os_task_dly_idx 0x200006FE, v_200000E9 0x200000E9, v_200000DF 0x200000DF, peer_records 0x20003FC6, pack_address 0x20000191, v_200000EA 0x200000EA, v_200000ED 0x200000ED, v_200000EC 0x200000EC, v_200000EE 0x200000EE, v_200000EF 0x200000EF, v_200000F0 0x200000F0, v_200000F1 0x200000F1, v_200000F2 0x200000F2, v_200000F5 0x200000F5, v_200000F6 0x200000F6, v_200000F8 0x200000F8, v_200000FD 0x200000FD, v_200000B6 0x200000B6, v_20000114 0x20000114, v_20000580 0x20000580, v_20000581 0x20000581, v_20000632 0x20000632, v_20000633 0x20000633, coordination_reply 0x20003B26, update_path 0x2000196D, update_temp_path 0x2000199F, firmware_update_payload 0x200019D1, firmware_relay_block 0x20001DDB, serial_rx_buffers 0x20000E07 */
+/* at: usb_active_class 0x20000055, firmware_ready 0x20000056, usb_class 0x20000057, usb_fs_mounted 0x20000059, usb_cdc_started 0x2000005A, UserCb 0x2000076C, USB_OTG_Core 0x200030EC, USB_Host 0x2000369C, firmware_marker 0x08013FFC, update_status 0x200000F3, crc_running 0x20000040, crc_stored 0x20000044, crc_relay 0x20000048, crc_check 0x2000004C, remaining_capacity 0x2000019C, learned_capacity 0x2000018C, os_task_dly_idx 0x200006FE, update_comm_hold 0x200000E9, settings_initialized 0x200000DF, peer_records 0x20003FC6, pack_address 0x20000191, master_update_block_ready 0x200000EA, update_block_ready 0x200000ED, update_mode 0x200000EC, can_acks_expected 0x200000EE, relay_block_stage 0x200000EF, update_ack_received 0x200000F0, fw_length_ready 0x200000F1, update_end_received 0x200000F2, update_acknowledged 0x200000F5, update_timeout_ticks 0x200000F6, update_idle_ticks 0x200000F8, update_relay_finished 0x200000FD, can2_link_active 0x200000B6, master_rx_state 0x20000114, tx_length 0x20000580, tx_sent 0x20000581, can_reply_pending 0x20000632, can_update_done 0x20000633, coordination_reply 0x20003B26, update_path 0x2000196D, update_temp_path 0x2000199F, firmware_update_payload 0x200019D1, firmware_relay_block 0x20001DDB, serial_rx_buffers 0x20000E07 */
 #include "bms_usb_usr_types.h"
 
 uchar usr_appstate = 0;
@@ -78,7 +78,7 @@ typedef struct {
     uchar reserved16[4];
 } EventRecord;
 
-extern uchar v_20000055;
+extern uchar usb_active_class;
 extern uchar firmware_ready;
 extern uchar usb_class;
 extern uchar usb_fs_mounted;
@@ -95,28 +95,28 @@ extern uint crc_check;
 extern float remaining_capacity;
 extern float learned_capacity;
 extern uchar os_task_dly_idx;
-extern uchar v_200000E9;
-extern uchar v_200000DF;
+extern uchar update_comm_hold;
+extern uchar settings_initialized;
 extern uchar peer_records[];
 extern uchar pack_address;
-extern uchar v_200000EA;
-extern uchar v_200000ED;
-extern uchar v_200000EC;
-extern uchar v_200000EE;
-extern uchar v_200000EF;
-extern uchar v_200000F0;
-extern uchar v_200000F1;
-extern uchar v_200000F2;
-extern uchar v_200000F5;
-extern ushort v_200000F6;
-extern ushort v_200000F8;
-extern uchar v_200000FD;
-extern uchar v_200000B6;
-extern ushort v_20000114;
-extern uchar v_20000580;
-extern uchar v_20000581;
-extern uchar v_20000632;
-extern uchar v_20000633;
+extern uchar master_update_block_ready;
+extern uchar update_block_ready;
+extern uchar update_mode;
+extern uchar can_acks_expected;
+extern uchar relay_block_stage;
+extern uchar update_ack_received;
+extern uchar fw_length_ready;
+extern uchar update_end_received;
+extern uchar update_acknowledged;
+extern ushort update_timeout_ticks;
+extern ushort update_idle_ticks;
+extern uchar update_relay_finished;
+extern uchar can2_link_active;
+extern ushort master_rx_state;
+extern uchar tx_length;
+extern uchar tx_sent;
+extern uchar can_reply_pending;
+extern uchar can_update_done;
 extern uchar coordination_reply[2];
 extern char update_path[];
 extern char update_temp_path[];
@@ -168,7 +168,7 @@ void usb_user_device_disconnected(void)
     firmware_ready = 0;
     usb_fs_mounted = 0;
     usb_cdc_started = 0;
-    v_20000055 = 0;
+    usb_active_class = 0;
     usb_class = 2;
 }
 
@@ -392,12 +392,12 @@ int usb_user_application(void) {
     ushort i = 0;
     if (usr_appstate == 0) {
         if (usb_class == 2) {
-            v_20000055 = 2;
+            usb_active_class = 2;
             if (usb_cdc_started == 0)
                 CDC_ResumeTransfer(USB_OTG_Core, USB_Host);
             usb_cdc_started = 1;
         } else if (usb_class == 8) {
-            v_20000055 = 8;
+            usb_active_class = 8;
             if (usb_fs_mounted == 0) {
                 if (f_mount(&usr_fatfs, "0:", 0) != 0)
                     return -1;
@@ -411,11 +411,11 @@ int usb_user_application(void) {
                 usr_record_dump = 0;
             }
             if (pack_address == 0) {
-                if (v_200000EA == 1) {
+                if (master_update_block_ready == 1) {
                     board_set_pb2(1);
                     strcpy(update_temp_path, "0:ZH01.bin");
-                    if (v_20000633 == 1) {
-                        v_20000633 = 0;
+                    if (can_update_done == 1) {
+                        can_update_done = 0;
                         usr_file_offset = 0;
                     }
                     if (usr_file_offset == 0)
@@ -425,38 +425,38 @@ int usb_user_application(void) {
                         result = f_lseek(&usr_file_write, usr_file_offset);
                     if (result == 0) {
                         f_write(&usr_file_write, firmware_update_payload, 0x400, &br);
-                        v_20000580 = 2;
+                        tx_length = 2;
                         coordination_reply[0] = 0x4f;
                         coordination_reply[1] = 0x4b;
-                        v_200000EA = 0;
+                        master_update_block_ready = 0;
                         update_status = 5;
                         usr_file_offset += 0x400;
                     } else {
-                        v_200000EA = 0;
-                        put_status(&v_20000580, 2);
+                        master_update_block_ready = 0;
+                        put_status(&tx_length, 2);
                         coordination_reply[0] = 0x4e;
                         coordination_reply[1] = 0x4f;
                         update_status = 0;
                     }
                     f_close(&usr_file_write);
-                    if (v_200000EA == 0) {
+                    if (master_update_block_ready == 0) {
                         for (i = 0; i < 0x400; i++)
                             firmware_update_payload[i] = 0;
-                        v_20000632 = 1;
-                        v_200000EA = 0;
-                        v_20000581 = 0;
+                        can_reply_pending = 1;
+                        master_update_block_ready = 0;
+                        tx_sent = 0;
                         USART_ITConfig(0x40004800, 0x727, 1);
                     }
-                } else if (v_200000F1 == 1) {
-                    v_200000F1 = 0;
-                    v_200000E9 = 0;
-                    v_200000F5 = 0;
-                    v_200000EC = 1;
-                    v_20000114 = 0;
+                } else if (fw_length_ready == 1) {
+                    fw_length_ready = 0;
+                    update_comm_hold = 0;
+                    update_acknowledged = 0;
+                    update_mode = 1;
+                    master_rx_state = 0;
                     serial_rx_initialize(0, 150);
                 }
-            } else if (v_200000ED == 1) {
-                if (v_200000B6) {
+            } else if (update_block_ready == 1) {
+                if (can2_link_active) {
                     for (i = 0; i < 0x400; i++)
                         firmware_relay_block[i] = firmware_update_payload[i];
                 } else {
@@ -466,8 +466,8 @@ int usb_user_application(void) {
                 }
                 strcpy(update_temp_path, "0:ZH02.bin");
                 strcpy(update_path, "0:BMS_ARM.bin");
-                if (v_20000633 == 1) {
-                    v_20000633 = 0;
+                if (can_update_done == 1) {
+                    can_update_done = 0;
                     usr_file_offset = 0;
                 }
                 if (usr_file_offset == 0) {
@@ -481,29 +481,29 @@ int usb_user_application(void) {
                     f_write(&usr_file_write, firmware_relay_block, 0x400, &br);
                     usr_reply[0] = 0x4f;
                     usr_reply[1] = 0x4b;
-                    v_200000ED = 0;
+                    update_block_ready = 0;
                     usr_file_offset += 0x400;
                     update_status = 1;
                 } else {
-                    v_200000ED = 0;
+                    update_block_ready = 0;
                     usr_reply[0] = 0x4e;
                     usr_reply[1] = 0x4f;
                     update_status = 2;
                 }
                 f_close(&usr_file_write);
-                if (v_200000ED == 0) {
+                if (update_block_ready == 0) {
                     for (i = 0; i < 0x400; i++) {
                         firmware_update_payload[i + 4] = 0;
                         firmware_relay_block[i] = 0;
                     }
-                    v_200000ED = 0;
-                    v_20000581 = 0;
-                    if (v_200000B6)
-                        v_20000632 = 1;
+                    update_block_ready = 0;
+                    tx_sent = 0;
+                    if (can2_link_active)
+                        can_reply_pending = 1;
                     else
                         serial_send(0, usr_reply, 2);
                 }
-            } else if (v_200000F2 == 1 && usr_file_wait++ > 200) {
+            } else if (update_end_received == 1 && usr_file_wait++ > 200) {
                 usr_file_wait = 200;
                 if (f_open(&usr_file_check, update_temp_path, 1) == 0) {
                     crc32_init(&crc_check);
@@ -530,10 +530,10 @@ int usb_user_application(void) {
                 f_unlink(update_temp_path);
                 usr_reply[0] = 0x4f;
                 usr_reply[1] = 0x4b;
-                v_200000F2 = 0;
-                v_20000581 = 0;
+                update_end_received = 0;
+                tx_sent = 0;
                 serial_send(0, usr_reply, 2);
-                v_200000FD = 1;
+                update_relay_finished = 1;
             }
         }
     }
@@ -552,7 +552,7 @@ void firmware_clear_marker_and_reset(void)
 {
     uint *flash;
     if (firmware_ready == 1) {
-        if (v_200000DF == 1) {
+        if (settings_initialized == 1) {
             eeprom_write_word(6, (uint)remaining_capacity);
             eeprom_write_word(0x12, (uint)learned_capacity);
             os_task_delay(os_task_dly_idx, 100, 10);
@@ -628,40 +628,40 @@ void firmware_check_zh01(void) {
     }
     f_close(&usr_file_relay);
     f_unlink(update_temp_path);
-    v_200000FD = 1;
+    update_relay_finished = 1;
 }
 
 /* Counts CAN acknowledgements of an update frame (codes 0x25 and 0x26) from the expected peer,
-   moving to the next peer on each, and flags v_200000F0 once every peer has answered. */
+   moving to the next peer on each, and flags update_ack_received once every peer has answered. */
 void firmware_can_ack(uint code, uint peer) {
     if (can_last_ack != code) {
         can_ack_count = 0;
     }
     if (code == 0x26) {
-        if (v_200000FD == 0) {
-            v_200000F6 = 0;
-            v_200000F8 = 0;
+        if (update_relay_finished == 0) {
+            update_timeout_ticks = 0;
+            update_idle_ticks = 0;
         }
         if (can_ack_peer == peer) {
             can_ack_count++;
             can_ack_peer = firmware_find_next_ready_peer(can_ack_peer);
         }
-        if (v_200000EE == can_ack_count) {
+        if (can_acks_expected == can_ack_count) {
             can_ack_count = 0;
-            v_200000F0 = 1;
+            update_ack_received = 1;
         }
     } else if (code == 0x25) {
-        if (v_200000FD == 0) {
-            v_200000F6 = 0;
-            v_200000F8 = 0;
+        if (update_relay_finished == 0) {
+            update_timeout_ticks = 0;
+            update_idle_ticks = 0;
         }
         if (can_ack_peer == peer) {
             can_ack_count++;
             can_ack_peer = firmware_find_next_ready_peer(can_ack_peer);
         }
-        if (v_200000EE == can_ack_count) {
+        if (can_acks_expected == can_ack_count) {
             can_ack_count = 0;
-            v_200000F0 = 1;
+            update_ack_received = 1;
             can_ack_peer = firmware_find_first_ready_peer();
         }
     } else {
@@ -693,10 +693,10 @@ void firmware_can_relay_poll(void) {
         }
         if (can_start_ticks <= 2) {
             can_peer = firmware_find_first_ready_peer();
-            v_200000EE = 0;
+            can_acks_expected = 0;
             if (can_peer == 0) {
                 can_relay_state = 0x27;
-                v_200000F0 = 1;
+                update_ack_received = 1;
             }
         }
         if (can_start_ticks >= 8) {
@@ -721,7 +721,7 @@ void firmware_can_relay_poll(void) {
             can_send_frame(can_peer, 0x20, frame, 8);
             can_last_peer = can_peer;
             can_peer = firmware_find_next_ready_peer(can_peer);
-            v_200000EE++;
+            can_acks_expected++;
             if (can_peer == can_last_peer) {
                 can_start_ticks = 7;
             }
@@ -829,11 +829,11 @@ void firmware_can_relay_poll(void) {
     case 0x24:
         if (can_relay_cur + 0x80 >= can_relay_end) {
             can_block_length = (can_relay_end - can_relay_cur) * 2;
-            v_200000EF = 1;
+            relay_block_stage = 1;
             update_status = 4;
         } else {
             can_block_length = 0x100;
-            v_200000EF = 0;
+            relay_block_stage = 0;
             update_status = 3;
         }
         can_relay_cur += 0x80;
@@ -893,17 +893,17 @@ void firmware_can_relay_poll(void) {
         }
         break;
     case 0x28:
-        if (v_200000F0 == 1) {
-            v_200000F0 = 0;
-            if (v_200000EF == 0) {
+        if (update_ack_received == 1) {
+            update_ack_received = 0;
+            if (relay_block_stage == 0) {
                 can_relay_state = 0x24;
                 can_frame_phase = 0;
                 can_frame_length = 0;
                 can_block_index++;
                 can_peer = firmware_find_first_ready_peer();
                 can_retries = 0;
-            } else if (v_200000EF == 1) {
-                v_200000EF = 0;
+            } else if (relay_block_stage == 1) {
+                relay_block_stage = 0;
                 update_status = 0;
                 can_relay_state = 0x26;
                 can_frame_phase = 0;
@@ -941,9 +941,9 @@ void firmware_can_relay_poll(void) {
         }
         break;
     case 0x27:
-        if (v_200000F0 == 1 && can_end_wait++ >= 100) {
+        if (update_ack_received == 1 && can_end_wait++ >= 100) {
             can_end_wait = 100;
-            v_200000F0 = 0;
+            update_ack_received = 0;
             firmware_check_zh01();
             can_relay_state = 0x29;
         }
@@ -995,7 +995,7 @@ void firmware_relay_poll(void) {
                 }
                 f_close(&usr_file_write);
                 f_unlink(update_temp_path);
-                v_200000FD = 1;
+                update_relay_finished = 1;
                 relay_state = 2;
                 relay_wait = 0;
             }
@@ -1030,11 +1030,11 @@ void firmware_relay_poll(void) {
         if (relay_cur + 0x200 >= relay_end) {
             relay_chunk = (relay_end - relay_cur) * 2;
             relay_block = 0;
-            v_200000EF = 1;
+            relay_block_stage = 1;
             update_status = 4;
         } else {
             relay_chunk = 0x400;
-            v_200000EF = 0;
+            relay_block_stage = 0;
             update_status = 3;
         }
         relay_cur += 0x200;
@@ -1079,7 +1079,7 @@ void firmware_relay_poll(void) {
         firmware_update_payload[7] = crc_relay;
         board_set_pa8(1);
         serial_send(0, firmware_update_payload, 10);
-        v_200000EF = 2;
+        relay_block_stage = 2;
         update_status = 0;
         if (relay_end_count++ >= 5) {
             relay_state = 0xa2;
@@ -1089,15 +1089,15 @@ void firmware_relay_poll(void) {
     case 160:
         break;
     case 161:
-        if (v_200000F0 == 1) {
-            v_200000F0 = 0;
-            if (v_200000EF == 0)
+        if (update_ack_received == 1) {
+            update_ack_received = 0;
+            if (relay_block_stage == 0)
                 relay_state = 1;
-            else if (v_200000EF == 1) {
-                v_200000EF = 0;
+            else if (relay_block_stage == 1) {
+                relay_block_stage = 0;
                 relay_state = 0xa2;
-            } else if (v_200000EF == 2) {
-                v_200000EF = 0;
+            } else if (relay_block_stage == 2) {
+                relay_block_stage = 0;
                 relay_state = 0xa2;
                 update_status = 0;
             }
@@ -1147,9 +1147,9 @@ void firmware_relay_poll(void) {
                     f_close(&usr_file_write);
                     f_unlink(update_temp_path);
                     relay_start_ticks = 0;
-                    if (v_200000FD == 0)
-                        v_200000F6 = 0;
-                    v_200000FD = 1;
+                    if (update_relay_finished == 0)
+                        update_timeout_ticks = 0;
+                    update_relay_finished = 1;
                 }
             }
         }

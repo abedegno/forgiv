@@ -7,7 +7,7 @@
    name: I use descriptive names; the driver's SPI helper names follow the library. */
 /* at: cs_low 0x0802A66C, cs_high 0x0802A672, delay_u 0x0802A678, spi_write_array 0x0802A68E, spi_write_read 0x0802A6FA, spi_ready 0x0802A7C0, spi_read_byte 0x0802A7C4, afe_check_pwm_sctrl 0x0802A81C, afe_initialize 0x0802A902, afe_read_cells 0x0802AA10, afe_apply_config 0x0802AB0E, afe_set_discharge 0x0802AB8C, afe_schedule_balancing 0x0802AC0E, afe_store_readings 0x0802ADA4, afe_reference_off 0x0802AE30 */
 /* at: afe_schedule 0x20000628, afe_config 0x20004834, bms_ic 0x20004868 */
-/* at: board_set_afe_chip_select 0x0802682A, SPI_I2S_SendData 0x08031D1C, SPI_I2S_ReceiveData 0x08031D20, SPI_I2S_GetFlagStatus 0x08031DB4, wakeup_idle 0x080290D8, wakeup_sleep 0x080290F6, LTC6813_init_reg_limits 0x0802A2B4, LTC6813_wrcfg 0x0802A2E8, LTC6813_wrcfgb 0x0802A2EC, LTC6813_rdcfg 0x0802A2F0, LTC6813_rdcfgb 0x0802A2F4, LTC6813_adcv 0x0802A2F8, LTC6813_adax 0x0802A2FC, LTC6813_adstat 0x0802A300, LTC6813_rdcv 0x0802A304, LTC6813_rdaux 0x0802A30E, LTC6813_rdstat 0x0802A31A, LTC6813_pollAdc 0x0802A31E, LTC6813_wrpwm 0x0802A322, LTC6813_rdpwm 0x0802A326, LTC6813_wrsctrl 0x0802A32A, LTC6813_rdsctrl 0x0802A32E, LTC6813_wrpsb 0x0802A338, LTC6813_rdpsb 0x0802A3AA, LTC6813_init_cfg 0x0802A47C, LTC6813_set_cfgr 0x0802A480, LTC6813_init_cfgb 0x0802A4D8, LTC6813_set_cfgrb 0x0802A628, __aeabi_f2iz 0x08039048 */
+/* at: board_set_afe_chip_select 0x0802682A, SPI_I2S_SendData 0x08031D1C, SPI_I2S_ReceiveData 0x08031D20, SPI_I2S_GetFlagStatus 0x08031DB4, wakeup_idle 0x080290D8, wakeup_sleep 0x080290F6, LTC6813_init_reg_limits 0x0802A2B4, LTC6813_wrcfg 0x0802A2E8, LTC6813_wrcfgb 0x0802A2EC, LTC6813_rdcfg 0x0802A2F0, LTC6813_rdcfgb 0x0802A2F4, LTC6813_adcv 0x0802A2F8, LTC6813_adax 0x0802A2FC, LTC6813_adstat 0x0802A300, LTC6813_rdcv 0x0802A304, LTC6813_rdaux 0x0802A30E, LTC6813_rdstat 0x0802A31A, LTC6813_pollAdc 0x0802A31E, LTC6813_wrpwm 0x0802A322, LTC6813_rdpwm 0x0802A326, LTC6813_wrsctrl 0x0802A32A, LTC6813_rdsctrl 0x0802A32E, LTC6813_wrpsb 0x0802A338, LTC6813_rdpsb 0x0802A3AA, LTC6813_init_cfg 0x0802A47C, LTC6813_set_cfgr 0x0802A480, LTC6813_init_cfgb 0x0802A4D8, LTC6813_set_cfgrb 0x0802A628 */
 /* at: ascii_setting_byte 0x2000006A, ascii_setting_word 0x2000006C, afe_balance_hold 0x200000DA, measurement_minimum_cell_voltage 0x20000126, measurement_current 0x2000015C, measurement_cell_count 0x20000190, protection_flag_bytes 0x20000354, compensated_cell_voltages 0x200014D8, cell_voltage_readings 0x200014F8, raw_temperature_samples 0x20001542 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast -DSTM32F10X_CL -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x */
 #include <stdlib.h>
@@ -58,14 +58,17 @@ AfeSchedule afe_schedule;
 AfeConfig afe_config;
 cell_asic bms_ic[1];
 
+/* Selects the battery monitor chip. */
 void cs_low(void) {
     board_set_afe_chip_select(0);
 }
 
+/* Deselects the battery monitor chip. */
 void cs_high(void) {
     board_set_afe_chip_select(1);
 }
 
+/* Busy wait. The argument is meant as microseconds; the real time depends on the clock. */
 void delay_u(uint16_t micro) {
     uint16_t i;
     uint32_t j;
@@ -75,6 +78,7 @@ void delay_u(uint16_t micro) {
             ;
 }
 
+/* Sends len bytes. Returns 0 if the SPI flags do not change within 2000 tries. */
 uint8_t spi_write_array(uint8_t len, uint8_t data[]) {
     uint8_t i;
     uint8_t tx;
@@ -100,6 +104,7 @@ uint8_t spi_write_array(uint8_t len, uint8_t data[]) {
     return 1;
 }
 
+/* Sends tx_len bytes, then reads rx_len bytes. Returns 0 on a timeout. */
 uint8_t spi_write_read(uint8_t tx_data[], uint8_t tx_len, uint8_t *rx_data, uint8_t rx_len) {
     uint8_t i;
     uint8_t tx;
@@ -141,10 +146,12 @@ uint8_t spi_write_read(uint8_t tx_data[], uint8_t tx_len, uint8_t *rx_data, uint
     return 1;
 }
 
+/* Always returns 1. */
 uint8_t spi_ready(void) {
     return 1;
 }
 
+/* Sends one byte and returns the byte received. A timeout also returns 0. */
 uint8_t spi_read_byte(uint8_t tx_dat) {
     uint16_t retry = 0;
 

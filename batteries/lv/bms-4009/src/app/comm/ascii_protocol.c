@@ -11,7 +11,7 @@
 /* at: compensated_cell_voltages 0x200014D8, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, temperature_readings 0x20001538, usb_active_class 0x20000055, charge_current_limit 0x20000144 */
 /* at: discharge_current_limit 0x20000148, capacity_operating_status 0x200000AA, lower_voltage_current_hold 0x2000014E, upper_voltage_current_hold 0x2000014F, precharge_failed 0x20000069, soc_voltage_hold 0x200000A5 */
 /* at: protection_thresholds 0x200018EC, recovery_thresholds 0x200018D6, protection_debounce_settings 0x2000035B, capacity_latch_flags 0x2000027E, current_adc_options 0x20000108, model_current_class 0x20000106, cycle_integrated_capacity 0x20000198, cycle_count_flags 0x200000B5 */
-/* at: recovery_soc_reference 0x200001B6, adc_reference_scale_b 0x2000009E, adc_reference_scale 0x2000009C, calibration_scale_fixed 0x2000017C, negative_current_scale 0x20000150, positive_current_scale 0x20000154, log_index 0x200001B8 */
+/* at: recovery_soc_reference 0x200001B6, adc_reference_scale_b 0x2000009E, adc_reference_scale 0x2000009C, calibration_scale_fixed 0x2000017C, log_index 0x200001B8 */
 /* at: event_log_reserved_word 0x200001BA, date_now 0x200001BC, date_start 0x200000C6, date_end 0x200000CC, log_interval 0x200000C4, afe_balance_mask 0x200000DA, os_task_dly_idx 0x200006FE */
 /* I follow the UART4 link here: an ASCII command protocol and a small register protocol on
    the same port. ASCII frames start with '~' and end with a carriage return; between them
@@ -202,7 +202,7 @@ extern uchar capacity_operating_status, lower_voltage_current_hold, upper_voltag
 extern uint auxiliary_voltage_reading;
 extern ushort compensated_cell_voltages[16], temperature_readings[5];
 extern ushort adc_reference_scale_b, adc_reference_scale;
-extern float calibration_scale_fixed, negative_current_scale, positive_current_scale;
+extern float calibration_scale_fixed;
 
 /* Event log. */
 extern ushort log_index, event_log_reserved_word;
@@ -2340,10 +2340,10 @@ void uart4_transmit_next_byte(void) {
     }
 }
 
+uchar GPIO_ReadInputDataBit(void *, ushort);
 /* Copies this pack's model code, version text, readings, flag bytes, current limits and
    firmware version (0x0FA9 for version 4009) into peer record 0. Only the pack at address 0
    calls it. */
-uchar GPIO_ReadInputDataBit(void *, ushort);
 void peer_record_publish_own(void) {
     uchar i;
 
@@ -2613,4 +2613,3 @@ void uart4_protocol_task(void) {
     }
 }
 
-/* at: ascii_following_pool 0x080211C8, ascii_watchdog_base 0x40002C00, ascii_uart4_base 0x40004C00 */
