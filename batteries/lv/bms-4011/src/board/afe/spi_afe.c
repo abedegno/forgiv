@@ -1,6 +1,5 @@
-/* at: afe_spi_set_baud_divider 0x08024024, afe_measurement_task 0x0802403C */
-/* at: afe_state 0x20000629, afe_divider 0x2000062A, afe_failures 0x2000062B, afe_balance_hold 0x200000D6, afe_cell_index 0x2000009A, afe_ready 0x200000DA, measurement_cell_count 0x20000190, task_heartbeat_ticks 0x20000C2C, pb5_output_state 0x20000063, update_mode 0x200000E7, v_200000E4 0x200000E4, control_scheduler_words 0x2000AB5C, afe_initialize 0x08027F86, afe_read_cells 0x08028094, afe_schedule_balancing 0x08028292, afe_store_readings 0x08028428, afe_apply_config 0x08028192, os_flags_pend 0x08034C24 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast -DSTM32F10X_CL -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x */
+/* at: afe_spi_set_baud_divider 0x08024024, afe_measurement_task 0x0802403C, afe_state 0x20000629, afe_divider 0x2000062A, afe_failures 0x2000062B, afe_balance_hold 0x200000D6, afe_cell_index 0x2000009A, afe_ready 0x200000DA, measurement_cell_count 0x20000190, task_heartbeat_ticks 0x20000C2C, pb5_output_state 0x20000063, update_mode 0x200000E7, update_comm_hold 0x200000E4, control_scheduler_words 0x2000AB5C, afe_initialize 0x08027F86, afe_read_cells 0x08028094, afe_schedule_balancing 0x08028292, afe_store_readings 0x08028428, afe_apply_config 0x08028192, os_flags_pend 0x08034C24 */
 /* I follow the AFE task here. 4009 moved the AFE register access, cell reads and balancing
    to a separate driver; this unit keeps the SPI clock helper and the task that sequences the
    driver: thirteen idle cycles, one initialisation attempt, then cell reads, temperatures,
@@ -31,9 +30,10 @@ uchar afe_state = 0;
 uchar afe_divider = 0;
 uchar afe_failures = 0;
 
-/* Runs the AFE driver sequence each scheduler cycle. */
-extern uchar pb5_output_state, update_mode, v_200000E4;
+extern uchar pb5_output_state, update_mode, update_comm_hold;
 
+/* Runs the AFE driver sequence each scheduler cycle. With PB5 high it pauses during an
+   update, because the external flash shares SPI1. */
 void afe_measurement_task(void) {
     while (1) {
         os_flags_pend(0);
@@ -51,7 +51,7 @@ void afe_measurement_task(void) {
                 afe_state = 0;
             else
                 afe_ready = 1;
-        } else if (pb5_output_state == 0 || (update_mode != 1 && v_200000E4 != 1)) {
+        } else if (pb5_output_state == 0 || (update_mode != 1 && update_comm_hold != 1)) {
             if (afe_balance_hold == 0) {
                 if (afe_read_cells() != 0)
                     afe_failures++;

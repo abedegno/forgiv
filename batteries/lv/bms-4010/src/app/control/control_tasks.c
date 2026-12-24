@@ -1,8 +1,7 @@
 #include "../../include/bms_heating.h"
-/* at: battery_heating 0x20000196 */
-/* at: protection_recover_voltage_limits 0x08021C64, protection_recover_voltage_current 0x08021E08, protection_recover_temperature 0x0802211E, control_clear_current_direction_latches 0x080222D0, protection_recover_fault_flags 0x0802232C, control_clear_negative_current_latches 0x0802260C, control_update_power_outputs 0x08022656, control_enter_positive_current_mode 0x08022CA2, control_enter_negative_current_mode 0x08022CC2, control_enter_idle_mode 0x08022CEC, control_update_current_mode 0x08022D14, control_apply_current_mode 0x0802302C, control_check_shutdown 0x08023044, control_task 0x08023118 */
-/* at: pc8_output_state 0x20000060, pb3_output_state 0x20000061, pd2_output_state 0x2000005C, pa15_output_state 0x20000062, cold_temperature_latch 0x2000005D, precharge_limit 0x2000005E, shutdown_request_flags 0x200000A7, control_current_mode 0x200000A8, shutdown_in_progress 0x200000C1, control_activity_count 0x200000CE, control_activity_ticks 0x200000D2, applied_current_mode 0x200000D4, afe_balance_mask 0x200000D6, afe_calibration_ready 0x200000DA, settings_initialized 0x200000DB, output_enable_delay 0x200000DC, control_indication_mode 0x200000EE, measurement_ready 0x200000FB, cell_voltage_step_detected_unsigned 0x20000100, measurement_maximum_cell_voltage 0x20000126, measurement_minimum_cell_voltage 0x20000128, measurement_pack_voltage 0x2000012A, maximum_reference_cell_voltage 0x2000011C, minimum_reference_cell_voltage 0x2000011E, independent_pack_voltage 0x20000130, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, measurement_current 0x2000015C, measurement_cell_count 0x20000190, remaining_capacity 0x2000019C, primary_soc 0x200001B6, recovery_soc_reference 0x200001B8, event_log_index 0x200001B8, primary_temperature_sensor_faults 0x200002D1, auxiliary_temperature_sensor_faults 0x200002D2, charge_overcurrent_retry_count 0x200002D3, discharge_overcurrent_retry_count 0x200002D4, capacity_full_voltage_seen_plain 0x200002D5, voltage_current_protection_flags 0x200003A8, temperature_protection_flags 0x200003A8, power_output_status_flags 0x200003A8, hardware_fault_flags 0x200002D0, capacity_latch_flags 0x200002D2, voltage_current_limit_flags 0x20000388, temperature_limit_flags 0x200002D4, extended_limit_flags 0x200002D5, current_direction_latch_flags 0x200003A8, coordination_packet_valid 0x200005C1, g_2000054A 0x200005E0, os_task_dly_idx 0x2000077E, device_registers 0x20001130, sorted_cell_voltages 0x2000159C, temperature_readings 0x200015BC, control_limit_settings 0x20001940, control_recovery_thresholds 0x2000195A, control_protection_thresholds 0x20001970, control_scheduler_words 0x2000AB50 */
+
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: protection_recover_voltage_limits 0x08021C64, protection_recover_voltage_current 0x08021E08, protection_recover_temperature 0x0802211E, control_clear_current_direction_latches 0x080222D0, protection_recover_fault_flags 0x0802232C, control_clear_negative_current_latches 0x0802260C, control_update_power_outputs 0x08022656, control_enter_positive_current_mode 0x08022CA2, control_enter_negative_current_mode 0x08022CC2, control_enter_idle_mode 0x08022CEC, control_update_current_mode 0x08022D14, control_apply_current_mode 0x0802302C, control_check_shutdown 0x08023044, control_task 0x08023118, pc8_output_state 0x20000060, pb3_output_state 0x20000061, pa15_output_state 0x20000062, precharge_limit 0x2000005E, shutdown_request_flags 0x200000A7, control_current_mode 0x200000A8, shutdown_in_progress 0x200000C1, control_activity_count 0x200000CE, control_activity_ticks 0x200000D2, applied_current_mode 0x200000D4, afe_balance_mask 0x200000D6, afe_calibration_ready 0x200000DA, settings_initialized 0x200000DB, output_enable_delay 0x200000DC, measurement_ready 0x200000FB, cell_voltage_step_detected_unsigned 0x20000100, measurement_maximum_cell_voltage 0x20000126, measurement_minimum_cell_voltage 0x20000128, measurement_pack_voltage 0x2000012A, independent_pack_voltage 0x20000130, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, measurement_current 0x2000015C, measurement_cell_count 0x20000190, remaining_capacity 0x2000019C, primary_soc 0x200001B6, recovery_soc_reference 0x200001B8, event_log_index 0x200001B8, primary_temperature_sensor_faults 0x200002D1, auxiliary_temperature_sensor_faults 0x200002D2, charge_overcurrent_retry_count 0x200002D3, discharge_overcurrent_retry_count 0x200002D4, capacity_full_voltage_seen_plain 0x200002D5, voltage_current_protection_flags 0x200003A8, temperature_protection_flags 0x200003A8, power_output_status_flags 0x200003A8, hardware_fault_flags 0x200002D0, capacity_latch_flags 0x200002D2, voltage_current_limit_flags 0x20000388, temperature_limit_flags 0x200002D4, extended_limit_flags 0x200002D5, current_direction_latch_flags 0x200003A8, coordination_packet_valid 0x200005C1, os_task_dly_idx 0x2000077E, runtime_timers 0x20001130, sorted_cell_voltages 0x2000159C, temperature_readings 0x200015BC, control_limit_settings 0x20001940, control_recovery_thresholds 0x2000195A, control_protection_thresholds 0x20001970, control_scheduler_words 0x2000AB50, protection_flag_bytes 0x200003A8, limit_flag_bytes 0x20000388, precharge_step 0x20000064, precharge_target 0x20000066, precharge_fail_count 0x200000D0, balance_mode 0x200000B9, auxiliary_voltage_reading 0x20000138, measurement_update_voltage_summary 0x08019BF8, runtime_timer_stop 0x08015424, event_log_build_record 0x08021B46, event_log_flush 0x08021BFE, cell_overvoltage_limit_clear_ticks 0x200005E0, cell_undervoltage_limit_clear_ticks 0x200005E1, pack_overvoltage_limit_clear_ticks 0x200005E2, pack_undervoltage_limit_clear_ticks 0x200005E3, pack_undervoltage_protection_clear_ticks 0x200005E4, charge_overcurrent_clear_ticks 0x200005E5, discharge_overcurrent_clear_ticks 0x200005E6, current_latch_clear_ticks 0x200005E7, cell_overvoltage_protection_clear_ticks 0x200005E8, cell_undervoltage_protection_clear_ticks 0x200005E9, pack_overvoltage_protection_clear_ticks 0x200005EA, cell_undervoltage_shutdown_pending 0x200005EB, discharge_undertemperature_clear_ticks 0x200005EC, mosfet_overtemperature_clear_ticks 0x200005ED, ambient_overtemperature_clear_ticks 0x200005EE, ambient_undertemperature_clear_ticks 0x200005EF, charge_overtemperature_clear_ticks 0x200005F0, discharge_overtemperature_clear_ticks 0x200005F1, charge_undertemperature_clear_ticks 0x200005F2, negative_current_latch_clear_ticks 0x200005F3, positive_current_latch_clear_ticks 0x200005F4, temperature_sensor_fault_clear_ticks 0x200005F5, voltage_consistency_fault_clear_ticks 0x200005F6, transient_fault_clear_ticks 0x200005F7, positive_current_output_fault_clear_ticks 0x200005F8, negative_current_output_fault_clear_ticks 0x200005F9, capacity_latch_clear_ticks 0x200005FA, precharge_retry_count 0x200005FB, precharge_state 0x200005FC, positive_current_mode_ticks 0x200005FD, negative_current_mode_ticks 0x200005FE, idle_current_mode_ticks 0x200005FF, heating_soc_threshold 0x20000600, control_activity_pending 0x20000602, can_mode_probe_count 0x20000604, precharge_release_ticks 0x20000606, precharge_timeout_ticks 0x20000608, precharge_fault_hold_ticks 0x2000060A, heating_low_temperature_ticks 0x2000060C, heating_discharge_ticks 0x2000060E, heating_rest_ticks 0x20000610, heating_retry_count 0x20000612, heating_charge_retry_count 0x20000614, heating_charge_rest_ticks 0x20000616, shutdown_wait_ticks 0x20000618, control_startup_ticks 0x2000061A, control_slow_task_divider 0x2000061C, coordination_startup_ticks 0x2000061E, coordination_ready 0x20000620, can_mode_probe_ticks 0x20000622, protection_run_ticks 0x20000624, protection_run_interval 0x20000626, pb5_output_state 0x20000063, learned_capacity 0x2000018C, board_set_pc9 0x0802370C, peer_records 0x20003DF0, model_code 0x20000084, coordination_register_5 0x20000106, precharge_failed 0x20000069, pack_address 0x20000191, pack_states 0x20003DE4, control_update_heating 0x08022DA6, heating_state 0x2000011F, heating_inhibit 0x200000B8, measurement_rated_capacity 0x200001B4, task_heartbeat_ticks 0x20000C20, can1_bus_mode 0x2000010F */
 /* I follow the control tasks and their voltage checks here; they use the shared thresholds and drive hardware outputs.
    Entry examples: protection_recover_voltage_limits, protection_recover_voltage_current, protection_recover_temperature.
    name: I use this descriptive subsystem filename; I have no original filename evidence. */
@@ -24,16 +23,14 @@ extern volatile uchar protection_flag_bytes[], limit_flag_bytes[];
 #define power_output_status_flags (protection_flag_bytes[2])
 #define hardware_fault_flags (protection_flag_bytes[4])
 #define capacity_latch_flags (protection_flag_bytes[6])
-/* at: protection_flag_bytes 0x200003A8, limit_flag_bytes 0x20000388 */
 #define current_direction_latch_flags (protection_flag_bytes[3])
 extern ushort precharge_step, precharge_target;
-extern uchar precharge_fail_count, v_200000BA;
+extern uchar precharge_fail_count, balance_mode;
 extern int auxiliary_voltage_reading;
 void measurement_update_voltage_summary(void);
 void runtime_timer_stop(int);
-void sub_08024AEA(uchar, uchar, uchar, ushort, ushort);
-void sub_08024BA2(void);
-/* at: precharge_step 0x20000064, precharge_target 0x20000066, precharge_fail_count 0x200000D0, v_200000BA 0x200000B9, auxiliary_voltage_reading 0x20000138, measurement_update_voltage_summary 0x08019BF8, runtime_timer_stop 0x08015424, sub_08024AEA 0x08021B46, sub_08024BA2 0x08021BFE */
+void event_log_build_record(uchar, uchar, uchar, ushort, ushort);
+void event_log_flush(void);
 uchar cell_overvoltage_limit_clear_ticks = 0;
 uchar cell_undervoltage_limit_clear_ticks = 0;
 uchar pack_overvoltage_limit_clear_ticks = 0;
@@ -86,14 +83,11 @@ ushort coordination_ready = 0;
 ushort can_mode_probe_ticks = 0; /* 4010: new, base+0x42 */
 ushort protection_run_ticks = 0;
 ushort protection_run_interval = 0;
-/* at: cell_overvoltage_limit_clear_ticks 0x200005E0, cell_undervoltage_limit_clear_ticks 0x200005E1, pack_overvoltage_limit_clear_ticks 0x200005E2, pack_undervoltage_limit_clear_ticks 0x200005E3, pack_undervoltage_protection_clear_ticks 0x200005E4, charge_overcurrent_clear_ticks 0x200005E5, discharge_overcurrent_clear_ticks 0x200005E6, current_latch_clear_ticks 0x200005E7, cell_overvoltage_protection_clear_ticks 0x200005E8, cell_undervoltage_protection_clear_ticks 0x200005E9, pack_overvoltage_protection_clear_ticks 0x200005EA, cell_undervoltage_shutdown_pending 0x200005EB, discharge_undertemperature_clear_ticks 0x200005EC, mosfet_overtemperature_clear_ticks 0x200005ED, ambient_overtemperature_clear_ticks 0x200005EE, ambient_undertemperature_clear_ticks 0x200005EF, charge_overtemperature_clear_ticks 0x200005F0, discharge_overtemperature_clear_ticks 0x200005F1, charge_undertemperature_clear_ticks 0x200005F2, negative_current_latch_clear_ticks 0x200005F3, positive_current_latch_clear_ticks 0x200005F4, temperature_sensor_fault_clear_ticks 0x200005F5, voltage_consistency_fault_clear_ticks 0x200005F6, transient_fault_clear_ticks 0x200005F7, positive_current_output_fault_clear_ticks 0x200005F8, negative_current_output_fault_clear_ticks 0x200005F9, capacity_latch_clear_ticks 0x200005FA, precharge_retry_count 0x200005FB, precharge_state 0x200005FC, positive_current_mode_ticks 0x200005FD, negative_current_mode_ticks 0x200005FE, idle_current_mode_ticks 0x200005FF, heating_soc_threshold 0x20000600, control_activity_pending 0x20000602, can_mode_probe_count 0x20000604, precharge_release_ticks 0x20000606, precharge_timeout_ticks 0x20000608, precharge_fault_hold_ticks 0x2000060A, heating_low_temperature_ticks 0x2000060C, heating_discharge_ticks 0x2000060E, heating_rest_ticks 0x20000610, heating_retry_count 0x20000612, heating_charge_retry_count 0x20000614, heating_charge_rest_ticks 0x20000616, shutdown_wait_ticks 0x20000618, control_startup_ticks 0x2000061A, control_slow_task_divider 0x2000061C, coordination_startup_ticks 0x2000061E, coordination_ready 0x20000620, can_mode_probe_ticks 0x20000622, protection_run_ticks 0x20000624, protection_run_interval 0x20000626 */
-extern uchar device_registers[];
+extern uchar runtime_timers[];
 extern uchar pc8_output_state;
 extern uchar pb3_output_state;
-extern uchar pd2_output_state;
 extern uchar pa15_output_state;
 extern uchar pb5_output_state;
-extern uchar cold_temperature_latch;
 extern ushort precharge_limit;
 extern uchar precharge_failed;
 extern volatile uchar shutdown_request_flags;
@@ -106,14 +100,11 @@ extern ushort afe_balance_mask;
 extern uchar afe_calibration_ready;
 extern uchar settings_initialized;
 extern ushort output_enable_delay;
-extern uchar control_indication_mode;
 extern uchar measurement_ready;
 extern uchar cell_voltage_step_detected_unsigned;
 extern ushort measurement_maximum_cell_voltage;
 extern ushort measurement_minimum_cell_voltage;
 extern ushort measurement_pack_voltage;
-extern ushort maximum_reference_cell_voltage;
-extern ushort minimum_reference_cell_voltage;
 extern int independent_pack_voltage;
 extern ushort measurement_maximum_temperature;
 extern ushort measurement_minimum_temperature;
@@ -150,7 +141,6 @@ void board_set_pb2(int);
 void board_set_pa8(int);
 void board_set_pc9(int);
 extern float learned_capacity;
-/* at: pb5_output_state 0x20000063, learned_capacity 0x2000018C, board_set_pc9 0x0802370C, __aeabi_i2d 0x0803A232, __aeabi_cdcmple 0x0803A288 */
 void board_enter_standby(void);
 void board_initialize_pa0_interrupt(void);
 uint os_flags_pend(ushort);
@@ -253,7 +243,7 @@ void protection_recover_voltage_current(void) {
                 }
                 break;
             case 2:
-                if (device_registers[105] != 0) {
+                if (runtime_timers[105] != 0) {
                     cell_undervoltage_shutdown_pending = 1;
                     runtime_timer_stop(13);
                     runtime_timer_stop(26);
@@ -301,7 +291,7 @@ void protection_recover_voltage_current(void) {
                 }
                 break;
             case 8:
-                if (device_registers[105] != 0) {
+                if (runtime_timers[105] != 0) {
                     shutdown_request_flags |= 2;
                     runtime_timer_stop(13);
                 }
@@ -322,7 +312,7 @@ void protection_recover_voltage_current(void) {
                 }
                 break;
             case 16:
-                if (!((device_registers[81] == 0 || charge_overcurrent_retry_count >= 10) &&
+                if (!((runtime_timers[81] == 0 || charge_overcurrent_retry_count >= 10) &&
                       measurement_current >= -3000.0f &&
                       (current_direction_latch_flags & 0x80) == 0)) {
                     if (++charge_overcurrent_clear_ticks >= 4) {
@@ -335,7 +325,7 @@ void protection_recover_voltage_current(void) {
                 }
                 break;
             case 32:
-                if (!((device_registers[89] == 0 || discharge_overcurrent_retry_count >= 10) &&
+                if (!((runtime_timers[89] == 0 || discharge_overcurrent_retry_count >= 10) &&
                       measurement_current <= 3000.0f &&
                       (current_direction_latch_flags & 0x80) == 0)) {
                     if (++discharge_overcurrent_clear_ticks >= 4) {
@@ -352,7 +342,7 @@ void protection_recover_voltage_current(void) {
             case 64:
                 break;
             case 128:
-                if (!(device_registers[113] == 0 && measurement_current >= -3000.0f)) {
+                if (!(runtime_timers[113] == 0 && measurement_current >= -3000.0f)) {
                     if (++current_latch_clear_ticks >= 4) {
                         current_latch_clear_ticks = 0;
                         voltage_current_protection_flags &= ~0x80;
@@ -518,14 +508,13 @@ void control_clear_current_direction_latches(void) {
 }
 
 /* Recovers current/output, sensor and voltage-consistency fault bits. */
-/* 4009: the model check (bit 5) and the peer-balance fault (bit 6) recover here. The bit 5
-   case reuses the loop index for its peer loop, as the original does. */
 extern BmsPeerRecord peer_records[6];
 extern uchar model_code[];
-extern ushort v_2000010A, precharge_step;
+extern ushort coordination_register_5, precharge_step;
 extern uchar precharge_failed, pack_address;
 extern uchar pack_states[][2];
-/* at: peer_records 0x20003DF0, model_code 0x20000084, v_2000010A 0x20000106, precharge_step 0x20000064, precharge_failed 0x20000069, pack_address 0x20000191, pack_states 0x20003DE4 */
+/* 4009: the model check (bit 5) and the peer-balance fault (bit 6) recover here. The bit 5
+   case reuses the loop index for its peer loop, as the original does. */
 void protection_recover_fault_flags(void) {
     uchar i;
     if (hardware_fault_flags != 0) {
@@ -576,7 +565,7 @@ void protection_recover_fault_flags(void) {
             case 32:
                 if ((model_code[0] == 'A' && model_code[1] == 'B') ||
                     (model_code[0] == 'P' && model_code[1] == 'B' && model_code[2] == 'G')) { /* 4010 */
-                    if (v_2000010A == 0) {
+                    if (coordination_register_5 == 0) {
                         transient_fault_clear_ticks = 0;
                     } else {
                         if (++transient_fault_clear_ticks >= 4) {
@@ -604,7 +593,7 @@ void protection_recover_fault_flags(void) {
                         precharge_failed = 0;
                         precharge_step = 0;
                     }
-                } else if (v_2000010A == 0) {
+                } else if (coordination_register_5 == 0) {
                     if (++transient_fault_clear_ticks >= 4) {
                         transient_fault_clear_ticks = 0;
                         hardware_fault_flags &= ~0x20;
@@ -649,15 +638,15 @@ void control_clear_negative_current_latches(void) {
     }
 }
 
+#define gpio_a_byte_view (*(volatile uchar *)0x40010800)
+#define gpio_b_byte_view (*(volatile uchar *)0x40010C00)
+#define gpio_c_byte_view (*(volatile uchar *)0x40011000)
 /* 4009 replaces the output control with a precharge sequence: the precharge relay (PC8) closes
    first and the main relay (PA15) follows once the bus voltage reaches 80% of the pack's; the
    sequence fails if the bus stays under 4% (a short) or the retry runs out. PB3 is the
    discharge output. */
-#define gpio_a_byte_view (*(volatile uchar *)0x40010800)
-#define gpio_b_byte_view (*(volatile uchar *)0x40010C00)
-#define gpio_c_byte_view (*(volatile uchar *)0x40011000)
 void control_update_power_outputs(void) {
-    if (device_registers[65] != '\0') {
+    if (runtime_timers[65] != '\0') {
         runtime_timer_start(8, 0x14);
         protection_recover_voltage_current();
         protection_recover_temperature();
@@ -671,7 +660,7 @@ void control_update_power_outputs(void) {
         precharge_failed = 0;
         if ((voltage_current_protection_flags & 0x40) && precharge_fail_count < 10) {
             voltage_current_protection_flags &= ~0x40;
-            if (device_registers[0x60] == 1) {
+            if (runtime_timers[0x60] == 1) {
                 runtime_timer_stop(0xc);
             }
         }
@@ -725,8 +714,8 @@ void control_update_power_outputs(void) {
                 precharge_retry_count = 0;
                 control_activity_count = 0;
                 voltage_current_protection_flags |= 0x40;
-                sub_08024AEA(2, 0xe, 0, (uint)(measurement_current / 1000.0f), 1);
-                sub_08024BA2();
+                event_log_build_record(2, 0xe, 0, (uint)(measurement_current / 1000.0f), 1);
+                event_log_flush();
                 power_output_status_flags &= ~2;
                 power_output_status_flags &= ~4;
                 GPIO_ResetBits(&gpio_b_byte_view, 8);
@@ -736,7 +725,7 @@ void control_update_power_outputs(void) {
                 GPIO_ResetBits(&gpio_c_byte_view, 0x100);
                 pc8_output_state = 0;
                 precharge_fail_count++;
-                if (device_registers[0x60] == 0) {
+                if (runtime_timers[0x60] == 0) {
                     runtime_timer_start(0xc, 72000);
                 }
                 if (pack_states[pack_address][1] & 1) {
@@ -757,8 +746,8 @@ void control_update_power_outputs(void) {
                     precharge_retry_count = 0;
                     control_activity_count = 0;
                     voltage_current_protection_flags |= 0x40;
-                    sub_08024AEA(2, 0xe, 0, (uint)(measurement_current / 1000.0f), 2);
-                    sub_08024BA2();
+                    event_log_build_record(2, 0xe, 0, (uint)(measurement_current / 1000.0f), 2);
+                    event_log_flush();
                     power_output_status_flags &= ~2;
                     power_output_status_flags &= ~4;
                     GPIO_ResetBits(&gpio_b_byte_view, 8);
@@ -768,7 +757,7 @@ void control_update_power_outputs(void) {
                     GPIO_ResetBits(&gpio_c_byte_view, 0x100);
                     pc8_output_state = 0;
                     precharge_fail_count++;
-                    if (device_registers[0x60] == 0) {
+                    if (runtime_timers[0x60] == 0) {
                         runtime_timer_start(0xc, 72000);
                     }
                     if (pack_states[pack_address][1] & 1) {
@@ -836,7 +825,7 @@ void control_update_power_outputs(void) {
         pa15_output_state = 0;
         GPIO_ResetBits(&gpio_c_byte_view, 0x100);
         pc8_output_state = 0;
-        if (precharge_state != 1 && v_200000BA != 2 && precharge_failed == 1) { /* 4010: third test */
+        if (precharge_state != 1 && balance_mode != 2 && precharge_failed == 1) { /* 4010: third test */
             precharge_step = precharge_limit + 1;
         }
         capacity_latch_flags |= 8;
@@ -901,8 +890,9 @@ void control_enter_idle_mode(void) {
 static __inline float read_measured_current(void) {
     return measurement_current;
 }
-/* Debounces current above positive250, below negative250 or near zero. */
-/* 4010: no longer skipped while a protection flag is set. */
+
+/* Picks the current mode from the measured current. 4010 no longer skips this while a
+   protection flag is set. */
 void control_update_current_mode(void) {
     if (measurement_current > 250.0f) {
         idle_current_mode_ticks = 0;
@@ -948,12 +938,19 @@ void control_update_current_mode(void) {
 }
 
 
-/* 4010: new routine. Runs the cell heater state bytes from the lowest temperature, the
-   state of charge and the current. I decompiled it from the image; the names are mine. */
 extern uchar heating_state[4];
 extern uchar heating_inhibit;
 extern ushort measurement_rated_capacity;
-/* at: control_update_heating 0x08022DA6, heating_state 0x2000011F, heating_inhibit 0x200000B8, measurement_rated_capacity 0x200001B4 */
+
+/* New in 4010. Runs four heater state bytes from the lowest temperature, the state of
+   charge and the current: 0 heating enabled, 1 discharge stage (its value 1, 2 or 4 depends
+   on how cold it is), 2 charge stage, 3 finished or failed, which clears all four on the
+   next pass. Below 2 degrees C a discharge stage starts if the state of charge allows it.
+   The stage ends at 5 degrees C, or after 1200 passes with discharge current, and the
+   charge stage then restores the state of charge. Without enough current a stage gives up
+   after 900 passes, and after repeated failures sets byte 3. I found no code in this image
+   that sets byte 0. name: the names are mine; "heating" is my reading of the temperature
+   limits. */
 void control_update_heating(void) {
     ushort temperature;
     int current;
@@ -1101,7 +1098,7 @@ void control_apply_current_mode(void) {
 #define gpio_a_byte_view (*(volatile uchar *)0x40010800)
 #define gpio_b_byte_view (*(volatile uchar *)0x40010C00)
 #define gpio_c_byte_view (*(volatile uchar *)0x40011000)
-#define coordination_reset_option (*(volatile uchar *)(device_registers + 209))
+#define coordination_reset_option (*(volatile uchar *)(runtime_timers + 209))
 
 /* Persists state, disables outputs and enters board standby when requested. */
 void control_check_shutdown(void) {
@@ -1142,19 +1139,21 @@ void control_check_shutdown(void) {
 #undef gpio_c_byte_view
 #undef coordination_reset_option
 
-/* Runs startup, measurement, protection, coordination and shutdown scheduling.
-   I keep the startup delays, deferred coordination and protection scheduling in their original order. */
 #define gpio_a_byte_view (*(volatile uchar *)0x40010800)
 #define gpio_b_byte_view (*(volatile uchar *)0x40010C00)
 #define gpio_c_byte_view (*(volatile uchar *)0x40011000)
 extern ushort task_heartbeat_ticks[7];
-/* at: task_heartbeat_ticks 0x20000C20 */
-void sub_0803038E(void);
-void sub_080308A0(void);
-void sub_08030D2E(void);
-void sub_0801FC4A(void);
+void inverter_ascii_task(void);
+void inverter_mode2_task(void);
+void inverter_mode3_task(void);
+void protection_apply_threshold_clamps(void);
 extern uchar can1_bus_mode;
-/* at: can1_bus_mode 0x2000010F */
+
+/* The control task: start-up, current measurement, the protection cycle, the power outputs,
+   the pack control, UART4's slow step, and the inverter protocol task that the CAN bus mode
+   selects. In mode 0xFF, once something has been received, the probe moves on every 1000
+   passes and falls back to mode 0 after the last protocol. match: I keep the start-up
+   delays and the order of the calls as in the image. */
 void control_task(void) {
 
     ushort activity_ticks;
@@ -1221,13 +1220,13 @@ void control_task(void) {
                 coordination_poll();
                 break;
             case 1:
-                sub_0803038E();
+                inverter_ascii_task();
                 break;
             case 2:
-                sub_080308A0();
+                inverter_mode2_task();
                 break;
             case 3:
-                sub_08030D2E();
+                inverter_mode3_task();
                 break;
             default:
                 coordination_poll();
@@ -1247,7 +1246,7 @@ void control_task(void) {
             }
             if (model_code[0] == 'P' && model_code[1] == 'B' &&
                 (model_code[2] == 'J' || model_code[2] == 'K' || model_code[2] == 'L' || model_code[2] == 'M'))
-                sub_0801FC4A();
+                protection_apply_threshold_clamps();
         }
         control_check_shutdown();
         task_heartbeat_ticks[0] = 0;

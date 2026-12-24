@@ -1,5 +1,5 @@
-/* at: OS_SchedNew 0x080347A4, OS_Sched 0x080347E4, OS_InitStkPool 0x08034810, OS_InitMisc 0x0803482C, OS_InitTCBList 0x08034844, OSUnMapTbl 0x20000758, OSRdyGrp 0x20000778, OSPrioHighRdy 0x2000077C, os_task_dly_idx 0x2000077E, OSTCBHighRdy 0x20000780, OSTCBCur 0x20000784, os_stk_next 0x20000788, os_stk_pool 0x20005D30, os_stk_pool_top 0x2000AB4C, task_tbl 0x2000AB50, OS_ENTER_CRITICAL 0x080348E4, OS_EXIT_CRITICAL 0x080348E8, OSCtxSw 0x08034904 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: OS_SchedNew 0x080347A4, OS_Sched 0x080347E4, OS_InitStkPool 0x08034810, OS_InitMisc 0x0803482C, OS_InitTCBList 0x08034844, OSUnMapTbl 0x20000758, OSRdyGrp 0x20000778, OSPrioHighRdy 0x2000077C, os_task_dly_idx 0x2000077E, OSTCBHighRdy 0x20000780, OSTCBCur 0x20000784, os_stk_next 0x20000788, os_stk_pool 0x20005D30, os_stk_pool_top 0x2000AB4C, task_tbl 0x2000AB50, OS_ENTER_CRITICAL 0x080348E4, OS_EXIT_CRITICAL 0x080348E8, OSCtxSw 0x08034904 */
 /* Adapted from the matched A316 scheduler. Byte proof determines BMS changes. */
 #include "bms_rtos_types.h"
 
@@ -7,7 +7,7 @@
 #define OSTCBTbl task_tbl
 
 /* Highest ready priority: the lowest set bit of OSRdyGrp, one nibble at a time through
-   OSUnMapTbl. Returns priority 4 when no bit is set. */
+   OSUnMapTbl. Returns priority 6 when no bit is set. */
 ushort OS_SchedNew()
 {
   if ((OSRdyGrp & 0x000F) != 0)

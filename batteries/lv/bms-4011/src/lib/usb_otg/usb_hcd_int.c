@@ -1,24 +1,5 @@
-/* at: USBH_HCD_INT_fops 0x200007B4 */
-/* at: USBH_OTG_ISR_Handler 0x08037E62 */
-/* at: USB_OTG_HC_DoPing 0x08036F80 */
-/* at: USB_OTG_HC_Halt 0x08036F14 */
-/* at: USB_OTG_InitFSLSPClkSel 0x08036BE8 */
-/* at: USB_OTG_IsHostMode 0x08036AE0 */
-/* at: USB_OTG_ReadCoreItr 0x08036AEE */
-/* at: USB_OTG_ReadHostAllChannels_intr 0x08036CB2 */
-/* at: USB_OTG_ReadPacket 0x0803687A */
-/* at: USB_OTG_USBH_handle_Disconnect_ISR 0x080370EA */
-/* at: USB_OTG_USBH_handle_IncompletePeriodicXfer_ISR 0x080370A4 */
-/* at: USB_OTG_USBH_handle_hc_ISR 0x08037A26 */
-/* at: USB_OTG_USBH_handle_hc_n_In_ISR 0x08037608 */
-/* at: USB_OTG_USBH_handle_hc_n_Out_ISR 0x08037248 */
-/* at: USB_OTG_USBH_handle_nptxfempty_ISR 0x08037BAA */
-/* at: USB_OTG_USBH_handle_port_ISR 0x08037112 */
-/* at: USB_OTG_USBH_handle_ptxfempty_ISR 0x08037A7C */
-/* at: USB_OTG_USBH_handle_rx_qlvl_ISR 0x08037CD8 */
-/* at: USB_OTG_USBH_handle_sof_ISR 0x08037E3C */
-/* at: USB_OTG_WritePacket 0x08036852 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
+/* at: USBH_HCD_INT_fops 0x200007B4, USBH_OTG_ISR_Handler 0x08037E62, USB_OTG_HC_DoPing 0x08036F80, USB_OTG_HC_Halt 0x08036F14, USB_OTG_InitFSLSPClkSel 0x08036BE8, USB_OTG_IsHostMode 0x08036AE0, USB_OTG_ReadCoreItr 0x08036AEE, USB_OTG_ReadHostAllChannels_intr 0x08036CB2, USB_OTG_ReadPacket 0x0803687A, USB_OTG_USBH_handle_Disconnect_ISR 0x080370EA, USB_OTG_USBH_handle_IncompletePeriodicXfer_ISR 0x080370A4, USB_OTG_USBH_handle_hc_ISR 0x08037A26, USB_OTG_USBH_handle_hc_n_In_ISR 0x08037608, USB_OTG_USBH_handle_hc_n_Out_ISR 0x08037248, USB_OTG_USBH_handle_nptxfempty_ISR 0x08037BAA, USB_OTG_USBH_handle_port_ISR 0x08037112, USB_OTG_USBH_handle_ptxfempty_ISR 0x08037A7C, USB_OTG_USBH_handle_rx_qlvl_ISR 0x08037CD8, USB_OTG_USBH_handle_sof_ISR 0x08037E3C, USB_OTG_WritePacket 0x08036852 */
 /* Shared vendor unit, recompiled and linked at the battery addresses. */
 #include "../../include/ghidra_types.h"
 #include "../../include/stdperiph_types.h"

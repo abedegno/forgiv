@@ -5,15 +5,8 @@
    that probe which inverter protocol is on the bus, with two CAN1 transmit routines.
    4010: new; no 4009 counterpart.
    name: I use a descriptive filename; I have no original vendor filename evidence. */
-/* at: inverter_update_summary 0x0802E640, inverter_summary 0x20004D18, can_tx_a_step 0x2000071E, protocol_pack 0x20003DF0, settings_initialized 0x200000DB, measurement_current 0x2000015C, measurement_pack_voltage 0x2000012A, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, register_count 0x200005C6, coordination_crc16 0x080209B2 */
-/* at: chain_tx 0x20003950, tx_length 0x200005BE, tx_sent 0x200005BF, g_200039A8 0x20003A50, peer_auxiliary_gate_word 0x200001B2, combined_charge_current_limit 0x20000152, combined_discharge_current_limit 0x20000154, limit_thresholds 0x20001940, charge_request 0x20000150, pack_count 0x200000A8, board_set_pb2 0x08023578, pack_count_peers 0x0801A7E2, can1_send 0x080285B2, measurement_cell_count 0x20000190, capacity_full_latch 0x200000A3, system_rated_capacity 0x200001AC, inverter_can_send_a 0x08030F08, inverter_can_send_pylon 0x08031252, USART_ITConfig 0x080345A6 */
-/* at: inverter_rx_mode3 0x0802E8D0, inverter_rx_mode1 0x0802EA02, inverter_rx_mode2 0x0802EC0E, inverter_probe_receive_byte 0x0802ED3A, inverter_receive_byte 0x0802ED6E, can_probe_receive 0x08030DEE, can1_probe_rx 0x08030E1A, can1_mode_rx 0x08030EA8 */
-/* at: inverter_ascii_task 0x0803038E, inverter_mode2_task 0x080308A0, inverter_mode3_task 0x08030D2E, inverter_ascii_command 0x0802ED90, inverter_mode2_command 0x0803047E, inverter_mode3_command 0x08030994 */
-/* at: packet_done 0x200005C0, packet_valid 0x200005C1, exception_code 0x200005C2, packet_timeout 0x200005C5, start_register 0x200005C8, g_20003844 0x200038EC, g_20000F9C 0x20001130, limit_flag_bytes 0x20000388, coordination_reply_enable 0x200000E6, os_task_dly_idx 0x2000077E */
-/* at: runtime_timer_start 0x0801540E, runtime_timer_stop 0x08015424, os_task_delay 0x08034B92, ascii_hex_to_byte 0x0801519C, ascii_byte_to_hex 0x080151FA */
-/* at: coordination_parse_byte 0x08020A00, can1_receive 0x08029306, CAN_ClearFlag 0x080323FA, CAN_Receive 0x080321E6 */
-/* at: can_mode_probe_count 0x20000604, can1_bus_mode 0x2000010F, pack_address 0x20000191, can_reply_pending 0x2000067E, can_hold_ticks 0x200000B6, coordination_hold 0x200000B3 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: inverter_update_summary 0x0802E640, inverter_summary 0x20004D18, can_tx_a_step 0x2000071E, protocol_pack 0x20003DF0, settings_initialized 0x200000DB, measurement_current 0x2000015C, measurement_pack_voltage 0x2000012A, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, register_count 0x200005C6, coordination_crc16 0x080209B2, chain_tx 0x20003950, tx_length 0x200005BE, tx_sent 0x200005BF, coordination_registers 0x20003A50, system_soc 0x200001B2, combined_charge_current_limit 0x20000152, combined_discharge_current_limit 0x20000154, limit_thresholds 0x20001940, charge_request 0x20000150, pack_count 0x200000A8, board_set_pb2 0x08023578, pack_count_peers 0x0801A7E2, can1_send 0x080285B2, measurement_cell_count 0x20000190, capacity_full_latch 0x200000A3, system_rated_capacity 0x200001AC, inverter_can_send_a 0x08030F08, inverter_can_send_pylon 0x08031252, USART_ITConfig 0x080345A6, inverter_rx_mode3 0x0802E8D0, inverter_rx_mode1 0x0802EA02, inverter_rx_mode2 0x0802EC0E, inverter_probe_receive_byte 0x0802ED3A, inverter_receive_byte 0x0802ED6E, can_probe_receive 0x08030DEE, can1_probe_rx 0x08030E1A, can1_mode_rx 0x08030EA8, inverter_ascii_task 0x0803038E, inverter_mode2_task 0x080308A0, inverter_mode3_task 0x08030D2E, inverter_ascii_command 0x0802ED90, inverter_mode2_command 0x0803047E, inverter_mode3_command 0x08030994, packet_done 0x200005C0, packet_valid 0x200005C1, exception_code 0x200005C2, packet_timeout 0x200005C5, start_register 0x200005C8, chain_rx 0x200038EC, runtime_timers 0x20001130, limit_flag_bytes 0x20000388, coordination_reply_enable 0x200000E6, os_task_dly_idx 0x2000077E, runtime_timer_start 0x0801540E, runtime_timer_stop 0x08015424, os_task_delay 0x08034B92, ascii_hex_to_byte 0x0801519C, ascii_byte_to_hex 0x080151FA, coordination_parse_byte 0x08020A00, can1_receive 0x08029306, CAN_ClearFlag 0x080323FA, CAN_Receive 0x080321E6, can_mode_probe_count 0x20000604, can1_bus_mode 0x2000010F, pack_address 0x20000191, can_reply_pending 0x2000067E, can_hold_ticks 0x200000B6, coordination_hold 0x200000B3 */
 #include "../../include/ghidra_types.h"
 #include "../../include/bms_peer_types.h"
 
@@ -39,8 +32,6 @@ void inverter_rx_mode2(uchar received_byte);
 void inverter_rx_mode3(uchar received_byte);
 void can_probe_receive(CanRxMsg *msg);
 
-/* Probe word: 0x100 is or-ed in once an inverter answered; the low byte is the protocol
-   being tried. */
 extern ushort can_mode_probe_count;
 extern uchar can1_bus_mode, pack_address, can_reply_pending, coordination_hold;
 extern ushort can_hold_ticks;
@@ -49,7 +40,7 @@ extern ushort can_hold_ticks;
 extern volatile uchar packet_done;
 extern uchar packet_valid, exception_code, packet_timeout;
 extern ushort start_register;
-extern uchar g_20003844[100];
+extern uchar chain_rx[100];
 extern volatile uchar limit_flag_bytes[];
 extern uchar coordination_reply_enable;
 extern ushort os_task_dly_idx;
@@ -62,7 +53,6 @@ void ascii_byte_to_hex(int value, uchar *out);
 void inverter_mode2_command(uchar *frame, uchar function_code);
 void inverter_mode3_command(uchar *frame, uchar function_code);
 
-/* This unit's state words (.data, all zero). */
 uchar can_tx_a_step = 0;
 uchar can_tx_a_wait = 0;
 uchar can_tx_b_step = 0;
@@ -107,9 +97,6 @@ typedef struct {
 } InverterSummary;
 InverterSummary inverter_summary;
 
-/* Declared with its size (register_protocol.c defines seven records): armcc only hoists the
-   field loads of a short-circuit test out of its arms when it knows the object is that large
-   (inverter_update_summary's alarm and protection tests). */
 extern BmsPeerRecord protocol_pack[7];
 extern uchar settings_initialized;
 extern float measurement_current;
@@ -118,10 +105,9 @@ extern ushort measurement_pack_voltage, measurement_maximum_temperature,
 extern ushort register_count;
 uint coordination_crc16(uchar *data, uint length);
 
-/* Shared with pack_coordination.c: the reply buffer and register words. */
 extern uchar chain_tx[256], tx_length, tx_sent;
-extern ushort g_200039A8[200];
-extern ushort peer_auxiliary_gate_word, combined_charge_current_limit,
+extern ushort coordination_registers[200];
+extern ushort system_soc, combined_charge_current_limit,
     combined_discharge_current_limit, limit_thresholds[];
 extern uchar charge_request, pack_count;
 void board_set_pb2(int);
@@ -132,6 +118,12 @@ void inverter_update_summary();
 extern uchar measurement_cell_count, capacity_full_latch;
 extern float system_rated_capacity;
 
+/* Builds inverter_summary, the figures that the alternative inverter protocols report.
+   Current is added over the packs taking part, voltage is that of the last one, and the
+   temperature is the lowest. The flags are combined; alarm is set if any pack has a limit
+   flag, but protection only if every pack has a protection flag. Status bits 0 and 1 are
+   set if at least one pack is free of the two groups of blocking flags. With no pack taking
+   part it reports pack 0. */
 void inverter_update_summary() {
     uchar i;
     ushort voltage = 0;
@@ -256,7 +248,7 @@ void inverter_rx_mode3(uchar received_byte) {
     ushort position;
     ushort received_length;
 
-    if (g_20000F9C[24].elapsed != 0) {
+    if (runtime_timers[24].elapsed != 0) {
         mode3_state = 0;
         mode3_length = 0;
     }
@@ -267,7 +259,7 @@ void inverter_rx_mode3(uchar received_byte) {
         if (received_byte == pack_address + 1 || received_byte <= 6) {
             mode3_phase = 0;
             mode3_length = 1;
-            g_20003844[0] = received_byte;
+            chain_rx[0] = received_byte;
             mode3_state = 1;
         } else {
             mode3_state = 6;
@@ -275,25 +267,25 @@ void inverter_rx_mode3(uchar received_byte) {
         }
         break;
     case 1:
-        g_20003844[mode3_length++] = received_byte;
+        chain_rx[mode3_length++] = received_byte;
         mode3_state = 2;
         if (received_byte != 4)
             mode3_errors++;
         break;
     case 2:
-        g_20003844[mode3_length++] = received_byte;
+        chain_rx[mode3_length++] = received_byte;
         if (++mode3_phase >= 2) {
             mode3_phase = 0;
             mode3_state = 3;
         }
         break;
     case 3:
-        g_20003844[mode3_length++] = received_byte;
+        chain_rx[mode3_length++] = received_byte;
         if (++mode3_phase >= 2) {
             mode3_phase = 0;
-            register_count = g_20003844[4];
+            register_count = chain_rx[4];
             register_count <<= 8;
-            register_count += g_20003844[5];
+            register_count += chain_rx[5];
             mode3_state = 4;
         }
         break;
@@ -302,17 +294,17 @@ void inverter_rx_mode3(uchar received_byte) {
         byte_index = received_length + 1;
         position = byte_index & 0xffff;
         mode3_length = byte_index;
-        g_20003844[received_length] = received_byte;
+        chain_rx[received_length] = received_byte;
         if (++mode3_phase >= 2) {
             mode3_phase = 0;
             packet_done = 1;
             mode3_state = 0;
-            mode3_crc = g_20003844[position - 1];
+            mode3_crc = chain_rx[position - 1];
             mode3_crc <<= 8;
-            mode3_crc += g_20003844[position - 2];
-            if (coordination_crc16(g_20003844, position - 2 & 0xffff) == mode3_crc) {
+            mode3_crc += chain_rx[position - 2];
+            if (coordination_crc16(chain_rx, position - 2 & 0xffff) == mode3_crc) {
                 packet_valid = 1;
-                if (g_20003844[5] == 0x28)
+                if (chain_rx[5] == 0x28)
                     can1_bus_mode = 3;
                 else
                     mode3_errors++;
@@ -331,7 +323,7 @@ void inverter_rx_mode3(uchar received_byte) {
 void inverter_rx_mode1(uchar received_byte) {
     ushort checksum;
 
-    if (g_20000F9C[24].elapsed != 0) {
+    if (runtime_timers[24].elapsed != 0) {
         mode1_state = 0;
         mode1_length = 0;
     }
@@ -341,7 +333,7 @@ void inverter_rx_mode1(uchar received_byte) {
         if (received_byte == '~') {
             mode1_phase = 0;
             mode1_length = 1;
-            g_20003844[0] = received_byte;
+            chain_rx[0] = received_byte;
             mode1_state = 1;
             mode1_sum = 0;
             mode1_errors = 0;
@@ -349,7 +341,7 @@ void inverter_rx_mode1(uchar received_byte) {
             mode1_errors++;
         break;
     case 1:
-        g_20003844[mode1_length++] = received_byte;
+        chain_rx[mode1_length++] = received_byte;
         mode1_sum += received_byte;
         if (++mode1_phase >= 2) {
             mode1_phase = 0;
@@ -357,7 +349,7 @@ void inverter_rx_mode1(uchar received_byte) {
         }
         break;
     case 2:
-        g_20003844[mode1_length++] = received_byte;
+        chain_rx[mode1_length++] = received_byte;
         mode1_sum += received_byte;
         if (++mode1_phase >= 2) {
             mode1_phase = 0;
@@ -365,7 +357,7 @@ void inverter_rx_mode1(uchar received_byte) {
         }
         break;
     case 3:
-        g_20003844[mode1_length++] = received_byte;
+        chain_rx[mode1_length++] = received_byte;
         mode1_sum += received_byte;
         if (++mode1_phase >= 2) {
             mode1_phase = 0;
@@ -373,7 +365,7 @@ void inverter_rx_mode1(uchar received_byte) {
         }
         break;
     case 4:
-        g_20003844[mode1_length++] = received_byte;
+        chain_rx[mode1_length++] = received_byte;
         mode1_sum += received_byte;
         if (++mode1_phase >= 2) {
             mode1_phase = 0;
@@ -381,18 +373,18 @@ void inverter_rx_mode1(uchar received_byte) {
         }
         break;
     case 5:
-        g_20003844[mode1_length++] = received_byte;
+        chain_rx[mode1_length++] = received_byte;
         mode1_sum += received_byte;
         if (++mode1_phase >= 4) {
             mode1_phase = 0;
-            if (g_20003844[mode1_length - 1] != '2')
+            if (chain_rx[mode1_length - 1] != '2')
                 mode1_state = 7;
             else
                 mode1_state = 6;
         }
         break;
     case 6:
-        g_20003844[mode1_length++] = received_byte;
+        chain_rx[mode1_length++] = received_byte;
         mode1_sum += received_byte;
         if (++mode1_phase >= 2) {
             mode1_phase = 0;
@@ -400,12 +392,12 @@ void inverter_rx_mode1(uchar received_byte) {
         }
         break;
     case 7:
-        g_20003844[mode1_length++] = received_byte;
+        chain_rx[mode1_length++] = received_byte;
         if (++mode1_phase >= 4) {
             mode1_phase = 0;
-            checksum = ascii_hex_to_byte(g_20003844[mode1_length - 4], g_20003844[mode1_length - 3]);
+            checksum = ascii_hex_to_byte(chain_rx[mode1_length - 4], chain_rx[mode1_length - 3]);
             checksum <<= 8;
-            checksum += ascii_hex_to_byte(g_20003844[mode1_length - 2], g_20003844[mode1_length - 1]);
+            checksum += ascii_hex_to_byte(chain_rx[mode1_length - 2], chain_rx[mode1_length - 1]);
             mode1_sum = ~mode1_sum + 1;
             if (checksum == mode1_sum) {
                 mode1_state = 8;
@@ -422,7 +414,7 @@ void inverter_rx_mode1(uchar received_byte) {
         break;
     case 8:
         if (received_byte == '\r') {
-            g_20003844[mode1_length++] = received_byte;
+            chain_rx[mode1_length++] = received_byte;
             mode1_phase = 0;
             packet_done = 1;
             mode1_state = 0;
@@ -439,7 +431,7 @@ void inverter_rx_mode2(uchar received_byte) {
     ushort position;
     ushort received_length;
 
-    if (g_20000F9C[24].elapsed != 0) {
+    if (runtime_timers[24].elapsed != 0) {
         mode2_state = 0;
         mode2_length = 0;
     }
@@ -450,31 +442,31 @@ void inverter_rx_mode2(uchar received_byte) {
         if (received_byte == pack_address + 1 || received_byte <= 6) {
             mode2_phase = 0;
             mode2_length = 1;
-            g_20003844[0] = received_byte;
+            chain_rx[0] = received_byte;
             mode2_state = 1;
         } else
             mode2_state = 6;
         break;
     case 1:
-        g_20003844[mode2_length++] = received_byte;
+        chain_rx[mode2_length++] = received_byte;
         mode2_state = 2;
         if (received_byte == 6 || received_byte == 0x10)
             return;
         break;
     case 2:
-        g_20003844[mode2_length++] = received_byte;
+        chain_rx[mode2_length++] = received_byte;
         if (++mode2_phase >= 2) {
             mode2_phase = 0;
             mode2_state = 3;
         }
         break;
     case 3:
-        g_20003844[mode2_length++] = received_byte;
+        chain_rx[mode2_length++] = received_byte;
         if (++mode2_phase >= 2) {
             mode2_phase = 0;
-            register_count = g_20003844[4];
+            register_count = chain_rx[4];
             register_count <<= 8;
-            register_count += g_20003844[5];
+            register_count += chain_rx[5];
             mode2_state = 4;
         }
         break;
@@ -483,17 +475,17 @@ void inverter_rx_mode2(uchar received_byte) {
         byte_index = received_length + 1;
         position = byte_index & 0xffff;
         mode2_length = byte_index;
-        g_20003844[received_length] = received_byte;
+        chain_rx[received_length] = received_byte;
         if (++mode2_phase >= 2) {
             mode2_phase = 0;
             packet_done = 1;
             mode2_state = 0;
-            mode2_crc = g_20003844[position - 1];
+            mode2_crc = chain_rx[position - 1];
             mode2_crc <<= 8;
-            mode2_crc += g_20003844[position - 2];
-            if (coordination_crc16(g_20003844, position - 2 & 0xffff) == mode2_crc) {
+            mode2_crc += chain_rx[position - 2];
+            if (coordination_crc16(chain_rx, position - 2 & 0xffff) == mode2_crc) {
                 packet_valid = 1;
-                if (g_20003844[5] == 1 || g_20003844[5] == 2)
+                if (chain_rx[5] == 1 || chain_rx[5] == 2)
                     can1_bus_mode = 2;
                 else
                     mode2_errors++;
@@ -506,7 +498,9 @@ void inverter_rx_mode2(uchar received_byte) {
         mode2_errors = 0;
 }
 
-/* Coordination-port byte while the protocol is being probed. */
+/* Coordination-port byte while the protocol is being probed (bus mode 0xFF). The low byte
+   of can_mode_probe_count picks the receiver that is tried: 0 protocol 2, 1 protocol 1, 2
+   protocol 3, and after that the GivEnergy parser. */
 void inverter_probe_receive_byte(uchar received_byte) {
     can_mode_probe_count |= 0x100;
     if (can_mode_probe_count == 0x100)
@@ -521,7 +515,8 @@ void inverter_probe_receive_byte(uchar received_byte) {
         coordination_parse_byte(received_byte);
 }
 
-/* Coordination-port byte with the protocol set by can1_bus_mode. */
+/* Coordination-port byte with the protocol set by can1_bus_mode: 1 to 3 pick protocols 1 to
+   3, every other value the GivEnergy parser. */
 void inverter_receive_byte(uchar received_byte) {
     switch (can1_bus_mode) {
     case 0:
@@ -542,36 +537,30 @@ void inverter_receive_byte(uchar received_byte) {
     }
 }
 
-/* The shared start of the three inverter tasks (as coordination_poll in pack_coordination.c):
-   while a packet is pending or the link is held, stop the reply timeout; otherwise flag a
-   timeout, wait and start the 1200 ms reply timer. */
-
-/* Appends a byte to the reply body as two hex characters (one per halfword). The image has two
-   forms: a computed value goes through a block local first (its instructions come before the
-   buffer argument), a constant or a variable is passed directly (buffer argument first). */
 #define INVERTER_HEX_T(v)                                                                          \
     {                                                                                              \
         int byte = (v);                                                                            \
         ascii_byte_to_hex(byte, hex);                                                              \
-        g_200039A8[ascii_reply_length++] = hex[0];                                                 \
-        g_200039A8[ascii_reply_length++] = hex[1];                                                 \
+        coordination_registers[ascii_reply_length++] = hex[0];                                                 \
+        coordination_registers[ascii_reply_length++] = hex[1];                                                 \
     }
 
 #define INVERTER_HEX(v)                                                                            \
     {                                                                                              \
         ascii_byte_to_hex((v), hex);                                                               \
-        g_200039A8[ascii_reply_length++] = hex[0];                                                 \
-        g_200039A8[ascii_reply_length++] = hex[1];                                                 \
+        coordination_registers[ascii_reply_length++] = hex[0];                                                 \
+        coordination_registers[ascii_reply_length++] = hex[1];                                                 \
     }
-/* Protocol 1 reply (Pylontech-style RS485 ASCII). The reply copies the request's first seven
-   characters ('~', VER, ADR, CID1), sets RTN "00", then the LENGTH field, the INFO characters
-   from the halfword buffer, the checksum and CR. CID2 0x60 system information, 0x61 system
-   analog values, 0x62 alarm flags, 0x63 and 0x92 charge and discharge limits, 0x42 one pack's
-   analog values, 0x4F protocol version; 0x51 and 0x64 send an empty INFO. */
-static __forceinline uchar request_byte_1(void) { return g_20003844[1]; }
+static __forceinline uchar request_byte_1(void) { return chain_rx[1]; }
 static __forceinline uchar get_protection_flags_a(void) { return inverter_summary.protection_flags_a; }
 static __forceinline uint with_alarm_bit_3(uint *flags) { return *flags | 8; }
 
+/* Protocol 1 reply (Pylontech-style RS485 ASCII). The reply copies the request's first
+   seven characters ('~', VER, ADR, CID1), sets RTN "00", then the LENGTH field, the INFO
+   characters from the halfword buffer, the checksum and CR. CID2 0x60 system information,
+   0x61 system analog values, 0x62 alarm flags, 0x63 and 0x92 charge and discharge limits,
+   0x42 one pack's analog values, 0x4F protocol version; 0x51 and 0x64 send an empty INFO.
+   */
 void inverter_ascii_command(uchar *frame, uchar cid2) {
     ushort i = 0;
     uint unused_low = 0;
@@ -588,22 +577,22 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
     ushort word;
     int byte;
 
-    chain_tx[0] = g_20003844[0];
+    chain_tx[0] = chain_rx[0];
     chain_tx[1] = request_byte_1();
-    chain_tx[2] = g_20003844[2];
-    chain_tx[3] = g_20003844[3];
-    chain_tx[4] = g_20003844[4];
-    chain_tx[5] = g_20003844[5];
-    chain_tx[6] = g_20003844[6];
+    chain_tx[2] = chain_rx[2];
+    chain_tx[3] = chain_rx[3];
+    chain_tx[4] = chain_rx[4];
+    chain_tx[5] = chain_rx[5];
+    chain_tx[6] = chain_rx[6];
     chain_tx[7] = '0';
     chain_tx[8] = '0';
     do {
         os_task_delay((uint)(uchar)os_task_dly_idx, 5, 10);
         i++;
     } while (i < 5);
-    address = ascii_hex_to_byte(g_20003844[3], g_20003844[4]) - 2;
+    address = ascii_hex_to_byte(chain_rx[3], chain_rx[4]) - 2;
     for (k = 0; k < 200; k++)
-        g_200039A8[k] = 0;
+        coordination_registers[k] = 0;
     inverter_update_summary();
     count = inverter_summary.pack_count;
     if (count == 0)
@@ -665,8 +654,8 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
     case 0x92:
         ascii_reply_length = 0;
         if ((address & 0xf) == 0) {
-            g_200039A8[ascii_reply_length++] = g_20003844[7];
-            g_200039A8[ascii_reply_length++] = g_20003844[8];
+            coordination_registers[ascii_reply_length++] = chain_rx[7];
+            coordination_registers[ascii_reply_length++] = chain_rx[8];
             word = limit_thresholds[2];
             INVERTER_HEX_T(word >> 8);
             INVERTER_HEX_T(word & 0xff);
@@ -711,9 +700,9 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
             INVERTER_HEX('o');
             {
                 ascii_byte_to_hex('n', hex);
-                g_200039A8[ascii_reply_length++] = hex[0];
+                coordination_registers[ascii_reply_length++] = hex[0];
                 word = hex[1];
-                g_200039A8[ascii_reply_length++] = word;
+                coordination_registers[ascii_reply_length++] = word;
             }
             INVERTER_HEX_T(0xf);
             INVERTER_HEX_T(0xaa);
@@ -724,8 +713,8 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
                     ascii_byte_to_hex(byte, hex);
                     if (ascii_reply_length > 180)
                         ascii_reply_length = 180;
-                    g_200039A8[ascii_reply_length++] = hex[0];
-                    g_200039A8[ascii_reply_length++] = hex[1];
+                    coordination_registers[ascii_reply_length++] = hex[0];
+                    coordination_registers[ascii_reply_length++] = hex[1];
                     if (k == 1) continue;
                 }
             }
@@ -740,7 +729,7 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
             INVERTER_HEX_T(value >> 8 & 0xff);
             INVERTER_HEX_T(value & 0xff);
             { unused_low = (uint)(count == 0); }
-            INVERTER_HEX_T(peer_auxiliary_gate_word & 0xff);
+            INVERTER_HEX_T(system_soc & 0xff);
             sum = 0;
             for (k = 0; k < count; k++)
                 sum += protocol_pack[k].cycle_count;
@@ -776,9 +765,9 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
             {
                 int byte = sum & 0xff;
                 ascii_byte_to_hex(byte, hex);
-                g_200039A8[ascii_reply_length++] = hex[0];
+                coordination_registers[ascii_reply_length++] = hex[0];
                 j = hex[1];
-                g_200039A8[ascii_reply_length++] = j;
+                coordination_registers[ascii_reply_length++] = j;
             }
             sum = 0;
             for (k = 0; k < count; k++)
@@ -788,17 +777,17 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
             {
                 int byte = sum & 0xff;
                 ascii_byte_to_hex(byte, hex);
-                g_200039A8[ascii_reply_length++] = hex[0];
+                coordination_registers[ascii_reply_length++] = hex[0];
                 j = hex[1];
-                g_200039A8[ascii_reply_length++] = j;
+                coordination_registers[ascii_reply_length++] = j;
             }
             sum = 0;
             INVERTER_HEX(sum);
             {
                 ascii_byte_to_hex(sum, hex);
-                g_200039A8[ascii_reply_length++] = hex[0];
+                coordination_registers[ascii_reply_length++] = hex[0];
                 j = hex[1];
-                g_200039A8[ascii_reply_length++] = j;
+                coordination_registers[ascii_reply_length++] = j;
             }
             sum = 0xffff;
             for (k = 0; k < count; k++)
@@ -961,7 +950,7 @@ void inverter_ascii_command(uchar *frame, uchar cid2) {
     if (ascii_reply_length > 180)
         ascii_reply_length = 180;
     for (k = 0, position = 13; k < ascii_reply_length; k++, position++)
-        chain_tx[position] = g_200039A8[k];
+        chain_tx[position] = coordination_registers[k];
     sum = 0;
     for (k = 1; k < position; k++)
         sum += chain_tx[k];
@@ -986,7 +975,7 @@ void inverter_ascii_task(void) {
     uchar cid2;
 
     if (packet_valid == 0 && coordination_hold == 0) {
-        if (g_20000F9C[6].elapsed != 0 && (limit_flag_bytes[2] & 1) == 0 && pack_address == 0)
+        if (runtime_timers[6].elapsed != 0 && (limit_flag_bytes[2] & 1) == 0 && pack_address == 0)
             limit_flag_bytes[2] |= 1;
         if (packet_timeout == 1)
             return;
@@ -1011,7 +1000,7 @@ void inverter_ascii_task(void) {
             return;
         }
         exception_code = 0;
-        cid2 = ascii_hex_to_byte(g_20003844[7], g_20003844[8]);
+        cid2 = ascii_hex_to_byte(chain_rx[7], chain_rx[8]);
         if (packet_valid != 0) {
             packet_valid = 0;
             if (!((cid2 - 0x60U <= 4) || (cid2 - 0x92U <= 4) || cid2 == 0x42 ||
@@ -1020,7 +1009,7 @@ void inverter_ascii_task(void) {
         } else
             exception_code = 2;
         if (exception_code == 0)
-            inverter_ascii_command(g_20003844, cid2);
+            inverter_ascii_command(chain_rx, cid2);
     }
 }
 
@@ -1039,10 +1028,10 @@ void inverter_mode2_command(uchar *frame, uchar function_code) {
     ushort value;
     uint crc;
 
-    chain_tx[0] = g_20003844[0];
+    chain_tx[0] = chain_rx[0];
     chain_tx[1] = function_code;
-    chain_tx[2] = g_20003844[4];
-    chain_tx[3] = g_20003844[5];
+    chain_tx[2] = chain_rx[4];
+    chain_tx[3] = chain_rx[5];
     do {
         os_task_delay((uint)(uchar)os_task_dly_idx, 6, 10);
         i++;
@@ -1076,73 +1065,73 @@ void inverter_mode2_command(uchar *frame, uchar function_code) {
         USART_ITConfig((void *)0x40004800, 0x727, 1);
         return;
     }
-    pack = (uchar)(g_20003844[0] - 1);
+    pack = (uchar)(chain_rx[0] - 1);
     if (pack >= 6)
         pack = 6;
     count = pack_count_peers() >> 8;
     if (pack < count) {
         for (k = 0; k < 120; k++)
-            g_200039A8[k] = 0;
-        g_200039A8[3] = 0;
-        g_200039A8[4] = protocol_pack[pack].firmware_version;
+            coordination_registers[k] = 0;
+        coordination_registers[3] = 0;
+        coordination_registers[4] = protocol_pack[pack].firmware_version;
         current = protocol_pack[pack].pack_current;
         if (current > 250) {
-            g_200039A8[48] = current / 100;
-            g_200039A8[49] = 0;
+            coordination_registers[48] = current / 100;
+            coordination_registers[49] = 0;
         } else if (current < -250) {
-            g_200039A8[48] = 0;
-            g_200039A8[49] = -current / 100;
+            coordination_registers[48] = 0;
+            coordination_registers[49] = -current / 100;
         } else {
-            g_200039A8[48] = 0;
-            g_200039A8[49] = 0;
+            coordination_registers[48] = 0;
+            coordination_registers[49] = 0;
         }
-        g_200039A8[50] = protocol_pack[pack].pack_voltage / 100;
-        g_200039A8[51] = protocol_pack[pack].soc_secondary;
+        coordination_registers[50] = protocol_pack[pack].pack_voltage / 100;
+        coordination_registers[51] = protocol_pack[pack].soc_secondary;
         capacity = protocol_pack[pack].full_capacity * 10;
-        g_200039A8[52] = capacity >> 16;
-        g_200039A8[53] = capacity;
+        coordination_registers[52] = capacity >> 16;
+        coordination_registers[53] = capacity;
         if ((protocol_pack[pack].voltage_current_limit_flags & 4) && !(protocol_pack[pack].voltage_current_protection_flags & 4))
             value = 2;
         else if (protocol_pack[pack].voltage_current_protection_flags & 4)
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[96] = value;
+        coordination_registers[96] = value;
         if ((protocol_pack[pack].voltage_current_limit_flags & 8) && !(protocol_pack[pack].voltage_current_protection_flags & 8))
             value = 1;
         else if (protocol_pack[pack].voltage_current_protection_flags & 8)
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[97] = value;
+        coordination_registers[97] = value;
         if ((protocol_pack[pack].voltage_current_limit_flags & 1) && !(protocol_pack[pack].voltage_current_protection_flags & 1))
             value = 2;
         else if (protocol_pack[pack].voltage_current_protection_flags & 1)
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[98] = value;
+        coordination_registers[98] = value;
         if ((protocol_pack[pack].voltage_current_limit_flags & 2) && !(protocol_pack[pack].voltage_current_protection_flags & 2))
             value = 1;
         else if (protocol_pack[pack].voltage_current_protection_flags & 2)
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[99] = value;
+        coordination_registers[99] = value;
         if ((protocol_pack[pack].voltage_current_limit_flags & 16) && !(protocol_pack[pack].voltage_current_protection_flags & 16))
             value = 2;
         else if (protocol_pack[pack].voltage_current_protection_flags & 16)
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[100] = value;
+        coordination_registers[100] = value;
         if ((protocol_pack[pack].voltage_current_limit_flags & 32) && !(protocol_pack[pack].voltage_current_protection_flags & 32))
             value = 2;
         else if (protocol_pack[pack].voltage_current_protection_flags & 32)
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[101] = value;
+        coordination_registers[101] = value;
 
         if ((protocol_pack[pack].temperature_limit_flags & 0x10) && !(protocol_pack[pack].temperature_protection_flags & 0x20))
             value = 2;
@@ -1152,16 +1141,16 @@ void inverter_mode2_command(uchar *frame, uchar function_code) {
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[102] = value;
+        coordination_registers[102] = value;
         value = 0;
-        g_200039A8[103] = 0;
+        coordination_registers[103] = 0;
         if ((protocol_pack[pack].temperature_limit_flags & 1) && !(protocol_pack[pack].temperature_protection_flags & 1))
             value = 2;
         else if ((protocol_pack[pack].temperature_limit_flags & 4) && !(protocol_pack[pack].temperature_protection_flags & 4))
             value = 1;
         else if ((protocol_pack[pack].temperature_protection_flags & 1) == 1 || (protocol_pack[pack].temperature_protection_flags & 4) == 4)
             value = 0xf0;
-        g_200039A8[104] = value;
+        coordination_registers[104] = value;
         if ((protocol_pack[pack].temperature_limit_flags & 2) && !(protocol_pack[pack].temperature_protection_flags & 2))
             value = 2;
         else if ((protocol_pack[pack].temperature_limit_flags & 8) && !(protocol_pack[pack].temperature_protection_flags & 8))
@@ -1170,13 +1159,13 @@ void inverter_mode2_command(uchar *frame, uchar function_code) {
             value = 0xf0;
         else
             value = 0;
-        g_200039A8[105] = value;
+        coordination_registers[105] = value;
         value = limit_thresholds[2] / 100;
-        g_200039A8[112] = limit_thresholds[2] / 100;
-        g_200039A8[113] = limit_thresholds[3] / 100;
+        coordination_registers[112] = limit_thresholds[2] / 100;
+        coordination_registers[113] = limit_thresholds[3] / 100;
         value = protocol_pack[pack].charge_current_limit / 10;
-        g_200039A8[114] = value;
-        g_200039A8[115] = protocol_pack[pack].discharge_current_limit / 10;
+        coordination_registers[114] = value;
+        coordination_registers[115] = protocol_pack[pack].discharge_current_limit / 10;
         value = 0xc0;
         if ((protocol_pack[pack].temperature_protection_flags & 0x75) || (protocol_pack[pack].voltage_current_protection_flags & 0xd5))
             value = 0x40;
@@ -1185,10 +1174,10 @@ void inverter_mode2_command(uchar *frame, uchar function_code) {
             value &= 0xbf;
         if (protocol_pack[pack].voltage_hold_mode == 1)
             value |= 0x20;
-        g_200039A8[116] = value;
+        coordination_registers[116] = value;
         length = 4;
         for (; end > start;) {
-            value = g_200039A8[start];
+            value = coordination_registers[start];
             chain_tx[length] = value >> 8;
             length++;
             chain_tx[length] = value;
@@ -1214,7 +1203,7 @@ void inverter_mode2_task(void) {
     uchar address, function_code;
 
     if (packet_valid == 0 && coordination_hold == 0) {
-        if (g_20000F9C[6].elapsed != 0 && (limit_flag_bytes[2] & 1) == 0 && pack_address == 0)
+        if (runtime_timers[6].elapsed != 0 && (limit_flag_bytes[2] & 1) == 0 && pack_address == 0)
             limit_flag_bytes[2] |= 1;
         if (packet_timeout == 1)
             return;
@@ -1238,13 +1227,13 @@ void inverter_mode2_task(void) {
             return;
         }
         exception_code = 0;
-        address = g_20003844[0];
-        function_code = g_20003844[1];
+        address = chain_rx[0];
+        function_code = chain_rx[1];
         if (packet_valid != 0) {
             packet_valid = 0;
-            start_register = g_20003844[2];
+            start_register = chain_rx[2];
             start_register <<= 8;
-            start_register += g_20003844[3];
+            start_register += chain_rx[3];
             if (address - 1U > 15) {
                 function_code += 0x80;
                 exception_code = 1;
@@ -1258,7 +1247,7 @@ void inverter_mode2_task(void) {
             exception_code = 3;
         }
         if (function_code == 3 || function_code == 0x83)
-            inverter_mode2_command(g_20003844, function_code);
+            inverter_mode2_command(chain_rx, function_code);
     }
 }
 
@@ -1271,8 +1260,8 @@ void inverter_mode3_command(uchar *frame, uchar function_code) {
     uint crc;
 
     tx_length = 0;
-    chain_tx[tx_length++] = g_20003844[0];
-    chain_tx[tx_length++] = g_20003844[1];
+    chain_tx[tx_length++] = chain_rx[0];
+    chain_tx[tx_length++] = chain_rx[1];
     chain_tx[tx_length++] = register_count;
     do {
         os_task_delay((uint)(uchar)os_task_dly_idx, 6, 10);
@@ -1288,7 +1277,7 @@ void inverter_mode3_command(uchar *frame, uchar function_code) {
     if (end >= 41)
         exception_code = 3;
     if (exception_code != 0) {
-        chain_tx[1] = g_20003844[1] + 0x80;
+        chain_tx[1] = chain_rx[1] + 0x80;
         chain_tx[3] = exception_code;
         crc = coordination_crc16(chain_tx, 3);
         chain_tx[4] = crc;
@@ -1301,20 +1290,20 @@ void inverter_mode3_command(uchar *frame, uchar function_code) {
         USART_ITConfig((void *)0x40004800, 0x727, 1);
         return;
     }
-    inverter_update_summary((uchar)(g_20003844[0] - 1));
+    inverter_update_summary((uchar)(chain_rx[0] - 1));
     for (k = 0; k < 100; k++)
-        g_200039A8[k] = 0;
-    g_200039A8[0] = inverter_summary.voltage / 100;
-    g_200039A8[1] = inverter_summary.current / 10 + 5000;
-    g_200039A8[2] = peer_auxiliary_gate_word;
-    g_200039A8[3] = 100;
-    g_200039A8[4] = inverter_summary.temperature - 0x6c2;
-    g_200039A8[5] = combined_charge_current_limit / 10;
-    g_200039A8[6] = combined_discharge_current_limit / 10;
-    g_200039A8[7] = limit_thresholds[2] / 100;
-    g_200039A8[8] = limit_thresholds[3] / 100;
-    g_200039A8[9] = 100;
-    g_200039A8[10] = 4;
+        coordination_registers[k] = 0;
+    coordination_registers[0] = inverter_summary.voltage / 100;
+    coordination_registers[1] = inverter_summary.current / 10 + 5000;
+    coordination_registers[2] = system_soc;
+    coordination_registers[3] = 100;
+    coordination_registers[4] = inverter_summary.temperature - 0x6c2;
+    coordination_registers[5] = combined_charge_current_limit / 10;
+    coordination_registers[6] = combined_discharge_current_limit / 10;
+    coordination_registers[7] = limit_thresholds[2] / 100;
+    coordination_registers[8] = limit_thresholds[3] / 100;
+    coordination_registers[9] = 100;
+    coordination_registers[10] = 4;
     word = inverter_summary.status;
     if (charge_request == 1)
         word |= 4;
@@ -1327,7 +1316,7 @@ void inverter_mode3_command(uchar *frame, uchar function_code) {
         word |= 0x20;
     else if (pack_count == 0)
         word |= 0x40;
-    g_200039A8[11] = word;
+    coordination_registers[11] = word;
     word = 0;
     if (inverter_summary.protection_flags_a & 0x80)
         word = 1;
@@ -1335,7 +1324,7 @@ void inverter_mode3_command(uchar *frame, uchar function_code) {
         word |= 2;
     if (inverter_summary.protection_flags_c & 2)
         word |= 4;
-    g_200039A8[12] = word;
+    coordination_registers[12] = word;
     word = 0;
     if (inverter_summary.protection_flags_a & 4)
         word = 2;
@@ -1359,13 +1348,13 @@ void inverter_mode3_command(uchar *frame, uchar function_code) {
         word |= 0x400;
     if (inverter_summary.protection_flags_b & 8)
         word |= 0x800;
-    g_200039A8[13] = word;
+    coordination_registers[13] = word;
     word = 0;
-    g_200039A8[14] = word;
-    g_200039A8[18] = protocol_pack[0].maximum_temperature - 0x6c2;
-    g_200039A8[19] = protocol_pack[0].minimum_temperature - 0x6c2;
-    g_200039A8[22] = limit_thresholds[0];
-    g_200039A8[23] = limit_thresholds[1];
+    coordination_registers[14] = word;
+    coordination_registers[18] = protocol_pack[0].maximum_temperature - 0x6c2;
+    coordination_registers[19] = protocol_pack[0].minimum_temperature - 0x6c2;
+    coordination_registers[22] = limit_thresholds[0];
+    coordination_registers[23] = limit_thresholds[1];
     if (inverter_summary.limit_flags_a & 1)
         word = 1;
     if (inverter_summary.limit_flags_a & 2)
@@ -1386,10 +1375,10 @@ void inverter_mode3_command(uchar *frame, uchar function_code) {
         word |= 0x100;
     if (inverter_summary.limit_flags_a & 0x20)
         word |= 0x200;
-    g_200039A8[24] = word;
+    coordination_registers[24] = word;
     for (; end > i; i++) {
-        chain_tx[tx_length++] = g_200039A8[i] >> 8;
-        chain_tx[tx_length++] = g_200039A8[i];
+        chain_tx[tx_length++] = coordination_registers[i] >> 8;
+        chain_tx[tx_length++] = coordination_registers[i];
     }
     if (tx_length > 253)
         tx_length = 253;
@@ -1408,7 +1397,7 @@ void inverter_mode3_task(void) {
     uchar function_code;
 
     if (packet_valid == 0 && coordination_hold == 0) {
-        if (g_20000F9C[6].elapsed != 0 && (limit_flag_bytes[2] & 1) == 0 && pack_address == 0)
+        if (runtime_timers[6].elapsed != 0 && (limit_flag_bytes[2] & 1) == 0 && pack_address == 0)
             limit_flag_bytes[2] |= 1;
         if (packet_timeout == 1)
             return;
@@ -1433,14 +1422,14 @@ void inverter_mode3_task(void) {
             return;
         }
         exception_code = 0;
-        function_code = g_20003844[1];
+        function_code = chain_rx[1];
         if (function_code != 4)
             exception_code = 2;
         if (packet_valid != 0)
             packet_valid = 0;
         else
             exception_code = 4;
-        inverter_mode3_command(g_20003844, function_code);
+        inverter_mode3_command(chain_rx, function_code);
     }
 }
 
@@ -1495,7 +1484,8 @@ void can1_mode_rx(void) {
         can_probe_receive(&msg);
 }
 
-/* CAN1 frames 0x350-0x357, one per call, then a pause of 100 calls. */
+/* CAN1 transmit for bus mode 4: frames 0x350 to 0x357, one per call, then a pause of 100
+   calls. */
 void inverter_can_send_a(void) {
     uchar data[8] = {0};
     uchar length = 0;
@@ -1526,7 +1516,7 @@ void inverter_can_send_a(void) {
         length = 8;
         break;
     case 1:
-        data[0] = peer_auxiliary_gate_word;
+        data[0] = system_soc;
         data[1] = 100;
         data[2] = 100;
         data[3] = 4;
@@ -1668,8 +1658,8 @@ void inverter_can_send_a(void) {
     can1_send(id, data, length);
 }
 
-/* CAN1 frames of the Pylontech LV protocol (0x359, 0x351, 0x355, 0x356, 0x35C, 0x35E "PYLON ",
-   0x71C), one per call, then a pause of 100 calls. */
+/* CAN1 transmit for bus mode 5: the frames of the Pylontech LV protocol (0x359, 0x351,
+   0x355, 0x356, 0x35C, 0x35E "PYLON ", 0x71C), one per call, then a pause of 100 calls. */
 void inverter_can_send_pylon(void) {
     uchar data[8] = {0};
     uchar length = 0;
@@ -1745,7 +1735,7 @@ void inverter_can_send_pylon(void) {
         length = 8;
         break;
     case 2:
-        value = peer_auxiliary_gate_word;
+        value = system_soc;
         data[0] = value;
         data[1] = value >> 8;
         data[2] = 100;

@@ -2,47 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 21e66be74256b662ca525f8e2ce3d2c3caaa8fd1bd69d4ec3995dac30db67579. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: HCD_GetCurrentFrame 0x08037068 */
-/* at: HCD_GetCurrentSpeed 0x08037046 */
-/* at: HCD_GetURB_State 0x08037070 */
-/* at: HCD_Init 0x08036FF0 */
-/* at: HCD_IsDeviceConnected 0x0803705C */
-/* at: HCD_IsPortEnabled 0x08037062 */
-/* at: HCD_ResetPort 0x08037052 */
-/* at: USBH_Alloc_Channel 0x080386B2 */
-/* at: USBH_Connected 0x08037F10 */
-/* at: USBH_CtlReceiveData 0x080387C8 */
-/* at: USBH_CtlSendData 0x0803878C */
-/* at: USBH_CtlSendSetup 0x08038766 */
-/* at: USBH_DeAllocate_AllChannel 0x080386EE */
-/* at: USBH_DeInit 0x08037F58 */
-/* at: USBH_Disconnected 0x08037F2E */
-/* at: USBH_ErrorHandle 0x080381CC */
-/* at: USBH_Free_Channel 0x080386D6 */
-/* at: USBH_Get_CfgDesc 0x08038B34 */
-/* at: USBH_Get_DevDesc 0x080389A2 */
-/* at: USBH_Get_StringDesc 0x08038BBC */
-/* at: USBH_HandleControl 0x08037FCC */
-/* at: USBH_HandleEnum 0x080381F8 */
-/* at: USBH_Init 0x08037F8C */
-/* at: USBH_Modify_Channel 0x08038660 */
-/* at: USBH_Open_Channel 0x08038610 */
-/* at: USBH_PortDisabled 0x08037F24 */
-/* at: USBH_PortEnabled 0x08037F1A */
-/* at: USBH_Process 0x080383BC */
-/* at: USBH_SOF 0x08037F54 */
-/* at: USBH_SetAddress 0x08038BE8 */
-/* at: USBH_SetCfg 0x08038C00 */
-/* at: USB_OTG_BSP_ConfigVBUS 0x08016166 */
-/* at: USB_OTG_BSP_DriveVBUS 0x080160D0 */
-/* at: USB_OTG_BSP_EnableInterrupt 0x080160A8 */
-/* at: USB_OTG_BSP_Init 0x08016092 */
-/* at: USB_OTG_BSP_Resume 0x0803859A */
-/* at: USB_OTG_BSP_Suspend 0x080385DE */
-/* at: USB_OTG_BSP_mDelay 0x08016162 */
-/* at: USB_OTG_DisableGlobalInt 0x08036A0A */
-/* at: USB_OTG_ReadHPRT0 0x08036B48 */
-/* at: timeout 0x200007B8 */
+/* at: HCD_GetCurrentFrame 0x08037068, HCD_GetCurrentSpeed 0x08037046, HCD_GetURB_State 0x08037070, HCD_Init 0x08036FF0, HCD_IsDeviceConnected 0x0803705C, HCD_IsPortEnabled 0x08037062, HCD_ResetPort 0x08037052, USBH_Alloc_Channel 0x080386B2, USBH_Connected 0x08037F10, USBH_CtlReceiveData 0x080387C8, USBH_CtlSendData 0x0803878C, USBH_CtlSendSetup 0x08038766, USBH_DeAllocate_AllChannel 0x080386EE, USBH_DeInit 0x08037F58, USBH_Disconnected 0x08037F2E, USBH_ErrorHandle 0x080381CC, USBH_Free_Channel 0x080386D6, USBH_Get_CfgDesc 0x08038B34, USBH_Get_DevDesc 0x080389A2, USBH_Get_StringDesc 0x08038BBC, USBH_HandleControl 0x08037FCC, USBH_HandleEnum 0x080381F8, USBH_Init 0x08037F8C, USBH_Modify_Channel 0x08038660, USBH_Open_Channel 0x08038610, USBH_PortDisabled 0x08037F24, USBH_PortEnabled 0x08037F1A, USBH_Process 0x080383BC, USBH_SOF 0x08037F54, USBH_SetAddress 0x08038BE8, USBH_SetCfg 0x08038C00, USB_OTG_BSP_ConfigVBUS 0x08016166, USB_OTG_BSP_DriveVBUS 0x080160D0, USB_OTG_BSP_EnableInterrupt 0x080160A8, USB_OTG_BSP_Init 0x08016092, USB_OTG_BSP_Resume 0x0803859A, USB_OTG_BSP_Suspend 0x080385DE, USB_OTG_BSP_mDelay 0x08016162, USB_OTG_DisableGlobalInt 0x08036A0A, USB_OTG_ReadHPRT0 0x08036B48, timeout 0x200007B8 */
 /**
   ******************************************************************************
   * @file    usbh_core.c

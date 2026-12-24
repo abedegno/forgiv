@@ -1,5 +1,5 @@
-/* at: os_flags_pend 0x08034C24, os_flags_accept 0x08034C78, os_flags_post 0x08034C90, os_flags_post_isr 0x08034CC4, OSRdyGrp 0x20000784, os_task_dly_idx 0x2000078A, OSTCBCur 0x20000790, task_tbl 0x2000AB5C, OS_ENTER_CRITICAL 0x08034B88, OS_EXIT_CRITICAL 0x08034B8C, OS_Sched 0x08034A88 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: os_flags_pend 0x08034C24, os_flags_accept 0x08034C78, os_flags_post 0x08034C90, os_flags_post_isr 0x08034CC4, OSRdyGrp 0x20000784, os_task_dly_idx 0x2000078A, OSTCBCur 0x20000790, task_tbl 0x2000AB5C, OS_ENTER_CRITICAL 0x08034B88, OS_EXIT_CRITICAL 0x08034B8C, OS_Sched 0x08034A88 */
 /* Adapted from the matched A316 scheduler. Byte proof determines BMS changes. */
 #include "bms_rtos_types.h"
 

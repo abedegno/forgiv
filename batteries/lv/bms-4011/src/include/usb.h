@@ -1,6 +1,6 @@
 /* usb.h: ST's USB OTG host library (core, HCD, host core, MSC and CDC classes) and the
    application's USB code (usb/usb_host_task.c, usb/usbh_usr.c, usb/usb_bsp.c).
-   name: descriptive (readability step 1). */
+   name: ST's own names for the library; the application names are descriptive. */
 #ifndef USB_H
 #define USB_H
 
@@ -19,7 +19,6 @@ extern uchar TxBuf[];
 extern uchar USBH_CfgDesc[];
 extern uchar USBH_HCD_INT_fops[];
 extern uchar USBH_MSC_cb[];
-extern uchar USBH_USR_ApplicationState;
 extern uchar USB_Host[];
 extern uchar USB_OTG_Core[];
 extern uchar USR_cb[];
@@ -28,17 +27,9 @@ extern ushort cdc_rx_count;
 extern uchar cdc_tx_busy_count;
 extern uchar cdc_tx_len[];
 extern uchar cdc_tx_stalled[];
-extern FF_FIL fil_arm_image;
-extern FF_FIL fil_msn;
-extern FF_FIL fil_tmp;
-extern FF_FIL fil_update;
-extern uchar g_2000030D;
-extern uchar g_2000030E;
-extern uchar usb_class_prev;
 extern uchar prev_ep_size[];
 extern uchar prev_itf[];
 extern uint BOTStallErrorCount;
-extern uchar BOTErrorCount;
 extern uint remainingDataLength;
 extern uchar *datapointer;
 extern uchar *datapointer_prev;
@@ -47,21 +38,7 @@ extern uchar MSCErrorCount[];
 extern uchar maxLunExceed[];
 extern uchar RX_Enabled;
 extern uchar RxBuf[];
-extern uchar msc_scsi_status[];
 extern ushort usb_cdc_timer;      /* 500 ms passes since the dongle's last good request */
-extern uchar usb_class_code;      /* bInterfaceClass: 8 mass storage, 2 CDC */
-extern uchar usb_device_inserted; /* HR22: 8 stick, 2 dongle, 0 none */
-extern uchar usb_fatfs[];
-extern uchar usb_file_buf[];
-extern ushort usb_line_same_count;
-extern int usb_line_state;
-extern int usb_line_state_prev;
-extern uchar usb_line_stuck;
-extern uchar usb_reset_state; /* the dongle watchdog's USB restart sequence */
-extern uchar usb_sn_written;  /* a stick set the serial number (fault LED on) */
-extern uchar usb_start_delay; /* counts to 20 (10 s) before task_usb starts the host */
-extern uchar usb_usr_init_done;
-extern uchar usbh_ctrl_timeout[];
 
 /* functions */
 void BSP_Delay(int duration, int unit);
@@ -100,7 +77,6 @@ int USBH_BulkReceiveData(int param_1, int param_2, int param_3, int param_4);
 #ifndef OWN_USBH_BulkSendData
 int USBH_BulkSendData(int param_1, int param_2, int param_3, int param_4);
 #endif
-uchar USBH_ClearFeature(void *pdev, USBH_HOST *phost, ushort wValue, ushort wIndex);
 uchar USBH_ClrFeature(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost, uchar ep_num, uchar hc_num);
 int USBH_Connected(int param_1);
 int USBH_CtlReceiveData(int param_1, int param_2, int param_3, int param_4);
@@ -155,27 +131,8 @@ void USBH_Process(USB_OTG_CORE_HANDLE *pdev, USBH_HOST *phost);
 longlong USBH_SOF(uint param_1);
 uchar USBH_SetAddress(void *pdev, USBH_HOST *phost, uchar DeviceAddress);
 uchar USBH_SetCfg(void *pdev, USBH_HOST *phost, ushort cfg_idx);
-uchar USBH_SetFeature(void *pdev, USBH_HOST *phost, ushort wValue, ushort wIndex);
 uchar USBH_SetInterface(void *pdev, USBH_HOST *phost, uchar ep_num, uchar altSetting);
 int USBH_SubmitSetupRequest(USBH_HOST *phost, uchar *buff, ushort length);
-void USBH_USR_Configuration_DescAvailable(int unused_host, int config_desc, int unused_len);
-void USBH_USR_DeInit();
-void USBH_USR_DeviceAddressAssigned();
-void USBH_USR_DeviceAttached();
-void USBH_USR_DeviceDisconnected();
-void USBH_USR_DeviceNotSupported();
-void USBH_USR_DeviceSpeedDetected(int speed);
-void USBH_USR_Device_DescAvailable();
-void USBH_USR_EnumerationDone();
-void USBH_USR_Init();
-int USBH_USR_MSC_Application();
-void USBH_USR_Manufacturer_String();
-void USBH_USR_OverCurrentDetected();
-void USBH_USR_Product_String();
-void USBH_USR_ResetDevice();
-void USBH_USR_SerialNum_String();
-void USBH_USR_UnrecoveredError();
-uint USBH_USR_UserInput();
 void USB_OTG_BSP_ConfigVBUS(uint unused_core);
 void USB_OTG_BSP_DriveVBUS();
 void USB_OTG_BSP_EnableInterrupt(uint unused_core);
@@ -227,19 +184,10 @@ uint USB_OTG_USBH_handle_ptxfempty_ISR(USB_OTG_CORE_HANDLE *pdev);
 uint USB_OTG_USBH_handle_rx_qlvl_ISR(USB_OTG_CORE_HANDLE *pdev);
 int USB_OTG_USBH_handle_sof_ISR(int param_1);
 int USB_OTG_WritePacket(uchar *pdev, uchar *src, uchar ch_ep_num, ushort len);
-void arm_fw_update_arm_bootflag();
 uchar disk_initialize(int param_1);
 int disk_ioctl(int param_1, int param_2, int param_3);
 int disk_read(int param_1, int param_2, int param_3, int param_4);
 int disk_status(int param_1);
 int disk_write(int param_1, int param_2, int param_3, int param_4);
-void task_usb();
-void usb_cdc_line_coding_init();
-void usb_check_update_files();
-int usb_disk_getfree(int path, int *free_kb, int *total_kb);
-void usb_host_port_resume(USB_OTG_CORE_HANDLE *pdev);
-void usb_host_port_suspend(USB_OTG_CORE_HANDLE *pdev);
-void usb_read_msn_file();
-int usbh_line_state_stuck(int param_1);
 
 #endif

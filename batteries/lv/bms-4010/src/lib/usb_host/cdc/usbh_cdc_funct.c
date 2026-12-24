@@ -2,16 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 0b26e0cee19516acfe4f195768b1ec7c404ae268bbf665ee4453b68ec032c0db. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: CDC_ChangeStateToIssueSetConfig 0x08039916 */
-/* at: CDC_Desc 0x2000B504 */
-/* at: CDC_GETLineCoding 0x080398BC */
-/* at: CDC_GetLineCode 0x20000804 */
-/* at: CDC_IssueGetConfig 0x08039926 */
-/* at: CDC_ReqState 0x200007E3 */
-/* at: CDC_SETControlLineState 0x080398FA */
-/* at: CDC_SETLineCoding 0x080398DA */
-/* at: CDC_SetLineCode 0x2000080C */
-/* at: USBH_CtlReq 0x0803846A */
+/* at: CDC_ChangeStateToIssueSetConfig 0x08039916, CDC_Desc 0x2000B504, CDC_GETLineCoding 0x080398BC, CDC_GetLineCode 0x20000804, CDC_IssueGetConfig 0x08039926, CDC_ReqState 0x200007E3, CDC_SETControlLineState 0x080398FA, CDC_SETLineCoding 0x080398DA, CDC_SetLineCode 0x2000080C, USBH_CtlReq 0x0803846A */
 /**
   ******************************************************************************
   * @file    usbh_cdc_funct.c

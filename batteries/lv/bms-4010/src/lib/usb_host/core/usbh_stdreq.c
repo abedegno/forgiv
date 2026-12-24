@@ -2,26 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 3d29942eb9c99aeef7080c05e436732ca89597f1786b602a1d14c278f2401718. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: USBH_CfgDesc 0x2000AC2C */
-/* at: USBH_ClearDeviceFeature 0x0803899E */
-/* at: USBH_ClrFeature 0x080389B8 */
-/* at: USBH_CtlReq 0x0803846A */
-/* at: USBH_GetDescriptor 0x080386C0 */
-/* at: USBH_GetNextDesc 0x0803876A */
-/* at: USBH_Get_CfgDesc 0x08038884 */
-/* at: USBH_Get_DevDesc 0x080386F2 */
-/* at: USBH_Get_StringDesc 0x0803890C */
-/* at: USBH_ParseCfgDesc 0x08038778 */
-/* at: USBH_ParseDevDesc 0x08038668 */
-/* at: USBH_ParseEPDesc 0x08038724 */
-/* at: USBH_ParseInterfaceDesc 0x08038744 */
-/* at: USBH_ParseStringDesc 0x080388DE */
-/* at: USBH_SetAddress 0x08038938 */
-/* at: USBH_SetCfg 0x08038950 */
-/* at: USBH_SetDeviceFeature 0x08038984 */
-/* at: USBH_SetInterface 0x08038968 */
-/* at: prev_ep_size 0x200007B0 */
-/* at: prev_itf 0x200007AE */
+/* at: USBH_CfgDesc 0x2000AC2C, USBH_ClearDeviceFeature 0x0803899E, USBH_ClrFeature 0x080389B8, USBH_CtlReq 0x0803846A, USBH_GetDescriptor 0x080386C0, USBH_GetNextDesc 0x0803876A, USBH_Get_CfgDesc 0x08038884, USBH_Get_DevDesc 0x080386F2, USBH_Get_StringDesc 0x0803890C, USBH_ParseCfgDesc 0x08038778, USBH_ParseDevDesc 0x08038668, USBH_ParseEPDesc 0x08038724, USBH_ParseInterfaceDesc 0x08038744, USBH_ParseStringDesc 0x080388DE, USBH_SetAddress 0x08038938, USBH_SetCfg 0x08038950, USBH_SetDeviceFeature 0x08038984, USBH_SetInterface 0x08038968, prev_ep_size 0x200007B0, prev_itf 0x200007AE */
 /**
   ******************************************************************************
   * @file    usbh_stdreq.c

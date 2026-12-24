@@ -1,5 +1,5 @@
-/* at: RTC_Get_Week 0x080183C8, Is_Leap_Year 0x08018414, RTC_Get 0x08018442, RTC_Set 0x08018516, RTC_Init 0x080185D8, RTC_IRQHandler 0x08018698, RTC_Alarm_Set 0x080186C6, rtc_time 0x20000117, rtc_daycnt 0x200002CC, os_task_dly_idx 0x2000078A, table_week 0x0803B20E, mon_table 0x0803B21A */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: RTC_Get_Week 0x080183C8, Is_Leap_Year 0x08018414, RTC_Get 0x08018442, RTC_Set 0x08018516, RTC_Init 0x080185D8, RTC_IRQHandler 0x08018698, RTC_Alarm_Set 0x080186C6, rtc_time 0x20000117, rtc_daycnt 0x200002CC, os_task_dly_idx 0x2000078A, table_week 0x0803B20E, mon_table 0x0803B21A */
 /* I follow calendar conversion and RTC setup here. The weekday and month tables stay with these routines.
    Entry examples: RTC_Get_Week, Is_Leap_Year, RTC_Get.
    name: I use this descriptive subsystem filename; I have no original filename evidence. */

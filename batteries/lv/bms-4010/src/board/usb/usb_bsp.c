@@ -1,5 +1,5 @@
-/* at: USB_OTG_BSP_TimeInit 0x08016014, USB_OTG_BSP_Init 0x08016046 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: USB_OTG_BSP_TimeInit 0x08016014, USB_OTG_BSP_Init 0x08016046 */
 /* I follow board support for the USB controller here; the host stack uses these hardware hooks.
    Entry examples: USB_OTG_BSP_TimeInit, USB_OTG_BSP_Init.
    name: I use this descriptive subsystem filename; I have no original filename evidence. */

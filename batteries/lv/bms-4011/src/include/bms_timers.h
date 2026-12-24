@@ -7,5 +7,5 @@ typedef struct {
     ushort reserved;
     uint left;
 } RuntimeTimer;
-extern volatile RuntimeTimer g_20000F9C[31];
+extern volatile RuntimeTimer runtime_timers[31];
 #endif

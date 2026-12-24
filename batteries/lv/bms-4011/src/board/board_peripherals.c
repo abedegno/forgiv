@@ -1,7 +1,7 @@
 /* Board GPIO, UART, ADC/DMA, timers, SPI and interrupt initialization.
    I recovered this complete unsplit unit using the A316 board source as a crib. */
-/* at: board_initialize_pb6_pb7_pc3 0x080233BC, board_initialize_uarts 0x08023404, board_set_pb2 0x080235FC, board_set_pa8 0x08023618, board_initialize_pc12 0x08023634, board_set_pc12 0x08023666, board_initialize_watchdog_pin 0x0802367C, board_toggle_watchdog 0x080236AC, board_initialize_control_outputs 0x080236F6, board_set_control_output 0x0802371C, board_initialize_pc13_output 0x08023752, board_set_pc13_output 0x0802377A, board_set_pc9 0x08023790, board_initialize_pc9 0x080237A6, board_initialize_auxiliary_outputs 0x08023800, board_initialize_pull_up_inputs 0x08023862, board_initialize_pa0_input 0x08023894, board_set_pc13 0x080238B2, board_initialize_pc13 0x080238C8, board_initialize_debug_pins 0x080238F6, board_enter_standby 0x0802390C, board_initialize_rtc_alarm_interrupt 0x0802395E, board_initialize_pa0_interrupt 0x080239A4, board_initialize_pa1_input 0x08023A06, board_initialize_pb4_interrupt 0x08023A24, board_initialize_adc_dma 0x08023A86, board_initialize_afe_chip_select 0x08023BE8, board_set_afe_chip_select 0x08023C38, board_initialize_spi1 0x08023C64, board_set_pb14 0x08023CF6, board_set_pb15 0x08023D0C, board_initialize_pb14_pb15 0x08023D22, board_initialize_serial_lines 0x08023D4A, board_initialize_tim3_pwm 0x08023DA0, board_initialize_tim4 0x08023E36, board_initialize_tim5 0x08023E7A, board_initialize_interrupts 0x08023EBC, board_initialize_usb_line_settings 0x08023F72, board_initialize_peripherals 0x08023F86, board_initialize_pb5_input 0x080236CA, board_set_afe_chip_select_active 0x08023C4E, RCC_APB2PeriphClockCmd 0x0803359E, GPIO_Init 0x0803305A, GPIO_SetBits 0x08033138, USART_Init 0x0803473C, USART_ITConfig 0x0803484A, USART_Cmd 0x08034832, USART_ClearITPendingBit 0x08034A24, serial_rx_initialize 0x08014C78, RCC_APB1PeriphClockCmd 0x080335B4, g_2000004D 0x20000051, GPIO_ResetBits 0x0803313C, g_2000004E 0x20000052, GPIO_ReadInputDataBit 0x08033110, GPIO_PinRemapConfig 0x0803317C, g_2000009D 0x200000A7, os_task_dly_idx 0x2000078A, RTC_GetCounter 0x0803369E, RTC_SetAlarm 0x080336E6, RTC_WaitForLastTask 0x08033714, RTC_ITConfig 0x0803366C, RCC_APB2PeriphResetCmd 0x080335E0, os_task_delay 0x08034E36, PWR_WakeUpPinCmd 0x08033252, PWR_EnterSTANDBYMode 0x08033284, NVIC_PriorityGroupConfig 0x08031B78, NVIC_Init 0x08031B82, EXTI_ClearITPendingBit 0x08032AD2, EXTI_Init 0x08032A14, GPIO_EXTILineConfig 0x080331D2, RCC_ADCCLKConfig 0x0803346C, RCC_AHBPeriphClockCmd 0x08033588, DMA_DeInit 0x08032810, DMA_Init 0x080328FE, DMA_Cmd 0x08032952, ADC_Init 0x08031C88, ADC_RegularChannelConfig 0x08031D9C, ADC_TempSensorVrefintCmd 0x08031F4C, ADC_DMACmd 0x08031CF0, ADC_ITConfig 0x08031D08, ADC_Cmd 0x08031CD8, ADC_ResetCalibration 0x08031D1E, ADC_GetResetCalibrationStatus 0x08031D28, ADC_StartCalibration 0x08031D36, ADC_GetCalibrationStatus 0x08031D40, SPI_Init 0x080337D8, SPI_Cmd 0x08033924, SPI_I2S_ClearFlag 0x08033A2A, TIM_TimeBaseInit 0x08033C50, TIM_ITConfig 0x08034226, TIM_Cmd 0x080341F2, NVIC_SetVectorTable 0x08031BE2, sys_irq_enable 0x08014240, usb_line_config 0x20000818, adc_dma_buf 0x20003C80, watchdog_state 0x20000628, pb5_output_state 0x20000063, pack_address 0x20000191, all_peers_ready 0x200000B4, TIM_GetCounter 0x08034670, TIM_SetCompare2 0x08034640, TIM_OC2Init 0x08033D34, TIM_OC2PreloadConfig 0x08034404, sub_0802AEA4 0x08028528, sub_0802AF96 0x0802861A, runtime_read_pack_address 0x0801594A */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: board_initialize_pb6_pb7_pc3 0x080233BC, board_initialize_uarts 0x08023404, board_set_pb2 0x080235FC, board_set_pa8 0x08023618, board_initialize_pc12 0x08023634, board_set_pc12 0x08023666, board_initialize_watchdog_pin 0x0802367C, board_toggle_watchdog 0x080236AC, board_initialize_control_outputs 0x080236F6, board_set_control_output 0x0802371C, board_initialize_pc13_output 0x08023752, board_set_pc13_output 0x0802377A, board_set_pc9 0x08023790, board_initialize_pc9 0x080237A6, board_initialize_auxiliary_outputs 0x08023800, board_initialize_pull_up_inputs 0x08023862, board_initialize_pa0_input 0x08023894, board_set_pc13 0x080238B2, board_initialize_pc13 0x080238C8, board_initialize_debug_pins 0x080238F6, board_enter_standby 0x0802390C, board_initialize_rtc_alarm_interrupt 0x0802395E, board_initialize_pa0_interrupt 0x080239A4, board_initialize_pa1_input 0x08023A06, board_initialize_pb4_interrupt 0x08023A24, board_initialize_adc_dma 0x08023A86, board_initialize_afe_chip_select 0x08023BE8, board_set_afe_chip_select 0x08023C38, board_initialize_spi1 0x08023C64, board_set_pb14 0x08023CF6, board_set_pb15 0x08023D0C, board_initialize_pb14_pb15 0x08023D22, board_initialize_serial_lines 0x08023D4A, board_initialize_tim3_pwm 0x08023DA0, board_initialize_tim4 0x08023E36, board_initialize_tim5 0x08023E7A, board_initialize_interrupts 0x08023EBC, board_initialize_usb_line_settings 0x08023F72, board_initialize_peripherals 0x08023F86, board_initialize_pb5_input 0x080236CA, board_set_afe_chip_select_active 0x08023C4E, RCC_APB2PeriphClockCmd 0x0803359E, GPIO_Init 0x0803305A, GPIO_SetBits 0x08033138, USART_Init 0x0803473C, USART_ITConfig 0x0803484A, USART_Cmd 0x08034832, USART_ClearITPendingBit 0x08034A24, serial_rx_initialize 0x08014C78, RCC_APB1PeriphClockCmd 0x080335B4, usart3_tx_done 0x20000051, GPIO_ResetBits 0x0803313C, usart1_tx_done 0x20000052, GPIO_ReadInputDataBit 0x08033110, GPIO_PinRemapConfig 0x0803317C, shutdown_request_flags 0x200000A7, os_task_dly_idx 0x2000078A, RTC_GetCounter 0x0803369E, RTC_SetAlarm 0x080336E6, RTC_WaitForLastTask 0x08033714, RTC_ITConfig 0x0803366C, RCC_APB2PeriphResetCmd 0x080335E0, os_task_delay 0x08034E36, PWR_WakeUpPinCmd 0x08033252, PWR_EnterSTANDBYMode 0x08033284, NVIC_PriorityGroupConfig 0x08031B78, NVIC_Init 0x08031B82, EXTI_ClearITPendingBit 0x08032AD2, EXTI_Init 0x08032A14, GPIO_EXTILineConfig 0x080331D2, RCC_ADCCLKConfig 0x0803346C, RCC_AHBPeriphClockCmd 0x08033588, DMA_DeInit 0x08032810, DMA_Init 0x080328FE, DMA_Cmd 0x08032952, ADC_Init 0x08031C88, ADC_RegularChannelConfig 0x08031D9C, ADC_TempSensorVrefintCmd 0x08031F4C, ADC_DMACmd 0x08031CF0, ADC_ITConfig 0x08031D08, ADC_Cmd 0x08031CD8, ADC_ResetCalibration 0x08031D1E, ADC_GetResetCalibrationStatus 0x08031D28, ADC_StartCalibration 0x08031D36, ADC_GetCalibrationStatus 0x08031D40, SPI_Init 0x080337D8, SPI_Cmd 0x08033924, SPI_I2S_ClearFlag 0x08033A2A, TIM_TimeBaseInit 0x08033C50, TIM_ITConfig 0x08034226, TIM_Cmd 0x080341F2, NVIC_SetVectorTable 0x08031BE2, sys_irq_enable 0x08014240, usb_line_config 0x20000818, adc_dma_buf 0x20003C80, watchdog_state 0x20000628, pb5_output_state 0x20000063, pack_address 0x20000191, all_peers_ready 0x200000B4, TIM_GetCounter 0x08034670, TIM_SetCompare2 0x08034640, TIM_OC2Init 0x08033D34, TIM_OC2PreloadConfig 0x08034404, can1_initialize 0x08028528, can2_initialize 0x0802861A, runtime_read_pack_address 0x0801594A */
 /* I keep board GPIO, USART/UART, ADC/DMA, SPI and timer setup together.
    The pin wrappers and board_initialize_peripherals share this matched unit;
    RAM objects are caller bindings owned elsewhere. Measurement and serial tasks use them.
@@ -11,8 +11,8 @@ ushort TIM_GetCounter(void *);
 void TIM_SetCompare2(void *, ushort);
 void TIM_OC2Init(void *, TIM_OCInitTypeDef *);
 void TIM_OC2PreloadConfig(void *, ushort);
-void sub_0802AEA4(int, int, int, int);
-void sub_0802AF96(int, int, int, int);
+void can1_initialize(int, int, int, int);
+void can2_initialize(int, int, int, int);
 void runtime_read_pack_address(void);
 extern uchar pack_address, all_peers_ready;
 /* The external watchdog kick level. */
@@ -37,7 +37,7 @@ void board_initialize_pb6_pb7_pc3(void)
     return;
 }
 
-/* Configures USART1, UART4 and UART5 at 9600 baud. */
+/* Configures USART1 and USART3 at 9600 baud and UART4 at 38400. */
 void board_initialize_uarts(void)
 
 {
@@ -123,7 +123,7 @@ void board_initialize_uarts(void)
 void board_set_pb2(int level)
 
 {
-    g_2000004D = 0;
+    usart3_tx_done = 0;
     if (level != 0) {
         GPIO_SetBits((void *)0x40010c00, 4);
         return;
@@ -136,7 +136,7 @@ void board_set_pb2(int level)
 void board_set_pa8(int level)
 
 {
-    g_2000004E = 0;
+    usart1_tx_done = 0;
     if (level != 0) {
         GPIO_SetBits((void *)0x40010800, 0x100);
         return;
@@ -404,7 +404,7 @@ void board_enter_standby(void)
 {
     int rtc_counter;
 
-    if ((int)((uint)g_2000009D << 0x1d) < 0) {
+    if ((int)((uint)shutdown_request_flags << 0x1d) < 0) {
         rtc_counter = RTC_GetCounter();
         RTC_SetAlarm(rtc_counter + 10);
         RTC_WaitForLastTask();
@@ -492,7 +492,6 @@ void board_initialize_pb4_interrupt(void) {
     interrupt_config.NVIC_IRQChannelCmd = 1;
     NVIC_Init(&interrupt_config);
 }
-
 
 /* Configures six ADC1 channels and DMA1 channel1 then calibrates.
    match: I keep ADC, GPIO and DMA local declarations and assignments in their matched order. */
@@ -588,7 +587,9 @@ void board_set_afe_chip_select(int level)
     return;
 }
 
-/* Drives the AFE chip select (PA4) low when active is 1, high otherwise. */
+/* Drives the AFE chip select (PA4) low when active is 1, high otherwise. Only ext_flash.c
+   calls it, and it passes 0 for the length of each flash command, so the flash is selected
+   while PA4 is high. */
 void board_set_afe_chip_select_active(int active)
 {
     if (active != 1) {
@@ -671,8 +672,8 @@ void board_initialize_pb14_pb15(void)
 void board_initialize_serial_lines(void)
 
 {
-    sub_0802AEA4(0, 3, 3, 8);
-    sub_0802AF96(0, 3, 3, 8);
+    can1_initialize(0, 3, 3, 8);
+    can2_initialize(0, 3, 3, 8);
     board_initialize_pb14_pb15();
     if (pack_address == 0)
         board_set_pb14(0);

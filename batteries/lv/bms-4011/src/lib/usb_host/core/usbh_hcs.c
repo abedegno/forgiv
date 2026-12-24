@@ -2,13 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 6ce83e948378e6a467aea7ecfa6f2472239f724cb795e56e041dbd6c55bab570. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: USBH_Alloc_Channel 0x080386B2 */
-/* at: USBH_DeAllocate_AllChannel 0x080386EE */
-/* at: USBH_Free_Channel 0x080386D6 */
-/* at: USBH_GetFreeChannel 0x08038694 */
-/* at: USBH_Modify_Channel 0x08038660 */
-/* at: USBH_Open_Channel 0x08038610 */
-/* at: USB_OTG_HC_Init 0x08036CB8 */
+/* at: USBH_Alloc_Channel 0x080386B2, USBH_DeAllocate_AllChannel 0x080386EE, USBH_Free_Channel 0x080386D6, USBH_GetFreeChannel 0x08038694, USBH_Modify_Channel 0x08038660, USBH_Open_Channel 0x08038610, USB_OTG_HC_Init 0x08036CB8 */
 /**
   ******************************************************************************
   * @file    usbh_hcs.c

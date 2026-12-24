@@ -1,10 +1,5 @@
-/* at: OSTaskStkInit 0x08034888 */
-/* at: OSTaskSwHook 0x080348E2 */
-/* at: OS_ENTER_CRITICAL 0x080348E4 */
-/* at: OS_EXIT_CRITICAL 0x080348E8 */
-/* at: sys_irq_disable 0x0801423C */
-/* at: sys_irq_enable 0x08014240 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: OSTaskStkInit 0x08034888, OSTaskSwHook 0x080348E2, OS_ENTER_CRITICAL 0x080348E4, OS_EXIT_CRITICAL 0x080348E8, sys_irq_disable 0x0801423C, sys_irq_enable 0x08014240 */
 /* Shared vendor unit, recompiled and linked at the battery addresses. */
 #include "../include/ghidra_types.h"
 #include "../include/stdperiph_types.h"

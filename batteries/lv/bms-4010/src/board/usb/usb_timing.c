@@ -1,6 +1,5 @@
-/* at: USB_OTG_BSP_DriveVBUS 0x08016084, BSP_SetTime 0x08016086, BSP_Delay 0x080160F6, USB_OTG_BSP_mDelay 0x08016116, USB_OTG_BSP_ConfigVBUS 0x0801611A, USB_OTG_BSP_uDelay 0x0801611E, USB_OTG_BSP_TimerIRQ 0x08016122 */
-/* at: BSP_delay 0x200001C4 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: USB_OTG_BSP_DriveVBUS 0x08016084, BSP_SetTime 0x08016086, BSP_Delay 0x080160F6, USB_OTG_BSP_mDelay 0x08016116, USB_OTG_BSP_ConfigVBUS 0x0801611A, USB_OTG_BSP_uDelay 0x0801611E, USB_OTG_BSP_TimerIRQ 0x08016122, BSP_delay 0x200001C4 */
 /* I follow USB timing support here; I keep the delay and tick operations in their matched order.
    Entry examples: USB_OTG_BSP_DriveVBUS, BSP_SetTime, BSP_Delay.
    name: I use this descriptive subsystem filename; I have no original filename evidence. */

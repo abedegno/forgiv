@@ -2,19 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 78a0dd0ccffcf32e764ee6e7b838b436eeec6caa4d055db8a163984887834ff2. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: HCD_IsDeviceConnected 0x08036DB0 */
-/* at: USBH_DataInBuffer 0x2000AEC8 */
-/* at: USBH_MSC_BOTXferParam 0x2000AE5C */
-/* at: USBH_MSC_CBWData 0x2000AE2C */
-/* at: USBH_MSC_CSWData 0x2000AE4C */
-/* at: USBH_MSC_ModeSense6 0x08039284 */
-/* at: USBH_MSC_Param 0x2000AEB8 */
-/* at: USBH_MSC_Read10 0x08039440 */
-/* at: USBH_MSC_ReadCapacity10 0x080391F0 */
-/* at: USBH_MSC_RequestSense 0x08039312 */
-/* at: USBH_MSC_TestUnitReady 0x0803917C */
-/* at: USBH_MSC_Write10 0x080393A4 */
-/* at: status 0x200007DD */
+/* at: HCD_IsDeviceConnected 0x08036DB0, USBH_DataInBuffer 0x2000AEC8, USBH_MSC_BOTXferParam 0x2000AE5C, USBH_MSC_CBWData 0x2000AE2C, USBH_MSC_CSWData 0x2000AE4C, USBH_MSC_ModeSense6 0x08039284, USBH_MSC_Param 0x2000AEB8, USBH_MSC_Read10 0x08039440, USBH_MSC_ReadCapacity10 0x080391F0, USBH_MSC_RequestSense 0x08039312, USBH_MSC_TestUnitReady 0x0803917C, USBH_MSC_Write10 0x080393A4, status 0x200007DD */
 /**
   ******************************************************************************
   * @file    usbh_msc_scsi.c

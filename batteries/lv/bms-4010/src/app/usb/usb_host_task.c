@@ -1,72 +1,53 @@
 /* USB host task; the core and host objects share this original zero-init unit. */
-/* at: g_20000050 0x20000054, g_20000053 0x20000058, g_200001C8 0x20000284, g_20000212 0x200002CE, USBH_MSC_cb 0x200007CC, CDC_cb 0x200007F4, g_20002D1C 0x20003170, g_200032CC 0x20003720, g_2000748C 0x2000AB50, task_heartbeat_ticks 0x20000C20 */
-/* at: usb_host_task 0x08018744, crc_table_initialize 0x0801534C, os_flags_pend 0x08034980, USBH_Init 0x08037CE0, USBH_Process 0x08038110 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: usb_restart_step 0x20000054, usb_class 0x20000058, USR_cb 0x20000284, usb_initialized_class 0x200002CE, USBH_MSC_cb 0x200007CC, CDC_cb 0x200007F4, USB_OTG_Core 0x20003170, USB_Host 0x20003720, task_tbl 0x2000AB50, task_heartbeat_ticks 0x20000C20, usb_host_task 0x08018744, crc_table_initialize 0x0801534C, os_flags_pend 0x08034980, USBH_Init 0x08037CE0, USBH_Process 0x08038110 */
 /* I follow USB host scheduling and class selection here.
    usb_host_task owns the host/core zero-initialized buffers and dispatches the host callbacks.
    name: I use a descriptive filename; I have no original vendor filename evidence. */
 #include "../../include/ghidra_types.h"
 #include "../../include/stdperiph_types.h"
-extern uchar g_20000050[];
-typedef uchar T_g_20000050_v;
-#define g_20000050_v (*(T_g_20000050_v *)(g_20000050 + 0))
-extern uchar g_20000053[];
-typedef uchar T_g_20000053_v;
-#define g_20000053_v (*(T_g_20000053_v *)(g_20000053 + 0))
-extern uchar g_200001C8[];
-typedef uchar T_g_200001C8_v;
-#define g_200001C8_v (*(T_g_200001C8_v *)(g_200001C8 + 0))
-extern uchar g_20000212[];
-typedef uchar T_g_20000212_v;
-#define g_20000212_v (*(T_g_20000212_v *)(g_20000212 + 0))
+extern uchar usb_restart_step[];
+extern uchar usb_class[];
+extern uchar USR_cb[];
+extern uchar usb_initialized_class[];
 extern uchar USBH_MSC_cb[];
-typedef uchar T_g_20000654_v;
-#define g_20000654_v (*(T_g_20000654_v *)(USBH_MSC_cb + 0))
 extern uchar CDC_cb[];
-typedef uchar T_g_2000067C_v;
-#define g_2000067C_v (*(T_g_2000067C_v *)(CDC_cb + 0))
-uchar g_20002D1C[0x5B0];
-typedef uchar T_g_20002D1C_v;
-#define g_20002D1C_v (*(T_g_20002D1C_v *)(g_20002D1C + 0))
-uchar g_200032CC[0x94];
-typedef uchar T_g_200032CC_v;
-#define g_200032CC_v (*(T_g_200032CC_v *)(g_200032CC + 0))
-extern uchar g_2000748C[];
-typedef ushort T_DAT_200074e6;
-#define DAT_200074e6 (*(T_DAT_200074e6 *)(g_2000748C + 130))
-typedef ushort T_DAT_200074e8;
-#define DAT_200074e8 (*(T_DAT_200074e8 *)(g_2000748C + 132))
+uchar USB_OTG_Core[0x5B0];
+uchar USB_Host[0x94];
+extern uchar task_tbl[];
 extern ushort task_heartbeat_ticks[7];
 void crc_table_initialize(uint);
 uint os_flags_pend(ushort);
 void USBH_Init(void *, int, void *, void *, void *);
 void USBH_Process(void *, void *);
 
+/* The USB task. It starts the host library for the attached device class (2 serial, 8 storage)
+   and then runs it on every pass. */
 void usb_host_task(void) {
 
     crc_table_initialize(0x28411562);
     do {
         os_flags_pend(0);
-        if (g_20000050_v == 0x11) {
-            g_200032CC_v = 3;
-            g_20000050_v = 0x12;
+        if (usb_restart_step[0] == 0x11) {
+            USB_Host[0] = 3;
+            usb_restart_step[0] = 0x12;
         }
-        if (g_20000050_v >= 0x14) {
-            g_20000050_v = 0;
-            g_20000212_v = '\0';
+        if (usb_restart_step[0] >= 0x14) {
+            usb_restart_step[0] = 0;
+            usb_initialized_class[0] = '\0';
         }
-        if (g_20000212_v != g_20000053_v) {
-            g_20000212_v = g_20000053_v;
-            if (g_20000053_v == '\x02') {
-                USBH_Init(&g_20002D1C_v, 1, &g_200032CC_v, &g_2000067C_v, &g_200001C8_v);
-            } else if (g_20000053_v == '\b') {
-                USBH_Init(&g_20002D1C_v, 1, &g_200032CC_v, &g_20000654_v, &g_200001C8_v);
+        if (usb_initialized_class[0] != usb_class[0]) {
+            usb_initialized_class[0] = usb_class[0];
+            if (usb_class[0] == '\x02') {
+                USBH_Init(USB_OTG_Core, 1, USB_Host, CDC_cb, USR_cb);
+            } else if (usb_class[0] == '\b') {
+                USBH_Init(USB_OTG_Core, 1, USB_Host, USBH_MSC_cb, USR_cb);
             }
         } else {
-            USBH_Process(&g_20002D1C_v, &g_200032CC_v);
+            USBH_Process(USB_OTG_Core, USB_Host);
         }
         task_heartbeat_ticks[6] = 0;
-        DAT_200074e8 = 0;
-        DAT_200074e6 = 1;
+        (*(ushort *)(task_tbl + 132)) = 0;
+        (*(ushort *)(task_tbl + 130)) = 1;
     } while (true);
 }

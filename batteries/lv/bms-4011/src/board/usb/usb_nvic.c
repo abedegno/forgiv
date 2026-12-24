@@ -1,6 +1,6 @@
 /* USB interrupt priority and enable configuration. */
-/* at: usb_board_initialize_interrupts 0x080160A8 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: usb_board_initialize_interrupts 0x080160A8 */
 /* I follow USB interrupt priority and enable setup here; controller interrupt handlers stay in their own unit.
    Entry examples: usb_board_initialize_interrupts.
    name: I use this descriptive subsystem filename; I have no original filename evidence. */

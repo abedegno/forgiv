@@ -1,26 +1,7 @@
 /* The settings half of calibration.c's unit, kept in its own file: in 4009 one source file
    holds both (their literal pools are shared). Its at: lines are in calibration.c. */
-extern unsigned char heating_enabled;
 /* One object, one symbol: the two halves share one literal pool, and armcc shares a pool
    entry only between uses of the same symbol. */
-#define g_20000077 settings_20000077
-#define g_200000A2 settings_200000A2
-#define g_200000F8 settings_200000F8
-#define g_200000FA settings_200000FA
-#define g_20000162 settings_20000162
-#define g_20000164 settings_20000164
-#define g_2000016C settings_2000016C
-#define g_20000182 settings_20000182
-#define g_200002F8 settings_200002F8
-#define g_20001522 settings_20001522
-#define g_2000153C settings_2000153C
-#define g_20001552 settings_20001552
-#define g_2000156E settings_2000156E
-#define g_20001578 settings_20001578
-#define full_capacity settings_20000164
-#define remaining_capacity settings_2000016C
-#define load_flag_bytes protection_flag_bytes
-#define startup_limit_bytes limit_flag_bytes
 #include "../../include/bms_settings_constants.h"
 #include "../../include/bms_thresholds.h"
 /* Settings load from EEPROM, defaults and model temperature limits. */
@@ -29,47 +10,25 @@ extern unsigned char heating_enabled;
    name: I use this descriptive subsystem filename; I have no original filename evidence. */
 #include "../../include/ghidra_types.h"
 #include "../../include/stdperiph_types.h"
-extern uchar g_2000005A;
-extern uchar g_2000005B;
-extern uchar g_2000005C;
-extern uchar g_20000077[];
-extern ushort g_20000090;
-extern ushort g_20000094;
-extern ushort g_20000096;
-extern ushort g_200000A2;
-extern uchar g_200000A8;
-extern uchar g_200000A9;
-extern uchar g_200000EE;
-extern uchar g_200000EF;
-extern float g_2000014C;
-extern float g_20000150;
-extern float g_20000154;
-extern uchar g_20000162;
-extern float g_20000164;
-extern float g_20000168;
-extern float g_2000016C;
-extern float g_20000170;
-extern float g_20000174;
-extern float g_20000178;
-extern uchar g_20000184;
-extern uchar g_20000185;
-extern uchar g_20000186;
-extern uchar g_20000187;
-extern ushort g_20000188;
-extern ushort g_2000018A;
-extern volatile uchar g_20000271;
-extern uchar g_20000272;
-extern volatile uchar g_20000273;
-extern uchar g_20000274;
-extern uchar g_20000275;
-extern volatile uchar g_20000276;
-extern volatile uchar g_20000277;
-extern volatile uchar g_20000278;
-extern uchar g_200002F8[];
-extern uchar g_2000050D;
-extern ushort g_2000153C[];
-extern ushort g_2000156E[];
-extern ushort g_20001578[];
+extern uchar model_code[];
+extern ushort cycle_count;
+extern uchar full_capacity_recorded;
+extern uchar cycle_count_flags;
+extern uchar pack_address_read;
+extern uchar update_relay_finished;
+extern uchar measurement_cell_count;
+extern float full_capacity;
+extern float remaining_capacity;
+extern float learned_capacity;
+extern uchar primary_soc;
+extern uchar displayed_soc;
+extern uchar recovery_soc_reference;
+extern ushort log_index;
+extern ushort event_log_reserved_word;
+extern uchar protection_debounce_settings[];
+extern ushort recovery_thresholds[];
+extern ushort protection_event_counts[];
+extern ushort coordination_event_counts[];
 void settings_clear_counters(void);
 uint eeprom_read_word(ushort);
 void eeprom_write_word(ushort, ushort);
@@ -88,7 +47,7 @@ void settings_initialize_defaults();
 void settings_startup();
 void settings_save_limit_bank(int factory_bank);
 void settings_load();
-extern uchar startup_flag_2000011F, pb5_output_state;
+extern uchar heating_state[4], pb5_output_state;
 uchar GPIO_ReadInputDataBit(void *, ushort);
 void settings_apply_model_presets(void);
 extern uchar can1_bus_mode;
@@ -98,16 +57,18 @@ extern float calibration_scale_0, calibration_scale_1, calibration_scale_2, cali
 extern float calibration_scale_fixed;
 extern short calibration_offset_0, calibration_offset_1, calibration_offset_2, calibration_offset_3;
 extern ushort calibration_marker;
-extern volatile uchar load_flag_bytes[];
-extern volatile uchar startup_limit_bytes[];
-extern uchar v_20000060, v_20000061, v_20000062;
+extern volatile uchar protection_flag_bytes[];
+extern volatile uchar limit_flag_bytes[];
+extern uchar pc8_output_state, pb3_output_state, pa15_output_state;
 extern float full_capacity_copy, remaining_capacity_copy, capacity_reference;
 extern ushort current_hold_time;
 float capacity_read_full_capacity(void);
 
-#define model_family (g_20000077[0])
-#define model_variant (g_20000077[1])
+#define model_family (model_code[0])
+#define model_variant (model_code[1])
 
+/* Writes the default settings the first time the board runs, when the marker at address 0 is
+   missing. */
 void settings_initialize_defaults() {
     uchar model_word_index;
 
@@ -157,90 +118,49 @@ void settings_initialize_defaults() {
 #undef model_family
 #undef model_variant
 
-#define model_family (g_20000077[0])
-#define model_variant (g_20000077[1])
-#define DAT_20000090 g_20000090
-#define DAT_20000094 g_20000094
-#define DAT_20000096 g_20000096
-#define DAT_200000a2 g_200000A2
-#define DAT_200000a8 g_200000A8
-#define DAT_200000a9 g_200000A9
-extern ushort g_200000F8;
-#define model_code g_200000F8
-extern ushort g_200000FA;
-#define model_profile g_200000FA
-#define DAT_2000014c g_2000014C
-#define DAT_20000150 g_20000150
-#define DAT_20000154 g_20000154
-#define DAT_20000162 g_20000162
-#define DAT_20000164 g_20000164
-#define DAT_20000168 g_20000168
-#define DAT_2000016c g_2000016C
-#define DAT_20000170 g_20000170
-#define DAT_20000174 g_20000174
-#define DAT_20000178 g_20000178
-extern ushort g_20000182;
-#define rated_capacity g_20000182
-#define DAT_20000186 g_20000186
-#define DAT_20000187 g_20000187
-#define DAT_20000188 g_20000188
-#define DAT_2000018a g_2000018A
-#define DAT_20000275 g_20000275
-#define DAT_20000276 g_20000276
-#define DAT_2000050d g_2000050D
-extern ushort g_20001522[];
-#define limit_charge_overcurrent BMS_LIMIT_FIELD(g_20001522, charge_overcurrent)
-#define limit_discharge_overcurrent BMS_LIMIT_FIELD(g_20001522, discharge_overcurrent)
-extern ushort g_20001552[];
-#define protection_charge_overcurrent BMS_PROTECTION_FIELD(g_20001552, charge_overcurrent)
-#define protection_discharge_overcurrent BMS_PROTECTION_FIELD(g_20001552, discharge_overcurrent)
-#define DAT_20001570 (g_2000156E[1])
-#define DAT_20001572 (g_2000156E[2])
-#define DAT_20001574 (g_2000156E[3])
-#define DAT_20001576 (g_2000156E[4])
-#define g_2000156E_v (g_2000156E[0])
-#define DAT_2000157a (g_20001578[1])
-#define DAT_2000157c (g_20001578[2])
-#define DAT_2000157e (g_20001578[3])
-#define DAT_20001580 (g_20001578[4])
-#define DAT_20001582 (g_20001578[5])
-#define DAT_20001584 (g_20001578[6])
-#define DAT_20001586 (g_20001578[7])
-#define DAT_20001588 (g_20001578[8])
-#define DAT_2000158a (g_20001578[9])
-#define DAT_2000158c (g_20001578[10])
-#define DAT_2000158e (g_20001578[11])
-#define DAT_20001590 (g_20001578[12])
-#define g_20001578_v (g_20001578[0])
+#define model_family (model_code[0])
+#define model_variant (model_code[1])
+extern ushort model_current_class;
+extern ushort measurement_rated_capacity;
+#define rated_capacity measurement_rated_capacity
+extern ushort limit_thresholds[];
+#define limit_charge_overcurrent BMS_LIMIT_FIELD(limit_thresholds, charge_overcurrent)
+#define limit_discharge_overcurrent BMS_LIMIT_FIELD(limit_thresholds, discharge_overcurrent)
+extern ushort protection_thresholds[];
+#define protection_charge_overcurrent BMS_PROTECTION_FIELD(protection_thresholds, charge_overcurrent)
+#define protection_discharge_overcurrent BMS_PROTECTION_FIELD(protection_thresholds, discharge_overcurrent)
 
+/* Loads the settings from EEPROM and replaces values that are out of range. The current
+   limits come from settings_apply_model_presets, so the stored ones are not used. The CAN
+   bus mode is read from EEPROM address 0x1C. */
 void settings_load() {
     uint stored_word;
     uchar model_word_index;
 
     model_word_index = 0;
     pack_count_setting = (undefined1)(eeprom_read_word(2));
-    DAT_200000a8 = (undefined1)(eeprom_read_word(4));
+    full_capacity_recorded = (undefined1)(eeprom_read_word(4));
     remaining_capacity = ((float)((eeprom_read_word(6))));
     full_capacity = ((float)((eeprom_read_word(8))));
-    DAT_200000a2 = (undefined2)(eeprom_read_word(10));
+    cycle_count = (undefined2)(eeprom_read_word(10));
     stored_word = eeprom_read_word(0xc);
     rated_capacity = (ushort)stored_word;
     if (stored_word == 0) {
         rated_capacity = 0x157c;
     }
     design_capacity = ((float)((eeprom_read_word(0xe))));
-    DAT_200000a9 = (undefined1)(eeprom_read_word(0x10));
+    cycle_count_flags = (undefined1)(eeprom_read_word(0x10));
     stored_word = eeprom_read_word(0x12);
     if ((float)stored_word > full_capacity) {
         learned_capacity = remaining_capacity;
     } else {
         learned_capacity = (float)stored_word;
     }
-    DAT_20000188 = (undefined2)(eeprom_read_word(0x14));
-    DAT_2000018a = (undefined2)(eeprom_read_word(0x16));
-    DAT_20000186 = (byte)(eeprom_read_word(0x18));
-    if ((uint)(DAT_20000186 - 0x4b) >= 0x16) {
-        DAT_20000186 = 0x60;
+    log_index = (undefined2)(eeprom_read_word(0x14));
+    event_log_reserved_word = (undefined2)(eeprom_read_word(0x16));
+    recovery_soc_reference = (byte)(eeprom_read_word(0x18));
+    if ((uint)(recovery_soc_reference - 0x4b) >= 0x16) {
+        recovery_soc_reference = 0x60;
     }
     stored_word = eeprom_read_word(0x1c);
     if (stored_word != 0xff) {
@@ -260,7 +180,7 @@ void settings_load() {
         calibration_scale_2 = eeprom_read_value32(0x28);
         if (calibration_scale_2 < 0.8f || calibration_scale_2 > 1.5f) {
             calibration_scale_2 = 1.0f;
-        { unsigned int z; z = (unsigned int)(rated_capacity == 120); }
+        { unsigned int z; z = (unsigned int)(measurement_rated_capacity == 120); }
         }
         calibration_scale_3 = eeprom_read_value32(0x2c);
         if (calibration_scale_3 < 0.8f || calibration_scale_3 > 1.5f) {
@@ -293,13 +213,13 @@ void settings_load() {
         calibration_offset_3 = 0;
     }
     calibration_scale_fixed = 1.0f;
-    load_flag_bytes[5] = (undefined1)(eeprom_read_word(0x30));
-    load_flag_bytes[3] = (byte)(eeprom_read_word(0x38)) & 0x79;
-    load_flag_bytes[6] = (undefined1)(eeprom_read_word(0x3a));
+    protection_flag_bytes[5] = (undefined1)(eeprom_read_word(0x30));
+    protection_flag_bytes[3] = (byte)(eeprom_read_word(0x38)) & 0x79;
+    protection_flag_bytes[6] = (undefined1)(eeprom_read_word(0x3a));
     stored_word = eeprom_read_word(0x32);
-    DAT_20000162 = (undefined1)stored_word;
+    measurement_cell_count = (undefined1)stored_word;
     if ((stored_word & 0xff) - 8 >= 9) {
-        DAT_20000162 = 0x10;
+        measurement_cell_count = 0x10;
     }
     do {
         stored_word = eeprom_read_word((ushort)(model_word_index << 1) + 0x3c);
@@ -308,24 +228,24 @@ void settings_load() {
         model_word_index = model_word_index + 1 & 0xff;
     } while (model_word_index < 10);
     settings_apply_model_presets();
-    DAT_20001576 = (undefined2)(eeprom_read_word(100));
-    DAT_20001574 = (undefined2)(eeprom_read_word(0x66));
-    DAT_20001572 = (undefined2)(eeprom_read_word(0x68));
-    DAT_20001570 = (undefined2)(eeprom_read_word(0x6a));
-    g_2000156E_v = (undefined2)(eeprom_read_word(0x6c));
-    g_20001578_v = (undefined2)(eeprom_read_word(0x500));
-    DAT_2000157a = (undefined2)(eeprom_read_word(0x502));
-    DAT_2000157c = (undefined2)(eeprom_read_word(0x504));
-    DAT_2000157e = (undefined2)(eeprom_read_word(0x506));
-    DAT_20001580 = (undefined2)(eeprom_read_word(0x508));
-    DAT_20001582 = (undefined2)(eeprom_read_word(0x50a));
-    DAT_20001584 = (undefined2)(eeprom_read_word(0x50c));
-    DAT_20001586 = (undefined2)(eeprom_read_word(0x50e));
-    DAT_20001588 = (undefined2)(eeprom_read_word(0x510));
-    DAT_2000158a = (undefined2)(eeprom_read_word(0x512));
-    DAT_2000158c = (undefined2)(eeprom_read_word(0x514));
-    DAT_2000158e = (undefined2)(eeprom_read_word(0x516));
-    DAT_20001590 = (undefined2)(eeprom_read_word(0x518));
+    protection_event_counts[4] = (undefined2)(eeprom_read_word(100));
+    protection_event_counts[3] = (undefined2)(eeprom_read_word(0x66));
+    protection_event_counts[2] = (undefined2)(eeprom_read_word(0x68));
+    protection_event_counts[1] = (undefined2)(eeprom_read_word(0x6a));
+    protection_event_counts[0] = (undefined2)(eeprom_read_word(0x6c));
+    coordination_event_counts[0] = (undefined2)(eeprom_read_word(0x500));
+    coordination_event_counts[1] = (undefined2)(eeprom_read_word(0x502));
+    coordination_event_counts[2] = (undefined2)(eeprom_read_word(0x504));
+    coordination_event_counts[3] = (undefined2)(eeprom_read_word(0x506));
+    coordination_event_counts[4] = (undefined2)(eeprom_read_word(0x508));
+    coordination_event_counts[5] = (undefined2)(eeprom_read_word(0x50a));
+    coordination_event_counts[6] = (undefined2)(eeprom_read_word(0x50c));
+    coordination_event_counts[7] = (undefined2)(eeprom_read_word(0x50e));
+    coordination_event_counts[8] = (undefined2)(eeprom_read_word(0x510));
+    coordination_event_counts[9] = (undefined2)(eeprom_read_word(0x512));
+    coordination_event_counts[10] = (undefined2)(eeprom_read_word(0x514));
+    coordination_event_counts[11] = (undefined2)(eeprom_read_word(0x516));
+    coordination_event_counts[12] = (undefined2)(eeprom_read_word(0x518));
     if ((((float)((uint)rated_capacity))) < full_capacity) {
         if (((model_family == BMS_MODEL_FAMILY_B) && (model_variant == BMS_MODEL_VARIANT_G)) ||
             ((model_family == BMS_MODEL_FAMILY_D && ((model_variant == BMS_MODEL_VARIANT_G ||
@@ -358,108 +278,58 @@ void settings_load() {
 }
 #undef model_family
 #undef model_variant
-#undef DAT_20000090
-#undef DAT_20000094
-#undef DAT_20000096
-#undef DAT_200000a2
-#undef DAT_200000a8
-#undef DAT_200000a9
-#undef model_code
-#undef model_profile
-#undef DAT_2000014c
-#undef DAT_20000150
-#undef DAT_20000154
-#undef DAT_20000162
-#undef DAT_20000164
-#undef DAT_20000168
-#undef DAT_2000016c
-#undef DAT_20000170
-#undef DAT_20000174
-#undef DAT_20000178
 #undef rated_capacity
-#undef DAT_20000186
-#undef DAT_20000187
-#undef DAT_20000188
-#undef DAT_2000018a
-#undef DAT_20000275
-#undef DAT_20000276
-#undef DAT_2000050d
 #undef limit_charge_overcurrent
 #undef limit_discharge_overcurrent
 #undef protection_charge_overcurrent
 #undef protection_discharge_overcurrent
-#undef DAT_20001570
-#undef DAT_20001572
-#undef DAT_20001574
-#undef DAT_20001576
-#undef g_2000156E_v
-#undef DAT_2000157a
-#undef DAT_2000157c
-#undef DAT_2000157e
-#undef DAT_20001580
-#undef DAT_20001582
-#undef DAT_20001584
-#undef DAT_20001586
-#undef DAT_20001588
-#undef DAT_2000158a
-#undef DAT_2000158c
-#undef DAT_2000158e
-#undef DAT_20001590
-#undef g_20001578_v
 
-#define DAT_200002f8 (g_200002F8[0])
-#define DAT_200002f9 (g_200002F8[1])
-#define DAT_200002fa (g_200002F8[2])
-#define DAT_200002fb (g_200002F8[3])
-#define DAT_200002fc (g_200002F8[4])
-#define DAT_200002fd (g_200002F8[5])
-#define DAT_200002fe (g_200002F8[6])
-#define DAT_200002ff (g_200002F8[7])
-extern ushort g_20001522[];
-#define limit_cell_undervoltage BMS_LIMIT_FIELD(g_20001522, cell_undervoltage)
-#define limit_pack_overvoltage BMS_LIMIT_FIELD(g_20001522, pack_overvoltage)
-#define limit_pack_undervoltage BMS_LIMIT_FIELD(g_20001522, pack_undervoltage)
-#define limit_charge_overcurrent BMS_LIMIT_FIELD(g_20001522, charge_overcurrent)
-#define limit_discharge_overcurrent BMS_LIMIT_FIELD(g_20001522, discharge_overcurrent)
-#define limit_charge_overtemperature BMS_LIMIT_FIELD(g_20001522, charge_overtemperature)
-#define limit_discharge_overtemperature BMS_LIMIT_FIELD(g_20001522, discharge_overtemperature)
-#define limit_charge_undertemperature BMS_LIMIT_FIELD(g_20001522, charge_undertemperature)
-#define limit_discharge_undertemperature BMS_LIMIT_FIELD(g_20001522, discharge_undertemperature)
-#define limit_mosfet_overtemperature BMS_LIMIT_FIELD(g_20001522, mosfet_overtemperature)
-#define limit_ambient_overtemperature BMS_LIMIT_FIELD(g_20001522, ambient_overtemperature)
-#define limit_ambient_undertemperature BMS_LIMIT_FIELD(g_20001522, ambient_undertemperature)
-#define limit_cell_overvoltage BMS_LIMIT_FIELD(g_20001522, cell_overvoltage)
-#define recovery_cell_undervoltage BMS_RECOVERY_FIELD(g_2000153C, cell_undervoltage)
-#define recovery_pack_overvoltage BMS_RECOVERY_FIELD(g_2000153C, pack_overvoltage)
-#define recovery_pack_undervoltage BMS_RECOVERY_FIELD(g_2000153C, pack_undervoltage)
-#define recovery_charge_overtemperature BMS_RECOVERY_FIELD(g_2000153C, charge_overtemperature)
-#define recovery_discharge_overtemperature BMS_RECOVERY_FIELD(g_2000153C, discharge_overtemperature)
-#define recovery_charge_undertemperature BMS_RECOVERY_FIELD(g_2000153C, charge_undertemperature)
+extern ushort limit_thresholds[];
+#define limit_cell_undervoltage BMS_LIMIT_FIELD(limit_thresholds, cell_undervoltage)
+#define limit_pack_overvoltage BMS_LIMIT_FIELD(limit_thresholds, pack_overvoltage)
+#define limit_pack_undervoltage BMS_LIMIT_FIELD(limit_thresholds, pack_undervoltage)
+#define limit_charge_overcurrent BMS_LIMIT_FIELD(limit_thresholds, charge_overcurrent)
+#define limit_discharge_overcurrent BMS_LIMIT_FIELD(limit_thresholds, discharge_overcurrent)
+#define limit_charge_overtemperature BMS_LIMIT_FIELD(limit_thresholds, charge_overtemperature)
+#define limit_discharge_overtemperature BMS_LIMIT_FIELD(limit_thresholds, discharge_overtemperature)
+#define limit_charge_undertemperature BMS_LIMIT_FIELD(limit_thresholds, charge_undertemperature)
+#define limit_discharge_undertemperature BMS_LIMIT_FIELD(limit_thresholds, discharge_undertemperature)
+#define limit_mosfet_overtemperature BMS_LIMIT_FIELD(limit_thresholds, mosfet_overtemperature)
+#define limit_ambient_overtemperature BMS_LIMIT_FIELD(limit_thresholds, ambient_overtemperature)
+#define limit_ambient_undertemperature BMS_LIMIT_FIELD(limit_thresholds, ambient_undertemperature)
+#define limit_cell_overvoltage BMS_LIMIT_FIELD(limit_thresholds, cell_overvoltage)
+#define recovery_cell_undervoltage BMS_RECOVERY_FIELD(recovery_thresholds, cell_undervoltage)
+#define recovery_pack_overvoltage BMS_RECOVERY_FIELD(recovery_thresholds, pack_overvoltage)
+#define recovery_pack_undervoltage BMS_RECOVERY_FIELD(recovery_thresholds, pack_undervoltage)
+#define recovery_charge_overtemperature BMS_RECOVERY_FIELD(recovery_thresholds, charge_overtemperature)
+#define recovery_discharge_overtemperature BMS_RECOVERY_FIELD(recovery_thresholds, discharge_overtemperature)
+#define recovery_charge_undertemperature BMS_RECOVERY_FIELD(recovery_thresholds, charge_undertemperature)
 #define recovery_discharge_undertemperature                                                        \
-    BMS_RECOVERY_FIELD(g_2000153C, discharge_undertemperature)
-#define recovery_mosfet_overtemperature BMS_RECOVERY_FIELD(g_2000153C, mosfet_overtemperature)
-#define recovery_ambient_overtemperature BMS_RECOVERY_FIELD(g_2000153C, ambient_overtemperature)
-#define recovery_ambient_undertemperature BMS_RECOVERY_FIELD(g_2000153C, ambient_undertemperature)
-#define recovery_cell_overvoltage BMS_RECOVERY_FIELD(g_2000153C, cell_overvoltage)
-extern ushort g_20001552[];
-#define protection_cell_undervoltage BMS_PROTECTION_FIELD(g_20001552, cell_undervoltage)
-#define protection_pack_overvoltage BMS_PROTECTION_FIELD(g_20001552, pack_overvoltage)
-#define protection_pack_undervoltage BMS_PROTECTION_FIELD(g_20001552, pack_undervoltage)
-#define protection_charge_overcurrent BMS_PROTECTION_FIELD(g_20001552, charge_overcurrent)
-#define protection_discharge_overcurrent BMS_PROTECTION_FIELD(g_20001552, discharge_overcurrent)
-#define protection_short_circuit_current BMS_PROTECTION_FIELD(g_20001552, short_circuit_current)
-#define protection_charge_overtemperature BMS_PROTECTION_FIELD(g_20001552, charge_overtemperature)
+    BMS_RECOVERY_FIELD(recovery_thresholds, discharge_undertemperature)
+#define recovery_mosfet_overtemperature BMS_RECOVERY_FIELD(recovery_thresholds, mosfet_overtemperature)
+#define recovery_ambient_overtemperature BMS_RECOVERY_FIELD(recovery_thresholds, ambient_overtemperature)
+#define recovery_ambient_undertemperature BMS_RECOVERY_FIELD(recovery_thresholds, ambient_undertemperature)
+#define recovery_cell_overvoltage BMS_RECOVERY_FIELD(recovery_thresholds, cell_overvoltage)
+extern ushort protection_thresholds[];
+#define protection_cell_undervoltage BMS_PROTECTION_FIELD(protection_thresholds, cell_undervoltage)
+#define protection_pack_overvoltage BMS_PROTECTION_FIELD(protection_thresholds, pack_overvoltage)
+#define protection_pack_undervoltage BMS_PROTECTION_FIELD(protection_thresholds, pack_undervoltage)
+#define protection_charge_overcurrent BMS_PROTECTION_FIELD(protection_thresholds, charge_overcurrent)
+#define protection_discharge_overcurrent BMS_PROTECTION_FIELD(protection_thresholds, discharge_overcurrent)
+#define protection_short_circuit_current BMS_PROTECTION_FIELD(protection_thresholds, short_circuit_current)
+#define protection_charge_overtemperature BMS_PROTECTION_FIELD(protection_thresholds, charge_overtemperature)
 #define protection_discharge_overtemperature                                                       \
-    BMS_PROTECTION_FIELD(g_20001552, discharge_overtemperature)
-#define protection_charge_undertemperature BMS_PROTECTION_FIELD(g_20001552, charge_undertemperature)
+    BMS_PROTECTION_FIELD(protection_thresholds, discharge_overtemperature)
+#define protection_charge_undertemperature BMS_PROTECTION_FIELD(protection_thresholds, charge_undertemperature)
 #define protection_discharge_undertemperature                                                      \
-    BMS_PROTECTION_FIELD(g_20001552, discharge_undertemperature)
-#define protection_mosfet_overtemperature BMS_PROTECTION_FIELD(g_20001552, mosfet_overtemperature)
-#define protection_ambient_overtemperature BMS_PROTECTION_FIELD(g_20001552, ambient_overtemperature)
+    BMS_PROTECTION_FIELD(protection_thresholds, discharge_undertemperature)
+#define protection_mosfet_overtemperature BMS_PROTECTION_FIELD(protection_thresholds, mosfet_overtemperature)
+#define protection_ambient_overtemperature BMS_PROTECTION_FIELD(protection_thresholds, ambient_overtemperature)
 #define protection_ambient_undertemperature                                                        \
-    BMS_PROTECTION_FIELD(g_20001552, ambient_undertemperature)
-#define protection_cell_overvoltage BMS_PROTECTION_FIELD(g_20001552, cell_overvoltage)
+    BMS_PROTECTION_FIELD(protection_thresholds, ambient_undertemperature)
+#define protection_cell_overvoltage BMS_PROTECTION_FIELD(protection_thresholds, cell_overvoltage)
 
+/* Writes the limits in RAM to a bank, but only if the bank has no marker yet. */
 void settings_save_limit_bank(int factory_bank) {
     ushort bank_offset;
 
@@ -472,25 +342,25 @@ void settings_save_limit_bank(int factory_bank) {
         eeprom_write_word(bank_offset + 2, (uint)limit_cell_overvoltage);
         eeprom_write_word(bank_offset + 4, (uint)protection_cell_overvoltage);
         eeprom_write_word(bank_offset + 6, (uint)recovery_cell_overvoltage);
-        eeprom_write_word(bank_offset + 8, (uint)DAT_200002f8);
+        eeprom_write_word(bank_offset + 8, (uint)protection_debounce_settings[0]);
         eeprom_write_word(bank_offset + 10, (uint)limit_cell_undervoltage);
         eeprom_write_word(bank_offset + 0xc, (uint)protection_cell_undervoltage);
         eeprom_write_word(bank_offset + 0xe, (uint)recovery_cell_undervoltage);
-        eeprom_write_word(bank_offset + 0x10, (uint)DAT_200002f9);
+        eeprom_write_word(bank_offset + 0x10, (uint)protection_debounce_settings[1]);
         eeprom_write_word(bank_offset + 0x12, (uint)limit_pack_overvoltage);
         eeprom_write_word(bank_offset + 0x14, (uint)protection_pack_overvoltage);
         eeprom_write_word(bank_offset + 0x16, (uint)recovery_pack_overvoltage);
-        eeprom_write_word(bank_offset + 0x18, (uint)DAT_200002fa);
+        eeprom_write_word(bank_offset + 0x18, (uint)protection_debounce_settings[2]);
         eeprom_write_word(bank_offset + 0x1a, (uint)limit_pack_undervoltage);
         eeprom_write_word(bank_offset + 0x1c, (uint)protection_pack_undervoltage);
         eeprom_write_word(bank_offset + 0x1e, (uint)recovery_pack_undervoltage);
-        eeprom_write_word(bank_offset + 0x20, (uint)DAT_200002fb);
+        eeprom_write_word(bank_offset + 0x20, (uint)protection_debounce_settings[3]);
         eeprom_write_word(bank_offset + 0x22, (uint)limit_charge_overcurrent);
         eeprom_write_word(bank_offset + 0x24, (uint)protection_charge_overcurrent);
-        eeprom_write_word(bank_offset + 0x26, (uint)DAT_200002fc);
+        eeprom_write_word(bank_offset + 0x26, (uint)protection_debounce_settings[4]);
         eeprom_write_word(bank_offset + 0x28, (uint)limit_discharge_overcurrent);
         eeprom_write_word(bank_offset + 0x2a, (uint)protection_discharge_overcurrent);
-        eeprom_write_word(bank_offset + 0x2c, (uint)DAT_200002fd);
+        eeprom_write_word(bank_offset + 0x2c, (uint)protection_debounce_settings[5]);
         eeprom_write_word(bank_offset + 0x2e, (uint)limit_charge_overtemperature);
         eeprom_write_word(bank_offset + 0x30, (uint)protection_charge_overtemperature);
         eeprom_write_word(bank_offset + 0x32, (uint)recovery_charge_overtemperature);
@@ -509,8 +379,8 @@ void settings_save_limit_bank(int factory_bank) {
         eeprom_write_word(bank_offset + 0x4c, (uint)limit_ambient_overtemperature);
         eeprom_write_word(bank_offset + 0x4e, (uint)limit_ambient_undertemperature);
         eeprom_write_word(bank_offset + 0x50, (uint)protection_short_circuit_current);
-        eeprom_write_word(bank_offset + 0x52, (uint)DAT_200002fe);
-        eeprom_write_word(bank_offset + 0x54, (uint)DAT_200002ff);
+        eeprom_write_word(bank_offset + 0x52, (uint)protection_debounce_settings[6]);
+        eeprom_write_word(bank_offset + 0x54, (uint)protection_debounce_settings[7]);
         eeprom_write_word(bank_offset + 0x70, (uint)protection_ambient_overtemperature);
         eeprom_write_word(bank_offset + 0x72, (uint)recovery_ambient_overtemperature);
         eeprom_write_word(bank_offset + 0x74, (uint)protection_ambient_undertemperature);
@@ -520,14 +390,6 @@ void settings_save_limit_bank(int factory_bank) {
     }
     return;
 }
-#undef DAT_200002f8
-#undef DAT_200002f9
-#undef DAT_200002fa
-#undef DAT_200002fb
-#undef DAT_200002fc
-#undef DAT_200002fd
-#undef DAT_200002fe
-#undef DAT_200002ff
 #undef limit_cell_undervoltage
 #undef limit_pack_overvoltage
 #undef limit_pack_undervoltage
@@ -567,53 +429,35 @@ void settings_save_limit_bank(int factory_bank) {
 #undef protection_ambient_undertemperature
 #undef protection_cell_overvoltage
 
-#define DAT_40010c00 (*(volatile uchar *)0x40010C00)
-#define DAT_40011000 (*(volatile uchar *)0x40011000)
-#define DAT_40011400 (*(volatile uchar *)0x40011400)
-#define DAT_2000005a g_2000005A
-#define DAT_2000005b g_2000005B
-#define DAT_2000005c g_2000005C
-#define DAT_200000ee g_200000EE
-#define DAT_200000ef g_200000EF
-#define DAT_20000164 g_20000164
-#define DAT_2000016c g_2000016C
-#define DAT_20000178 g_20000178
-#define DAT_20000184 g_20000184
-#define DAT_20000185 g_20000185
-#define DAT_20000271 g_20000271
-#define DAT_20000272 g_20000272
-#define DAT_20000273 g_20000273
-#define DAT_20000274 g_20000274
-#define DAT_20000275 g_20000275
-#define DAT_20000276 g_20000276
-#define DAT_20000277 g_20000277
-#define DAT_20000278 g_20000278
-#define DAT_2000050d g_2000050D
-extern ushort g_20001522[];
-#define limit_pack_overvoltage BMS_LIMIT_FIELD(g_20001522, pack_overvoltage)
+extern ushort limit_thresholds[];
+#define limit_pack_overvoltage BMS_LIMIT_FIELD(limit_thresholds, pack_overvoltage)
 
 static __inline float read_capacity(void) {
-    return DAT_20000164;
+    return full_capacity;
 }
 
 static __forceinline float pct_ratio(float numerator, float denominator) {
     return numerator / denominator;
 }
+
+/* Loads the settings at start-up, reads the PB5 input, switches the outputs off, starts the
+   timers and works out the first state of charge. A stored pack overvoltage limit below
+   57500 mV is raised to 57500. */
 void settings_startup() {
     float scale, numerator, quotient;
     uint startup_value;
 
     board_set_pc9(1);
-    load_flag_bytes[0] = 0;
-    load_flag_bytes[1] = 0;
-    load_flag_bytes[2] = 0;
-    load_flag_bytes[3] = 0;
-    load_flag_bytes[4] = 0;
-    load_flag_bytes[5] = 0;
-    load_flag_bytes[6] = 0;
-    startup_limit_bytes[0] = 0;
-    startup_limit_bytes[1] = 0;
-    startup_limit_bytes[2] = 0;
+    protection_flag_bytes[0] = 0;
+    protection_flag_bytes[1] = 0;
+    protection_flag_bytes[2] = 0;
+    protection_flag_bytes[3] = 0;
+    protection_flag_bytes[4] = 0;
+    protection_flag_bytes[5] = 0;
+    protection_flag_bytes[6] = 0;
+    limit_flag_bytes[0] = 0;
+    limit_flag_bytes[1] = 0;
+    limit_flag_bytes[2] = 0;
     settings_initialize_defaults();
     settings_load();
     settings_restore_factory_limits();
@@ -639,45 +483,23 @@ void settings_startup() {
     runtime_timer_start(8, 0x14);
     runtime_timer_start(0x10, 72000);
     runtime_timer_start(0x15, 400);
-    load_flag_bytes[2] &= ~4;
-    GPIO_ResetBits(&DAT_40011000, 0x100);
-    v_20000060 = 0;
+    protection_flag_bytes[2] &= ~4;
+    GPIO_ResetBits(&(*(volatile uchar *)0x40011000), 0x100);
+    pc8_output_state = 0;
     GPIO_ResetBits((void *)0x40010800, 0x8000);
-    v_20000062 = 0;
-    GPIO_ResetBits(&DAT_40010c00, 8);
-    v_20000061 = 0;
-    load_flag_bytes[6] |= 8;
-    load_flag_bytes[6] |= 0x10;
-    DAT_20000184 = (uchar)(DAT_2000016c / DAT_20000164 * 100 + 0.5);
-    DAT_20000185 = (uchar)(DAT_20000178 / DAT_20000164 * 100 + 0.5);
+    pa15_output_state = 0;
+    GPIO_ResetBits(&(*(volatile uchar *)0x40010C00), 8);
+    pb3_output_state = 0;
+    protection_flag_bytes[6] |= 8;
+    protection_flag_bytes[6] |= 0x10;
+    primary_soc = (uchar)(remaining_capacity / full_capacity * 100 + 0.5);
+    displayed_soc = (uchar)(learned_capacity / full_capacity * 100 + 0.5);
     snapshot_publish();
     coordination_record_event(0xc);
-    DAT_200000ee = 0;
-    DAT_200000ef = 0;
-    startup_flag_2000011F = 0;
-    pb5_output_state = GPIO_ReadInputDataBit(&DAT_40010c00, 0x20);
+    pack_address_read = 0;
+    update_relay_finished = 0;
+    heating_state[0] = 0;
+    pb5_output_state = GPIO_ReadInputDataBit(&(*(volatile uchar *)0x40010C00), 0x20);
     return;
 }
-#undef DAT_40010c00
-#undef DAT_40011000
-#undef DAT_40011400
-#undef DAT_2000005a
-#undef DAT_2000005b
-#undef DAT_2000005c
-#undef DAT_200000ee
-#undef DAT_200000ef
-#undef DAT_20000164
-#undef DAT_2000016c
-#undef DAT_20000178
-#undef DAT_20000184
-#undef DAT_20000185
-#undef DAT_20000271
-#undef DAT_20000272
-#undef DAT_20000273
-#undef DAT_20000274
-#undef DAT_20000275
-#undef DAT_20000276
-#undef DAT_20000277
-#undef DAT_20000278
-#undef DAT_2000050d
 #undef limit_pack_overvoltage

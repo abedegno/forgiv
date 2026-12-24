@@ -2,18 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 6bff507935be626866d6f075f25788a5fc73436339924a595e5874c57a83b6f3. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: HCD_SubmitRequest 0x08036DE2 */
-/* at: USBH_BulkReceiveData 0x08038570 */
-/* at: USBH_BulkSendData 0x0803853C */
-/* at: USBH_CtlReceiveData 0x08038518 */
-/* at: USBH_CtlReq 0x0803846A */
-/* at: USBH_CtlSendData 0x080384DC */
-/* at: USBH_CtlSendSetup 0x080384B6 */
-/* at: USBH_InterruptReceiveData 0x080385A6 */
-/* at: USBH_InterruptSendData 0x080385E4 */
-/* at: USBH_IsocReceiveData 0x08038620 */
-/* at: USBH_IsocSendData 0x08038644 */
-/* at: USBH_SubmitSetupRequest 0x08038456 */
+/* at: HCD_SubmitRequest 0x08036DE2, USBH_BulkReceiveData 0x08038570, USBH_BulkSendData 0x0803853C, USBH_CtlReceiveData 0x08038518, USBH_CtlReq 0x0803846A, USBH_CtlSendData 0x080384DC, USBH_CtlSendSetup 0x080384B6, USBH_InterruptReceiveData 0x080385A6, USBH_InterruptSendData 0x080385E4, USBH_IsocReceiveData 0x08038620, USBH_IsocSendData 0x08038644, USBH_SubmitSetupRequest 0x08038456 */
 /**
   ******************************************************************************
   * @file    usbh_ioreq.c

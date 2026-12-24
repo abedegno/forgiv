@@ -1,5 +1,5 @@
-/* at: sys_irq_enable 0x08014240 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: sys_irq_enable 0x08014240 */
 /* I keep the global IRQ-enable wrapper in its original independent unit.
    name: The filename describes the observed interrupt-mask operation. */
 #include "../../include/ghidra_types.h"

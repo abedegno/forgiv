@@ -3,63 +3,7 @@
    I use the unchanged R0.12c implementation with _CODE_PAGE=437 in ffconf.h.
    The annotations below place the original whole text, table and RAM sections. */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
-/* at: ExCvt 0x0803BEEE */
-/* at: FatFs 0x2000079C */
-/* at: Fsid 0x20000798 */
-/* at: check_fs 0x0803580C */
-/* at: chk_chr 0x08034EDA */
-/* at: clust2sect 0x08034FF2 */
-/* at: create_chain 0x0803523C */
-/* at: create_name 0x08035698 */
-/* at: dir_alloc 0x0803548E */
-/* at: dir_find 0x08035582 */
-/* at: dir_next 0x0803537C */
-/* at: dir_read 0x08035522 */
-/* at: dir_register 0x080355D6 */
-/* at: dir_remove 0x08035612 */
-/* at: dir_sdi 0x080352EA */
-/* at: disk_initialize 0x08039298 */
-/* at: disk_ioctl 0x080393C8 */
-/* at: disk_read 0x080392BE */
-/* at: disk_status 0x080392B0 */
-/* at: disk_write 0x08039352 */
-/* at: f_close 0x080360DA */
-/* at: f_closedir 0x080362C6 */
-/* at: f_getfree 0x08036362 */
-/* at: f_lseek 0x080360FA */
-/* at: f_mkdir 0x08036586 */
-/* at: f_mount 0x08035B3C */
-/* at: f_open 0x08035B84 */
-/* at: f_opendir 0x0803625A */
-/* at: f_read 0x08035D3E */
-/* at: f_readdir 0x080362DC */
-/* at: f_rename 0x080366DA */
-/* at: f_stat 0x08036326 */
-/* at: f_sync 0x0803604A */
-/* at: f_truncate 0x0803643C */
-/* at: f_unlink 0x080364E4 */
-/* at: f_write 0x08035EA2 */
-/* at: find_volume 0x08035876 */
-/* at: follow_path 0x08035752 */
-/* at: get_fat 0x0803500A */
-/* at: get_fattime 0x0803940C */
-/* at: get_fileinfo 0x08035630 */
-/* at: get_ldnumber 0x080357CA */
-/* at: ld_clust 0x080354D6 */
-/* at: ld_dword 0x08034E76 */
-/* at: ld_word 0x08034E6C */
-/* at: mem_cmp 0x08034EC2 */
-/* at: mem_cpy 0x08034EA4 */
-/* at: mem_set 0x08034EB6 */
-/* at: move_window 0x08034F3E */
-/* at: put_fat 0x080350CE */
-/* at: remove_chain 0x080351C6 */
-/* at: st_clust 0x080354FC */
-/* at: st_dword 0x08034E94 */
-/* at: st_word 0x08034E8C */
-/* at: sync_fs 0x08034F72 */
-/* at: sync_window 0x08034EEA */
-/* at: validate 0x08035ADE */
+/* at: ExCvt 0x0803BEEE, FatFs 0x2000079C, Fsid 0x20000798, check_fs 0x0803580C, chk_chr 0x08034EDA, clust2sect 0x08034FF2, create_chain 0x0803523C, create_name 0x08035698, dir_alloc 0x0803548E, dir_find 0x08035582, dir_next 0x0803537C, dir_read 0x08035522, dir_register 0x080355D6, dir_remove 0x08035612, dir_sdi 0x080352EA, disk_initialize 0x08039298, disk_ioctl 0x080393C8, disk_read 0x080392BE, disk_status 0x080392B0, disk_write 0x08039352, f_close 0x080360DA, f_closedir 0x080362C6, f_getfree 0x08036362, f_lseek 0x080360FA, f_mkdir 0x08036586, f_mount 0x08035B3C, f_open 0x08035B84, f_opendir 0x0803625A, f_read 0x08035D3E, f_readdir 0x080362DC, f_rename 0x080366DA, f_stat 0x08036326, f_sync 0x0803604A, f_truncate 0x0803643C, f_unlink 0x080364E4, f_write 0x08035EA2, find_volume 0x08035876, follow_path 0x08035752, get_fat 0x0803500A, get_fattime 0x0803940C, get_fileinfo 0x08035630, get_ldnumber 0x080357CA, ld_clust 0x080354D6, ld_dword 0x08034E76, ld_word 0x08034E6C, mem_cmp 0x08034EC2, mem_cpy 0x08034EA4, mem_set 0x08034EB6, move_window 0x08034F3E, put_fat 0x080350CE, remove_chain 0x080351C6, st_clust 0x080354FC, st_dword 0x08034E94, st_word 0x08034E8C, sync_fs 0x08034F72, sync_window 0x08034EEA, validate 0x08035ADE */
 /*----------------------------------------------------------------------------/
 /  FatFs - Generic FAT file system module  R0.12c                             /
 /-----------------------------------------------------------------------------/

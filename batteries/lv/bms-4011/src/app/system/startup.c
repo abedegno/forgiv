@@ -1,7 +1,5 @@
-/* at: sys_startup_delay 0x08014244, firmware_main 0x08014262, main 0x08014262 */
-/* at: SystemInit 0x08014B6E, board_initialize_watchdog_pin 0x0802367C, board_initialize_pb5_input 0x080236CA, sys_irq_disable 0x0801423C, board_toggle_watchdog 0x080236AC, board_initialize_peripherals 0x08023F86, OSInit 0x08034CF8, OSTaskCreate 0x08034D2C, OS_CPU_SysTickInit 0x08034DFC, OSStart 0x08034D0A */
-/* at: task_delay_tbl 0x2000AB66 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: sys_startup_delay 0x08014244, firmware_main 0x08014262, main 0x08014262, SystemInit 0x08014B6E, board_initialize_watchdog_pin 0x0802367C, board_initialize_pb5_input 0x080236CA, sys_irq_disable 0x0801423C, board_toggle_watchdog 0x080236AC, board_initialize_peripherals 0x08023F86, OSInit 0x08034CF8, OSTaskCreate 0x08034D2C, OS_CPU_SysTickInit 0x08034DFC, OSStart 0x08034D0A, task_delay_tbl 0x2000AB66 */
 /* I follow the startup wait, board initialization and six RTOS task creations here.
    main starts the scheduler after setting the task delay/wait fields.
    firmware_main retains the descriptive entry alias. Defining main(void) also
