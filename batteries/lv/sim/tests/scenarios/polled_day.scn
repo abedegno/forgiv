@@ -1,0 +1,3 @@
+# One battery day at rest, polled as a G3 polls (make stack-speed).
+0 poll gen3
+24h stop

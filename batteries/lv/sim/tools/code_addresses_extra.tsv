@@ -1,0 +1,6 @@
+# Code addresses the firmware uses that no at comment names. Same format as
+# build/<version>/code_addresses.tsv; read by tools/gen_host_tables.py for both versions.
+#
+# startup.c creates task 3 with the entry 0x08015877 in 3020 and 3022, and that task is
+# runtime_task (app/system/runtime.c), whose address has no at comment.
+0x08015876	runtime_task
