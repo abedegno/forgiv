@@ -15,7 +15,7 @@ typedef struct {
 } measure_t;
 extern measure_t measure;
 extern uchar log_pending, log_interval, flags273;
-extern volatile uchar device_status[];
+extern volatile uchar runtime_timers[];
 extern ushort log_index, os_task_dly_idx;
 extern volatile uchar alarm271, alarm272, alarm274, alarm277, alarm278;
 extern uchar log_buffer[65];

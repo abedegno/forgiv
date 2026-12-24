@@ -1,16 +1,5 @@
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
-/* at: peer_record_publish_own 0x0801FF08, peer_record_publish_at 0x0802007A, pending_settings_apply_own 0x080201F4, uart4_protocol_task 0x0802048C, eeprom_write_word 0x0802166E, GPIO_ReadInputDataBit 0x08033110 */
-/* at: protocol_pack 0x20003DFC, protocol_pending 0x2000421D */
-/* at: limit_thresholds 0x2000194C, protection_inhibit_flags 0x200003A8, measurement_current_mode 0x200000A8, pack_count 0x200000A8, pack_address 0x20000191 */
-/* at: system_soc 0x200001B0, system_rated_capacity 0x200001AC, measurement_rated_capacity 0x200001B4, full_capacity 0x20000194, remaining_capacity 0x2000019C, measurement_cell_count 0x20000190 */
-/* at: model_code 0x20000084, software_version_text 0x2000006F, cycle_count 0x200000AA, auxiliary_voltage_reading 0x20000138, measurement_pack_voltage 0x2000012A, measurement_current 0x2000015C */
-/* at: primary_soc 0x200001B6, displayed_soc 0x200001B7, protection_flag_bytes 0x200003A8, limit_flag_bytes 0x20000388, independent_pack_voltage 0x20000130 */
-/* at: measurement_maximum_cell_voltage 0x20000126, measurement_minimum_cell_voltage 0x20000128 */
-/* at: compensated_cell_voltages 0x20001568, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, temperature_readings 0x200015C8, usb_active_class 0x20000055, charge_current_limit 0x20000144 */
-/* at: discharge_current_limit 0x20000148, capacity_operating_status 0x200000A9, lower_voltage_current_hold 0x2000014E, upper_voltage_current_hold 0x2000014F, precharge_failed 0x20000069, soc_voltage_hold 0x200000A5 */
-/* at: protection_thresholds 0x2000197C, recovery_thresholds 0x20001966, protection_debounce_settings 0x200003AF, capacity_latch_flags 0x200002D2, model_current_class 0x20000106, cycle_integrated_capacity 0x20000198, cycle_count_flags 0x200000B1 */
-/* at: cell_adc_reference_scale 0x20000096, pack_voltage_scale 0x20000158, negative_current_scale 0x20000150, positive_current_scale 0x20000154, log_index 0x200001BA */
-/* at: event_log_reserved_word 0x200001BA, date_now 0x200001BE, date_start 0x200000C2, date_end 0x200000C8, log_interval 0x200000C0, afe_balance_mask 0x200000D6, os_task_dly_idx 0x2000078A */
+/* at: peer_record_publish_own 0x0801FF08, peer_record_publish_at 0x0802007A, pending_settings_apply_own 0x080201F4, uart4_protocol_task 0x0802048C, eeprom_write_word 0x0802166E, GPIO_ReadInputDataBit 0x08033110, protocol_pack 0x20003DFC, protocol_pending 0x2000421D, limit_thresholds 0x2000194C, protection_inhibit_flags 0x200003A8, measurement_current_mode 0x200000A8, pack_count 0x200000A8, pack_address 0x20000191, own_scaled_soc 0x200001B0, system_rated_capacity 0x200001AC, measurement_rated_capacity 0x200001B4, full_capacity 0x20000194, remaining_capacity 0x2000019C, measurement_cell_count 0x20000190, model_code 0x20000084, software_version_text 0x2000006F, cycle_count 0x200000AA, auxiliary_voltage_reading 0x20000138, measurement_pack_voltage 0x2000012A, measurement_current 0x2000015C, primary_soc 0x200001B6, displayed_soc 0x200001B7, protection_flag_bytes 0x200003A8, limit_flag_bytes 0x20000388, independent_pack_voltage 0x20000130, measurement_maximum_cell_voltage 0x20000126, measurement_minimum_cell_voltage 0x20000128, compensated_cell_voltages 0x20001568, measurement_maximum_temperature 0x2000013E, measurement_minimum_temperature 0x20000140, temperature_readings 0x200015C8, usb_active_class 0x20000055, charge_current_limit 0x20000144, discharge_current_limit 0x20000148, capacity_operating_status 0x200000A9, lower_voltage_current_hold 0x2000014E, upper_voltage_current_hold 0x2000014F, precharge_failed 0x20000069, soc_voltage_hold 0x200000A5, protection_thresholds 0x2000197C, recovery_thresholds 0x20001966, protection_debounce_settings 0x200003AF, capacity_latch_flags 0x200002D2, model_current_class 0x20000102, cycle_integrated_capacity 0x20000198, cycle_count_flags 0x200000B1, cell_adc_reference_scale 0x20000096, pack_voltage_scale 0x20000158, negative_current_scale 0x20000150, positive_current_scale 0x20000154, log_index 0x200001BA, event_log_reserved_word 0x200001BC, log_interval 0x200000C0, afe_balance_mask 0x200000D6, learned_capacity 0x2000018C, peer_current_excess_threshold 0x200000BC, ascii_setting_byte 0x2000006A, ascii_setting_word 0x2000006C, ascii_flag_fe 0x20000108, primary_current_offset 0x20000180, secondary_current_offset 0x20000182, uart4_ascii_mode 0x200000E8, hex_pair_buffer 0x20000123, snapshots 0x200018FC, current_adc_options 0x20000104, recovery_soc_reference 0x200001B8, adc_reference_scale 0x2000009C */
 /* 4010: the UART4 ASCII command protocol and the Modbus peer-register protocol are gone. What
    is left of this unit publishes this pack's peer record and applies pending settings, from
    the periodic task the scheduler still calls uart4_protocol_task. The text below describes
@@ -190,7 +179,7 @@ extern uchar usb_active_class;
 extern ushort measurement_rated_capacity;
 extern float full_capacity, remaining_capacity;
 extern float system_rated_capacity;
-extern ushort system_soc;
+extern ushort own_scaled_soc;
 extern uchar primary_soc, displayed_soc;
 extern ushort cycle_count;
 extern float cycle_integrated_capacity;
@@ -253,11 +242,8 @@ void USART_ITConfig(void *usart, ushort it, int state);
 extern uchar ascii_setting_byte, ascii_flag_fe;
 extern ushort peer_current_excess_threshold;
 extern float learned_capacity;
-/* at: learned_capacity 0x2000018C */
-/* at: peer_current_excess_threshold 0x200000BC */
 extern ushort ascii_setting_word;
 extern short primary_current_offset, secondary_current_offset;
-/* at: ascii_setting_byte 0x2000006A, ascii_setting_word 0x2000006C, ascii_flag_fe 0x2000010C, primary_current_offset 0x20000180, secondary_current_offset 0x20000182 */
 void ascii_dispatch_command(uchar cid2);
 
 /* Answers a register read (function 3) of the peer record chosen by the request address.
@@ -270,7 +256,6 @@ void ascii_dispatch_command(uchar cid2);
    reply_index unset before the CRC is placed. *//* Copies this pack's model code, version text, readings, flag bytes, current limits and
    firmware version (0x0FAB for version 4011) into peer record 0. Only the pack at address 0
    calls it. */
-uchar GPIO_ReadInputDataBit(void *, ushort);
 void peer_record_publish_own(void) {
     uchar i;
 
@@ -290,7 +275,7 @@ void peer_record_publish_own(void) {
     protocol_pack[0].rated_capacity = measurement_rated_capacity;
     protocol_pack[0].remaining_capacity = remaining_capacity;
     protocol_pack[0].soc_primary = primary_soc;
-    protocol_pack[0].soc_secondary = system_soc;
+    protocol_pack[0].soc_secondary = own_scaled_soc;
     protocol_pack[0].status_flags[0] = voltage_current_protection_flags;
     protocol_pack[0].status_flags[1] = temperature_protection_flags;
     protocol_pack[0].status_flags[2] = power_output_status_flags;
@@ -347,7 +332,7 @@ void peer_record_publish_at(uchar index) {
         protocol_pack[index].rated_capacity = measurement_rated_capacity;
         protocol_pack[index].remaining_capacity = remaining_capacity;
         protocol_pack[index].soc_primary = primary_soc;
-        protocol_pack[index].soc_secondary = system_soc;
+        protocol_pack[index].soc_secondary = own_scaled_soc;
         protocol_pack[index].status_flags[0] = voltage_current_protection_flags;
         protocol_pack[index].status_flags[1] = temperature_protection_flags;
         protocol_pack[index].status_flags[2] = power_output_status_flags;

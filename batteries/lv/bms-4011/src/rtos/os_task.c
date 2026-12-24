@@ -1,5 +1,5 @@
-/* at: OSInit 0x08034CF8, OSStart 0x08034D0A, OSTaskCreate 0x08034D2C, OSIntExit 0x08034D58, OSTaskStkChk 0x08034D80, OSPrioHighRdy 0x20000788, os_task_dly_idx 0x2000078A, OSTCBHighRdy 0x2000078C, OSTCBCur 0x20000790, os_stk_next 0x20000794, task_tbl 0x2000AB5C, OS_SchedNew 0x08034A48, OSStartHighRdy 0x08034B90, OSIntCtxSw 0x08034BB6, OSTaskStkInit 0x08034B2C, OS_InitStkPool 0x08034AB4, OS_InitMisc 0x08034AD0, OS_InitTCBList 0x08034AE8 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: OSInit 0x08034CF8, OSStart 0x08034D0A, OSTaskCreate 0x08034D2C, OSIntExit 0x08034D58, OSTaskStkChk 0x08034D80, OSPrioHighRdy 0x20000788, os_task_dly_idx 0x2000078A, OSTCBHighRdy 0x2000078C, OSTCBCur 0x20000790, os_stk_next 0x20000794, task_tbl 0x2000AB5C, OS_SchedNew 0x08034A48, OSStartHighRdy 0x08034B90, OSIntCtxSw 0x08034BB6, OSTaskStkInit 0x08034B2C, OS_InitStkPool 0x08034AB4, OS_InitMisc 0x08034AD0, OS_InitTCBList 0x08034AE8 */
 /* Adapted from the matched A316 scheduler. Byte proof determines BMS changes. */
 #include "bms_rtos_types.h"
 

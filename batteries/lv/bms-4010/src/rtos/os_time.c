@@ -1,11 +1,5 @@
-/* at: OSTimeTick 0x08034B20 */
-/* at: OS_CPU_SysTickInit 0x08034B58 */
-/* at: SystemCoreClock 0x20000008 */
-/* at: os_flags_pend 0x08034980 */
-/* at: os_flags_post_isr 0x08034A20 */
-/* at: os_task_delay 0x08034B92 */
-/* at: task_tbl 0x2000AB50 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: OSTimeTick 0x08034B20, OS_CPU_SysTickInit 0x08034B58, SystemCoreClock 0x20000008, os_flags_pend 0x08034980, os_flags_post_isr 0x08034A20, os_task_delay 0x08034B92, task_tbl 0x2000AB50 */
 /* Shared vendor unit, recompiled and linked at the battery addresses. */
 #include "../include/ghidra_types.h"
 #include "../include/stdperiph_types.h"

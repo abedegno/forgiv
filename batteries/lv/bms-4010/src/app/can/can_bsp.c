@@ -3,8 +3,7 @@
    PB8/PB9 and CAN2 on PB12/PB13; the caller gives the bit timing.
    name: I use descriptive names. */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast -DSTM32F10X_CL -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x */
-/* at: can1_initialize 0x0802833C, can2_initialize 0x0802842E */
-/* at: RCC_APB2PeriphClockCmd 0x080332FA, RCC_APB1PeriphClockCmd 0x08033310, GPIO_Init 0x08032DB6, GPIO_PinRemapConfig 0x08032ED8, NVIC_PriorityGroupConfig 0x080318D4, NVIC_Init 0x080318DE, CAN_DeInit 0x08031DB0, CAN_StructInit 0x08031FB2, CAN_Init 0x08031DE4, CAN_FilterInit 0x08031EE8, CAN_ITConfig 0x08032394 */
+/* at: can1_initialize 0x0802833C, can2_initialize 0x0802842E, RCC_APB2PeriphClockCmd 0x080332FA, RCC_APB1PeriphClockCmd 0x08033310, GPIO_Init 0x08032DB6, GPIO_PinRemapConfig 0x08032ED8, NVIC_PriorityGroupConfig 0x080318D4, NVIC_Init 0x080318DE, CAN_DeInit 0x08031DB0, CAN_StructInit 0x08031FB2, CAN_Init 0x08031DE4, CAN_FilterInit 0x08031EE8, CAN_ITConfig 0x08032394 */
 #include "../../include/ghidra_types.h"
 #include "stm32f10x_can.h"
 #include "stm32f10x_gpio.h"

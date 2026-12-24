@@ -19,7 +19,6 @@ void control_enter_positive_current_mode(void);
 void control_enter_negative_current_mode(void);
 void control_enter_idle_mode(void);
 void control_update_current_mode(void);
-void control_update_cold_temperature_flag(void);
 void control_apply_current_mode(void);
 void control_check_shutdown(void);
 void control_task(void);

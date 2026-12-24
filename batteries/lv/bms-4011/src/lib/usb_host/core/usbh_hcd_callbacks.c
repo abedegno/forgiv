@@ -1,12 +1,6 @@
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
+/* at: USBH_HCD_INT_cb 0x200007A0, USBH_SOF 0x08037F54, USBH_Connected 0x08037F10, USBH_Disconnected 0x08037F2E, USBH_PortEnabled 0x08037F1A, USBH_PortDisabled 0x08037F24 */
 /* This independent C table retains the original ordinary .data layout. */
-/* at: USBH_HCD_INT_cb 0x200007A0 */
-/* at: USBH_HCD_INT_fops 0x200007B4 */
-/* at: USBH_SOF 0x08037F54 */
-/* at: USBH_Connected 0x08037F10 */
-/* at: USBH_Disconnected 0x08037F2E */
-/* at: USBH_PortEnabled 0x08037F1A */
-/* at: USBH_PortDisabled 0x08037F24 */
 #include "usbh_core.h"
 #include "usb_hcd_int.h"
 uint8_t USBH_SOF(USB_OTG_CORE_HANDLE *);

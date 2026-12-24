@@ -1,10 +1,9 @@
-/* at: bit_reflect 0x0801533C */
-/* at: crc32_init 0x08015334 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
-/* Shared vendor unit, recompiled and linked at the battery addresses. */
+/* at: bit_reflect 0x0801533C, crc32_init 0x08015334 */
+/* The CRC-32 helpers that the firmware update checks use. */
 #include "../include/ghidra_types.h"
 #include "../include/stdperiph_types.h"
-#include "../include/schedule.h"
+#include "../include/crc32.h"
 
 /* Starts a CRC-32: *crc = 0xFFFFFFFF. */
 void crc32_init(undefined4 *crc) {

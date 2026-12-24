@@ -1,6 +1,5 @@
-/* at: SetSysClockTo72 0x08014AA8, SetSysClock 0x08014B6C, SystemInit 0x08014B6E, SystemCoreClockUpdate 0x08014BBA */
-/* at: SystemCoreClock 0x20000008, AHBPrescTable 0x2000000C */
 /* opts: --cpu Cortex-M3 -O1 */
+/* at: SetSysClockTo72 0x08014AA8, SetSysClock 0x08014B6C, SystemInit 0x08014B6E, SystemCoreClockUpdate 0x08014BBA, SystemCoreClock 0x20000008, AHBPrescTable 0x2000000C */
 /* CMSIS clock setup for STM32F105/107, adapted from ST StdPeriph 3.5.0 and
    the matched A316 source. The 8 MHz HSE uses PLL2 /2 x10, then PREDIV1 /5
    and PLL x9 for 72 MHz. This unit defines its clock and prescaler globals;

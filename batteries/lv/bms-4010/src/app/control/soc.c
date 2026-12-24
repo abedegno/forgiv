@@ -2,10 +2,8 @@
    4009: a new six-column lookup feeds the first average and a charge-rate classifier; the
    3022 lookup (with a sixth curve) feeds two more averages, the 3022 classifier and a
    discharge-rate classifier; a hold check counts low-current time at low cell levels. */
-/* at: soc_lookup_voltage 0x0802AA5C, soc_update_voltage_average 0x0802B696, soc_classify_charge_rate 0x0802B714, soc_lookup_voltage_wide 0x0802BA2C, soc_update_wide_average_low 0x0802CA2A, soc_classify_current_rate 0x0802CAAA, soc_update_wide_average_high 0x0802CD80, soc_classify_discharge_rate 0x0802CE02, soc_check_low_rate_hold 0x0802D108 */
-/* at: soc_voltage_curve_0_1 0x0803B718, soc_voltage_curve_2 0x0803B7BA, soc_voltage_curve_3 0x0803B85C, soc_voltage_curve_4 0x0803B8FE, soc_voltage_curve_5 0x0803B9A0, soc_rest_curve_0_1 0x0803BA42, soc_rest_curve_2 0x0803BAA4, soc_rest_curve_3 0x0803BB06, soc_rest_curve_4 0x0803BB68, soc_rest_curve_5 0x0803BBCA */
-/* at: soc_avg_index 0x20000704, soc_wide_low_index 0x20000705, soc_wide_high_index 0x20000706, soc_hold_ticks 0x20000708, soc_avg_buf 0x200049E2, soc_charge_count 0x200049EC, soc_wide_low_buf 0x200049F8, soc_rate_count 0x20004A02, soc_wide_high_buf 0x20004A0E, soc_discharge_count 0x20004A18, g_20000182 0x200001B4, g_2000009F 0x200000A8, measurement_current 0x2000015C, __aeabi_f2iz 0x0803AA00 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: soc_lookup_voltage 0x0802AA5C, soc_update_voltage_average 0x0802B696, soc_classify_charge_rate 0x0802B714, soc_lookup_voltage_wide 0x0802BA2C, soc_update_wide_average_low 0x0802CA2A, soc_classify_current_rate 0x0802CAAA, soc_update_wide_average_high 0x0802CD80, soc_classify_discharge_rate 0x0802CE02, soc_check_low_rate_hold 0x0802D108, soc_voltage_curve_0_1 0x0803B718, soc_voltage_curve_2 0x0803B7BA, soc_voltage_curve_3 0x0803B85C, soc_voltage_curve_4 0x0803B8FE, soc_voltage_curve_5 0x0803B9A0, soc_rest_curve_0_1 0x0803BA42, soc_rest_curve_2 0x0803BAA4, soc_rest_curve_3 0x0803BB06, soc_rest_curve_4 0x0803BB68, soc_rest_curve_5 0x0803BBCA, soc_avg_index 0x20000704, soc_wide_low_index 0x20000705, soc_wide_high_index 0x20000706, soc_hold_ticks 0x20000708, soc_avg_buf 0x200049E2, soc_charge_count 0x200049EC, soc_wide_low_buf 0x200049F8, soc_rate_count 0x20004A02, soc_wide_high_buf 0x20004A0E, soc_discharge_count 0x20004A18, measurement_rated_capacity 0x200001B4, measurement_current_mode 0x200000A8, measurement_current 0x2000015C, __aeabi_f2iz 0x0803AA00 */
 /* I follow voltage/temperature lookups, trimmed averaging and current-rate classification here.
    name: Curve variants follow the selector values; I do not infer cell chemistry.
    match: I retain the short interpolation scopes and the unread address comparisons. */
@@ -113,8 +111,8 @@ const ushort soc_rest_curve_5[7][7] = {
     {100, 3650, 3650, 3650, 3650, 3650, 3650},
 };
 
-extern ushort g_20000182;
-extern uchar g_2000009F;
+extern ushort measurement_rated_capacity;
+extern uchar measurement_current_mode;
 extern float measurement_current;
 int __aeabi_f2iz(float);
 uchar soc_avg_index = 0;
@@ -546,6 +544,8 @@ uchar soc_lookup_voltage(ushort cell_voltage, ushort temperature, uchar curve_va
     return (uchar)column_soc[0];
 }
 
+/* Averages the last ten voltage lookups after dropping the highest and lowest. Returns 0 until
+   all ten are nonzero. curve_variant 0xFF clears the samples. */
 uchar soc_update_voltage_average(ushort cell_voltage, ushort temperature, uchar curve_variant) {
     ushort sample_sum = 0;
     uchar sample_index = 0;
@@ -583,11 +583,14 @@ uchar soc_update_voltage_average(ushort cell_voltage, ushort temperature, uchar 
     return sample_sum;
 }
 
+/* Returns a class from 0 to 4 for a charge current that has held steady, or 0xFF for none. The
+   bands end at 0.5, 1.5, 2.8, 4.3 and 5.5 times rated capacity, in the units of the current
+   argument. */
 uchar soc_classify_charge_rate(ushort unused, int current) {
     int current_sample = current;
     uchar rate_class = 0xff;
-    uint capacity_reference = g_20000182;
-    if (g_2000009F == 1) {
+    uint capacity_reference = measurement_rated_capacity;
+    if (measurement_current_mode == 1) {
         if (abs(current_sample) < capacity_reference * 5 / 10) {
             if (soc_charge_count[0] <= 300)
                 soc_charge_count[0]++;
@@ -1241,6 +1244,8 @@ uchar soc_lookup_voltage_wide(ushort cell_voltage, ushort temperature, uchar cur
     return (uchar)column_soc[0];
 }
 
+/* The same average as soc_update_voltage_average, taken from the wide curve. Returns 0 until
+   all ten samples are nonzero. */
 uchar soc_update_wide_average_low(ushort cell_voltage, ushort temperature, uchar curve_variant) {
     ushort sample_sum = 0;
     uchar sample_index = 0;
@@ -1278,12 +1283,14 @@ uchar soc_update_wide_average_low(ushort cell_voltage, ushort temperature, uchar
     return sample_sum;
 }
 
+/* Returns a class from 1 to 5 for a discharge current that has been at least that high for long
+   enough, or 0xFF for none. The highest class that qualifies wins. */
 uchar soc_classify_current_rate(ushort unused, int current) {
     int current_sample = current;
     uchar rate_class = 0xff;
-    uint capacity_reference = g_20000182;
+    uint capacity_reference = measurement_rated_capacity;
     uchar rate_index;
-    if (g_2000009F == 2) {
+    if (measurement_current_mode == 2) {
         if (abs(current_sample) < capacity_reference * 5 / 10) {
             if (soc_rate_count[0] <= 300)
                 soc_rate_count[0]++;
@@ -1395,6 +1402,7 @@ uchar soc_classify_current_rate(ushort unused, int current) {
     return rate_class;
 }
 
+/* The same average again with its own samples. It returns 100 when curve_variant is 0xFF. */
 uchar soc_update_wide_average_high(ushort cell_voltage, ushort temperature, uchar curve_variant) {
     ushort sample_sum = 0;
     uchar sample_index = 0;
@@ -1432,11 +1440,12 @@ uchar soc_update_wide_average_high(ushort cell_voltage, ushort temperature, ucha
     return sample_sum;
 }
 
+/* The discharge version of soc_classify_charge_rate, with the same bands. */
 uchar soc_classify_discharge_rate(ushort unused, int current) {
     int current_sample = current;
     uchar rate_class = 0xff;
-    uint capacity_reference = g_20000182;
-    if (g_2000009F == 2) {
+    uint capacity_reference = measurement_rated_capacity;
+    if (measurement_current_mode == 2) {
         if (abs(current_sample) < capacity_reference * 5 / 10) {
             if (soc_discharge_count[0] <= 300)
                 soc_discharge_count[0]++;
@@ -1552,7 +1561,7 @@ uchar soc_classify_discharge_rate(ushort unused, int current) {
 uchar soc_check_low_rate_hold(uint soc_estimate, uint capacity_step) {
     uchar low_soc_ready = 0;
     int current;
-    if (g_2000009F == 2) {
+    if (measurement_current_mode == 2) {
         current = measurement_current;
         if (abs(current) < capacity_step * 20) {
             soc_hold_ticks[0]++;

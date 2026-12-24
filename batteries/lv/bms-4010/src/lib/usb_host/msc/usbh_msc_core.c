@@ -2,30 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: a9f3cd1264d74879b341ec9efb6d81f4e32025b2c38f5e29304216b2dd5c634e. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: HCD_IsDeviceConnected 0x08036DB0 */
-/* at: MSCErrorCount 0x200007C8 */
-/* at: MSC_Machine 0x2000AE6C */
-/* at: USBH_Alloc_Channel 0x08038402 */
-/* at: USBH_ClrFeature 0x080389B8 */
-/* at: USBH_CtlReq 0x0803846A */
-/* at: USBH_Free_Channel 0x08038426 */
-/* at: USBH_MSC_BOTXferParam 0x2000AE5C */
-/* at: USBH_MSC_ClassRequest 0x08038E58 */
-/* at: USBH_MSC_ErrorHandle 0x08038E60 */
-/* at: USBH_MSC_GETMaxLUN 0x08038E8C */
-/* at: USBH_MSC_Handle 0x08038EA8 */
-/* at: USBH_MSC_HandleBOTXfer 0x08038AA8 */
-/* at: USBH_MSC_Init 0x080389F0 */
-/* at: USBH_MSC_InterfaceDeInit 0x08038E22 */
-/* at: USBH_MSC_InterfaceInit 0x08038D88 */
-/* at: USBH_MSC_ModeSense6 0x08039284 */
-/* at: USBH_MSC_ReadCapacity10 0x080391F0 */
-/* at: USBH_MSC_RequestSense 0x08039312 */
-/* at: USBH_MSC_TestUnitReady 0x0803917C */
-/* at: USBH_MSC_cb 0x200007CC */
-/* at: USBH_Open_Channel 0x08038360 */
-/* at: USB_OTG_HC_Halt 0x08036C68 */
-/* at: maxLunExceed 0x200007C9 */
+/* at: HCD_IsDeviceConnected 0x08036DB0, MSCErrorCount 0x200007C8, MSC_Machine 0x2000AE6C, USBH_Alloc_Channel 0x08038402, USBH_ClrFeature 0x080389B8, USBH_CtlReq 0x0803846A, USBH_Free_Channel 0x08038426, USBH_MSC_BOTXferParam 0x2000AE5C, USBH_MSC_ClassRequest 0x08038E58, USBH_MSC_ErrorHandle 0x08038E60, USBH_MSC_GETMaxLUN 0x08038E8C, USBH_MSC_Handle 0x08038EA8, USBH_MSC_HandleBOTXfer 0x08038AA8, USBH_MSC_Init 0x080389F0, USBH_MSC_InterfaceDeInit 0x08038E22, USBH_MSC_InterfaceInit 0x08038D88, USBH_MSC_ModeSense6 0x08039284, USBH_MSC_ReadCapacity10 0x080391F0, USBH_MSC_RequestSense 0x08039312, USBH_MSC_TestUnitReady 0x0803917C, USBH_Open_Channel 0x08038360, USB_OTG_HC_Halt 0x08036C68, maxLunExceed 0x200007C9 */
 /**
   ******************************************************************************
   * @file    usbh_msc_core.c

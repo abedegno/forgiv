@@ -5,11 +5,8 @@
    monitor GPIO pins; runtime.c switches them and calls afe_apply_config. With the B5
    setting byte at 0xAA, the balancing runs a fixed rotating pattern from the B5 word.
    name: I use descriptive names; the driver's SPI helper names follow the library. */
-/* at: cs_low 0x08027B04, cs_high 0x08027B0A, delay_u 0x08027B10, spi_write_array 0x08027B26, spi_write_read 0x08027B92, spi_ready 0x08027C58, spi_read_byte 0x08027C5C, afe_check_pwm_sctrl 0x08027CB4, afe_initialize 0x08027D9A, afe_read_cells 0x08027EA8, afe_apply_config 0x08027FA6, afe_set_discharge 0x08028024, afe_schedule_balancing 0x080280A6, afe_store_readings 0x0802823C, afe_reference_off 0x080282C8 */
-/* at: afe_schedule 0x20000674, afe_config 0x20004660, bms_ic 0x20004694 */
-/* at: board_set_afe_chip_select 0x08023BB4, SPI_I2S_SendData 0x080336E0, SPI_I2S_ReceiveData 0x080336E4, SPI_I2S_GetFlagStatus 0x08033778, wakeup_idle 0x08026570, wakeup_sleep 0x0802658E, LTC6813_init_reg_limits 0x0802774C, LTC6813_wrcfg 0x08027780, LTC6813_wrcfgb 0x08027784, LTC6813_rdcfg 0x08027788, LTC6813_rdcfgb 0x0802778C, LTC6813_adcv 0x08027790, LTC6813_adax 0x08027794, LTC6813_adstat 0x08027798, LTC6813_rdcv 0x0802779C, LTC6813_rdaux 0x080277A6, LTC6813_rdstat 0x080277B2, LTC6813_pollAdc 0x080277B6, LTC6813_wrpwm 0x080277BA, LTC6813_rdpwm 0x080277BE, LTC6813_wrsctrl 0x080277C2, LTC6813_rdsctrl 0x080277C6, LTC6813_wrpsb 0x080277D0, LTC6813_rdpsb 0x08027842, LTC6813_init_cfg 0x08027914, LTC6813_set_cfgr 0x08027918, LTC6813_init_cfgb 0x08027970, LTC6813_set_cfgrb 0x08027AC0, __aeabi_f2iz 0x0803AA00 */
-/* at: ascii_setting_byte 0x2000006A, ascii_setting_word 0x2000006C, afe_balance_hold 0x200000D6, measurement_minimum_cell_voltage 0x20000128, measurement_current 0x2000015C, measurement_cell_count 0x20000190, protection_flag_bytes 0x200003A8, compensated_cell_voltages 0x2000155C, cell_voltage_readings 0x2000157C, raw_temperature_samples 0x200015C6 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast -DSTM32F10X_CL -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x */
+/* at: cs_low 0x08027B04, cs_high 0x08027B0A, delay_u 0x08027B10, spi_write_array 0x08027B26, spi_write_read 0x08027B92, spi_ready 0x08027C58, spi_read_byte 0x08027C5C, afe_check_pwm_sctrl 0x08027CB4, afe_initialize 0x08027D9A, afe_read_cells 0x08027EA8, afe_apply_config 0x08027FA6, afe_set_discharge 0x08028024, afe_schedule_balancing 0x080280A6, afe_store_readings 0x0802823C, afe_reference_off 0x080282C8, afe_schedule 0x20000674, afe_config 0x20004660, bms_ic 0x20004694, board_set_afe_chip_select 0x08023BB4, SPI_I2S_SendData 0x080336E0, SPI_I2S_ReceiveData 0x080336E4, SPI_I2S_GetFlagStatus 0x08033778, wakeup_idle 0x08026570, wakeup_sleep 0x0802658E, LTC6813_init_reg_limits 0x0802774C, LTC6813_wrcfg 0x08027780, LTC6813_wrcfgb 0x08027784, LTC6813_rdcfg 0x08027788, LTC6813_rdcfgb 0x0802778C, LTC6813_adcv 0x08027790, LTC6813_adax 0x08027794, LTC6813_adstat 0x08027798, LTC6813_rdcv 0x0802779C, LTC6813_rdaux 0x080277A6, LTC6813_rdstat 0x080277B2, LTC6813_pollAdc 0x080277B6, LTC6813_wrpwm 0x080277BA, LTC6813_rdpwm 0x080277BE, LTC6813_wrsctrl 0x080277C2, LTC6813_rdsctrl 0x080277C6, LTC6813_wrpsb 0x080277D0, LTC6813_rdpsb 0x08027842, LTC6813_init_cfg 0x08027914, LTC6813_set_cfgr 0x08027918, LTC6813_init_cfgb 0x08027970, LTC6813_set_cfgrb 0x08027AC0, ascii_setting_byte 0x2000006A, ascii_setting_word 0x2000006C, afe_balance_hold 0x200000D6, measurement_minimum_cell_voltage 0x20000128, measurement_current 0x2000015C, measurement_cell_count 0x20000190, protection_flag_bytes 0x200003A8, compensated_cell_voltages 0x2000155C, cell_voltage_readings 0x2000157C, raw_temperature_samples 0x200015C6 */
 #include <stdlib.h>
 #include <string.h>
 #include "stm32f10x_spi.h"
@@ -58,14 +55,17 @@ AfeSchedule afe_schedule;
 AfeConfig afe_config;
 cell_asic bms_ic[1];
 
+/* Selects the battery monitor chip. */
 void cs_low(void) {
     board_set_afe_chip_select(0);
 }
 
+/* Deselects the battery monitor chip. */
 void cs_high(void) {
     board_set_afe_chip_select(1);
 }
 
+/* Busy wait. The argument is meant as microseconds; the real time depends on the clock. */
 void delay_u(uint16_t micro) {
     uint16_t i;
     uint32_t j;
@@ -75,6 +75,7 @@ void delay_u(uint16_t micro) {
             ;
 }
 
+/* Sends len bytes. Returns 0 if the SPI flags do not change within 2000 tries. */
 uint8_t spi_write_array(uint8_t len, uint8_t data[]) {
     uint8_t i;
     uint8_t tx;
@@ -100,6 +101,7 @@ uint8_t spi_write_array(uint8_t len, uint8_t data[]) {
     return 1;
 }
 
+/* Sends tx_len bytes, then reads rx_len bytes. Returns 0 on a timeout. */
 uint8_t spi_write_read(uint8_t tx_data[], uint8_t tx_len, uint8_t *rx_data, uint8_t rx_len) {
     uint8_t i;
     uint8_t tx;
@@ -141,10 +143,12 @@ uint8_t spi_write_read(uint8_t tx_data[], uint8_t tx_len, uint8_t *rx_data, uint
     return 1;
 }
 
+/* Always returns 1. */
 uint8_t spi_ready(void) {
     return 1;
 }
 
+/* Sends one byte and returns the byte received. A timeout also returns 0. */
 uint8_t spi_read_byte(uint8_t tx_dat) {
     uint16_t retry = 0;
 

@@ -2,27 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: d06499d84bedd9420e64771a256821b2c2c08cc8c89ad9e749228828895e3eeb. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: BOTStallErrorCount 0x200007D0 */
-/* at: HCD_GetURB_State 0x08037070 */
-/* at: HCD_GetXferCnt 0x08037078 */
-/* at: HCD_IsDeviceConnected 0x0803705C */
-/* at: MSCErrorCount 0x200007D4 */
-/* at: MSC_Machine 0x2000AE78 */
-/* at: USBH_BulkReceiveData 0x08038820 */
-/* at: USBH_BulkSendData 0x080387EC */
-/* at: USBH_ClrFeature 0x08038C68 */
-/* at: USBH_MSC_BOTXferParam 0x2000AE68 */
-/* at: USBH_MSC_BOT_Abort 0x08038CC8 */
-/* at: USBH_MSC_CBWData 0x2000AE38 */
-/* at: USBH_MSC_CSWData 0x2000AE58 */
-/* at: USBH_MSC_DecodeCSW 0x08038D00 */
-/* at: USBH_MSC_HandleBOTXfer 0x08038D58 */
-/* at: USBH_MSC_Init 0x08038CA0 */
-/* at: datapointer 0x200007C8 */
-/* at: datapointer_prev 0x200007CC */
-/* at: error_direction 0x200007C0 */
-/* at: remainingDataLength 0x200007C4 */
-/* at: xfer_error_count 0x200007C1 */
+/* at: BOTStallErrorCount 0x200007D0, HCD_GetURB_State 0x08037070, HCD_GetXferCnt 0x08037078, HCD_IsDeviceConnected 0x0803705C, MSCErrorCount 0x200007D4, MSC_Machine 0x2000AE78, USBH_BulkReceiveData 0x08038820, USBH_BulkSendData 0x080387EC, USBH_ClrFeature 0x08038C68, USBH_MSC_BOTXferParam 0x2000AE68, USBH_MSC_BOT_Abort 0x08038CC8, USBH_MSC_CBWData 0x2000AE38, USBH_MSC_CSWData 0x2000AE58, USBH_MSC_DecodeCSW 0x08038D00, USBH_MSC_HandleBOTXfer 0x08038D58, USBH_MSC_Init 0x08038CA0, datapointer 0x200007C8, datapointer_prev 0x200007CC, error_direction 0x200007C0, remainingDataLength 0x200007C4, xfer_error_count 0x200007C1 */
 /**
   ******************************************************************************
   * @file    usbh_msc_bot.c

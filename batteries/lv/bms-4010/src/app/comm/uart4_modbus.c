@@ -8,16 +8,8 @@
    (uart4_modbus_read_peer_registers and uart4_modbus_write_peer_setting); this unit grew out
    of it: the same error checks, the same reply and register-image buffers.
    name: I use a descriptive filename; I have no original vendor filename evidence. */
-/* at: uart4_modbus_receive_byte 0x0802D20C, modbus_read_holding_registers 0x0802D246, modbus_read_input_registers 0x0802D8E0, modbus_write_register 0x0802DD98, modbus_process_frame 0x0802E3EE, uart4_modbus_task 0x0802E4D8 */
-/* at: modbus_exception 0x20000710, modbus_reply_length 0x20000711, modbus_rx_crc 0x20000712, modbus_rx_expected 0x20000714, modbus_rx_state 0x20000716, modbus_rx_count 0x20000718, modbus_rx_index 0x2000071A, modbus_frame_length 0x2000071C */
-/* at: modbus_rx_frame 0x20004A24, modbus_tx_frame 0x20004B51, modbus_reply 0x20004BE8, modbus_register_image 0x20004C7F */
-/* at: serial_rx_queues 0x200010E5, serial_rx_buffers 0x20000E89, protocol_pack 0x20003DF0, pack_address 0x20000191, afe_balance_mask 0x200000D6, settings_200000F8 0x20000102, can1_bus_mode 0x2000010F, rtc_time 0x20000117 */
-/* at: limit_thresholds 0x20001940, recovery_thresholds 0x2000195A, protection_thresholds 0x20001970, calibration_scale_0 0x20000160, calibration_scale_1 0x20000164, calibration_scale_2 0x20000168, calibration_scale_3 0x2000016C, calibration_offset_0 0x20000170, calibration_offset_1 0x20000172, calibration_offset_2 0x20000174, calibration_offset_3 0x20000176 */
-/* at: pack_count 0x200000A8, peer_auxiliary_state_present 0x2000014D, published_status_word 0x200005BA, published_fault_word 0x200005BC, current_substitution_active 0x200000F0, peer_auxiliary_gate_word 0x200001B2, measurement_rated_capacity 0x200001B4, full_capacity 0x20000194, low_range_current 0x20000188, high_range_current 0x20000184 */
-/* at: date_setting 0x200006E4, model_code 0x20000084, calibration_marker 0x20000178, remaining_capacity 0x2000019C, learned_capacity 0x2000018C, cycle_count 0x200000AA, current_adc_options 0x20000108 */
-/* at: task_heartbeat_ticks 0x20000C20, task_delay_tbl 0x2000AB5A */
-/* at: coordination_crc16 0x080209B2, pack_count_peers 0x0801A7E2, eeprom_write_word 0x08021606, eeprom_write_value32 0x0802164C, eeprom_read_word 0x080215E2, settings_apply_model_presets 0x08018800, settings_restore_factory_limits 0x08018FA2, settings_save_limit_bank 0x08019790, serial_read_byte 0x080150EE, serial_send 0x0801514C, USART_ITConfig 0x080345A6, os_flags_pend 0x08034980 */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: uart4_modbus_receive_byte 0x0802D20C, modbus_read_holding_registers 0x0802D246, modbus_read_input_registers 0x0802D8E0, modbus_write_register 0x0802DD98, modbus_process_frame 0x0802E3EE, uart4_modbus_task 0x0802E4D8, modbus_exception 0x20000710, modbus_reply_length 0x20000711, modbus_rx_crc 0x20000712, modbus_rx_expected 0x20000714, modbus_rx_state 0x20000716, modbus_rx_count 0x20000718, modbus_rx_index 0x2000071A, modbus_frame_length 0x2000071C, modbus_rx_frame 0x20004A24, modbus_tx_frame 0x20004B51, modbus_reply 0x20004BE8, modbus_register_image 0x20004C7F, serial_rx_queues 0x200010E5, serial_rx_buffers 0x20000E89, protocol_pack 0x20003DF0, pack_address 0x20000191, afe_balance_mask 0x200000D6, model_current_class 0x20000102, can1_bus_mode 0x2000010F, rtc_time 0x20000117, limit_thresholds 0x20001940, recovery_thresholds 0x2000195A, protection_thresholds 0x20001970, calibration_scale_0 0x20000160, calibration_scale_1 0x20000164, calibration_scale_2 0x20000168, calibration_scale_3 0x2000016C, calibration_offset_0 0x20000170, calibration_offset_1 0x20000172, calibration_offset_2 0x20000174, calibration_offset_3 0x20000176, pack_count 0x200000A8, peer_auxiliary_state_present 0x2000014D, published_status_word 0x200005BA, published_fault_word 0x200005BC, current_substitution_active 0x200000F0, system_soc 0x200001B2, measurement_rated_capacity 0x200001B4, full_capacity 0x20000194, low_range_current 0x20000188, high_range_current 0x20000184, date_setting 0x200006E4, model_code 0x20000084, calibration_marker 0x20000178, remaining_capacity 0x2000019C, learned_capacity 0x2000018C, cycle_count 0x200000AA, ascii_flag_fe 0x20000108, task_heartbeat_ticks 0x20000C20, task_delay_tbl 0x2000AB5A, coordination_crc16 0x080209B2, pack_count_peers 0x0801A7E2, eeprom_write_word 0x08021606, eeprom_write_value32 0x0802164C, eeprom_read_word 0x080215E2, settings_apply_model_presets 0x08018800, settings_restore_factory_limits 0x08018FA2, settings_save_limit_bank 0x08019790, serial_read_byte 0x080150EE, serial_send 0x0801514C, USART_ITConfig 0x080345A6, os_flags_pend 0x08034980 */
 #include "../../include/ghidra_types.h"
 #include "../../include/bms_peer_types.h"
 
@@ -42,9 +34,9 @@ extern ushort task_heartbeat_ticks[];
 extern BmsPeerRecord protocol_pack[];
 extern uchar pack_address, can1_bus_mode, rtc_time[], date_setting[], model_code[];
 extern uchar pack_count, peer_auxiliary_state_present, current_substitution_active;
-extern uchar current_adc_options;
-extern ushort afe_balance_mask, settings_200000F8, published_status_word, published_fault_word;
-extern ushort peer_auxiliary_gate_word, measurement_rated_capacity, calibration_marker;
+extern uchar ascii_flag_fe;
+extern ushort afe_balance_mask, model_current_class, published_status_word, published_fault_word;
+extern ushort system_soc, measurement_rated_capacity, calibration_marker;
 extern ushort cycle_count;
 /* Declared with their sizes (the map's .bss rows): with recovery_thresholds sized, armcc hoists
    the shared loads and byte splits of registers 41/42 out of the 120-179 and 240-299 blocks of
@@ -166,7 +158,7 @@ void modbus_read_holding_registers(uchar *frame) {
         value = (int)protocol_pack[pack_address].remaining_capacity / 10;
         SET_REGISTER(28, value);
         SET_REGISTER(29, protocol_pack[pack_address].cycle_count);
-        value = settings_200000F8;
+        value = model_current_class;
         if (value == 4)
             value = 0x5d;
         SET_REGISTER(30, value);
@@ -325,7 +317,7 @@ void modbus_read_input_registers(uchar *frame) {
         SET_REGISTER(5, published_status_word);
         SET_REGISTER(6, published_fault_word);
         SET_REGISTER(7, current_substitution_active);
-        SET_REGISTER(8, peer_auxiliary_gate_word);
+        SET_REGISTER(8, system_soc);
         SET_REGISTER(9, protocol_pack[pack_address].pack_voltage);
         value = protocol_pack[pack_address].pack_current / 10;
         SET_REGISTER(10, value);
@@ -536,9 +528,9 @@ void modbus_write_register(uchar *frame) {
         break;
     case 0x24:
         if (value == 1)
-            current_adc_options = 1;
+            ascii_flag_fe = 1;
         else
-            current_adc_options = 0;
+            ascii_flag_fe = 0;
         break;
     case 0x26:
         if ((model_code[0] == 'P' && model_code[1] == 'B') ||

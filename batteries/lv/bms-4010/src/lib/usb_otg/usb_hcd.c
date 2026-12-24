@@ -2,26 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 48d321994183a7492aff43d43a17586bb1768145daea8feb5df8baad0f32db68. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: HCD_GetCurrentFrame 0x08036DBC */
-/* at: HCD_GetCurrentSpeed 0x08036D9A */
-/* at: HCD_GetHCState 0x08036DD6 */
-/* at: HCD_GetURB_State 0x08036DC4 */
-/* at: HCD_GetXferCnt 0x08036DCC */
-/* at: HCD_HC_Init 0x08036DDE */
-/* at: HCD_Init 0x08036D44 */
-/* at: HCD_IsDeviceConnected 0x08036DB0 */
-/* at: HCD_IsPortEnabled 0x08036DB6 */
-/* at: HCD_ResetPort 0x08036DA6 */
-/* at: HCD_SubmitRequest 0x08036DE2 */
-/* at: USB_OTG_CoreInit 0x080366B2 */
-/* at: USB_OTG_CoreInitHost 0x08036948 */
-/* at: USB_OTG_DisableGlobalInt 0x08036766 */
-/* at: USB_OTG_EnableGlobalInt 0x08036756 */
-/* at: USB_OTG_HC_Init 0x08036A0C */
-/* at: USB_OTG_HC_StartXfer 0x08036B48 */
-/* at: USB_OTG_ResetPort 0x08036900 */
-/* at: USB_OTG_SelectCore 0x080365F6 */
-/* at: USB_OTG_SetCurrentMode 0x080367EA */
+/* at: HCD_GetCurrentFrame 0x08036DBC, HCD_GetCurrentSpeed 0x08036D9A, HCD_GetHCState 0x08036DD6, HCD_GetURB_State 0x08036DC4, HCD_GetXferCnt 0x08036DCC, HCD_HC_Init 0x08036DDE, HCD_Init 0x08036D44, HCD_IsDeviceConnected 0x08036DB0, HCD_IsPortEnabled 0x08036DB6, HCD_ResetPort 0x08036DA6, HCD_SubmitRequest 0x08036DE2, USB_OTG_CoreInit 0x080366B2, USB_OTG_CoreInitHost 0x08036948, USB_OTG_DisableGlobalInt 0x08036766, USB_OTG_EnableGlobalInt 0x08036756, USB_OTG_HC_Init 0x08036A0C, USB_OTG_HC_StartXfer 0x08036B48, USB_OTG_ResetPort 0x08036900, USB_OTG_SelectCore 0x080365F6, USB_OTG_SetCurrentMode 0x080367EA */
 /**
   ******************************************************************************
   * @file    usb_hcd.c

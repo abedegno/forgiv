@@ -1,6 +1,5 @@
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast -DSTM32F10X_CL -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x */
-/* at: serial_rx_initialize 0x08014C78, serial_usart1_send_next 0x08014CAA, serial_usart2_send_next 0x08014CDE, serial_usart3_send_next 0x08014D0C, serial_uart4_send_next 0x08014D42, serial_receive_byte 0x08014D7C, serial_read_byte 0x080150EE, serial_send 0x0801514C, ascii_hex_to_byte 0x0801519C, ascii_byte_to_hex 0x080151FA, ascii_length_checksum_valid 0x0801521E, ascii_frame_checksum_valid 0x08015250, ascii_set_length_field 0x080152B4, ascii_set_rtn_field 0x080152F4 */
-/* at: update_parser_state 0x2000001C, update_end_value 0x20000048, usart3_tx_done 0x20000051, usart1_tx_done 0x20000052, update_mode 0x200000E7, update_block_ready 0x200000E8, update_ack_received 0x200000EB, update_end_received 0x200000ED, update_timeout_ticks 0x200000F2, update_v_200000FD 0x200000F9, update_v_200000F8 0x200000F4, hex_pair_buffer 0x20000123, pack_address 0x20000191, serial_rx_buffers 0x20000E89, serial_rx_queues 0x200010E5, serial_tx_queues 0x20001109, firmware_update_payload 0x20001A55 */
+/* at: serial_rx_initialize 0x08014C78, serial_usart1_send_next 0x08014CAA, serial_usart2_send_next 0x08014CDE, serial_usart3_send_next 0x08014D0C, serial_uart4_send_next 0x08014D42, serial_receive_byte 0x08014D7C, serial_read_byte 0x080150EE, serial_send 0x0801514C, ascii_hex_to_byte 0x0801519C, ascii_byte_to_hex 0x080151FA, ascii_length_checksum_valid 0x0801521E, ascii_frame_checksum_valid 0x08015250, ascii_set_length_field 0x080152B4, ascii_set_rtn_field 0x080152F4, update_parser_state 0x2000001C, update_end_value 0x20000048, usart3_tx_done 0x20000051, usart1_tx_done 0x20000052, update_mode 0x200000E7, update_block_ready 0x200000E8, update_ack_received 0x200000EB, update_end_received 0x200000ED, update_timeout_ticks 0x200000F2, update_relay_finished 0x200000F9, update_idle_ticks 0x200000F4, hex_pair_buffer 0x20000123, pack_address 0x20000191, serial_rx_buffers 0x20000E89, serial_rx_queues 0x200010E5, serial_tx_queues 0x20001109, firmware_update_payload 0x20001A55 */
 /* I follow the four serial ports' byte queues here, the firmware-update parsers on USART1 and
    the hex helpers of the ASCII protocol. Each port has a nine-byte transmit queue and a
    nine-byte receive queue over a 151-byte buffer; the interrupt handlers call the send-next
@@ -116,8 +115,8 @@ extern uchar update_block_ready;
 extern uchar update_ack_received;
 extern uchar update_end_received;
 extern ushort update_timeout_ticks;
-extern uchar update_v_200000FD;
-extern ushort update_v_200000F8;
+extern uchar update_relay_finished;
+extern ushort update_idle_ticks;
 extern uchar pack_address;
 extern uchar firmware_update_payload[];
 
@@ -169,9 +168,9 @@ void serial_receive_byte(int port) {
                 if (update_ack_state >= 2) {
                     update_ack_state = 0;
                     update_ack_received = 1;
-                    if (update_v_200000FD == 0) {
+                    if (update_relay_finished == 0) {
                         update_timeout_ticks = 0;
-                        update_v_200000F8 = 0;
+                        update_idle_ticks = 0;
                     }
                 }
             } else {
@@ -221,7 +220,7 @@ void serial_receive_byte(int port) {
                 } else {
                     update_frame_index = 0;
                 }
-                if (received < 6 && update_v_200000FD == 0) {
+                if (received < 6 && update_relay_finished == 0) {
                     update_timeout_ticks = 0;
                 }
             } else {

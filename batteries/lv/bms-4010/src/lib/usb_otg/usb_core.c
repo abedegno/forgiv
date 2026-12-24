@@ -2,39 +2,7 @@
    Mirror commit: df4528fb01fcb467e225b1ec6824a66b013139c9.
    Upstream SHA256: 6bacab1de53bd9cc031e4f32f56b5583a7d75fbf77306c2c80781353ad09771a. */
 /* opts: --cpu Cortex-M3 -O1 -DSTM32F10X_CL -DUSE_USB_OTG_FS -DUSE_EMBEDDED_PHY -I{root}/src/lib/usb_vendor/include -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc */
-/* at: USB_OTG_BSP_ConfigVBUS 0x0801611A */
-/* at: USB_OTG_BSP_DriveVBUS 0x08016084 */
-/* at: USB_OTG_BSP_mDelay 0x08016116 */
-/* at: USB_OTG_BSP_uDelay 0x0801611E */
-/* at: USB_OTG_CoreInit 0x080366B2 */
-/* at: USB_OTG_CoreInitHost 0x08036948 */
-/* at: USB_OTG_CoreReset 0x08036558 */
-/* at: USB_OTG_DisableGlobalInt 0x08036766 */
-/* at: USB_OTG_DriveVbus 0x080368B8 */
-/* at: USB_OTG_EnableCommonInt 0x08036540 */
-/* at: USB_OTG_EnableGlobalInt 0x08036756 */
-/* at: USB_OTG_EnableHostInt 0x0803685A */
-/* at: USB_OTG_FlushRxFifo 0x080367B4 */
-/* at: USB_OTG_FlushTxFifo 0x08036776 */
-/* at: USB_OTG_GetMode 0x08036820 */
-/* at: USB_OTG_HC_DoPing 0x08036CD4 */
-/* at: USB_OTG_HC_Halt 0x08036C68 */
-/* at: USB_OTG_HC_Init 0x08036A0C */
-/* at: USB_OTG_HC_StartXfer 0x08036B48 */
-/* at: USB_OTG_InitFSLSPClkSel 0x0803693C */
-/* at: USB_OTG_IsDeviceMode 0x0803682A */
-/* at: USB_OTG_IsEvenFrame 0x080369FA */
-/* at: USB_OTG_IsHostMode 0x0803683C */
-/* at: USB_OTG_ReadCoreItr 0x0803684A */
-/* at: USB_OTG_ReadHPRT0 0x080368A0 */
-/* at: USB_OTG_ReadHostAllChannels_intr 0x08036A06 */
-/* at: USB_OTG_ReadOtgItr 0x08036854 */
-/* at: USB_OTG_ReadPacket 0x080365D6 */
-/* at: USB_OTG_ResetPort 0x08036900 */
-/* at: USB_OTG_SelectCore 0x080365F6 */
-/* at: USB_OTG_SetCurrentMode 0x080367EA */
-/* at: USB_OTG_StopHost 0x08036CFE */
-/* at: USB_OTG_WritePacket 0x080365AE */
+/* at: USB_OTG_BSP_ConfigVBUS 0x0801611A, USB_OTG_BSP_DriveVBUS 0x08016084, USB_OTG_BSP_mDelay 0x08016116, USB_OTG_BSP_uDelay 0x0801611E, USB_OTG_CoreInit 0x080366B2, USB_OTG_CoreInitHost 0x08036948, USB_OTG_CoreReset 0x08036558, USB_OTG_DisableGlobalInt 0x08036766, USB_OTG_DriveVbus 0x080368B8, USB_OTG_EnableCommonInt 0x08036540, USB_OTG_EnableGlobalInt 0x08036756, USB_OTG_EnableHostInt 0x0803685A, USB_OTG_FlushRxFifo 0x080367B4, USB_OTG_FlushTxFifo 0x08036776, USB_OTG_GetMode 0x08036820, USB_OTG_HC_DoPing 0x08036CD4, USB_OTG_HC_Halt 0x08036C68, USB_OTG_HC_Init 0x08036A0C, USB_OTG_HC_StartXfer 0x08036B48, USB_OTG_InitFSLSPClkSel 0x0803693C, USB_OTG_IsDeviceMode 0x0803682A, USB_OTG_IsEvenFrame 0x080369FA, USB_OTG_IsHostMode 0x0803683C, USB_OTG_ReadCoreItr 0x0803684A, USB_OTG_ReadHPRT0 0x080368A0, USB_OTG_ReadHostAllChannels_intr 0x08036A06, USB_OTG_ReadOtgItr 0x08036854, USB_OTG_ReadPacket 0x080365D6, USB_OTG_ResetPort 0x08036900, USB_OTG_SelectCore 0x080365F6, USB_OTG_SetCurrentMode 0x080367EA, USB_OTG_StopHost 0x08036CFE, USB_OTG_WritePacket 0x080365AE */
 /* The two volatile local reads retain the original stack values across MMIO and delay. */
 /**
   ******************************************************************************

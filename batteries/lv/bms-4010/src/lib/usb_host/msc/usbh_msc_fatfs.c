@@ -1,5 +1,5 @@
-/* at: disk_initialize 0x08038FE8, disk_status 0x08039000, disk_read 0x0803900E, disk_write 0x080390A2, disk_ioctl 0x08039118, get_fattime 0x0803915C, Stat 0x200007DC, USB_OTG_Core 0x20003170, USB_Host 0x20003720, USBH_MSC_Param 0x2000AEB8, HCD_IsDeviceConnected 0x08036DB0, USBH_MSC_Read10 0x08039440, USBH_MSC_Write10 0x080393A4, USBH_MSC_HandleBOTXfer 0x08038AA8, shutdown_before_reset 0x08015B3E */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast */
+/* at: disk_initialize 0x08038FE8, disk_status 0x08039000, disk_read 0x0803900E, disk_write 0x080390A2, disk_ioctl 0x08039118, get_fattime 0x0803915C, Stat 0x200007DC, USB_OTG_Core 0x20003170, USB_Host 0x20003720, USBH_MSC_Param 0x2000AEB8, HCD_IsDeviceConnected 0x08036DB0, USBH_MSC_Read10 0x08039440, USBH_MSC_Write10 0x080393A4, USBH_MSC_HandleBOTXfer 0x08038AA8, shutdown_before_reset 0x08015B3E */
 /* ST USB MSC FatFs disk glue, adapted from the matched A316 source. */
 #include "bms_msc_disk.h"
 

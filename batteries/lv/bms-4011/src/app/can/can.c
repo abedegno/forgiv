@@ -5,10 +5,7 @@
    controllers, with extended identifiers.
    name: I use descriptive names. */
 /* opts: --cpu Cortex-M3 -O1 --loose_implicit_cast -DSTM32F10X_CL -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x */
-/* at: can_crc8 0x0802870C, can2_send 0x0802873E, can1_send 0x0802879E, can1_send_status_frame 0x08028818, can1_send_peer_frame 0x08028AB6, can1_send_heartbeat 0x08029000, can1_transmit_task 0x0802902C, can_handle_update_command 0x0802907E, can1_send_update_reply 0x0802948C, can1_receive 0x080294F4, can1_task 0x08029980, can2_send_date 0x080299E2, can2_send_heartbeat 0x08029A24, can2_receive_relay_ack 0x08029A80, can2_receive 0x08029B1C, can2_send_command 0x08029F3A, can2_poll_peers 0x08029FA2, can2_task 0x0802A194, can2_send_own_frame 0x0802A1CA, can2_send_update_reply 0x0802A636, can2_receive_update 0x0802A6E0, can2_send_ack 0x0802A7EE, can2_slave_receive 0x0802A82A, can2_slave_poll 0x0802A91C, can2_stack_task 0x0802AA3C, can_send_frame 0x0802AA88, can_load_inverter_settings 0x0802AAD6, can_task 0x0802ABEE */
-/* at: can_reply_frames 0x20000684, can_update_receiving 0x20000685, can_reply_pending 0x20000686, can_update_done 0x20000687, can_tx_dlc 0x20000688, can_frame_index 0x20000689, can_peer_dlc 0x2000068A, can_peer_index 0x2000068B, can_peer_frame 0x2000068C, can_peer_calibration_step 0x2000068D, can_peer_slow_count 0x2000068E, can1_phase 0x2000068F, can_block_count 0x20000690, can_rx_index 0x20000691, can_rx_error 0x20000692, can2_date_target 0x20000693, can2_rx_index 0x20000694, can2_peer 0x20000695, can2_phase 0x20000696, can2_command_peer 0x20000697, can2_own_dlc 0x20000698, can2_own_frame 0x20000699, can2_update_error 0x2000069A, can2_update_index 0x2000069B, can2_hold_count 0x2000069C, can2_release_count 0x2000069D, can2_slave_phase 0x2000069E, can2_heartbeat_timeout 0x200006A0, can_reply_length 0x200006A2, can1_heartbeat_count 0x200006A4, can1_heartbeat_ticks 0x200006A6, can_last_block 0x200006A8, can_rx_length 0x200006AA, can_rx_frames 0x200006AC, can_rx_sequence 0x200006AE, can_update_timeout 0x200006B0, can2_heartbeat_count 0x200006B2, can2_rx_length 0x200006B4, can2_rx_frames 0x200006B6, can2_flag_clear_ticks 0x200006B8, can2_update_length 0x200006BA, can2_update_frames 0x200006BC, can2_update_sequence 0x200006BE, can2_slave_heartbeat_ticks 0x200006C0, can2_update_timeout 0x200006C2, can_startup_ticks 0x200006C4, can_startup_done 0x200006C6, can_inverter_flags 0x200006C8, can_tx_id 0x200006CC, can_peer_id 0x200006D0, can_update_size 0x200006D4, can_update_crc 0x200006D8, can_update_received 0x200006DC, can2_command_id 0x200006E0, can2_own_id 0x200006E4, can2_ack_id 0x200006E8, can_relay_id 0x200006EC, date_setting 0x200006F0, can_frame_data 0x200006F7, can_peer_data 0x200006FF, can2_own_data 0x20000707, can_reply 0x2000478C, can_update_rx 0x200047A0, can2_rx_buffer 0x200048A8, can2_peer_ticks 0x200048DA, can2_update_rx 0x200048E6 */
-/* at: RCC_APB2PeriphClockCmd 0x0803359E, RCC_APB1PeriphClockCmd 0x080335B4, GPIO_Init 0x0803305A, GPIO_PinRemapConfig 0x0803317C, NVIC_PriorityGroupConfig 0x08031B78, NVIC_Init 0x08031B82, CAN_DeInit 0x08032054, CAN_StructInit 0x08032256, CAN_Init 0x08032088, CAN_FilterInit 0x0803218C, CAN_ITConfig 0x08032638, CAN_Transmit 0x08032314, CAN_TransmitStatus 0x080323CA, __aeabi_fdiv 0x0803AB2C, __aeabi_f2iz 0x0803ACB0, __aeabi_f2uiz 0x0803ACE8 */
-/* at: published_status_word 0x200005BA, published_fault_word 0x200005BC, v_200000F5 0x200000F0, v_200000EB 0x200000E6, v_200000E9 0x200000E4, v_200000EA 0x200000E5, v_200000ED 0x200000E8, pack_address 0x20000191, v_200000F8 0x200000F4, reply_enable_ticks 0x200000F6, firmware_update_payload 0x20001A61, coordination_hold 0x200000B3, heating_inhibit 0x200000B8, g_200000DA 0x200000E0, v_200000EF 0x200000EF, v_200000FE 0x200000FA, v_200000F1 0x200000EC, v_20000100 0x200000FC, coordination_register_5 0x20000106, measurement_rated_capacity 0x200001B4, all_peers_ready 0x200000B4, v_200000EC 0x200000E7, protocol_timers 0x20000C20, pack_states 0x20003DF0, v_20000053 0x20000053, firmware_can_relay_poll 0x080170DE, GPIO_ReadInputDataBit 0x08033110, GPIO_ResetBits 0x0803313C, pack_handle_register_write 0x080246E2, v_200000F2 0x200000ED, g_200000B2 0x200000B2, v_20000060 0x20000060, v_20000061 0x20000061, v_20000062 0x20000062, v_200000F6 0x200000F2, ram_200000E2 0x200000E2, protection_flag_bytes 0x200003A8, v_200000E0 0x200000DC, v_200000DF 0x200000DB, task_heartbeat_ticks 0x20000C2C, control_scheduler_words 0x2000AB5C, os_flags_pend 0x08034C24, eeprom_write_word 0x0802166E, eeprom_write_value32 0x080216B4, eeprom_read_word 0x0802164A, limit_thresholds 0x2000194C, protection_thresholds 0x2000197C, current_adc_options 0x20000108, model_current_class 0x20000106, peer_current_excess_threshold 0x200000BC, calibration_marker 0x20000178, v_200000A7 0x200000A7, limit_flag_bytes 0x20000388, __aeabi_i2f 0x0803AD28, protocol_crc16 0x08024140, firmware_can_ack 0x08017048, model_code 0x20000084, protocol_pack 0x20003DFC, measurement_current 0x2000015C, g_20000180 0x200001B2, measurement_minimum_temperature 0x20000140, system_rated_capacity 0x200001AC, combined_charge_current_limit 0x20000152, combined_discharge_current_limit 0x20000154, rtc_time 0x20000117, calibration_scale_0 0x20000160, calibration_scale_1 0x20000164, calibration_scale_2 0x20000168, calibration_scale_3 0x2000016C, calibration_offset_0 0x20000170, calibration_offset_1 0x20000172, calibration_offset_2 0x20000174, calibration_offset_3 0x20000176, __aeabi_fmul 0x0803ADE8 */
+/* at: can_crc8 0x0802870C, can2_send 0x0802873E, can1_send 0x0802879E, can1_send_status_frame 0x08028818, can1_send_peer_frame 0x08028AB6, can1_send_heartbeat 0x08029000, can1_transmit_task 0x0802902C, can_handle_update_command 0x0802907E, can1_send_update_reply 0x0802948C, can1_receive 0x080294F4, can1_task 0x08029980, can2_send_date 0x080299E2, can2_send_heartbeat 0x08029A24, can2_receive_relay_ack 0x08029A80, can2_receive 0x08029B1C, can2_send_command 0x08029F3A, can2_poll_peers 0x08029FA2, can2_task 0x0802A194, can2_send_own_frame 0x0802A1CA, can2_send_update_reply 0x0802A636, can2_receive_update 0x0802A6E0, can2_send_ack 0x0802A7EE, can2_slave_receive 0x0802A82A, can2_slave_poll 0x0802A91C, can2_stack_task 0x0802AA3C, can_send_frame 0x0802AA88, can_load_inverter_settings 0x0802AAD6, can_task 0x0802ABEE, can_reply_frames 0x20000684, can_update_receiving 0x20000685, can_reply_pending 0x20000686, can_update_done 0x20000687, can_tx_dlc 0x20000688, can_frame_index 0x20000689, can_peer_dlc 0x2000068A, can_peer_index 0x2000068B, can_peer_frame 0x2000068C, can_peer_calibration_step 0x2000068D, can_peer_slow_count 0x2000068E, can1_phase 0x2000068F, can_block_count 0x20000690, can_rx_index 0x20000691, can_rx_error 0x20000692, can2_date_target 0x20000693, can2_rx_index 0x20000694, can2_peer 0x20000695, can2_phase 0x20000696, can2_command_peer 0x20000697, can2_own_dlc 0x20000698, can2_own_frame 0x20000699, can2_update_error 0x2000069A, can2_update_index 0x2000069B, can2_hold_count 0x2000069C, can2_release_count 0x2000069D, can2_slave_phase 0x2000069E, can2_heartbeat_timeout 0x200006A0, can_reply_length 0x200006A2, can1_heartbeat_count 0x200006A4, can1_heartbeat_ticks 0x200006A6, can_last_block 0x200006A8, can_rx_length 0x200006AA, can_rx_frames 0x200006AC, can_rx_sequence 0x200006AE, can_update_timeout 0x200006B0, can2_heartbeat_count 0x200006B2, can2_rx_length 0x200006B4, can2_rx_frames 0x200006B6, can2_flag_clear_ticks 0x200006B8, can2_update_length 0x200006BA, can2_update_frames 0x200006BC, can2_update_sequence 0x200006BE, can2_slave_heartbeat_ticks 0x200006C0, can2_update_timeout 0x200006C2, can_startup_ticks 0x200006C4, can_startup_done 0x200006C6, can_inverter_flags 0x200006C8, can_tx_id 0x200006CC, can_peer_id 0x200006D0, can_update_size 0x200006D4, can_update_crc 0x200006D8, can_update_received 0x200006DC, can2_command_id 0x200006E0, can2_own_id 0x200006E4, can2_ack_id 0x200006E8, can_relay_id 0x200006EC, date_setting 0x200006F0, can_frame_data 0x200006F7, can_peer_data 0x200006FF, can2_own_data 0x20000707, can_reply 0x2000478C, can_update_rx 0x200047A0, can2_rx_buffer 0x200048A8, can2_peer_ticks 0x200048DA, can2_update_rx 0x200048E6, CAN_Transmit 0x08032314, CAN_TransmitStatus 0x080323CA, published_status_word 0x200005BA, published_fault_word 0x200005BC, update_acknowledged 0x200000F0, coordination_reply_enable 0x200000E6, update_comm_hold 0x200000E4, master_update_block_ready 0x200000E5, update_block_ready 0x200000E8, pack_address 0x20000191, update_idle_ticks 0x200000F4, reply_enable_ticks 0x200000F6, firmware_update_payload 0x20001A61, coordination_hold 0x200000B3, heating_inhibit 0x200000B8, staged_reconnect_request 0x200000E0, update_request 0x200000EF, update_start_request 0x200000FA, fw_length_ready 0x200000EC, restart_request 0x200000FC, coordination_register_5 0x20000106, measurement_rated_capacity 0x200001B4, all_peers_ready 0x200000B4, update_mode 0x200000E7, protocol_timers 0x20000C20, pack_states 0x20003DF0, polled_peer 0x20000053, firmware_can_relay_poll 0x080170DE, GPIO_ReadInputDataBit 0x08033110, GPIO_ResetBits 0x0803313C, pack_handle_register_write 0x080246E2, update_end_received 0x200000ED, can2_link_active 0x200000B2, pc8_output_state 0x20000060, pb3_output_state 0x20000061, pa15_output_state 0x20000062, update_timeout_ticks 0x200000F2, master_silence_ticks 0x200000E2, protection_flag_bytes 0x200003A8, output_enable_delay 0x200000DC, settings_initialized 0x200000DB, task_heartbeat_ticks 0x20000C2C, control_scheduler_words 0x2000AB5C, os_flags_pend 0x08034C24, eeprom_write_word 0x0802166E, eeprom_write_value32 0x080216B4, eeprom_read_word 0x0802164A, limit_thresholds 0x2000194C, protection_thresholds 0x2000197C, model_current_class 0x20000102, peer_current_excess_threshold 0x200000BC, calibration_marker 0x20000178, shutdown_request_flags 0x200000A7, limit_flag_bytes 0x20000388, protocol_crc16 0x08024140, firmware_can_ack 0x08017048, model_code 0x20000084, protocol_pack 0x20003DFC, measurement_current 0x2000015C, system_soc 0x200001B2, measurement_minimum_temperature 0x20000140, system_rated_capacity 0x200001AC, combined_charge_current_limit 0x20000152, combined_discharge_current_limit 0x20000154, rtc_time 0x20000117, calibration_scale_0 0x20000160, calibration_scale_1 0x20000164, calibration_scale_2 0x20000168, calibration_scale_3 0x2000016C, calibration_offset_0 0x20000170, calibration_offset_1 0x20000172, calibration_offset_2 0x20000174, calibration_offset_3 0x20000176, can1_bus_mode 0x2000010F, can_hold_ticks 0x200000B6, inverter_can_send_a 0x0803117C, inverter_can_send_pylon 0x080314C6, firmware_flash_can_relay_poll 0x08017632, pb5_output_state 0x20000063, settings_apply_model_presets 0x08018860, current_adc_options 0x20000104 */
 #include "../../include/ghidra_types.h"
 #include "stm32f10x_can.h"
 #include "stm32f10x_gpio.h"
@@ -38,43 +35,40 @@ typedef struct {
 extern CurrentThresholds limit_thresholds, protection_thresholds;
 
 extern ushort published_status_word, published_fault_word;
-extern uchar v_200000F5;
+extern uchar update_acknowledged;
 extern uchar can1_bus_mode;
 extern ushort can_hold_ticks; /* 4010: no longer in this file */
-void inverter_protocol_4_task(void);
-void inverter_protocol_5_task(void);
-/* at: can1_bus_mode 0x2000010F, can_hold_ticks 0x200000B6, inverter_protocol_4_task 0x0803117C, inverter_protocol_5_task 0x080314C6 */
-extern uchar v_200000EB, v_200000E9, v_200000EA, v_200000ED, pack_address;
-extern ushort v_200000F8, reply_enable_ticks;
+void inverter_can_send_a(void);
+void inverter_can_send_pylon(void);
+extern uchar coordination_reply_enable, update_comm_hold, master_update_block_ready, update_block_ready, pack_address;
+extern ushort update_idle_ticks, reply_enable_ticks;
 extern uchar firmware_update_payload[];
-extern uchar coordination_hold, heating_inhibit, g_200000DA, v_200000EF, v_200000FE, v_200000F1;
-extern ushort v_20000100, coordination_register_5, measurement_rated_capacity;
-extern uchar all_peers_ready, v_200000EC;
+extern uchar coordination_hold, heating_inhibit, staged_reconnect_request, update_request, update_start_request, fw_length_ready;
+extern ushort restart_request, coordination_register_5, measurement_rated_capacity;
+extern uchar all_peers_ready, update_mode;
 extern ushort protocol_timers[];
 extern uchar pack_states[][2];
-extern uchar v_20000053;
+extern uchar polled_peer;
 void firmware_can_relay_poll(void);
 void firmware_flash_can_relay_poll(void);
 extern uchar pb5_output_state;
 uchar can_crc8(uchar *data, uchar len);
-/* at: firmware_flash_can_relay_poll 0x08017632, pb5_output_state 0x20000063 */
 uchar GPIO_ReadInputDataBit(GPIO_TypeDef *GPIOx, ushort GPIO_Pin);
 void GPIO_ResetBits(GPIO_TypeDef *GPIOx, ushort GPIO_Pin);
 void pack_handle_register_write(uchar *frame);
-extern uchar v_200000ED, v_200000F2, g_200000B2, v_20000060, v_20000061, v_20000062;
-extern ushort v_200000F6, ram_200000E2, v_200000E0;
-extern uchar v_200000DF;
+extern uchar update_block_ready, update_end_received, can2_link_active, pc8_output_state, pb3_output_state, pa15_output_state;
+extern ushort update_timeout_ticks, master_silence_ticks, output_enable_delay;
+extern uchar settings_initialized;
 extern ushort task_heartbeat_ticks[], control_scheduler_words[];
 uint os_flags_pend(ushort);
 void can_load_inverter_settings(void);
 void settings_apply_model_presets(void);
-/* at: settings_apply_model_presets 0x08018860 */
 void eeprom_write_word(ushort addr, ushort value);
 void eeprom_write_value32(ushort addr, float value);
 ushort eeprom_read_word(ushort addr);
 extern ushort current_adc_options, model_current_class, peer_current_excess_threshold;
 extern ushort calibration_marker;
-extern uchar v_200000A7;
+extern uchar shutdown_request_flags;
 extern volatile uchar protection_flag_bytes[];
 extern uchar limit_flag_bytes[];
 ushort protocol_crc16(uchar *data, ushort length);
@@ -83,7 +77,7 @@ void firmware_can_ack(uchar command, uchar peer);
 extern uchar model_code[];
 extern BmsPeerRecord protocol_pack[];
 extern float measurement_current;
-extern ushort g_20000180;
+extern ushort system_soc;
 extern ushort measurement_minimum_temperature;
 extern float system_rated_capacity;
 extern ushort combined_charge_current_limit, combined_discharge_current_limit;
@@ -179,6 +173,7 @@ uchar can_crc8(uchar *data, uchar len) {
     return crc;
 }
 
+/* Sends one extended frame on CAN2; returns 1 if the mailbox did not finish in time. */
 uchar can2_send(uint id, uchar *msg, uchar len) {
     uchar mbox;
     ushort i = 0;
@@ -200,7 +195,8 @@ uchar can2_send(uint id, uchar *msg, uchar len) {
     return 0;
 }
 
-/* Sends one extended frame on CAN1; returns 1 if the mailbox did not finish in time. */
+/* Sends one frame on CAN1; returns 1 if the mailbox did not finish in time. The identifier
+   is standard in bus modes 4 and 5 and extended otherwise. */
 uchar can1_send(uint id, uchar *msg, uchar len) {
     uchar mbox;
     ushort i = 0;
@@ -228,11 +224,13 @@ uchar can1_send(uint id, uchar *msg, uchar len) {
     return 0;
 }
 
-/* Sends the next of the eleven CAN1 status frames (group 1: version and model code; group
-   2: voltage, current, SOC and temperature, then the capacity; group 3: status and fault
-   words, then the limits; group 4: the clock). */
 /* match: the participating pack is read through a getter */
 static __inline BmsPeerRecord *status_peer(uchar n) { return &protocol_pack[n]; }
+
+/* Sends the next of the eleven CAN1 status frames (group 1: version and model code; group
+   2: voltage, current, SOC and temperature, then the capacity; group 3: status and fault
+   words, then the limits; group 4: the clock). The voltage is that of the first pack taking
+   part, or this pack's own if none does. */
 void can1_send_status_frame(void) {
     uchar i = 0;
     ushort voltage = 0;
@@ -294,7 +292,7 @@ void can1_send_status_frame(void) {
             value = (int)(measurement_current / 10);
             can_frame_data[2] = value >> 8;
             can_frame_data[3] = value;
-            value = g_20000180;
+            value = system_soc;
             can_frame_data[4] = value >> 8;
             can_frame_data[5] = value;
             value = (measurement_minimum_temperature - 2730) / 10;
@@ -322,7 +320,7 @@ void can1_send_status_frame(void) {
             can_frame_data[4] = 0;
             can_frame_data[5] = 0;
             can_frame_data[6] = 0;
-            can_frame_data[7] = v_200000F5;
+            can_frame_data[7] = update_acknowledged;
         } else {
             value = limit_thresholds.charge_overcurrent * 100;
             can_frame_data[0] = value >> 8;
@@ -334,7 +332,7 @@ void can1_send_status_frame(void) {
             can_frame_data[4] = value >> 8;
             can_frame_data[5] = value;
             can_frame_data[6] = 0;
-            can_frame_data[7] = v_200000F5;
+            can_frame_data[7] = update_acknowledged;
         }
         can_tx_id = id.word;
         can_tx_dlc = 8;
@@ -364,7 +362,7 @@ void can1_send_status_frame(void) {
         can_frame_data[4] = 0;
         can_frame_data[5] = 0;
         can_frame_data[6] = 0;
-        can_frame_data[7] = v_200000F5;
+        can_frame_data[7] = update_acknowledged;
         can_tx_id = id.word;
         can_tx_dlc = 8;
         break;
@@ -388,6 +386,9 @@ static __forceinline BmsPeerRecord *can_peer_record(void) {
     return p;
 }
 
+/* Sends one of 21 status frames for one pack record on CAN1, then moves to the next frame.
+   After the last frame it moves to the next pack that has a record. Temperatures go out as
+   tenths of a degree, with the 2730 offset removed. */
 void can1_send_peer_frame(void) {
     uchar i = 0;
     uchar frame;
@@ -660,10 +661,10 @@ void can1_send_heartbeat(void) {
 }
 
 /* CAN1 transmit scheduler, one step per call: status frame, peer frame, heartbeat (every
-   1000th call) and the status frame again, in a cycle of six. While 0x200000EB is clear only
+   1000th call) and the status frame again, in a cycle of six. While coordination_reply_enable is 0 only
    the heartbeat is sent. */
 void can1_transmit_task(void) {
-    if (v_200000EB == 0)
+    if (coordination_reply_enable == 0)
         can1_phase = 2;
     if (can1_phase == 0) {
         can1_send_status_frame();
@@ -683,7 +684,7 @@ void can1_transmit_task(void) {
 
 /* Firmware update commands, from CAN1 or CAN2 (addressed is 0 for a broadcast, which must
    come from the master at 0x40). 0x20 starts an update (and, from the master, pauses the
-   pack exchange) and reports version 4009; 0x21 to 0x23 take the image size, its CRC and
+   pack exchange) and reports version 4011; 0x21 to 0x23 take the image size, its CRC and
    the end; 0x24 reports progress (100); 0x25 carries a numbered block of payload, four of
    which fill a page (the master or a peer then flags the page as ready); 0x26 is echoed. A
    bad address or command gets a short error reply. Each reply is built in can_reply with a
@@ -706,10 +707,10 @@ void can_handle_update_command(uchar *frame, uchar addressed) {
             can_last_block = 0xff;
             if (frame[5] == 1) {
                 if (frame[0] == 0x40) {
-                    v_200000EB = 0;
-                    v_200000F8 = 0;
+                    coordination_reply_enable = 0;
+                    update_idle_ticks = 0;
                     reply_enable_ticks = 0;
-                    v_200000E9 = 1;
+                    update_comm_hold = 1;
                 }
                 can_reply[0] = frame[0];
                 can_reply[1] = frame[1];
@@ -777,10 +778,10 @@ void can_handle_update_command(uchar *frame, uchar addressed) {
             break;
         case 0x25:
             if (frame[0] == 0x40) {
-                v_200000EB = 0;
-                v_200000F8 = 0;
+                coordination_reply_enable = 0;
+                update_idle_ticks = 0;
                 reply_enable_ticks = 0;
-                v_200000E9 = 1;
+                update_comm_hold = 1;
             }
             can_reply[0] = frame[0];
             can_reply[1] = frame[1];
@@ -805,16 +806,16 @@ void can_handle_update_command(uchar *frame, uchar addressed) {
                 if (can_block_count >= 4) {
                     can_block_count = 0;
                     if (pack_address == 0)
-                        v_200000EA = 1;
+                        master_update_block_ready = 1;
                     else
-                        v_200000ED = 1;
+                        update_block_ready = 1;
                     can_reply_pending = 0;
                 } else if (can_update_received >= can_update_size) {
                     can_block_count = 0;
                     if (pack_address == 0)
-                        v_200000EA = 1;
+                        master_update_block_ready = 1;
                     else
-                        v_200000ED = 1;
+                        update_block_ready = 1;
                     can_reply_pending = 0;
                 } else {
                     can_reply_pending = 1;
@@ -871,7 +872,7 @@ void can1_send_update_reply(void) {
         for (j = 0; j < 8; j++)
             data[j] = can_reply[j + i * 8];
         if (can_reply[1] == 0x26) {
-            v_200000F1 = 1;
+            fw_length_ready = 1;
             can_update_receiving = 0;
         }
         if ((can_reply_length - i * 8) / 8 != 0)
@@ -883,7 +884,9 @@ void can1_send_update_reply(void) {
     }
 }
 
-/* CAN1 receive (FIFO 0): requests from the inverter (source 0xA0) to this pack. */
+/* CAN1 receive (FIFO 0): requests from the inverter (source 0xA0) to this pack. The
+   heartbeat 0x003140A0 holds the coordination port. 4011 no longer sets the bus mode here.
+   */
 void can1_receive(CanRxMsg *msg) {
     uchar data[8] = {0};
     uchar i = 0;
@@ -907,18 +910,18 @@ void can1_receive(CanRxMsg *msg) {
         case 0x0a8040a0:
             can_reply_pending = 0;
             if (msg->Data[1] & 1) /* 4011: bit 0 only; the heating inhibit is always cleared */
-                g_200000DA = 1;
+                staged_reconnect_request = 1;
             else
-                g_200000DA = 0;
+                staged_reconnect_request = 0;
             heating_inhibit = 0;
             if (msg->Data[2] < 10)
-                v_200000EF = msg->Data[2];
+                update_request = msg->Data[2];
             else
-                v_200000EF = 0;
+                update_request = 0;
             if (msg->Data[3] <= 1)
-                v_200000FE = msg->Data[3];
+                update_start_request = msg->Data[3];
             if (msg->Data[4] <= 1)
-                v_20000100 = msg->Data[4];
+                restart_request = msg->Data[4];
             coordination_register_5 = msg->Data[5];
             id.f.command = 0;
             id.f.group = 20;
@@ -982,7 +985,7 @@ void can1_receive(CanRxMsg *msg) {
                         if (can_update_rx[can_rx_length + 5] == (uchar)crc &&
                             can_update_rx[can_rx_length + 4] == crc >> 8) {
                             can_rx_sequence = can_update_rx[4] * 256 + can_update_rx[5];
-                            if (v_200000EA == 0)
+                            if (master_update_block_ready == 0)
                                 can_handle_update_command(can_update_rx, pack_address);
                         } else {
                             can_update_rx[1] = (can_update_rx[1] & 0x0f) | 0xa0;
@@ -1067,7 +1070,8 @@ void can1_receive(CanRxMsg *msg) {
 }
 
 /* CAN1 step of the CAN task: while an update is in progress, send its pending reply (or
-   give up after 6000 idle steps); otherwise run the transmit scheduler. A stack hold
+   give up after 6000 idle steps); otherwise run the transmit routine of the bus mode (0 the
+   GivEnergy scheduler, 4 and 5 their own, and none in the other modes). A stack hold
    expires after 6000 steps. */
 void can1_task(void) {
     if (can_update_receiving == 1) {
@@ -1082,9 +1086,9 @@ void can1_task(void) {
     } else if (can1_bus_mode == 0) {
         can1_transmit_task();
     } else if (can1_bus_mode == 4) { /* 4010: other inverter protocols by bus mode */
-        inverter_protocol_4_task();
+        inverter_can_send_a();
     } else if (can1_bus_mode == 5) {
-        inverter_protocol_5_task();
+        inverter_can_send_pylon();
     } /* 4011: other bus modes send nothing */
     if (can_hold_ticks++ >= 6000) {
         can_hold_ticks = 0;
@@ -1111,7 +1115,7 @@ void can2_send_date(void) {
     can2_send(frame_id, data, length);
 }
 
-/* Sends the CAN2 heartbeat to a peer: a count of 0 to 255 (255 while 0x200000E9 is set). */
+/* Sends the CAN2 heartbeat to a peer: a count of 0 to 255 (255 while update_comm_hold is set). */
 void can2_send_heartbeat(uchar target) {
     uchar data[8] = {0};
     CanId id;
@@ -1120,7 +1124,7 @@ void can2_send_heartbeat(uchar target) {
     id.word = 0;
     if (can2_heartbeat_count++ >= 0xff)
         can2_heartbeat_count = 0;
-    if (v_200000E9 == 1)
+    if (update_comm_hold == 1)
         can2_heartbeat_count = 0xff;
     data[0] = can2_heartbeat_count;
     id.f.source = pack_address;
@@ -1176,7 +1180,8 @@ int can2_receive_relay_ack(uchar *data) {
 /* CAN2 receive (FIFO 1): messages from the other packs of the stack (sources and targets 0
    to 6). Kind 0 carries the heartbeat (answered once every pack is ready and no update
    runs) and relay acknowledgements; kind 2 carries the peers' records in the CAN1 peer
-   frame layout (groups 10 to 13), stored into protocol_pack. */
+   frame layout (groups 10 to 13), stored into protocol_pack. Frames that carry a CRC-8 in
+   their last byte are dropped if it is wrong. */
 void can2_receive(CanRxMsg *msg) {
     uchar i = 0;
     uchar data[8] = {0};
@@ -1207,7 +1212,7 @@ void can2_receive(CanRxMsg *msg) {
                 id.f.command = 0x11;
                 id.f.group = 1;
                 frame_id = id.word;
-                if (all_peers_ready != 0 && (v_200000EC | v_200000E9) == 0)
+                if (all_peers_ready != 0 && (update_mode | update_comm_hold) == 0)
                     can2_send(frame_id, data, 1);
                 can2_heartbeat_timeout = 0;
             } else if (group == 0x1e) {
@@ -1328,8 +1333,8 @@ void can2_receive(CanRxMsg *msg) {
     }
 }
 
-/* Sends a six-byte command to a peer on CAN2 (group 5): target, command, two words and a
-   CRC. The identifier is kept for the retry. */
+/* Sends a six-byte command to a peer on CAN2 (group 5): target, command, two words, a zero
+   and a CRC-8. The identifier is kept for the retry. */
 void can2_send_command(uchar target, uchar command, ushort first, ushort second) {
     uchar data[8] = {0};
     CanId id;
@@ -1353,13 +1358,15 @@ void can2_send_command(uchar target, uchar command, ushort first, ushort second)
     can2_send(can2_command_id, data, 8);
 }
 
-/* Master side of CAN2, one peer (1 to 5) per call. A peer that has not replied gets a
-   heartbeat every 25 calls; one that has gets a pending state command, or else the clock and
-   a heartbeat in a four-step cycle. While 0x200000E9 is set only heartbeats are sent. */
+/* Master side of CAN2, one peer (1 to 5) per call. A pending state command goes out first,
+   and pack 1's goes before the others if it asks for a precharge start. Without one, a peer
+   that has replied gets the clock and a heartbeat in a four-step cycle, or the restart
+   command while a restart is requested, and a silent peer gets a heartbeat every 25 calls.
+   While update_comm_hold is set only heartbeats are sent. */
 void can2_poll_peers(void) {
     uchar i = 0;
 
-    if (v_200000E9 == 1) {
+    if (update_comm_hold == 1) {
         if (can2_peer_ticks[can2_peer]++ >= 25) {
             can2_peer_ticks[can2_peer] = 0;
             can2_send_heartbeat(can2_peer);
@@ -1373,7 +1380,7 @@ void can2_poll_peers(void) {
         if ((pack_states[can2_peer][0] & 8) && (pack_states[1][0] & 8) && !(pack_states[1][0] & 0x40) &&
             (pack_states[1][1] & 1))
             can2_peer = 1;
-        if ((pack_states[can2_peer][0] & 8) && !(pack_states[can2_peer][0] & 0x40) && v_20000100 == 0) {
+        if ((pack_states[can2_peer][0] & 8) && !(pack_states[can2_peer][0] & 0x40) && restart_request == 0) {
             pack_states[can2_peer][0] |= 0x40;
             pack_states[can2_peer][0] &= ~8;
             can2_send_command(can2_peer, 6, 1, *(__packed ushort *)pack_states[can2_peer]);
@@ -1385,7 +1392,7 @@ void can2_poll_peers(void) {
                 can2_send_date();
                 break;
             case 1:
-                if (v_20000100 != 0) { /* 4011: command 6 to each pack in turn */
+                if (restart_request != 0) { /* 4011: command 6 to each pack in turn */
                     if (can2_command_peer < 5)
                         can2_command_peer++;
                     else
@@ -1402,7 +1409,7 @@ void can2_poll_peers(void) {
                 }
                 break;
             }
-            if (v_20000100 == 1)
+            if (restart_request == 1)
                 can2_phase = 1;
             else if (can2_phase++ >= 3)
                 can2_phase = 0;
@@ -1429,12 +1436,13 @@ void can2_poll_peers(void) {
     }
 }
 
-/* CAN2 step of the CAN task: during an update the firmware relay runs instead; otherwise the
+/* CAN2 step of the CAN task: during an update the firmware relay runs instead, from the
+   external flash when PB5 reads high and from the USB file otherwise. Outside an update the
    peers are polled, and replies are enabled after 5000 quiet steps. */
 void can2_task(void) {
-    if (v_200000EC == 1) {
+    if (update_mode == 1) {
         reply_enable_ticks = 0;
-        v_200000EB = 0;
+        coordination_reply_enable = 0;
         if (pb5_output_state != 0) /* 4010: relay from the flash copy */
             firmware_flash_can_relay_poll();
         else
@@ -1443,14 +1451,14 @@ void can2_task(void) {
     }
     if (reply_enable_ticks++ >= 5000) {
         reply_enable_ticks = 5000;
-        v_200000EB = 1;
+        coordination_reply_enable = 1;
     }
     can2_poll_peers();
 }
 
-/* Sends the next of the 22 CAN2 frames that publish this pack's own record to the stack, in
+/* Sends the next of the CAN2 frames that publish this pack's own record to the stack, in
    the CAN1 peer frame layout (temperatures raw, the PA2 pin in the version frame, and the
-   limits and states in group 13 command 8). */
+   limits and states in group 13 command 8). Some of the frames end in a CRC-8. */
 void can2_send_own_frame(void) {
     uchar i = 0;
     uchar address = pack_address;
@@ -1704,13 +1712,13 @@ void can2_send_update_reply(void) {
             for (j = 0; j < 8; j++)
                 data[j] = can_reply[j + i * 8];
             if (can_reply[1] == 0x20)
-                v_200000EC = 1;
+                update_mode = 1;
             if (can_reply[1] == 0x26) {
                 can_update_receiving = 0;
-                v_200000F2 = 1;
+                update_end_received = 1;
             }
             if (can_reply[1] >= 0x20 && can_reply[1] <= 0x25)
-                v_200000F6 = 0;
+                update_timeout_ticks = 0;
             if ((can_reply_length - i * 8) / 8 != 0)
                 len = 8;
             else
@@ -1790,8 +1798,9 @@ void can2_send_ack(uchar kind, uchar group, uchar command) {
 }
 
 /* CAN2 receive at a peer: messages from the master addressed to this pack. Register writes
-   (kind 2, group 5) are applied and acknowledged; update frames are collected; the clock is
-   taken over; the heartbeat (255 while the master holds the stack) keeps the stack alive. */
+   (kind 2, group 5) are applied and acknowledged if their CRC-8 is right; update frames are
+   collected; the clock is taken over; the heartbeat (255 while the master holds the stack)
+   keeps the stack alive. */
 void can2_slave_receive(CanRxMsg *msg) {
     uchar i = 0;
     CanId id;
@@ -1818,25 +1827,25 @@ void can2_slave_receive(CanRxMsg *msg) {
             }
         } else if (kind == 0 && group == 0x1e && command == 0) {
             can_update_receiving = 1;
-            if ((v_200000ED | v_200000F2) == 0)
+            if ((update_block_ready | update_end_received) == 0)
                 can2_receive_update(msg->Data);
         } else if (kind == 0 && group == 1 && command == 0x10) {
             memcpy(date_setting, msg->Data, 7);
         } else if (kind == 0 && group == 1 && command == 0x11) {
-            ram_200000E2 = 0;
+            master_silence_ticks = 0;
             can2_heartbeat_timeout = 0;
             all_peers_ready = 1;
             if (msg->Data[0] == 0xff) {
                 if (can2_hold_count++ >= 3) {
                     can2_hold_count = 3;
-                    v_200000E9 = 1;
+                    update_comm_hold = 1;
                 }
                 can2_release_count = 0;
             } else {
                 can2_hold_count = 0;
                 if (can2_release_count++ > 10) {
-                    if (v_200000E9 != 0)
-                        v_200000E9 = 0;
+                    if (update_comm_hold != 0)
+                        update_comm_hold = 0;
                     can2_release_count = 0;
                 }
             }
@@ -1861,7 +1870,7 @@ void can2_slave_poll(void) {
         }
         return;
     }
-    if ((v_200000EC | v_200000E9) != 0)
+    if ((update_mode | update_comm_hold) != 0)
         return;
     switch (can2_slave_phase) {
     case 0:
@@ -1880,16 +1889,16 @@ void can2_slave_poll(void) {
     }
     if (can2_slave_phase++ >= 3)
         can2_slave_phase = 0;
-    if (ram_200000E2++ >= 12000) {
-        ram_200000E2 = 12000;
+    if (master_silence_ticks++ >= 12000) {
+        master_silence_ticks = 12000;
         protection_flag_bytes[6] |= 8;
         protection_flag_bytes[6] |= 0x10;
         GPIO_ResetBits(GPIOC, GPIO_Pin_8);
-        v_20000060 = 0;
+        pc8_output_state = 0;
         GPIO_ResetBits(GPIOA, GPIO_Pin_15);
-        v_20000062 = 0;
+        pa15_output_state = 0;
         GPIO_ResetBits(GPIOB, GPIO_Pin_3);
-        v_20000061 = 0;
+        pb3_output_state = 0;
         limit_flag_bytes[2] |= 1;
     } else {
         limit_flag_bytes[2] &= ~1;
@@ -1900,16 +1909,16 @@ void can2_slave_poll(void) {
    stack is dropped after 12000 steps without a heartbeat unless an update runs. */
 void can2_stack_task(void) {
     if (all_peers_ready == 0) {
-        g_200000B2 = 0;
+        can2_link_active = 0;
         return;
     }
-    g_200000B2 = 1;
+    can2_link_active = 1;
     if (pack_address == 0)
         can2_task();
     else
         can2_slave_poll();
     if (can2_heartbeat_timeout++ >= 12000) {
-        if (v_200000EC != 1 && v_200000E9 != 1)
+        if (update_mode != 1 && update_comm_hold != 1)
             all_peers_ready = 0;
         can2_heartbeat_timeout = 0;
     }
@@ -1935,9 +1944,9 @@ void can_send_frame(uchar target, uchar command, uchar *msg, uchar len) {
     can2_send(can_relay_id, data, len);
 }
 
-/* Applies one setting the inverter sent on CAN1 per call (bit 1: the model code, saved with
-   the overcurrent presets of its family; bit 2: the rated capacity; bits 3 and 4: the current
-   calibrations, saved with their marker bits; bits 5 to 7: flags only). */
+/* Applies one setting the inverter sent on CAN1 per call (bit 1: the model code, saved,
+   with the model presets applied again; bit 2: the rated capacity; bits 3 and 4: the
+   current calibrations, saved with their marker bits; bits 5 to 7: flags only). */
 void can_load_inverter_settings(void) {
     uchar i = 0;
 
@@ -1975,12 +1984,13 @@ void can_load_inverter_settings(void) {
         return;
     } else if (can_inverter_flags[0] & 0x80) {
         can_inverter_flags[0] &= ~0x80;
-        v_200000A7 |= 2;
+        shutdown_request_flags |= 2;
     }
 }
 
-/* CAN task: at address 0, after 1000 start-up steps, the CAN1 side (when enabled) and the
-   settings the inverter sent; on every pack, the stack side once the stack is up. */
+/* CAN task: at address 0, after 500 start-up steps, the CAN1 side (when enabled) and the
+   settings the inverter sent; on every pack, the stack side once the stack is up. It waits
+   20 ticks between passes, or 10 during an update. */
 void can_task(void) {
     while (1) {
         os_flags_pend(0);
@@ -1989,15 +1999,15 @@ void can_task(void) {
                 can_startup_ticks++;
             else
                 can_startup_done = 1;
-            if (v_200000DF == 1 && can_startup_done == 1)
+            if (settings_initialized == 1 && can_startup_done == 1)
                 can1_task();
             if (can_inverter_flags[0] != 0)
                 can_load_inverter_settings();
         }
-        if (v_200000E0 > 25)
+        if (output_enable_delay > 25)
             can2_stack_task();
         task_heartbeat_ticks[3] = 0;
-        if (v_200000EC == 1 || v_200000E9 == 1) {
+        if (update_mode == 1 || update_comm_hold == 1) {
             control_scheduler_words[0x24] = 0;
             control_scheduler_words[0x23] = 10;
         } else {
