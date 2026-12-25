@@ -3,9 +3,9 @@
 ; to the start of the program.
 ;
 ; The one change from TI's text: the branch goes to the boot loader's entry _boot_main
-; (0x3F527B, boot_main.asm), not to _c_int00. WD_DISABLE is 0 as in TI's file, so the watchdog
+; (0x3F52EA, not in this image), not to _c_int00. WD_DISABLE is 0 as in TI's file, so the watchdog
 ; is left alone here; boot_main turns it off on both of its paths.
-; Entry point: code_start. Data: none. Neighbours: boot/boot_main.asm.
+; Entry point: code_start. Data: none.
 ; name: original: TI's file name.
 
 WD_DISABLE	.set	0		;set to 1 to disable WD, else set to 0

@@ -20,7 +20,8 @@ extern Uint16 RamfuncsRunStart[], RamfuncsLoadStart[], RamfuncsLoadSize[];
 #include "globals.h"
 
 // ebss-begin
-struct st_AF7D var_AF7D;
+int var_AF7E = 0;
+unsigned int var_AF7D = 0;
 // ebss-end
 
 
@@ -588,6 +589,18 @@ void sub_3F14ED(void)
     }
     s7 = s7 >> 3;
     s6 = s6 >> 3;
-    var_AF7D.x1 = s4 / (long)(s7 - s6);
-    var_AF7D.x0 = (s6 << 1) - s7;
+    var_AF7E = s4 / (long)(s7 - s6);
+    var_AF7D = (s6 << 1) - s7;
+}
+
+int sub_3F152D(unsigned int a1)
+{
+    int s2;
+    s2 = 0;
+    s2 = a1 - var_AF7D;
+    if (s2 < 0) {
+        s2 = 0;
+    }
+    s2 = (unsigned long)var_AF7E * s2 >> 14;
+    return s2 > 4096 ? 4096 : s2;
 }

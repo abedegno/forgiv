@@ -19,12 +19,12 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_B07E;
-unsigned int var_B07A;
-unsigned int var_B07B;
+unsigned int var_B07E = 0;
+unsigned int var_B07A = 0;
+unsigned int var_B07B = 0;
 unsigned int var_B07F;
-unsigned int var_B07C;
-unsigned int var_B07D;
+unsigned int var_B07C = 0;
+unsigned int var_B07D = 0;
 // ebss-end
 
 

@@ -19,39 +19,27 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_AF76;
-unsigned int var_AF77;
+unsigned int var_AF76 = 0;
+unsigned int var_AF77 = 0;
 unsigned int var_AF74;
-unsigned int var_AF75;
-int var_AF7C;
-unsigned int var_AF7A;
-unsigned int var_AF7B;
-unsigned int var_AF78;
-unsigned int var_AF79;
-unsigned int var_AF6E;
-unsigned int var_AF6C;
-unsigned int var_AF6D;
-unsigned int var_AF6A;
-unsigned int var_AF6B;
-unsigned int var_AF73;
-unsigned int var_AF71;
-unsigned int var_AF72;
-unsigned int var_AF6F;
-unsigned int var_AF70;
+unsigned int var_AF75 = 0;
+int var_AF7C = 0;
+unsigned int var_AF7A = 0;
+unsigned int var_AF7B = 0;
+unsigned int var_AF78 = 0;
+unsigned int var_AF79 = 0;
+unsigned int var_AF6E = 0;
+unsigned int var_AF6C = 0;
+unsigned int var_AF6D = 0;
+unsigned int var_AF6A = 0;
+unsigned int var_AF6B = 0;
+unsigned int var_AF73 = 0;
+unsigned int var_AF71 = 0;
+unsigned int var_AF72 = 0;
+unsigned int var_AF6F = 0;
+unsigned int var_AF70 = 0;
 // ebss-end
 
-
-int sub_3F152D(unsigned int a1)
-{
-    int s2;
-    s2 = 0;
-    s2 = a1 - var_AF7D.x0;
-    if (s2 < 0) {
-        s2 = 0;
-    }
-    s2 = (unsigned long)var_AF7D.x1 * s2 >> 14;
-    return s2 > 4096 ? 4096 : s2;
-}
 
 void sub_3F1546(unsigned int a1, unsigned int a2, unsigned int *a3)
 {

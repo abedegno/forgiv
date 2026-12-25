@@ -1,5 +1,5 @@
 addr	size	name	kind	notes
-3E8004	3	sub_3E8004	c	ref=entry
+3E8004	3	app_entry	c	ref=entry
 3E8008	564	grid_period_isr	ramfunc	run=0x8000; ref=const
 3E823C	96	ecap2_isr	ramfunc	run=0x8234; ref=const
 3E829C	2399	epwm3_isr	ramfunc	run=0x8294; ref=const
@@ -203,6 +203,49 @@ addr	size	name	kind	notes
 3F257A	10	HRCAP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
 3F2584	10	EQEP1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
 3F258E	10	EQEP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2598	10	HRCAP3_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25A2	10	HRCAP4_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25AC	10	USB0_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25B6	10	SPIRXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25C0	10	SPITXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25CA	10	SPIRXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25D4	10	SPITXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25DE	10	MRINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25E8	10	MXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25F2	10	DINTCH1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F25FC	10	DINTCH2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2606	10	DINTCH3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2610	10	DINTCH4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F261A	10	DINTCH5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2624	10	DINTCH6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F262E	10	I2CINT1A_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2638	10	I2CINT2A_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2642	10	SCIRXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F264C	10	SCITXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2656	10	SCIRXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2660	10	SCITXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F266A	10	ECAN0INTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2674	10	ECAN1INTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F267E	10	ADCINT3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2688	10	ADCINT4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2692	10	ADCINT5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F269C	10	ADCINT6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26A6	10	ADCINT7_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26B0	10	ADCINT8_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26BA	10	CLA1_INT1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26C4	10	CLA1_INT2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26CE	10	CLA1_INT3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26D8	10	CLA1_INT4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26E2	10	CLA1_INT5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26EC	10	CLA1_INT6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F26F6	10	CLA1_INT7_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2700	10	CLA1_INT8_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F270A	10	XINT3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2714	10	LVF_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F271E	10	LUF_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F2728	13	EMPTY_ISR	c	unreferenced; ref=table
+3F2735	10	PIE_RESERVED	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F273F	10	rsvd_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
 3F2749	392	sub_3F2749	c	
 3F28D1	30	sub_3F28D1	c	
 3F28EF	48	sub_3F28EF	c	
@@ -313,9 +356,9 @@ addr	size	name	kind	notes
 3F3A30	4	_register_unlock	rts	member=_lock.obj
 3F3A34	4	_register_lock	rts	member=_lock.obj
 3F3A38	1	_nop	rts	member=_lock.obj
-3F3A39	4	sub_3F3A39	c	unreferenced
-3F3A3D	3	sub_3F3A3D	c	unreferenced
-3F3A40	3	sub_3F3A40	c	unreferenced
+3F3A39	4	os_cpu_sr_save	c	unreferenced
+3F3A3D	3	os_cpu_sr_restore	c	unreferenced
+3F3A40	3	setDBGIER	c	unreferenced
 3F3A43	2	_system_pre_init	rts	member=pre_init.obj
 3F3A45	1	_system_post_cinit	rts	member=startup.obj
-3F7FF6	2	sub_3F7FF6	c	ref=entry
+3F7FF6	2	codestart	c	ref=entry

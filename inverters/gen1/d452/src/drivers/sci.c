@@ -7,7 +7,7 @@
 #include "sci.h"
 
 /* ebss-begin */
-unsigned int sci_relay_pos;
+unsigned int sci_relay_pos = 0;
 SCI_TX sci_tx_state[SCI_PORTS];
 SCI_RX sci_rx_ring[SCI_PORTS];
 /* ebss-end */

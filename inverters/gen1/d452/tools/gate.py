@@ -11,7 +11,7 @@ with the original, word for word.
 2. Library. tools/libfind.py places the runtime library members (rts2800_fpu32.lib of the
    configured compiler) in the image; their .ebss and constant sections go where the image's
    relocated words say.
-3. Link. One lnk2000 run (15.12's own under Wine, or the native one with --native) places:
+3. Link. One lnk2000 run (the compiler's own under Wine, or the native one with --native) places:
    - every proved section at its address (a ramfunc with load and run addresses);
    - each library member's sections at theirs;
    - everything else that is not 0xFFFF fill as blobs of the original words (build/gate/blobs.asm,
@@ -59,7 +59,7 @@ def cinit_records_of(ws):
 
 def image_cinit():
     """the image's .cinit records, in order, as tuples of words"""
-    lo, hi = 0x3F34E5, 0x3F3B66
+    lo, hi = 0x3E9A8C, 0x3EA9EC
     return [tuple(r[3]) for r in cinit_records_of(d452.words(lo, hi - lo))]
 
 
@@ -70,7 +70,7 @@ def quote(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--with', dest='with_', action='append', default=[])
-    ap.add_argument('--native', action='store_true', help="link with the native lnk2000, not 15.12's under Wine")
+    ap.add_argument('--native', action='store_true', help="link with the native lnk2000, not the compiler's under Wine")
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
     t0 = time.time()
@@ -205,13 +205,13 @@ def main():
     supplied = {}
     for k in range(d452.BASE, d452.END):
         if k in proved: supplied[k] = 'proved' if proved[k] else 'unproved'
-        elif k in (0x3F3B64, 0x3F3B65): supplied[k] = 'linker'      # the end of .cinit (--rom_model)
+        elif k in (0x3EA9EB, 0x3EA9EC): supplied[k] = 'linker'      # the end of .cinit (--rom_model)
         elif k in lib_words: supplied[k] = 'library'
         elif k not in owner and d452.W(k) == 0xFFFF: supplied[k] = 'fill'
         else: supplied[k] = 'original'
     # the output section .cinit, whose start the linker gives c_int00 as cinit (--rom_model), and
     # after which it writes the 0 that ends the table: the input sections in the original order
-    CINIT_LO, CINIT_HI = 0x3F34E5, 0x3F3B64
+    CINIT_LO, CINIT_HI = 0x3E9A8C, 0x3EA9EB
     cinit_spec, cinit_blobs, k = [], [], CINIT_LO
     for e in order:
         if e.startswith('rts:'):
@@ -291,7 +291,7 @@ def main():
         for lo, hi in blobs:
             f.write('  blob_%06X : load = 0x%X, PAGE = 0\n' % (lo, lo))
         f.write('  .cinit : {\n%s  } load = 0x%X, PAGE = 0\n' % (''.join('    %s\n' % s for s in cinit_spec), CINIT_LO))
-        f.write('  .stack : load = 0xE1D0, PAGE = 1\n')
+        f.write('  .stack : load = 0x50, PAGE = 1\n')
         for obj, name, load, run, page, size in sections:
             spec = '{ "%s"(%s) }' % (obj, name)
             out = '%s_%s' % (os.path.splitext(os.path.basename(obj))[0], re.sub(r'\W', '_', name))

@@ -22,33 +22,33 @@ extern void sub_3F1E40(unsigned int bits);
 extern void sub_3F1E4F(unsigned int bits);
 
 // ebss-begin
-unsigned int var_AC34;
-unsigned int var_AC31;
-unsigned int var_AC30;
-unsigned int var_AC33;
-unsigned int var_AC32;
-unsigned int var_AC25;
-unsigned int var_AC24;
-unsigned int var_AC27;
-unsigned int var_AC26;
-int var_AC21;
-unsigned int var_AC20;
-unsigned int var_AC23;
-unsigned int var_AC22;
-unsigned int var_AC2D;
-unsigned int var_AC2C;
-unsigned int var_AC2F;
-unsigned int var_AC2E;
-unsigned int var_AC29;
-unsigned int var_AC28;
-unsigned int var_AC2B;
+unsigned int var_AC34 = 0;
+unsigned int var_AC31 = 0;
+unsigned int var_AC30 = 0;
+unsigned int var_AC33 = 0;
+unsigned int var_AC32 = 0;
+unsigned int var_AC25 = 0;
+unsigned int var_AC24 = 0;
+unsigned int var_AC27 = 1;
+unsigned int var_AC26 = 1;
+int var_AC21 = 1;
+unsigned int var_AC20 = 0;
+unsigned int var_AC23 = 0;
+unsigned int var_AC22 = 0;
+unsigned int var_AC2D = 0;
+unsigned int var_AC2C = 0;
+unsigned int var_AC2F = 0;
+unsigned int var_AC2E = 0;
+unsigned int var_AC29 = 0;
+unsigned int var_AC28 = 0;
+unsigned int var_AC2B = 0;
 unsigned int var_AC2A;
 unsigned int var_AC35;
-unsigned long var_AC36;
-unsigned long var_AC38;
-unsigned long var_AC3E;
-long var_AC3A;
-unsigned long var_AC3C;
+unsigned long var_AC36 = 0;
+unsigned long var_AC38 = 0;
+unsigned long var_AC3E = 0;
+long var_AC3A = 0;
+unsigned long var_AC3C = 0;
 // ebss-end
 
 

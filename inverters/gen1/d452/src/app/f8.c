@@ -19,11 +19,13 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_B0C0;
-unsigned int var_B0C1;
-unsigned long var_B0C2[3];
-unsigned long var_B0C8[3];
-unsigned int var_B0CE[10];
+unsigned int var_B0C0 = 0;
+unsigned int var_B0C1 = 0;
+unsigned long var_B0C2[3] = {
+    1200000, 1200000, 1200000};
+unsigned long var_B0C8[3] = {
+    1200000, 1200000, 1200000};
+unsigned int var_B0CE[10] = {0};
 // ebss-end
 
 

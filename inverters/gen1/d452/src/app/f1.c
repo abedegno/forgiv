@@ -22,91 +22,104 @@ extern void sub_3F1E40(unsigned int bits);
 extern void sub_3F1E4F(unsigned int bits);
 
 // ebss-begin
-unsigned int var_AC46;
-unsigned int var_AC47;
-unsigned int var_AC4A;
-unsigned int var_AC44;
-unsigned int var_AC43;
+unsigned int var_AC46 = 0;
+unsigned int var_AC47 = 0;
+unsigned int var_AC4A = 0;
+unsigned int var_AC44 = 0;
+unsigned int var_AC43 = 1;
 unsigned int var_AC49;
-unsigned int var_AC41;
-unsigned int var_AC40;
-unsigned int var_AC45;
-unsigned int var_AC42;
-unsigned int var_AC48;
-unsigned int var_AC6E;
-unsigned int var_AC6A;
-unsigned int var_AC6B;
-unsigned int var_AC77;
-unsigned int var_AC6C;
-unsigned int var_AC66;
-unsigned int var_AC69;
-unsigned int var_AC64;
-unsigned int var_AC65;
-unsigned int var_AC6D;
-unsigned int var_AC67;
-unsigned int var_AC68;
-unsigned int var_AC7A;
-int var_AC75;
-unsigned int var_AC76;
-unsigned int var_AC7B;
-unsigned int var_AC78;
-unsigned int var_AC71;
-unsigned int var_AC74;
-unsigned int var_AC6F;
-unsigned int var_AC70;
-unsigned int var_AC79;
-unsigned int var_AC72;
-unsigned int var_AC73;
-int var_AC53;
-unsigned int var_AC56;
-unsigned int var_AC51;
-unsigned int var_AC52;
-unsigned int var_AC5F;
-unsigned int var_AC54;
-unsigned int var_AC4D;
-unsigned int var_AC50;
+unsigned int var_AC41 = 0;
+unsigned int var_AC40 = 1;
+unsigned int var_AC45 = 0;
+unsigned int var_AC42 = 0;
+unsigned int var_AC48 = 0;
+unsigned int var_AC6E = 0;
+unsigned int var_AC6A = 0;
+unsigned int var_AC6B = 0;
+unsigned int var_AC77 = 0;
+unsigned int var_AC6C = 0;
+unsigned int var_AC66 = 2011;
+unsigned int var_AC69 = 0;
+unsigned int var_AC64 = 0;
+unsigned int var_AC65 = 0;
+unsigned int var_AC6D = 0;
+unsigned int var_AC67 = 2011;
+unsigned int var_AC68 = 0;
+unsigned int var_AC7A = 0;
+int var_AC75 = 0;
+unsigned int var_AC76 = 0;
+unsigned int var_AC7B = 0;
+unsigned int var_AC78 = 0;
+unsigned int var_AC71 = 0;
+unsigned int var_AC74 = 0;
+unsigned int var_AC6F = 0;
+unsigned int var_AC70 = 0;
+unsigned int var_AC79 = 0;
+unsigned int var_AC72 = 0;
+unsigned int var_AC73 = 0;
+int var_AC53 = 0;
+unsigned int var_AC56 = 0;
+unsigned int var_AC51 = 1;
+unsigned int var_AC52 = 0;
+unsigned int var_AC5F = 0;
+unsigned int var_AC54 = 0;
+unsigned int var_AC4D = 0;
+unsigned int var_AC50 = 0;
 unsigned int var_AC4B;
-unsigned int var_AC4C;
-unsigned int var_AC55;
-unsigned int var_AC4E;
-unsigned int var_AC4F;
-unsigned int var_AC62;
-unsigned int var_AC5D;
-unsigned int var_AC5E;
-unsigned int var_AC63;
-unsigned int var_AC60;
-unsigned int var_AC59;
-unsigned int var_AC5C;
-int var_AC57;
-unsigned int var_AC58;
-unsigned int var_AC61;
-unsigned int var_AC5A;
-unsigned int var_AC5B;
-unsigned long var_AC8A;
-unsigned long var_AC86;
-unsigned long var_AC84;
-long var_AC7E;
+unsigned int var_AC4C = 0;
+unsigned int var_AC55 = 0;
+unsigned int var_AC4E = 0;
+unsigned int var_AC4F = 0;
+unsigned int var_AC62 = 0;
+unsigned int var_AC5D = 0;
+unsigned int var_AC5E = 0;
+unsigned int var_AC63 = 0;
+unsigned int var_AC60 = 0;
+unsigned int var_AC59 = 0;
+unsigned int var_AC5C = 0;
+int var_AC57 = 0;
+unsigned int var_AC58 = 0;
+unsigned int var_AC61 = 0;
+unsigned int var_AC5A = 0;
+unsigned int var_AC5B = 0;
+unsigned long var_AC8A = 0;
+unsigned long var_AC86 = 0;
+unsigned long var_AC84 = 0;
+long var_AC7E = 0;
 long var_AC7C;
-unsigned long var_AC88;
-unsigned long var_AC80;
+unsigned long var_AC88 = 0;
+unsigned long var_AC80 = 0;
 long var_AC82;
-unsigned long var_AC9A;
-unsigned long var_AC98;
-unsigned long var_AC9C;
-long var_ACA0;
-long var_AC9E;
-long var_ACA2;
+unsigned long var_AC9A = 0;
+unsigned long var_AC98 = 0;
+unsigned long var_AC9C = 0;
+long var_ACA0 = 0;
+long var_AC9E = 0;
+long var_ACA2 = 0;
 long var_AC8E;
-unsigned long var_AC8C;
-unsigned long var_AC90;
-long var_AC94;
-unsigned long var_AC92;
-long var_AC96;
-int var_ACA8[4];
-int var_ACA4[4];
-int var_ACC0[20];
-int var_ACAC[20];
-unsigned int var_AD00[200];
+unsigned long var_AC8C = 0;
+unsigned long var_AC90 = 0;
+long var_AC94 = 0;
+unsigned long var_AC92 = 0;
+long var_AC96 = 0;
+int var_ACA8[4] = {0};
+int var_ACA4[4] = {0};
+int var_ACC0[20] = {0};
+int var_ACAC[20] = {0};
+unsigned int var_AD00[200] = {
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
+    2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300};
 // ebss-end
 
 

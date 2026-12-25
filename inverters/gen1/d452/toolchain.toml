@@ -11,23 +11,22 @@ base = 0x3E8000                       # word address of the first word
 words = 0x10000
 
 [compiler]
-# TI C2000 code generation tools 16.9.6.LTS (COFF ABI), Windows build, run under Wine. The control
-# library files (current_ctrl, pll, pi_ctrl, pid_*, island_detect, ac_ctrl) are built with these
-# flags; every other application file adds -Ooff with a line `// cflags: -Ooff`.
+# TI C2000 code generation tools 16.9.6.LTS (COFF ABI), Windows build, run under Wine. Every C file
+# with code adds -Ooff with a line `// cflags: -Ooff`.
 cgt = "{prefix}/drive_c/ti/ti-cgt-c2000_16.9.6.LTS"   # C2000_CGT
 cflags = ["-v28", "-ml", "-mt", "--float_support=fpu32", "-O1"]
 # added by the tools: each function in its own section (.text:_name, .switch:_name, .econst:_name)
 tool_cflags = ["--gen_func_subsections=on"]
 # the runtime library the image links (its members were found by a library fingerprint, Exhume's
 # profiles/ti-c2000/tools/c28libfp.py does the same)
-# The library is 15.12.0 .. 15.12.3's (15.12.4 changed expf), not the compiler's own.
-rtslib = "{prefix}/drive_c/ti/c2000_15.12.3.LTS/lib/rts2800_fpu32.lib"   # or relative to cgt; C2000_RTSLIB
+# The library is the compiler's own.
+rtslib = "lib/rts2800_fpu32.lib"   # relative to cgt; C2000_RTSLIB
 # every installed compiler, for match.py --all-cgt
 others = "{prefix}/drive_c/ti/*/bin/cl2000.exe"   # C2000_OTHERS
 
 [native]
 # macOS build of the same tool family, used for the fast parts: ofd2000, dis2000, asm2000,
-# lnk2000 (match.py links with it), hex2000. It reads and links 15.12's COFF objects.
+# lnk2000 (match.py links with it), hex2000. It reads and links 16.9.6's COFF objects.
 bin = "~/c2000-cgt/ti-cgt-c2000_18.12.8.LTS/bin"   # C2000_NATIVE
 
 [wine]
@@ -36,37 +35,22 @@ prefix = "~/c2000-cgt/wine"           # C2000_WINEPREFIX: the master prefix; job
 debug = "-all"
 
 [gate]
-# the gate links with 15.12's own lnk2000 under Wine ("cgt") or the native one ("native")
+# the gate links with 16.9.6's own lnk2000 under Wine ("cgt") or the native one ("native")
 linker = "cgt"
 # the files with initialised data in the original link order: the image's .cinit records come
 # file by file in this order (each file's in its .ebss order); "rts:" names a library member and
 # "blob:N" stands for N original words whose file is not proved yet. File stems, found under src/.
 cinit_order = [
-    "grid_support",
-    "power_limits",
-    "ac_measure",
-    "dc_measure",
-    "bms_link",
-    "converter_ctrl",
-    "mppt",
-    "arm_link",
-    "op_states",
-    "os_main",
-    "boot_flash_loader",
-    "rts:exit.obj",
-    "current_ctrl",
-    "rts:_lock.obj",
-    "iq_consts",
-    "sci",
-    "rts:errno.obj"]
+    "globals", "f1", "ram", "f2", "f5", "f4", "f7", "f3", "f8", "f17", "f9", "f10",
+    "os_core",
+    "boot_vars",
+    "f6",
+    "rts:exit.obj", "rts:_lock.obj",
+    "sci"]
 
 # Linker boundary symbols are aliases, not separate bytes of the image.
 [symbols]
-RamfuncsLoadStart = 0x3F1D8A
-RamfuncsLoadSize = 0x175B
+RamfuncsLoadStart = 0x3E8008
+RamfuncsLoadSize = 0x1A84
 RamfuncsRunStart = 0x8000
-BootRamfuncsRunStart = 0x0400
-BootRamfuncsLoadStart = 0x3F5004
-BootRamfuncsLoadEnd = 0x3F527B
-Flash_Program = 0x3FFEBB
-Flash_Erase = 0x3FFEBD
+boot_main = 0x3F52EA

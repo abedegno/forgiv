@@ -20,12 +20,12 @@
 
 // ebss-begin
 unsigned int var_B0B8;
-unsigned int var_B0B7;
-unsigned int var_B0BA;
-unsigned int var_B0B5;
-unsigned int var_B0B4;
-unsigned int var_B0B9;
-unsigned int var_B0B6;
+unsigned int var_B0B7 = 0;
+unsigned int var_B0BA = 0;
+unsigned int var_B0B5 = 0;
+unsigned int var_B0B4 = 0;
+unsigned int var_B0B9 = 10;
+unsigned int var_B0B6 = 0;
 // ebss-end
 
 

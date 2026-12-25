@@ -999,10 +999,10 @@ addr	size	name	kind	notes
 00ADFA	2	var_ADFA	var	cinit; refs=1
 00ADFC	2	var_ADFC	var	cinit; refs=8
 00ADFE	2	var_ADFE	var	cinit; refs=1
-00AE00	1	var_AE00	var	cinit; refs=0
-00AE06	1	var_AE06	var	cinit; refs=0
-00AE40	1	var_AE40	var	cinit; refs=0
-00AEC0	1	var_AEC0	var	cinit; refs=0
+00AE00	1	boot_rx_active	var	cinit; refs=0
+00AE06	1	boot_reply	var	cinit; refs=0
+00AE40	1	boot_prog_buf	var	cinit; refs=0
+00AEC0	1	boot_rx_frame	var	cinit; refs=0
 00AF4C	1	sci_relay_pos	var	cinit; refs=12
 00AF4E		sci_tx_state	var	address taken; refs=2
 00AF5A		sci_rx_ring	var	address taken; refs=3
@@ -2134,11 +2134,14 @@ addr	size	name	kind	notes
 3EA9E2	5	cinit_3EA9E2	cinit	var=0xB0BE n=2
 3EA9E7	4	cinit_3EA9E7	cinit	var=0xAF4C n=1
 3EA9EB	2	cinit_end	cinit	the linker writes this after the records (--rom_model)
-3EA9ED	385	c_3EA9ED	const	
+3EA9EE	384	c_3EA9EE	const	one period of a sine, Q14
 3EAB6E	256	auchCRCLo	const	Modbus CRC table, one byte per word
 3EAC6E	256	PieVectTableInit	pievect	128 vectors, copied into the PIE vector table by main's init
 3EAD6E	256	auchCRCHi	const	Modbus CRC table, one byte per word
-3EAE6E	430	c_3EAE6E	const	
+3EAE6E	251	c_3EAE6E	const	
+3EAF69	76	c_3EAF69	const	
+3EAFB5	51	c_3EAFB5	const	
+3EAFE8	51	c_3EAFE8	const	
 3F3FFC	1	app_valid	const	0xAA: the boot loader starts the application
 3F7F80	118	csm_rsvd	csm	CSM reserved words, all 0; section=csm_rsvd
 3F7FF8	8	CsmPwl	csm	CSM password locations; section=csmpasswds

@@ -19,34 +19,34 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_B080;
-unsigned int var_B092;
-unsigned int var_B094;
-unsigned int var_B090;
-unsigned int var_B08F;
-unsigned int var_B093;
-unsigned int var_B091;
-unsigned int var_B099;
-unsigned int var_B098;
+unsigned int var_B080 = 0;
+unsigned int var_B092 = 0;
+unsigned int var_B094 = 0;
+unsigned int var_B090 = 0;
+unsigned int var_B08F = 0;
+unsigned int var_B093 = 0;
+unsigned int var_B091 = 0;
+unsigned int var_B099 = 1;
+unsigned int var_B098 = 0;
 unsigned int var_B09B;
-unsigned int var_B096;
-unsigned int var_B095;
-unsigned int var_B09A;
-unsigned int var_B097;
-unsigned int var_B085;
-unsigned int var_B084;
-unsigned int var_B087;
-unsigned int var_B082;
-unsigned int var_B081;
-unsigned int var_B086;
-unsigned int var_B083;
-unsigned int var_B08C;
-unsigned int var_B08B;
-unsigned int var_B08E;
-unsigned int var_B089;
-unsigned int var_B088;
-unsigned int var_B08D;
-unsigned int var_B08A;
+unsigned int var_B096 = 0;
+unsigned int var_B095 = 0;
+unsigned int var_B09A = 1;
+unsigned int var_B097 = 0;
+unsigned int var_B085 = 0;
+unsigned int var_B084 = 0;
+unsigned int var_B087 = 0;
+unsigned int var_B082 = 0;
+unsigned int var_B081 = 0;
+unsigned int var_B086 = 0;
+unsigned int var_B083 = 0;
+unsigned int var_B08C = 0;
+unsigned int var_B08B = 0;
+unsigned int var_B08E = 0;
+unsigned int var_B089 = 0;
+unsigned int var_B088 = 0;
+unsigned int var_B08D = 0;
+unsigned int var_B08A = 0;
 // ebss-end
 
 
