@@ -160,7 +160,7 @@ void sub_3E8004(void)
     start();
 }
 
-interrupt void sub_3E8008(void)
+interrupt void grid_period_isr(void)
 {
     unsigned long s6;
     long s8;
@@ -320,7 +320,7 @@ interrupt void sub_3E8008(void)
     PieCtrlRegs.PIEACK.all = 8;
 }
 
-interrupt void sub_3E823C(void)
+interrupt void ecap2_isr(void)
 {
     unsigned long s2;
     long s4;
@@ -341,7 +341,7 @@ interrupt void sub_3E823C(void)
     PieCtrlRegs.PIEACK.all = 8;
 }
 
-interrupt void sub_3E829C(void)
+interrupt void epwm3_isr(void)
 {
     if (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0) {
         AdcRegs.ADCSOCFRC1.all = 36828;
@@ -921,7 +921,7 @@ interrupt void sub_3E829C(void)
     PieCtrlRegs.PIEACK.all = 4;
 }
 
-interrupt void sub_3E8BFB(void)
+interrupt void control_isr(void)
 {
     int s1;
     unsigned int s2;
@@ -1762,7 +1762,7 @@ interrupt void sub_3E8BFB(void)
     PieCtrlRegs.PIEACK.all = 4;
 }
 
-void sub_3E9A6D(void)
+void InitFlash(void)
 {
     EALLOW;
     FlashRegs.FOPT.bit.ENPIPE = 1;

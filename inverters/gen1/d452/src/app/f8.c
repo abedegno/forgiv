@@ -27,7 +27,7 @@ unsigned int var_B0CE[10];
 // ebss-end
 
 
-unsigned long sub_3F1B0E(long a1, long sa4, long sa6, long sa8, long sa10, long sa12, long sa14, long sa16, long sa18, long sa20, long sa22, long sa24, long sa26)
+long sub_3F1B0E(long a1, long sa4, long sa6, long sa8, long sa10, long sa12, long sa14, long sa16, long sa18, long sa20, long sa22, long sa24, long sa26)
 {
     long s4;
     s4 = 0;
@@ -109,27 +109,26 @@ unsigned int sub_3F1B7E(int a1, unsigned int a2, int a3)
 
 unsigned int sub_3F1B90(unsigned int a1)
 {
-    if (a1 >= 512) {
-        /* RETVAL a1 */
-        if (a1 <= 1536) {
-        }
+    if (a1 < 512 || a1 > 1536) {
+        return 1024;
+    } else {
+        return a1;
     }
-    return 1024;
 }
 
 unsigned int sub_3F1B9D(long a1, int a2, unsigned int a3)
 {
     unsigned int s7;
     s7 = 0;
-    s7 = ((unsigned long)a2 * a3 + a1 >> 9 >> 22) + ((long)a2 * a3 + a1) >> 10;
+    s7 = ((long)a2 * a3 + a1) / 1024;
     return s7;
 }
 
-unsigned long sub_3F1BB0(long a1, unsigned int a2, long sa4)
+long sub_3F1BB0(long a1, unsigned int a2, long sa4)
 {
     long s6;
     s6 = 0;
-    s6 = (((unsigned long)a2 * a1 >> 9 >> 22) + (long)a2 * a1 >> 10) + sa4;
+    s6 = (long)a2 * a1 / 1024 + sa4;
     return s6;
 }
 
@@ -240,39 +239,25 @@ unsigned int sub_3F1CF1(unsigned long a1, unsigned int a2)
     }
 }
 
-unsigned int sub_3F1D30(unsigned int a1)
+unsigned int sub_3F1D30(unsigned long long a1, unsigned int a2)
 {
-    long s6;
-    long s8;
-    long s10;
-    unsigned int s1;
+    unsigned long s10;
     unsigned int s12;
-    s8 = P?;
-    s6 = ACC{?:?};
-    s1 = 0;
-    if ((int)s6 == 0 || a1 == 0) {
+    if (a1 == 0 || a2 == 0) {
         return 0;
-    } else {
-        s8 = s8 / (unsigned long long)(long)a1;
-        s6 = HI64(s8 / (unsigned long long)(long)a1);
-        s1 = 0;
-        if ((int)s6 <= 0) {
-            s10 = (s8 >> 10) + 63;
-        } else {
-            s1 = 0;
-            if ((int)s6 <= 0) {
-                s10 = (s8 >> 12) + 255;
-            } else {
-                s10 = (s8 >> 14) + 1023;
-            }
-        }
-        s12 = 0;
-        while (s12 < 5) {
-            s10 = (unsigned long long)(s8 / (unsigned long long)s10) + s10 >> 1;
-            s12++;
-        }
-        return s10;
     }
+    a1 = a1 / a2;
+    if (a1 <= 0x400000) {
+        s10 = (a1 >> 10) + 63;
+    } else if (a1 <= 0x8000000) {
+        s10 = (a1 >> 12) + 255;
+    } else {
+        s10 = (a1 >> 14) + 1023;
+    }
+    for (s12 = 0; s12 < 5; s12++) {
+        s10 = (s10 + a1 / s10) >> 1;
+    }
+    return s10;
 }
 
 unsigned int sub_3F1D94(unsigned long a1, unsigned int a2)
@@ -317,7 +302,7 @@ long sub_3F1DCE(long a1, unsigned int a2, unsigned int a3, unsigned int sa3)
     }
 }
 
-void sub_3F1DF8(long a1)
+void sub_3F1DF8(unsigned long a1)
 {
     DINT;
     var_A874 |= a1;
@@ -332,17 +317,16 @@ void sub_3F1DF8(long a1)
     EINT;
 }
 
-void sub_3F1E1B(long a1)
+void sub_3F1E1B(unsigned long a1)
 {
     DINT;
     if ((var_A706 & 1) == 0) {
         var_A874 &= ~a1;
     }
     EINT;
-    /* ?? 3F1E28 SUBB SP, #2 */
 }
 
-unsigned int sub_3F1E2B(long a1)
+unsigned int sub_3F1E2B(unsigned long a1)
 {
     if ((var_A874 & a1) != 0) {
         return 1;
@@ -485,9 +469,10 @@ void sub_3F1F0B(void)
     }
 }
 
-void sub_3F1F43(unsigned int a1, int a2, unsigned int *a3)
+unsigned int sub_3F1F43(unsigned int a1, int a2, unsigned int *a3)
 {
     unsigned long s4;
+    unsigned int s12[8];
     unsigned int s15;
     int s16;
     int s17;
@@ -497,18 +482,15 @@ void sub_3F1F43(unsigned int a1, int a2, unsigned int *a3)
         *a3 = 48;
         s15 = 1;
     } else {
-        s4 = (long)a1;
-        s17 = 0;
-        while (s17 < a2) {
+        s4 = a1;
+        for (s17 = 0; a2 > s17; s17++) {
             if (s4 <= 9999999) {
-                s4 = (s4 << 1) + (s4 << 3);
+                s4 = (s4 << 3) + (s4 << 1);
             } else {
                 s4 = 0x5F5E0FF;
             }
-            s17++;
         }
-        while (s4 != 0) {
-            L_3F1F72:;
+        while (s4 != 0 || a2 < 0) {
             s17 = s4 % 10;
             s4 = s4 / 10;
             s12[s16] = s17 + 48;
@@ -523,19 +505,13 @@ void sub_3F1F43(unsigned int a1, int a2, unsigned int *a3)
                 }
             }
         }
-        if (a2 < 0) {
-            goto L_3F1F72;
-        }
         s15 = 0;
-        s16--;
-        if (s16 >= 0) {
-            do {
-                a3[s15] = s12[s16];
-                s15++;
-                s16--;
-            } while (s16 >= 0);
+        for (s16--; s16 >= 0; s16--) {
+            a3[s15] = s12[s16];
+            s15++;
         }
     }
+    return s15;
 }
 
 void sub_3F1FB7(unsigned int a1)

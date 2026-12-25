@@ -19,7 +19,7 @@
 #include "globals.h"
 
 
-interrupt void sub_3F314F(void)
+interrupt void tz_trip_isr(void)
 {
     var_A7AB = 1;
     var_A74E = 0;
@@ -38,25 +38,25 @@ interrupt void timer2_isr(void)
     }
 }
 
-interrupt void sub_3F31AA(void)
+interrupt void scia_rx_isr(void)
 {
     sci_rx(0);
     PieCtrlRegs.PIEACK.all = 256;
 }
 
-interrupt void sub_3F31DC(void)
+interrupt void scia_tx_isr(void)
 {
     sci_tx(0);
     PieCtrlRegs.PIEACK.all = 256;
 }
 
-interrupt void sub_3F320E(void)
+interrupt void scib_rx_isr(void)
 {
     sci_rx(1);
     PieCtrlRegs.PIEACK.all = 256;
 }
 
-interrupt void sub_3F3240(void)
+interrupt void scib_tx_isr(void)
 {
     sci_tx(1);
     PieCtrlRegs.PIEACK.all = 256;

@@ -11,39 +11,39 @@
 #include "F2806x_PieVect.h"
 #include "F2806x_Sci.h"
 #include "F2806x_SysCtrl.h"
-#include <string.h>
 #include <math.h>
+#include <string.h>
 #include "util.h"
+extern Uint16 RamfuncsRunStart[], RamfuncsLoadStart[], RamfuncsLoadSize[];
 #include "os.h"
 #include "sci.h"
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_AF7D;
-int var_AF7E;
+struct st_AF7D var_AF7D;
 // ebss-end
 
 
-void sub_3F0F67(void)
+void init_system(void)
 {
     long s2;
     unsigned int s3;
     s2 = 0;
     s3 = 0;
-    sub_3F2FFC();
+    InitSysCtrl();
     DINT;
     InitPieCtrl();
     IER = 0x0000;
     IFR = 0x0000;
     InitPieVectTable();
-    memcpy(0x8000, 4096008, 6788);
-    sub_3E9A6D();
+    memcpy(RamfuncsRunStart, RamfuncsLoadStart, (Uint32)RamfuncsLoadSize);
+    InitFlash();
     sub_3F10A0();
     sub_3F11E9();
     sub_3F1219();
     sub_3F1005();
     sub_3F1270();
-    sub_3F120A();
+    timer2_init();
     ring_reset(0, 45);
     ring_reset(1, 60);
     var_A78C = 0;
@@ -53,27 +53,23 @@ void sub_3F0F67(void)
     var_A8AA = 100;
     var_A8B0 = 80;
     var_A836 = 513;
-    s3 = 0;
-    if (s3 < 10) {
-        do {
-            var_A8E2[s3] = 0;
-            s3++;
-        } while (s3 < 10);
+    for (s3 = 0; s3 < 10; s3++) {
+        var_A8E2[s3] = 0;
     }
     EALLOW;
-    PieVectTable.TINT2 = 4141429;
-    PieVectTable.USER12 = 4143196;
-    PieVectTable.SCIRXINTA = 4141482;
-    PieVectTable.SCITXINTA = 4141532;
-    PieVectTable.SCIRXINTB = 4141582;
-    PieVectTable.SCITXINTB = 4141632;
-    PieVectTable.EPWM3_INT = 33428;
-    PieVectTable.EPWM4_INT = 35827;
-    PieVectTable.ECAP1_INT = 0x8000;
-    PieVectTable.ECAP2_INT = 33332;
-    PieVectTable.EPWM3_TZINT = 4141391;
+    PieVectTable.TINT2 = &timer2_isr;
+    PieVectTable.USER12 = &os_ctx_sw_isr;
+    PieVectTable.SCIRXINTA = &scia_rx_isr;
+    PieVectTable.SCITXINTA = &scia_tx_isr;
+    PieVectTable.SCIRXINTB = &scib_rx_isr;
+    PieVectTable.SCITXINTB = &scib_tx_isr;
+    PieVectTable.EPWM3_INT = &epwm3_isr;
+    PieVectTable.EPWM4_INT = &control_isr;
+    PieVectTable.ECAP1_INT = &grid_period_isr;
+    PieVectTable.ECAP2_INT = &ecap2_isr;
+    PieVectTable.EPWM3_TZINT = &tz_trip_isr;
     EDIS;
-    IER = 8463;
+    IER = 0x210F;
     PieCtrlRegs.PIEIER2.bit.INTx3 = 1;
     PieCtrlRegs.PIEIER3.bit.INTx3 = 1;
     PieCtrlRegs.PIEIER3.bit.INTx4 = 1;
@@ -289,12 +285,10 @@ void sub_3F11E9(void)
     ScibRegs.SCICTL1.all = 35;
 }
 
-void sub_3F120A(void)
+void timer2_init(void)
 {
     InitCpuTimers();
-    /* ?? 3F120E MOVIZ R0, #0x42b4 */
-    /* ?? 3F1210 MOVIZ R1, #0x447a */
-    ConfigCpuTimer(45220, R0?, R1?);
+    ConfigCpuTimer(&CpuTimer2, 90, 1000);
     CpuTimer2Regs.TCR.bit.TSS = 0;
 }
 
@@ -594,6 +588,6 @@ void sub_3F14ED(void)
     }
     s7 = s7 >> 3;
     s6 = s6 >> 3;
-    var_AF7E = s4 / (long)(s7 - s6);
-    var_AF7D = (s6 << 1) - s7;
+    var_AF7D.x1 = s4 / (long)(s7 - s6);
+    var_AF7D.x0 = (s6 << 1) - s7;
 }

@@ -82,7 +82,7 @@ void app_init(void)
    returns. */
 void main(void)
 {
-    sub_3F0F67();
+    init_system();
     app_init();
     os_init();
     create_tasks();

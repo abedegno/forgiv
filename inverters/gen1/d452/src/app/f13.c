@@ -21,12 +21,8 @@
 
 void sub_3F2E1F(void)
 {
-    long s4;
-    unsigned int s1;
-    unsigned int s2;
+    long long s4;
     s4 = 0;
-    s2 = 0;
-    s1 = 0;
     var_A8DC.x1 = var_AFCC;
     sub_3F3536(43228);
     var_A735 = var_A8DC.x0;
@@ -105,7 +101,7 @@ void sub_3F2E1F(void)
                 EPwm5Regs.CMPA.half.CMPA = var_A7D8;
                 EPwm8Regs.CMPA.half.CMPA = 1666;
                 EPwm8Regs.CMPB = 0;
-                EPwm5Regs.CMPB = EPwm5Regs.CMPA.half.CMPA;
+                EPwm5Regs.CMPB = var_A7D8;
             }
             if (var_A7CF != 5) {
                 sub_3F03D4();

@@ -29,7 +29,7 @@ void sub_3F2FF0(void)
     }
 }
 
-void sub_3F2FFC(void)
+void InitSysCtrl(void)
 {
     sub_3F3020();
     EALLOW;

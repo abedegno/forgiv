@@ -1,10 +1,10 @@
 addr	size	name	kind	notes
 3E8004	3	sub_3E8004	c	ref=entry
-3E8008	564	sub_3E8008	ramfunc	run=0x8000; ref=const
-3E823C	96	sub_3E823C	ramfunc	run=0x8234; ref=const
-3E829C	2399	sub_3E829C	ramfunc	run=0x8294; ref=const
-3E8BFB	3698	sub_3E8BFB	ramfunc	run=0x8BF3; ref=const
-3E9A6D	27	sub_3E9A6D	ramfunc	run=0x9A65
+3E8008	564	grid_period_isr	ramfunc	run=0x8000; ref=const
+3E823C	96	ecap2_isr	ramfunc	run=0x8234; ref=const
+3E829C	2399	epwm3_isr	ramfunc	run=0x8294; ref=const
+3E8BFB	3698	control_isr	ramfunc	run=0x8BF3; ref=const
+3E9A6D	27	InitFlash	ramfunc	run=0x9A65
 3E9A88	4	DSP28x_usDelay	ramfunc	run=0x9A80
 3EC000	86	c_int00	rts	member=boot28.obj
 3EC056	184	sub_3EC056	c	
@@ -80,7 +80,7 @@ addr	size	name	kind	notes
 3F0B67	139	sub_3F0B67	c	
 3F0BF2	207	sub_3F0BF2	c	
 3F0CC1	678	task3	c	ref=const
-3F0F67	158	sub_3F0F67	c	
+3F0F67	158	init_system	c	
 3F1005	155	sub_3F1005	c	
 3F10A0	112	sub_3F10A0	c	
 3F1110	24	sub_3F1110	c	
@@ -92,7 +92,7 @@ addr	size	name	kind	notes
 3F11B9	24	sub_3F11B9	c	
 3F11D1	24	sub_3F11D1	c	
 3F11E9	33	sub_3F11E9	c	
-3F120A	15	sub_3F120A	c	
+3F120A	15	timer2_init	c	
 3F1219	87	sub_3F1219	c	
 3F1270	451	sub_3F1270	c	
 3F1433	101	sub_3F1433	c	
@@ -224,7 +224,7 @@ addr	size	name	kind	notes
 3F2E0D	18	sci_getc	c	
 3F2E1F	465	sub_3F2E1F	c	
 3F2FF0	12	sub_3F2FF0	c	
-3F2FFC	26	sub_3F2FFC	c	
+3F2FFC	26	InitSysCtrl	c	
 3F3016	10	sub_3F3016	c	unreferenced
 3F3020	8	sub_3F3020	c	
 3F3028	85	sub_3F3028	c	
@@ -234,12 +234,12 @@ addr	size	name	kind	notes
 3F3111	20	sub_3F3111	c	unreferenced
 3F3125	20	sub_3F3125	c	
 3F3139	22	sub_3F3139	c	unreferenced
-3F314F	38	sub_3F314F	c	ref=const
+3F314F	38	tz_trip_isr	c	ref=const
 3F3175	53	timer2_isr	c	ref=const
-3F31AA	50	sub_3F31AA	c	ref=const
-3F31DC	50	sub_3F31DC	c	ref=const
-3F320E	50	sub_3F320E	c	ref=const
-3F3240	50	sub_3F3240	c	ref=const
+3F31AA	50	scia_rx_isr	c	ref=const
+3F31DC	50	scia_tx_isr	c	ref=const
+3F320E	50	scib_rx_isr	c	ref=const
+3F3240	50	scib_tx_isr	c	ref=const
 3F3272	60	LL$$DIV	rts	member=ll_div28.obj
 3F32AE	58	LL$$MOD	rts	member=ll_div28.obj
 3F32E8	47	ULL$$DIV	rts	member=ll_div28.obj
