@@ -1,0 +1,2035 @@
+addr	size	name	kind	notes
+000A80	8	FlashRegs	periph	FlashRegs; refs=2
+000A84	1	p_0A84	periph	FlashRegs+0x4; refs=2
+000A85	1	p_0A85	periph	FlashRegs+0x5; refs=2
+000A86	1	p_0A86	periph	FlashRegs+0x6; refs=8
+000A87	1	p_0A87	periph	FlashRegs+0x7; refs=4
+000AE0	16	CsmRegs	periph	CsmRegs; refs=1
+000AE1	1	p_0AE1	periph	CsmRegs+0x1; refs=1
+000AE2	1	p_0AE2	periph	CsmRegs+0x2; refs=1
+000AE3	1	p_0AE3	periph	CsmRegs+0x3; refs=1
+000AE4	1	p_0AE4	periph	CsmRegs+0x4; refs=1
+000AE5	1	p_0AE5	periph	CsmRegs+0x5; refs=1
+000AE6	1	p_0AE6	periph	CsmRegs+0x6; refs=1
+000AE7	1	p_0AE7	periph	CsmRegs+0x7; refs=1
+000AEF	1	p_0AEF	periph	CsmRegs+0xF; refs=1
+000B00	16	AdcResult	periph	AdcResult; address taken; refs=2
+000B01	1	p_0B01	periph	AdcResult+0x1; refs=1
+000B02	1	p_0B02	periph	AdcResult+0x2; refs=2
+000B03	1	p_0B03	periph	AdcResult+0x3; refs=2
+000B04	1	p_0B04	periph	AdcResult+0x4; refs=1
+000B05	1	p_0B05	periph	AdcResult+0x5; refs=1
+000B06	1	p_0B06	periph	AdcResult+0x6; refs=1
+000B07	1	p_0B07	periph	AdcResult+0x7; refs=2
+000B08	1	p_0B08	periph	AdcResult+0x8; refs=2
+000B09	1	p_0B09	periph	AdcResult+0x9; refs=1
+000B0A	1	p_0B0A	periph	AdcResult+0xA; refs=1
+000B0B	1	p_0B0B	periph	AdcResult+0xB; refs=1
+000B0C	1	p_0B0C	periph	AdcResult+0xC; refs=1
+000B0D	1	p_0B0D	periph	AdcResult+0xD; refs=1
+000B0E	1	p_0B0E	periph	AdcResult+0xE; refs=1
+000B0F	1	p_0B0F	periph	AdcResult+0xF; refs=2
+000C10	8	CpuTimer2Regs	periph	CpuTimer2Regs; address taken; refs=1
+000C12	2	p_0C12	periph	CpuTimer2Regs+0x2; refs=1
+000C14	1	p_0C14	periph	CpuTimer2Regs+0x4; refs=3
+000C16	1	p_0C16	periph	CpuTimer2Regs+0x6; refs=1
+000C17	1	p_0C17	periph	CpuTimer2Regs+0x7; refs=1
+000CE0	32	PieCtrlRegs	periph	PieCtrlRegs; refs=4
+000CE1	1	p_0CE1	periph	PieCtrlRegs+0x1; refs=8
+000CE2	1	p_0CE2	periph	PieCtrlRegs+0x2; refs=2
+000CE3	1	p_0CE3	periph	PieCtrlRegs+0x3; refs=2
+000CE4	1	p_0CE4	periph	PieCtrlRegs+0x4; refs=3
+000CE5	1	p_0CE5	periph	PieCtrlRegs+0x5; refs=2
+000CE6	1	p_0CE6	periph	PieCtrlRegs+0x6; refs=3
+000CE7	1	p_0CE7	periph	PieCtrlRegs+0x7; refs=2
+000CE8	1	p_0CE8	periph	PieCtrlRegs+0x8; refs=4
+000CE9	1	p_0CE9	periph	PieCtrlRegs+0x9; refs=2
+000CEA	1	p_0CEA	periph	PieCtrlRegs+0xA; refs=2
+000CEB	1	p_0CEB	periph	PieCtrlRegs+0xB; refs=2
+000CEC	1	p_0CEC	periph	PieCtrlRegs+0xC; refs=2
+000CED	1	p_0CED	periph	PieCtrlRegs+0xD; refs=2
+000CEE	1	p_0CEE	periph	PieCtrlRegs+0xE; refs=8
+000CEF	1	p_0CEF	periph	PieCtrlRegs+0xF; refs=2
+000CF0	1	p_0CF0	periph	PieCtrlRegs+0x10; refs=2
+000CF1	1	p_0CF1	periph	PieCtrlRegs+0x11; refs=2
+000CF2	1	p_0CF2	periph	PieCtrlRegs+0x12; refs=6
+000CF3	1	p_0CF3	periph	PieCtrlRegs+0x13; refs=2
+000CF4	1	p_0CF4	periph	PieCtrlRegs+0x14; refs=2
+000CF5	1	p_0CF5	periph	PieCtrlRegs+0x15; refs=2
+000CF6	1	p_0CF6	periph	PieCtrlRegs+0x16; refs=2
+000CF7	1	p_0CF7	periph	PieCtrlRegs+0x17; refs=2
+000CF8	1	p_0CF8	periph	PieCtrlRegs+0x18; refs=2
+000CF9	1	p_0CF9	periph	PieCtrlRegs+0x19; refs=2
+000D00	256	PieVectTable	periph	PieVectTable; address taken; refs=1
+000D02	2	p_0D02	periph	PieVectTable+0x2; refs=1
+000D04	2	p_0D04	periph	PieVectTable+0x4; refs=1
+000D1C	2	p_0D1C	periph	PieVectTable+0x1C; refs=1
+000D3E	2	p_0D3E	periph	PieVectTable+0x3E; refs=1
+000D54	2	p_0D54	periph	PieVectTable+0x54; refs=1
+000D66	2	p_0D66	periph	PieVectTable+0x66; refs=1
+000D70	2	p_0D70	periph	PieVectTable+0x70; refs=1
+000DC0	2	p_0DC0	periph	PieVectTable+0xC0; refs=1
+000DC2	2	p_0DC2	periph	PieVectTable+0xC2; refs=1
+000DC4	2	p_0DC4	periph	PieVectTable+0xC4; refs=1
+000DC6	2	p_0DC6	periph	PieVectTable+0xC6; refs=1
+001000	1	p_1000	periph	peripheral; refs=1
+001001	1	p_1001	periph	peripheral; refs=1
+001020	1	p_1020	periph	peripheral; refs=11
+001021	1	p_1021	periph	peripheral; refs=3
+001022	1	p_1022	periph	peripheral; refs=1
+001024	1	p_1024	periph	peripheral; refs=1
+001025	1	p_1025	periph	peripheral; refs=1
+001026	1	p_1026	periph	peripheral; refs=1
+001028	1	p_1028	periph	peripheral; refs=1
+001029	1	p_1029	periph	peripheral; refs=1
+00102A	1	p_102A	periph	peripheral; refs=1
+00102C	1	p_102C	periph	peripheral; refs=1
+00102D	1	p_102D	periph	peripheral; refs=1
+00102F	1	p_102F	periph	peripheral; refs=1
+001030	2	p_1030	periph	peripheral; refs=1
+001032	2	p_1032	periph	peripheral; refs=1
+001038	2	p_1038	periph	peripheral; refs=1
+00103A	2	p_103A	periph	peripheral; refs=1
+001040	1	p_1040	periph	peripheral; refs=20
+001041	1	p_1041	periph	peripheral; refs=3
+001042	1	p_1042	periph	peripheral; refs=1
+001044	1	p_1044	periph	peripheral; refs=1
+001045	1	p_1045	periph	peripheral; refs=1
+001046	1	p_1046	periph	peripheral; refs=1
+001048	1	p_1048	periph	peripheral; refs=1
+001049	1	p_1049	periph	peripheral; refs=1
+00104A	1	p_104A	periph	peripheral; refs=1
+00104C	1	p_104C	periph	peripheral; refs=1
+00104D	1	p_104D	periph	peripheral; refs=1
+00104F	1	p_104F	periph	peripheral; refs=1
+001050	2	p_1050	periph	peripheral; refs=1
+001052	2	p_1052	periph	peripheral; refs=1
+001058	2	p_1058	periph	peripheral; refs=1
+00105A	2	p_105A	periph	peripheral; refs=1
+001060	1	p_1060	periph	peripheral; refs=20
+001061	1	p_1061	periph	peripheral; refs=3
+001062	1	p_1062	periph	peripheral; refs=1
+001064	1	p_1064	periph	peripheral; refs=1
+001065	1	p_1065	periph	peripheral; refs=1
+001066	1	p_1066	periph	peripheral; refs=1
+001068	1	p_1068	periph	peripheral; refs=1
+001069	1	p_1069	periph	peripheral; refs=1
+00106A	1	p_106A	periph	peripheral; refs=1
+00106C	1	p_106C	periph	peripheral; refs=1
+00106D	1	p_106D	periph	peripheral; refs=1
+00106F	1	p_106F	periph	peripheral; refs=1
+001070	2	p_1070	periph	peripheral; refs=1
+001072	2	p_1072	periph	peripheral; refs=1
+001078	2	p_1078	periph	peripheral; refs=1
+00107A	2	p_107A	periph	peripheral; refs=1
+001080	1	p_1080	periph	peripheral; refs=20
+001081	1	p_1081	periph	peripheral; refs=3
+001082	1	p_1082	periph	peripheral; refs=1
+001084	1	p_1084	periph	peripheral; refs=1
+001085	1	p_1085	periph	peripheral; refs=1
+001086	1	p_1086	periph	peripheral; refs=1
+001088	1	p_1088	periph	peripheral; refs=1
+001089	1	p_1089	periph	peripheral; refs=1
+00108A	1	p_108A	periph	peripheral; refs=1
+00108C	1	p_108C	periph	peripheral; refs=1
+00108D	1	p_108D	periph	peripheral; refs=1
+00108F	1	p_108F	periph	peripheral; refs=1
+001090	2	p_1090	periph	peripheral; refs=1
+001092	2	p_1092	periph	peripheral; refs=1
+001098	2	p_1098	periph	peripheral; refs=1
+00109A	2	p_109A	periph	peripheral; refs=1
+0010A0	1	p_10A0	periph	peripheral; refs=20
+0010A1	1	p_10A1	periph	peripheral; refs=3
+0010A2	1	p_10A2	periph	peripheral; refs=1
+0010A4	1	p_10A4	periph	peripheral; refs=1
+0010A5	1	p_10A5	periph	peripheral; refs=1
+0010A6	1	p_10A6	periph	peripheral; refs=1
+0010A8	1	p_10A8	periph	peripheral; refs=1
+0010A9	1	p_10A9	periph	peripheral; refs=1
+0010AA	1	p_10AA	periph	peripheral; refs=1
+0010AC	1	p_10AC	periph	peripheral; refs=1
+0010AD	1	p_10AD	periph	peripheral; refs=1
+0010AF	1	p_10AF	periph	peripheral; refs=1
+0010B0	2	p_10B0	periph	peripheral; refs=1
+0010B2	2	p_10B2	periph	peripheral; refs=1
+0010B8	2	p_10B8	periph	peripheral; refs=1
+0010BA	2	p_10BA	periph	peripheral; refs=1
+0010C0	1	p_10C0	periph	peripheral; refs=20
+0010C1	1	p_10C1	periph	peripheral; refs=3
+0010C2	1	p_10C2	periph	peripheral; refs=1
+0010C4	1	p_10C4	periph	peripheral; refs=1
+0010C5	1	p_10C5	periph	peripheral; refs=1
+0010C6	1	p_10C6	periph	peripheral; refs=1
+0010C8	1	p_10C8	periph	peripheral; refs=1
+0010C9	1	p_10C9	periph	peripheral; refs=1
+0010CA	1	p_10CA	periph	peripheral; refs=1
+0010CC	1	p_10CC	periph	peripheral; refs=1
+0010CD	1	p_10CD	periph	peripheral; refs=1
+0010CF	1	p_10CF	periph	peripheral; refs=1
+0010D0	2	p_10D0	periph	peripheral; refs=1
+0010D2	2	p_10D2	periph	peripheral; refs=1
+0010D8	2	p_10D8	periph	peripheral; refs=1
+0010DA	2	p_10DA	periph	peripheral; refs=1
+006800	64	EPwm1Regs	periph	EPwm1Regs; refs=8
+006803	1	p_6803	periph	EPwm1Regs+0x3; refs=1
+006804	1	p_6804	periph	EPwm1Regs+0x4; refs=1
+006805	1	p_6805	periph	EPwm1Regs+0x5; refs=1
+006807	1	p_6807	periph	EPwm1Regs+0x7; refs=4
+006809	1	p_6809	periph	EPwm1Regs+0x9; refs=3
+00680A	1	p_680A	periph	EPwm1Regs+0xA; refs=3
+00680B	1	p_680B	periph	EPwm1Regs+0xB; refs=4
+00680C	1	p_680C	periph	EPwm1Regs+0xC; refs=4
+00680D	1	p_680D	periph	EPwm1Regs+0xD; refs=1
+00680E	1	p_680E	periph	EPwm1Regs+0xE; refs=22
+006812	1	p_6812	periph	EPwm1Regs+0x12; refs=3
+006814	1	p_6814	periph	EPwm1Regs+0x14; refs=8
+006817	1	p_6817	periph	EPwm1Regs+0x17; refs=3
+006818	1	p_6818	periph	EPwm1Regs+0x18; refs=1
+006852	1	p_6852	periph	EPwm2Regs+0x12; refs=3
+006854	1	p_6854	periph	EPwm2Regs+0x14; refs=8
+006857	1	p_6857	periph	EPwm2Regs+0x17; refs=2
+006858	1	p_6858	periph	EPwm2Regs+0x18; refs=1
+006880	64	EPwm3Regs	periph	EPwm3Regs; refs=7
+006883	1	p_6883	periph	EPwm3Regs+0x3; refs=1
+006884	1	p_6884	periph	EPwm3Regs+0x4; refs=1
+006885	1	p_6885	periph	EPwm3Regs+0x5; refs=1
+006887	1	p_6887	periph	EPwm3Regs+0x7; refs=10
+006889	1	p_6889	periph	EPwm3Regs+0x9; refs=1
+00688B	1	p_688B	periph	EPwm3Regs+0xB; refs=5
+00688C	1	p_688C	periph	EPwm3Regs+0xC; refs=5
+00688D	1	p_688D	periph	EPwm3Regs+0xD; refs=2
+00688E	1	p_688E	periph	EPwm3Regs+0xE; refs=14
+00688F	1	p_688F	periph	EPwm3Regs+0xF; refs=5
+006890	1	p_6890	periph	EPwm3Regs+0x10; refs=1
+006891	1	p_6891	periph	EPwm3Regs+0x11; refs=1
+006892	1	p_6892	periph	EPwm3Regs+0x12; refs=3
+006894	1	p_6894	periph	EPwm3Regs+0x14; refs=8
+006895	1	p_6895	periph	EPwm3Regs+0x15; refs=3
+006897	1	p_6897	periph	EPwm3Regs+0x17; refs=4
+006898	1	p_6898	periph	EPwm3Regs+0x18; refs=1
+006899	1	p_6899	periph	EPwm3Regs+0x19; refs=2
+00689C	1	p_689C	periph	EPwm3Regs+0x1C; refs=2
+0068C0	64	EPwm4Regs	periph	EPwm4Regs; refs=7
+0068C3	1	p_68C3	periph	EPwm4Regs+0x3; refs=1
+0068C4	1	p_68C4	periph	EPwm4Regs+0x4; refs=1
+0068C5	1	p_68C5	periph	EPwm4Regs+0x5; refs=1
+0068C7	1	p_68C7	periph	EPwm4Regs+0x7; refs=10
+0068C9	1	p_68C9	periph	EPwm4Regs+0x9; refs=1
+0068CB	1	p_68CB	periph	EPwm4Regs+0xB; refs=5
+0068CC	1	p_68CC	periph	EPwm4Regs+0xC; refs=5
+0068CD	1	p_68CD	periph	EPwm4Regs+0xD; refs=2
+0068CE	1	p_68CE	periph	EPwm4Regs+0xE; refs=14
+0068CF	1	p_68CF	periph	EPwm4Regs+0xF; refs=5
+0068D0	1	p_68D0	periph	EPwm4Regs+0x10; refs=1
+0068D1	1	p_68D1	periph	EPwm4Regs+0x11; refs=1
+0068D2	1	p_68D2	periph	EPwm4Regs+0x12; refs=3
+0068D4	1	p_68D4	periph	EPwm4Regs+0x14; refs=8
+0068D7	1	p_68D7	periph	EPwm4Regs+0x17; refs=3
+0068D8	1	p_68D8	periph	EPwm4Regs+0x18; refs=1
+0068D9	1	p_68D9	periph	EPwm4Regs+0x19; refs=6
+0068DA	1	p_68DA	periph	EPwm4Regs+0x1A; refs=4
+0068DC	1	p_68DC	periph	EPwm4Regs+0x1C; refs=3
+006900	64	EPwm5Regs	periph	EPwm5Regs; refs=6
+006902	2	p_6902	periph	EPwm5Regs+0x2; refs=1
+006904	1	p_6904	periph	EPwm5Regs+0x4; refs=1
+006905	1	p_6905	periph	EPwm5Regs+0x5; refs=1
+006907	1	p_6907	periph	EPwm5Regs+0x7; refs=4
+006909	1	p_6909	periph	EPwm5Regs+0x9; refs=2
+00690B	1	p_690B	periph	EPwm5Regs+0xB; refs=4
+00690C	1	p_690C	periph	EPwm5Regs+0xC; refs=4
+00690D	1	p_690D	periph	EPwm5Regs+0xD; refs=2
+00690E	1	p_690E	periph	EPwm5Regs+0xE; refs=17
+00690F	1	p_690F	periph	EPwm5Regs+0xF; refs=5
+006910	1	p_6910	periph	EPwm5Regs+0x10; refs=1
+006911	1	p_6911	periph	EPwm5Regs+0x11; refs=1
+006912	1	p_6912	periph	EPwm5Regs+0x12; refs=3
+006914	1	p_6914	periph	EPwm5Regs+0x14; refs=8
+006917	1	p_6917	periph	EPwm5Regs+0x17; refs=3
+006918	1	p_6918	periph	EPwm5Regs+0x18; refs=4
+006919	1	p_6919	periph	EPwm5Regs+0x19; refs=1
+00691A	1	p_691A	periph	EPwm5Regs+0x1A; refs=1
+006952	1	p_6952	periph	EPwm6Regs+0x12; refs=3
+006954	1	p_6954	periph	EPwm6Regs+0x14; refs=8
+006957	1	p_6957	periph	EPwm6Regs+0x17; refs=2
+006958	1	p_6958	periph	EPwm6Regs+0x18; refs=1
+006980	64	EPwm7Regs	periph	EPwm7Regs; refs=7
+006982	2	p_6982	periph	EPwm7Regs+0x2; refs=1
+006984	1	p_6984	periph	EPwm7Regs+0x4; refs=1
+006985	1	p_6985	periph	EPwm7Regs+0x5; refs=1
+006987	1	p_6987	periph	EPwm7Regs+0x7; refs=4
+006989	1	p_6989	periph	EPwm7Regs+0x9; refs=2
+00698A	1	p_698A	periph	EPwm7Regs+0xA; refs=2
+00698B	1	p_698B	periph	EPwm7Regs+0xB; refs=4
+00698C	1	p_698C	periph	EPwm7Regs+0xC; refs=4
+00698D	1	p_698D	periph	EPwm7Regs+0xD; refs=1
+00698E	1	p_698E	periph	EPwm7Regs+0xE; refs=12
+006999	1	p_6999	periph	EPwm7Regs+0x19; refs=1
+00699C	1	p_699C	periph	EPwm7Regs+0x1C; refs=2
+0069C0	64	EPwm8Regs	periph	EPwm8Regs; refs=6
+0069C2	2	p_69C2	periph	EPwm8Regs+0x2; refs=1
+0069C4	1	p_69C4	periph	EPwm8Regs+0x4; refs=3
+0069C5	1	p_69C5	periph	EPwm8Regs+0x5; refs=1
+0069C7	1	p_69C7	periph	EPwm8Regs+0x7; refs=4
+0069C9	1	p_69C9	periph	EPwm8Regs+0x9; refs=2
+0069CA	1	p_69CA	periph	EPwm8Regs+0xA; refs=2
+0069CB	1	p_69CB	periph	EPwm8Regs+0xB; refs=4
+0069CC	1	p_69CC	periph	EPwm8Regs+0xC; refs=4
+0069CD	1	p_69CD	periph	EPwm8Regs+0xD; refs=1
+0069CE	1	p_69CE	periph	EPwm8Regs+0xE; refs=14
+0069D9	1	p_69D9	periph	EPwm8Regs+0x19; refs=1
+0069DC	1	p_69DC	periph	EPwm8Regs+0x1C; refs=2
+006A04	2	p_6A04	periph	ECap1Regs+0x4; refs=1
+006A14	1	p_6A14	periph	ECap1Regs+0x14; refs=11
+006A15	1	p_6A15	periph	ECap1Regs+0x15; refs=9
+006A16	1	p_6A16	periph	ECap1Regs+0x16; refs=2
+006A17	1	p_6A17	periph	ECap1Regs+0x17; refs=1
+006A18	1	p_6A18	periph	ECap1Regs+0x18; refs=4
+006F84	1	p_6F84	periph	GpioCtrlRegs+0x4; refs=3
+006F85	1	p_6F85	periph	GpioCtrlRegs+0x5; refs=3
+006F86	1	p_6F86	periph	GpioCtrlRegs+0x6; refs=16
+006F87	1	p_6F87	periph	GpioCtrlRegs+0x7; refs=7
+006F88	1	p_6F88	periph	GpioCtrlRegs+0x8; refs=9
+006F89	1	p_6F89	periph	GpioCtrlRegs+0x9; refs=16
+006F8A	2	p_6F8A	periph	GpioCtrlRegs+0xA; refs=5
+006F8B	1	p_6F8B	periph	GpioCtrlRegs+0xB; refs=8
+006F8C	2	p_6F8C	periph	GpioCtrlRegs+0xC; refs=15
+006F8D	1	p_6F8D	periph	GpioCtrlRegs+0xD; refs=18
+006F94	1	p_6F94	periph	GpioCtrlRegs+0x14; refs=1
+006F96	1	p_6F96	periph	GpioCtrlRegs+0x16; refs=3
+006F97	1	p_6F97	periph	GpioCtrlRegs+0x17; refs=6
+006F98	1	p_6F98	periph	GpioCtrlRegs+0x18; refs=5
+006F99	1	p_6F99	periph	GpioCtrlRegs+0x19; refs=2
+006F9A	2	p_6F9A	periph	GpioCtrlRegs+0x1A; refs=5
+006F9B	1	p_6F9B	periph	GpioCtrlRegs+0x1B; refs=6
+006F9C	2	p_6F9C	periph	GpioCtrlRegs+0x1C; refs=8
+006F9D	1	p_6F9D	periph	GpioCtrlRegs+0x1D; refs=7
+006FC2	1	p_6FC2	periph	GpioDataRegs+0x2; refs=1
+006FC3	1	p_6FC3	periph	GpioDataRegs+0x3; refs=13
+006FC4	1	p_6FC4	periph	GpioDataRegs+0x4; refs=1
+006FC5	1	p_6FC5	periph	GpioDataRegs+0x5; refs=7
+006FC6	1	p_6FC6	periph	GpioDataRegs+0x6; refs=1
+006FC7	1	p_6FC7	periph	GpioDataRegs+0x7; refs=4
+006FC8	1	p_6FC8	periph	GpioDataRegs+0x8; refs=3
+006FCB	1	p_6FCB	periph	GpioDataRegs+0xB; refs=6
+006FCD	1	p_6FCD	periph	GpioDataRegs+0xD; refs=9
+006FCF	1	p_6FCF	periph	GpioDataRegs+0xF; refs=1
+007010	32	SysCtrlRegs	periph	SysCtrlRegs; refs=4
+007011	1	p_7011	periph	SysCtrlRegs+0x1; refs=21
+007012	1	p_7012	periph	SysCtrlRegs+0x2; refs=14
+00701B	1	p_701B	periph	SysCtrlRegs+0xB; refs=2
+00701C	1	p_701C	periph	SysCtrlRegs+0xC; refs=10
+00701D	1	p_701D	periph	SysCtrlRegs+0xD; refs=7
+007020	1	p_7020	periph	SysCtrlRegs+0x10; refs=4
+007021	1	p_7021	periph	SysCtrlRegs+0x11; refs=6
+007029		p_7029	periph	SysCtrlRegs+0x19; address taken; refs=5
+007050	16	SciaRegs	periph	SciaRegs; refs=2
+007051	1	p_7051	periph	SciaRegs+0x1; refs=15
+007052	1	p_7052	periph	SciaRegs+0x2; refs=3
+007053	1	p_7053	periph	SciaRegs+0x3; refs=2
+007054	1	p_7054	periph	SciaRegs+0x4; refs=9
+007055	1	p_7055	periph	SciaRegs+0x5; refs=7
+007057	1	p_7057	periph	SciaRegs+0x7; refs=3
+007059	1	p_7059	periph	SciaRegs+0x9; refs=3
+007100	128	AdcRegs	periph	AdcRegs; refs=11
+007101	1	p_7101	periph	AdcRegs+0x1; refs=3
+007104	1	p_7104	periph	AdcRegs+0x4; refs=3
+007105	1	p_7105	periph	AdcRegs+0x5; refs=5
+007107	1	p_7107	periph	AdcRegs+0x7; refs=2
+007108	1	p_7108	periph	AdcRegs+0x8; refs=14
+007110	1	p_7110	periph	AdcRegs+0x10; refs=5
+007114	1	p_7114	periph	AdcRegs+0x14; refs=16
+007115	1	p_7115	periph	AdcRegs+0x15; refs=16
+007118	1	p_7118	periph	AdcRegs+0x18; refs=3
+00711A	1	p_711A	periph	AdcRegs+0x1A; refs=2
+007120	1	p_7120	periph	AdcRegs+0x20; refs=9
+007121	1	p_7121	periph	AdcRegs+0x21; refs=10
+007122	1	p_7122	periph	AdcRegs+0x22; refs=10
+007123	1	p_7123	periph	AdcRegs+0x23; refs=10
+007124	1	p_7124	periph	AdcRegs+0x24; refs=10
+007125	1	p_7125	periph	AdcRegs+0x25; refs=10
+007126	1	p_7126	periph	AdcRegs+0x26; refs=10
+007127	1	p_7127	periph	AdcRegs+0x27; refs=10
+007128	1	p_7128	periph	AdcRegs+0x28; refs=10
+007129	1	p_7129	periph	AdcRegs+0x29; refs=10
+00712A	1	p_712A	periph	AdcRegs+0x2A; refs=10
+00712B	1	p_712B	periph	AdcRegs+0x2B; refs=10
+00712C	1	p_712C	periph	AdcRegs+0x2C; refs=10
+00712D	1	p_712D	periph	AdcRegs+0x2D; refs=10
+00712E	1	p_712E	periph	AdcRegs+0x2E; refs=10
+00712F	1	p_712F	periph	AdcRegs+0x2F; refs=9
+007141	1	p_7141	periph	AdcRegs+0x41; refs=4
+007750	16	ScibRegs	periph	ScibRegs; refs=1
+007751	1	p_7751	periph	ScibRegs+0x1; refs=9
+007752	1	p_7752	periph	ScibRegs+0x2; refs=2
+007753	1	p_7753	periph	ScibRegs+0x3; refs=1
+007754	1	p_7754	periph	ScibRegs+0x4; refs=6
+007755	1	p_7755	periph	ScibRegs+0x5; refs=4
+007757	1	p_7757	periph	ScibRegs+0x7; refs=2
+007759	1	p_7759	periph	ScibRegs+0x9; refs=2
+00A000		var_A000	var	address taken; refs=1
+00C000	1	var_C000	var	address taken; cinit; refs=7
+00C001	1	var_C001	var	cinit; refs=28
+00C002	1	var_C002	var	cinit; refs=13
+00C003	1	var_C003	var	refs=3
+00C004	1	var_C004	var	refs=7
+00C005	1	var_C005	var	refs=7
+00C006	1	var_C006	var	cinit; refs=0
+00C007	1	var_C007	var	cinit; refs=0
+00C008	1	var_C008	var	cinit; refs=0
+00C009	1	var_C009	var	cinit; refs=1
+00C00A	1	var_C00A	var	cinit; refs=1
+00C00B	1	var_C00B	var	cinit; refs=14
+00C00C	1	var_C00C	var	cinit; refs=1
+00C00D	1	var_C00D	var	refs=10
+00C00E	1	var_C00E	var	cinit; refs=52
+00C00F	1	var_C00F	var	cinit; refs=1
+00C010	1	var_C010	var	cinit; refs=1
+00C011	1	var_C011	var	cinit; refs=0
+00C012	1	var_C012	var	refs=18
+00C013	1	var_C013	var	refs=18
+00C014	1	var_C014	var	refs=5
+00C015	1	var_C015	var	cinit; refs=4
+00C016	1	var_C016	var	cinit; refs=3
+00C017	1	var_C017	var	cinit; refs=4
+00C018	1	var_C018	var	cinit; refs=3
+00C019	1	var_C019	var	cinit; refs=4
+00C01A	1	var_C01A	var	cinit; refs=4
+00C01B	1	var_C01B	var	cinit; refs=7
+00C01C	1	var_C01C	var	cinit; refs=5
+00C01E	2	var_C01E	var	refs=2
+00C020	2	var_C020	var	refs=4
+00C022	2	var_C022	var	refs=3
+00C024	2	var_C024	var	refs=2
+00C026	2	var_C026	var	refs=3
+00C028	1	var_C028	var	refs=3
+00C02A	2	var_C02A	var	refs=4
+00C02C		var_C02C	var	address taken; refs=4
+00C030	1	var_C030	var	refs=6
+00C031	1	var_C031	var	refs=5
+00C032	1	var_C032	var	refs=10
+00C040	2	var_C040	var	refs=2
+00C042	2	var_C042	var	refs=2
+00C044	2	var_C044	var	refs=4
+00C046	2	var_C046	var	refs=2
+00C048	2	var_C048	var	refs=9
+00C04A	2	var_C04A	var	refs=11
+00C04C	2	var_C04C	var	refs=2
+00C04E	2	var_C04E	var	address taken; refs=6
+00C050	2	var_C050	var	refs=1
+00C052	2	var_C052	var	refs=1
+00C054	2	var_C054	var	refs=1
+00C056	2	var_C056	var	refs=1
+00C058	1	var_C058	var	refs=1
+00C05A	2	var_C05A	var	refs=1
+00C05C	2	var_C05C	var	refs=1
+00C05E	2	var_C05E	var	refs=1
+00C060	2	var_C060	var	refs=2
+00C062	1	var_C062	var	refs=1
+00C063	1	var_C063	var	refs=2
+00C080	2	var_C080	var	refs=3
+00C086	2	var_C086	var	refs=3
+00C08C	2	var_C08C	var	refs=2
+00C092	2	var_C092	var	refs=2
+00C098	2	var_C098	var	refs=7
+00C0C0	2	var_C0C0	var	address taken; refs=4
+00C0C2	2	var_C0C2	var	refs=3
+00C0C4	2	var_C0C4	var	refs=2
+00C0C6	2	var_C0C6	var	refs=4
+00C0C8	2	var_C0C8	var	refs=5
+00C0CA	2	var_C0CA	var	refs=7
+00C0CC	2	var_C0CC	var	refs=7
+00C0CE	2	var_C0CE	var	refs=7
+00C0D0	2	var_C0D0	var	refs=5
+00C0D2	2	var_C0D2	var	refs=2
+00C0D4	2	var_C0D4	var	refs=2
+00C0D8	2	var_C0D8	var	refs=4
+00C0DA	2	var_C0DA	var	refs=1
+00C0DC	2	var_C0DC	var	refs=1
+00C0E0	2	var_C0E0	var	refs=5
+00C0E6	2	var_C0E6	var	refs=4
+00C0E8	2	var_C0E8	var	refs=9
+00C0EA	2	var_C0EA	var	refs=12
+00C100	2	var_C100	var	address taken; refs=3
+00C102	2	var_C102	var	refs=1
+00C104	2	var_C104	var	refs=1
+00C110	2	var_C110	var	refs=2
+00C112	2	var_C112	var	refs=1
+00C114	2	var_C114	var	refs=1
+00C118	1	var_C118	var	refs=5
+00C119	1	var_C119	var	refs=1
+00C11C	1	var_C11C	var	refs=3
+00C11E	2	var_C11E	var	refs=1
+00C120	2	var_C120	var	refs=1
+00C122	2	var_C122	var	refs=1
+00C124	2	var_C124	var	refs=1
+00C126	2	var_C126	var	refs=1
+00C128	2	var_C128	var	refs=1
+00C12A	2	var_C12A	var	refs=1
+00C12C	2	var_C12C	var	refs=1
+00C12E	2	var_C12E	var	refs=1
+00C140	2	var_C140	var	refs=6
+00C142	2	var_C142	var	refs=6
+00C144	2	var_C144	var	refs=4
+00C146	2	var_C146	var	refs=4
+00C148	2	var_C148	var	refs=4
+00C14A	2	var_C14A	var	refs=4
+00C14C	2	var_C14C	var	refs=4
+00C14E	2	var_C14E	var	refs=2
+00C150	2	var_C150	var	refs=2
+00C152	2	var_C152	var	refs=7
+00C154	2	var_C154	var	refs=4
+00C156	2	var_C156	var	refs=3
+00C158	2	var_C158	var	refs=2
+00C15A	2	var_C15A	var	refs=1
+00C15C	2	var_C15C	var	refs=15
+00C15E	2	var_C15E	var	refs=6
+00C160	2	var_C160	var	refs=2
+00C162	2	var_C162	var	refs=4
+00C164	2	var_C164	var	refs=4
+00C166	2	var_C166	var	refs=1
+00C168	2	var_C168	var	refs=1
+00C16A	2	var_C16A	var	refs=2
+00C16C	2	var_C16C	var	refs=2
+00C16E	2	var_C16E	var	refs=1
+00C170	2	var_C170	var	refs=1
+00C172	2	var_C172	var	refs=2
+00C174	1	var_C174	var	refs=7
+00C180	2	var_C180	var	address taken; refs=2
+00C186	2	var_C186	var	refs=1
+00C18C	2	var_C18C	var	refs=1
+00C192	2	var_C192	var	refs=1
+00C194	2	var_C194	var	refs=1
+00C196	2	var_C196	var	refs=1
+00C198	2	var_C198	var	refs=1
+00C19A	1	var_C19A	var	refs=1
+00C19C	2	var_C19C	var	refs=1
+00C1A2	2	var_C1A2	var	refs=1
+00C1A8	2	var_C1A8	var	refs=1
+00C1B4	2	var_C1B4	var	refs=2
+00C1C0		var_C1C0	var	address taken; refs=3
+00C1C3	1	var_C1C3	var	refs=2
+00C1C6	1	var_C1C6	var	refs=2
+00C1C9	1	var_C1C9	var	refs=2
+00C1CC	1	var_C1CC	var	refs=2
+00C1CF	1	var_C1CF	var	refs=2
+00C1D2	1	var_C1D2	var	refs=2
+00C1D5	1	var_C1D5	var	refs=1
+00C1D8	1	var_C1D8	var	refs=2
+00C1DB	1	var_C1DB	var	refs=2
+00C1DE	1	var_C1DE	var	refs=2
+00C1E4	1	var_C1E4	var	refs=3
+00C1E7	1	var_C1E7	var	refs=2
+00C1EA	1	var_C1EA	var	refs=2
+00C1ED	1	var_C1ED	var	refs=2
+00C1F0	1	var_C1F0	var	refs=2
+00C1F3	1	var_C1F3	var	refs=1
+00C1F6	1	var_C1F6	var	refs=1
+00C204	2	var_C204	var	refs=6
+00C206	2	var_C206	var	refs=2
+00C208	2	var_C208	var	refs=2
+00C20A	2	var_C20A	var	refs=2
+00C20E	2	var_C20E	var	refs=9
+00C210	2	var_C210	var	refs=2
+00C212	2	var_C212	var	refs=2
+00C214	2	var_C214	var	refs=2
+00C216	2	var_C216	var	refs=3
+00C218	2	var_C218	var	address taken; refs=5
+00C21A	2	var_C21A	var	refs=1
+00C21C	2	var_C21C	var	refs=1
+00C220	2	var_C220	var	refs=1
+00C222	2	var_C222	var	refs=1
+00C224	2	var_C224	var	refs=2
+00C226	2	var_C226	var	refs=3
+00C228	2	var_C228	var	refs=4
+00C22A	2	var_C22A	var	address taken; refs=4
+00C22C	2	var_C22C	var	refs=1
+00C22E	2	var_C22E	var	refs=1
+00C232	2	var_C232	var	refs=1
+00C234	2	var_C234	var	refs=1
+00C236	2	var_C236	var	refs=2
+00C238	2	var_C238	var	refs=2
+00C23A	2	var_C23A	var	refs=2
+00C23C	1	var_C23C	var	refs=14
+00C240	2	var_C240	var	address taken; refs=2
+00C242	2	var_C242	var	refs=2
+00C244	2	var_C244	var	refs=1
+00C246	2	var_C246	var	refs=2
+00C248	2	var_C248	var	refs=2
+00C24A	2	var_C24A	var	refs=1
+00C24C	2	var_C24C	var	refs=3
+00C24E	2	var_C24E	var	refs=1
+00C250	2	var_C250	var	refs=1
+00C252	2	var_C252	var	refs=1
+00C254	2	var_C254	var	refs=1
+00C256	2	var_C256	var	refs=1
+00C258	2	var_C258	var	refs=1
+00C25A	2	var_C25A	var	refs=1
+00C25C	2	var_C25C	var	refs=1
+00C25E	1	var_C25E	var	refs=4
+00C25F	1	var_C25F	var	refs=1
+00C260	1	var_C260	var	refs=1
+00C261	1	var_C261	var	refs=1
+00C262	2	var_C262	var	refs=1
+00C264	2	var_C264	var	refs=2
+00C266	2	var_C266	var	refs=5
+00C269	1	var_C269	var	refs=6
+00C26C	2	var_C26C	var	refs=1
+00C26E	2	var_C26E	var	refs=1
+00C272	2	var_C272	var	refs=1
+00C274	2	var_C274	var	refs=1
+00C276	2	var_C276	var	refs=1
+00C278	2	var_C278	var	refs=1
+00C27A	2	var_C27A	var	refs=1
+00C27C	2	var_C27C	var	refs=1
+00C27E	2	var_C27E	var	refs=1
+00C280	2	var_C280	var	refs=1
+00C284	2	var_C284	var	refs=1
+00C286	2	var_C286	var	refs=1
+00C288	2	var_C288	var	refs=1
+00C28A	2	var_C28A	var	refs=1
+00C28C	2	var_C28C	var	refs=1
+00C28E	2	var_C28E	var	refs=1
+00C290	2	var_C290	var	refs=1
+00C292	2	var_C292	var	refs=1
+00C296	2	var_C296	var	refs=1
+00C298	2	var_C298	var	refs=1
+00C29A	2	var_C29A	var	refs=1
+00C29C	2	var_C29C	var	refs=1
+00C29E	2	var_C29E	var	refs=1
+00C2A0	2	var_C2A0	var	refs=1
+00C2A2	2	var_C2A2	var	refs=1
+00C2A4	2	var_C2A4	var	refs=1
+00C2A8	2	var_C2A8	var	refs=1
+00C2AA	2	var_C2AA	var	refs=1
+00C2AC	2	var_C2AC	var	refs=1
+00C2AE	2	var_C2AE	var	refs=1
+00C2B0	2	var_C2B0	var	refs=1
+00C2B2	2	var_C2B2	var	refs=1
+00C2B4	2	var_C2B4	var	refs=1
+00C2B6	2	var_C2B6	var	refs=1
+00C2BA	2	var_C2BA	var	refs=1
+00C2BC	2	var_C2BC	var	refs=1
+00C2BE	2	var_C2BE	var	refs=1
+00C2C0	2	var_C2C0	var	refs=1
+00C2C2	2	var_C2C2	var	refs=1
+00C2C4	2	var_C2C4	var	refs=1
+00C2C6	2	var_C2C6	var	refs=1
+00C2C8	2	var_C2C8	var	refs=1
+00C2CC	2	var_C2CC	var	refs=1
+00C2CE	2	var_C2CE	var	refs=1
+00C2D0	2	var_C2D0	var	refs=1
+00C2D2	2	var_C2D2	var	refs=1
+00C2D4	2	var_C2D4	var	refs=1
+00C2D6	2	var_C2D6	var	refs=1
+00C2D8	2	var_C2D8	var	refs=1
+00C2DA	2	var_C2DA	var	refs=1
+00C2DE	2	var_C2DE	var	refs=1
+00C2E0	2	var_C2E0	var	refs=1
+00C2E2	2	var_C2E2	var	refs=1
+00C2E4	2	var_C2E4	var	refs=1
+00C2E6	2	var_C2E6	var	refs=1
+00C300	2	var_C300	var	address taken; refs=2
+00C302	2	var_C302	var	refs=1
+00C304	2	var_C304	var	refs=2
+00C306	2	var_C306	var	refs=2
+00C308	2	var_C308	var	refs=5
+00C30A	2	var_C30A	var	refs=1
+00C30C	2	var_C30C	var	refs=8
+00C30E	2	var_C30E	var	refs=3
+00C310	2	var_C310	var	refs=1
+00C312	2	var_C312	var	refs=1
+00C314	2	var_C314	var	refs=1
+00C316	2	var_C316	var	refs=1
+00C318	2	var_C318	var	refs=1
+00C31A	2	var_C31A	var	refs=1
+00C31C	1	var_C31C	var	refs=1
+00C31D	1	var_C31D	var	refs=1
+00C31E	1	var_C31E	var	refs=1
+00C31F	1	var_C31F	var	refs=1
+00C320	2	var_C320	var	refs=2
+00C322	2	var_C322	var	refs=2
+00C324	2	var_C324	var	refs=5
+00C326	2	var_C326	var	refs=1
+00C328	2	var_C328	var	refs=1
+00C32A	2	var_C32A	var	refs=1
+00C32C	2	var_C32C	var	refs=2
+00C32E	2	var_C32E	var	refs=2
+00C330	2	var_C330	var	refs=1
+00C332	2	var_C332	var	refs=1
+00C334	2	var_C334	var	refs=1
+00C336	2	var_C336	var	refs=1
+00C338	2	var_C338	var	refs=1
+00C33C	2	var_C33C	var	refs=2
+00C33E	2	var_C33E	var	refs=2
+00C342	2	var_C342	var	refs=2
+00C344	2	var_C344	var	refs=1
+00C346	2	var_C346	var	refs=1
+00C348	2	var_C348	var	refs=1
+00C34A	2	var_C34A	var	refs=1
+00C34C	2	var_C34C	var	refs=1
+00C34E	2	var_C34E	var	refs=1
+00C350	2	var_C350	var	address taken; refs=2
+00C352		var_C352	var	address taken; refs=2
+00C73A	1	var_C73A	var	refs=8
+00C740	2	var_C740	var	address taken; refs=2
+00C742	2	var_C742	var	refs=1
+00C744	2	var_C744	var	refs=1
+00C746	2	var_C746	var	refs=1
+00C748	2	var_C748	var	refs=2
+00C74A	2	var_C74A	var	refs=1
+00C74C	2	var_C74C	var	refs=1
+00C74E	1	var_C74E	var	refs=2
+00C74F	1	var_C74F	var	refs=1
+00C750	2	var_C750	var	refs=2
+00C754	1	var_C754	var	refs=3
+00C75A	2	var_C75A	var	refs=1
+00C75C	2	var_C75C	var	refs=1
+00C75E	2	var_C75E	var	refs=1
+00C760	2	var_C760	var	refs=1
+00C762	2	var_C762	var	refs=1
+00C768		var_C768	var	address taken; refs=1
+00CB50	2	var_CB50	var	refs=2
+00CB52	2	var_CB52	var	refs=1
+00CB54	2	var_CB54	var	refs=1
+00CB56	2	var_CB56	var	refs=1
+00CB58	2	var_CB58	var	refs=1
+00CB5A	2	var_CB5A	var	refs=1
+00CB5C	2	var_CB5C	var	refs=2
+00CB5E	2	var_CB5E	var	refs=2
+00CB60	2	var_CB60	var	refs=2
+00CB64	2	var_CB64	var	refs=1
+00CB66	2	var_CB66	var	refs=1
+00CB68	2	var_CB68	var	refs=1
+00CB6A	2	var_CB6A	var	refs=1
+00CB6C	2	var_CB6C	var	refs=1
+00CB6E	2	var_CB6E	var	refs=2
+00CB70	2	var_CB70	var	refs=2
+00CB72	2	var_CB72	var	refs=2
+00CB74	2	var_CB74	var	refs=1
+00CB76	2	var_CB76	var	refs=1
+00CB78	2	var_CB78	var	refs=2
+00CB7A	2	var_CB7A	var	refs=3
+00CB7C	2	var_CB7C	var	refs=3
+00CB7E	2	var_CB7E	var	refs=8
+00CB80	1	var_CB80	var	refs=4
+00CB81	1	var_CB81	var	refs=4
+00CB82	1	var_CB82	var	refs=3
+00CB8C	2	var_CB8C	var	address taken; refs=2
+00CB8E	2	var_CB8E	var	refs=1
+00CB9C		var_CB9C	var	address taken; refs=3
+00CB9E	2	var_CB9E	var	refs=3
+00CBA0		var_CBA0	var	address taken; refs=3
+00CBA2	2	var_CBA2	var	refs=3
+00CBA4		var_CBA4	var	address taken; refs=3
+00CBA6	2	var_CBA6	var	refs=3
+00CBA8		var_CBA8	var	address taken; refs=3
+00CBAA	2	var_CBAA	var	refs=3
+00CBAC		var_CBAC	var	address taken; refs=3
+00CBAE	2	var_CBAE	var	refs=3
+00CBB2	1	var_CBB2	var	cinit; refs=0
+00CBB3	1	var_CBB3	var	refs=1
+00CBB4	2	var_CBB4	var	refs=1
+00CBB6	2	var_CBB6	var	refs=1
+00CBB8	2	var_CBB8	var	refs=1
+00CBBA	1	var_CBBA	var	refs=1
+00CBBE	2	var_CBBE	var	cinit; refs=17
+00CBC0	1	var_CBC0	var	refs=6
+00CBC1	1	var_CBC1	var	cinit; refs=5
+00CBC2	1	var_CBC2	var	refs=2
+00CBC3	1	var_CBC3	var	refs=2
+00CBC4	1	var_CBC4	var	refs=2
+00CBC6		var_CBC6	var	address taken; refs=4
+00CBC8	1	var_CBC8	var	refs=2
+00CBD2		var_CBD2	var	address taken; refs=3
+00CC00		var_CC00	var	address taken; refs=1
+00CC40		var_CC40	var	address taken; refs=153
+00CC55	1	var_CC55	var	refs=1
+00CC56	1	var_CC56	var	refs=1
+00CC57	1	var_CC57	var	refs=1
+00CC58	1	var_CC58	var	refs=1
+00CC59	1	var_CC59	var	refs=1
+00CC5A	1	var_CC5A	var	refs=1
+00CC6B	1	var_CC6B	var	refs=1
+00CC6C	1	var_CC6C	var	refs=1
+00CC80		var_CC80	var	address taken; refs=3
+00CDAC	1	var_CDAC	var	cinit; refs=4
+00CDAD	1	var_CDAD	var	cinit; refs=5
+00CDAE	1	var_CDAE	var	cinit; refs=4
+00CDAF	1	var_CDAF	var	cinit; refs=4
+00CDB0	1	var_CDB0	var	cinit; refs=15
+00CDB1	1	var_CDB1	var	cinit; refs=7
+00CDB2	1	var_CDB2	var	cinit; refs=5
+00CDB3	1	var_CDB3	var	cinit; refs=4
+00CDB4	1	var_CDB4	var	cinit; refs=4
+00CDB5	1	var_CDB5	var	cinit; refs=3
+00CDB6	1	var_CDB6	var	cinit; refs=4
+00CDB7	1	var_CDB7	var	cinit; refs=4
+00CDB8	1	var_CDB8	var	cinit; refs=7
+00CDB9	1	var_CDB9	var	cinit; refs=4
+00CDBA	1	var_CDBA	var	cinit; refs=3
+00CDBB	1	var_CDBB	var	cinit; refs=15
+00CDBC	1	var_CDBC	var	cinit; refs=4
+00CDBD	1	var_CDBD	var	cinit; refs=3
+00CDBE	2	var_CDBE	var	cinit; refs=0
+00CDC0	1	var_CDC0	var	cinit; refs=3
+00CDC1	1	var_CDC1	var	cinit; refs=6
+00CDC2	1	var_CDC2	var	cinit; refs=3
+00CDC3	1	var_CDC3	var	cinit; refs=7
+00CDC4	1	var_CDC4	var	cinit; refs=10
+00CDC5	1	var_CDC5	var	cinit; refs=5
+00CDC6	1	var_CDC6	var	cinit; refs=3
+00CDC7	1	var_CDC7	var	cinit; refs=21
+00CDC8	1	var_CDC8	var	cinit; refs=4
+00CDC9	1	var_CDC9	var	cinit; refs=5
+00CDCA	1	var_CDCA	var	refs=4
+00CDCB	1	var_CDCB	var	refs=5
+00CDCC	1	var_CDCC	var	cinit; refs=4
+00CDCD	1	var_CDCD	var	cinit; refs=4
+00CDCE	1	var_CDCE	var	refs=6
+00CDD0	1	var_CDD0	var	refs=5
+00CDD1	1	var_CDD1	var	refs=6
+00CDD2	1	var_CDD2	var	cinit; refs=6
+00CDD3	1	var_CDD3	var	cinit; refs=6
+00CDD4	1	var_CDD4	var	cinit; refs=5
+00CDD5	1	var_CDD5	var	cinit; refs=2
+00CDD6	1	var_CDD6	var	cinit; refs=2
+00CDD7	1	var_CDD7	var	cinit; refs=2
+00CDD8	1	var_CDD8	var	cinit; refs=4
+00CDD9	1	var_CDD9	var	cinit; refs=9
+00CDDA	1	var_CDDA	var	cinit; refs=9
+00CDDB	1	var_CDDB	var	cinit; refs=3
+00CDDC	1	var_CDDC	var	cinit; refs=4
+00CDDD	1	var_CDDD	var	cinit; refs=5
+00CDDE	1	var_CDDE	var	cinit; refs=5
+00CDDF	1	var_CDDF	var	cinit; refs=3
+00CDE0	1	var_CDE0	var	cinit; refs=6
+00CDE1	1	var_CDE1	var	cinit; refs=8
+00CDE2	1	var_CDE2	var	cinit; refs=10
+00CDE3	1	var_CDE3	var	cinit; refs=13
+00CDE4	1	var_CDE4	var	cinit; refs=5
+00CDE5	1	var_CDE5	var	cinit; refs=7
+00CDE6	1	var_CDE6	var	cinit; refs=2
+00CDE7	1	var_CDE7	var	cinit; refs=3
+00CDE8	1	var_CDE8	var	cinit; refs=5
+00CDE9	1	var_CDE9	var	cinit; refs=11
+00CDEA	1	var_CDEA	var	cinit; refs=7
+00CDEB	1	var_CDEB	var	cinit; refs=8
+00CDEC	1	var_CDEC	var	cinit; refs=8
+00CDED	1	var_CDED	var	cinit; refs=5
+00CDEE	1	var_CDEE	var	cinit; refs=4
+00CDEF	1	var_CDEF	var	cinit; refs=4
+00CDF0	1	var_CDF0	var	cinit; refs=4
+00CDF1	1	var_CDF1	var	cinit; refs=10
+00CDF2	1	var_CDF2	var	cinit; refs=4
+00CDF3	1	var_CDF3	var	cinit; refs=3
+00CDF4	1	var_CDF4	var	cinit; refs=4
+00CDF5	1	var_CDF5	var	cinit; refs=8
+00CDF6	1	var_CDF6	var	cinit; refs=5
+00CDF7	1	var_CDF7	var	cinit; refs=3
+00CDF8	1	var_CDF8	var	cinit; refs=4
+00CDF9	1	var_CDF9	var	cinit; refs=7
+00CDFA	1	var_CDFA	var	cinit; refs=13
+00CDFB	1	var_CDFB	var	cinit; refs=12
+00CDFC	1	var_CDFC	var	cinit; refs=4
+00CDFD	1	var_CDFD	var	cinit; refs=4
+00CDFE	1	var_CDFE	var	cinit; refs=8
+00CDFF	1	var_CDFF	var	cinit; refs=5
+00CE00	1	var_CE00	var	cinit; refs=6
+00CE01	1	var_CE01	var	cinit; refs=4
+00CE02	1	var_CE02	var	cinit; refs=3
+00CE04	2	var_CE04	var	cinit; refs=2
+00CE06	2	var_CE06	var	cinit; refs=4
+00CE08	2	var_CE08	var	cinit; refs=2
+00CE0A	2	var_CE0A	var	address taken; cinit; refs=5
+00CE0C	2	var_CE0C	var	address taken; cinit; refs=3
+00CE0E	2	var_CE0E	var	cinit; refs=6
+00CE10	2	var_CE10	var	cinit; refs=3
+00CE12	2	var_CE12	var	cinit; refs=16
+00CE14	2	var_CE14	var	cinit; refs=8
+00CE16	2	var_CE16	var	cinit; refs=2
+00CE18	2	var_CE18	var	cinit; refs=11
+00CE1A	2	var_CE1A	var	cinit; refs=6
+00CE1C	2	var_CE1C	var	cinit; refs=6
+00CE1E	2	var_CE1E	var	cinit; refs=7
+00CE20	2	var_CE20	var	cinit; refs=3
+00CE22	2	var_CE22	var	cinit; refs=9
+00CE24	2	var_CE24	var	cinit; refs=5
+00CE26	2	var_CE26	var	cinit; refs=4
+00CE28	2	var_CE28	var	cinit; refs=6
+00CE2A	2	var_CE2A	var	address taken; cinit; refs=8
+00CE2C	2	var_CE2C	var	cinit; refs=2
+00CE2E	2	var_CE2E	var	cinit; refs=3
+00CE30	2	var_CE30	var	cinit; refs=3
+00CE32	2	var_CE32	var	cinit; refs=4
+00CE34	2	var_CE34	var	cinit; refs=7
+00CE36	2	var_CE36	var	cinit; refs=7
+00CE38	2	var_CE38	var	cinit; refs=3
+00CE3A	2	var_CE3A	var	cinit; refs=12
+00CE3C	2	var_CE3C	var	cinit; refs=2
+00CE3E	2	var_CE3E	var	cinit; refs=5
+00CE40	2	var_CE40	var	cinit; refs=5
+00CE42	2	var_CE42	var	address taken; cinit; refs=13
+00CE44	2	var_CE44	var	cinit; refs=5
+00CE46	2	var_CE46	var	address taken; cinit; refs=15
+00CE48	2	var_CE48	var	address taken; cinit; refs=16
+00CE4A	2	var_CE4A	var	cinit; refs=2
+00CE4C	2	var_CE4C	var	address taken; cinit; refs=6
+00CE4E	2	var_CE4E	var	cinit; refs=3
+00CE50	2	var_CE50	var	cinit; refs=3
+00CE52	2	var_CE52	var	cinit; refs=16
+00CE54	2	var_CE54	var	cinit; refs=10
+00CE56	2	var_CE56	var	address taken; cinit; refs=26
+00CE58	2	var_CE58	var	address taken; cinit; refs=14
+00CE5A	2	var_CE5A	var	cinit; refs=16
+00CE5C	2	var_CE5C	var	cinit; refs=3
+00CE5E	2	var_CE5E	var	cinit; refs=5
+00CE60	2	var_CE60	var	cinit; refs=2
+00CE62	2	var_CE62	var	cinit; refs=16
+00CE64	2	var_CE64	var	cinit; refs=3
+00CE66	2	var_CE66	var	cinit; refs=2
+00CE68	2	var_CE68	var	address taken; cinit; refs=12
+00CE6A	2	var_CE6A	var	refs=2
+00CE6C	2	var_CE6C	var	refs=2
+00CE6E	1	var_CE6E	var	refs=1
+00CE70	2	var_CE70	var	address taken; refs=2
+00CE72	2	var_CE72	var	refs=1
+00CE74	1	var_CE74	var	refs=1
+00CE75	1	var_CE75	var	refs=1
+00CE76	1	var_CE76	var	refs=2
+00CE80	1	var_CE80	var	refs=11
+00CE81	1	var_CE81	var	refs=7
+00CE82	1	var_CE82	var	refs=14
+00CE83	1	var_CE83	var	refs=20
+00CE84	1	var_CE84	var	refs=8
+00CE85	1	var_CE85	var	refs=12
+00CE86	1	var_CE86	var	refs=31
+00CE87	1	var_CE87	var	refs=10
+00CE88	1	var_CE88	var	refs=10
+00CE89	1	var_CE89	var	refs=10
+00CE8A	1	var_CE8A	var	refs=13
+00CE8B	1	var_CE8B	var	refs=8
+00CE8C	1	var_CE8C	var	refs=4
+00CE8D	1	var_CE8D	var	refs=1
+00CE92	1	var_CE92	var	refs=2
+00CE93	1	var_CE93	var	refs=10
+00CE94	2	var_CE94	var	refs=4
+00CE96	1	var_CE96	var	refs=3
+00CE97	1	var_CE97	var	refs=1
+00CE9C	1	var_CE9C	var	refs=2
+00CE9D	1	var_CE9D	var	refs=10
+00CE9E	2	var_CE9E	var	refs=4
+00CEA0	1	var_CEA0	var	refs=10
+00CEA2	2	var_CEA2	var	address taken; refs=8
+00CEC0	200	var_CEC0	var	address taken; cinit; refs=1
+00CF88	1	var_CF88	var	cinit; refs=4
+00CF89	1	var_CF89	var	cinit; refs=9
+00CF8A	1	var_CF8A	var	cinit; refs=5
+00CF8B	1	var_CF8B	var	cinit; refs=1
+00CF8C	1	var_CF8C	var	cinit; refs=8
+00CF8D	1	var_CF8D	var	cinit; refs=4
+00CF8E	1	var_CF8E	var	cinit; refs=7
+00CF8F		var_CF8F	var	address taken; refs=55
+00CF90	1	var_CF90	var	cinit; refs=111
+00CF91	1	var_CF91	var	refs=9
+00CF92		var_CF92	var	address taken; refs=43
+00CF93	1	var_CF93	var	refs=17
+00CF94	1	var_CF94	var	refs=27
+00CF95	1	var_CF95	var	refs=44
+00CF96	1	var_CF96	var	refs=23
+00CF97	1	var_CF97	var	refs=48
+00CF98	1	var_CF98	var	refs=22
+00CF99	1	var_CF99	var	refs=39
+00CF9A		var_CF9A	var	address taken; refs=12
+00CF9B	1	var_CF9B	var	refs=4
+00CF9C	2	var_CF9C	var	refs=5
+00CF9E	2	var_CF9E	var	refs=2
+00CFA0	2	var_CFA0	var	refs=2
+00CFA2	2	var_CFA2	var	refs=2
+00CFA4	2	var_CFA4	var	refs=2
+00CFA6	2	var_CFA6	var	refs=2
+00CFA8	2	var_CFA8	var	refs=2
+00CFAC	2	var_CFAC	var	refs=11
+00CFAE	2	var_CFAE	var	refs=2
+00CFB0	2	var_CFB0	var	refs=2
+00CFB2	2	var_CFB2	var	refs=10
+00CFB4	1	var_CFB4	var	cinit; refs=0
+00CFB6	2	var_CFB6	var	cinit; refs=0
+00CFB8	2	var_CFB8	var	cinit; refs=0
+00CFBA	2	var_CFBA	var	cinit; refs=0
+00CFBD	1	var_CFBD	var	cinit; refs=0
+00CFC0	1	var_CFC0	var	cinit; refs=4
+00CFC1	1	var_CFC1	var	cinit; refs=4
+00CFC2	1	var_CFC2	var	cinit; refs=4
+00CFC3	1	var_CFC3	var	cinit; refs=3
+00CFC4	1	var_CFC4	var	cinit; refs=6
+00CFC5	1	var_CFC5	var	cinit; refs=5
+00CFC6	1	var_CFC6	var	cinit; refs=7
+00CFC8	1	var_CFC8	var	cinit; refs=12
+00CFC9	1	var_CFC9	var	refs=5
+00CFCA	1	var_CFCA	var	refs=5
+00CFCB	1	var_CFCB	var	cinit; refs=2
+00CFCC	1	var_CFCC	var	cinit; refs=6
+00CFCD	1	var_CFCD	var	cinit; refs=3
+00CFCE	1	var_CFCE	var	cinit; refs=5
+00CFCF	1	var_CFCF	var	cinit; refs=5
+00CFD0	1	var_CFD0	var	cinit; refs=5
+00CFD1	1	var_CFD1	var	cinit; refs=6
+00CFD2	1	var_CFD2	var	cinit; refs=4
+00CFD3	1	var_CFD3	var	cinit; refs=4
+00CFD4	1	var_CFD4	var	cinit; refs=4
+00CFD5	1	var_CFD5	var	cinit; refs=5
+00CFD6	1	var_CFD6	var	cinit; refs=6
+00CFD7	1	var_CFD7	var	cinit; refs=12
+00CFD8	1	var_CFD8	var	cinit; refs=3
+00CFD9	1	var_CFD9	var	cinit; refs=3
+00CFDA	1	var_CFDA	var	cinit; refs=4
+00CFDB	1	var_CFDB	var	cinit; refs=6
+00CFDC	1	var_CFDC	var	cinit; refs=6
+00CFDE	2	var_CFDE	var	cinit; refs=7
+00CFE0	2	var_CFE0	var	cinit; refs=3
+00CFE2	2	var_CFE2	var	cinit; refs=7
+00CFE4	2	var_CFE4	var	refs=3
+00CFE6	2	var_CFE6	var	cinit; refs=4
+00CFE8	2	var_CFE8	var	cinit; refs=5
+00CFEA	2	var_CFEA	var	address taken; cinit; refs=4
+00CFEC	2	var_CFEC	var	refs=5
+00CFEE	2	var_CFEE	var	cinit; refs=0
+00CFF0	2	var_CFF0	var	refs=8
+00CFF2	2	var_CFF2	var	refs=8
+00CFF4	2	var_CFF4	var	cinit; refs=2
+00CFF6	2	var_CFF6	var	cinit; refs=2
+00CFF8	2	var_CFF8	var	cinit; refs=4
+00CFFA	2	var_CFFA	var	cinit; refs=2
+00CFFC		var_CFFC	var	address taken; refs=1
+00CFFE	1	var_CFFE	var	refs=56
+00D000		var_D000	var	address taken; refs=6
+00D004	2	var_D004	var	refs=4
+00D006	2	var_D006	var	refs=4
+00D008	2	var_D008	var	refs=4
+00D00A	2	var_D00A	var	refs=4
+00D00C	2	var_D00C	var	refs=4
+00D00E	2	var_D00E	var	refs=4
+00D010	2	var_D010	var	refs=4
+00D012	2	var_D012	var	refs=4
+00D014	2	var_D014	var	refs=4
+00D016	2	var_D016	var	refs=4
+00D01C		var_D01C	var	address taken; refs=5
+00D01E	2	var_D01E	var	refs=8
+00D020	2	var_D020	var	refs=2
+00D022	2	var_D022	var	refs=2
+00D024	2	var_D024	var	refs=2
+00D026	2	var_D026	var	refs=2
+00D028	2	var_D028	var	refs=2
+00D02A	2	var_D02A	var	refs=2
+00D02C	2	var_D02C	var	refs=2
+00D02E	2	var_D02E	var	refs=2
+00D030	2	var_D030	var	refs=2
+00D032	2	var_D032	var	refs=2
+00D040		var_D040	var	address taken; refs=14
+00D042	2	var_D042	var	address taken; refs=75
+00D044	2	var_D044	var	address taken; refs=70
+00D046	2	var_D046	var	refs=6
+00D048	2	var_D048	var	refs=6
+00D04A	2	var_D04A	var	refs=3
+00D04C	2	var_D04C	var	refs=3
+00D04E	2	var_D04E	var	refs=16
+00D050	2	var_D050	var	refs=17
+00D052	2	var_D052	var	refs=14
+00D054	2	var_D054	var	refs=7
+00D056	2	var_D056	var	refs=12
+00D058	2	var_D058	var	refs=7
+00D05A	2	var_D05A	var	refs=5
+00D05C	2	var_D05C	var	refs=31
+00D05E	1	var_D05E	var	refs=5
+00D05F	1	var_D05F	var	refs=5
+00D060	1	var_D060	var	refs=5
+00D061	1	var_D061	var	refs=5
+00D080	2	var_D080	var	refs=3
+00D082	2	var_D082	var	refs=3
+00D084	2	var_D084	var	refs=33
+00D086	2	var_D086	var	refs=31
+00D088	2	var_D088	var	refs=9
+00D08A	2	var_D08A	var	refs=1
+00D08C	2	var_D08C	var	address taken; refs=27
+00D08E	2	var_D08E	var	refs=3
+00D090	2	var_D090	var	refs=18
+00D092	2	var_D092	var	refs=19
+00D094	2	var_D094	var	refs=9
+00D096	2	var_D096	var	refs=4
+00D098	2	var_D098	var	refs=7
+00D09A	2	var_D09A	var	refs=8
+00D09C	2	var_D09C	var	refs=5
+00D09E	2	var_D09E	var	refs=8
+00D0A0	2	var_D0A0	var	refs=5
+00D0A2	2	var_D0A2	var	refs=3
+00D0A4	2	var_D0A4	var	refs=3
+00D0A6	2	var_D0A6	var	refs=6
+00D0A8	2	var_D0A8	var	refs=8
+00D0AA	2	var_D0AA	var	refs=7
+00D0AC	2	var_D0AC	var	refs=3
+00D0AE	2	var_D0AE	var	refs=5
+00D0B0	2	var_D0B0	var	refs=1
+00D0B2	2	var_D0B2	var	refs=2
+00D0C0	2	var_D0C0	var	address taken; refs=11
+00D0C2	2	var_D0C2	var	refs=15
+00D0C4	2	var_D0C4	var	refs=8
+00D0C6	2	var_D0C6	var	refs=13
+00D0C8	2	var_D0C8	var	refs=7
+00D0CA	2	var_D0CA	var	refs=3
+00D0CC	1	var_D0CC	var	refs=7
+00D0CD	1	var_D0CD	var	refs=7
+00D0CE	2	var_D0CE	var	address taken; refs=4
+00D0DE	2	var_D0DE	var	refs=1
+00D0E0	2	var_D0E0	var	address taken; refs=4
+00D0EC	2	var_D0EC	var	refs=1
+00D0EE	2	var_D0EE	var	refs=1
+00D0F0	2	var_D0F0	var	refs=2
+00D0F2	2	var_D0F2	var	address taken; refs=2
+00D0FE	2	var_D0FE	var	refs=3
+00D100	2	var_D100	var	refs=3
+00D102	2	var_D102	var	refs=4
+00D104	2	var_D104	var	address taken; refs=2
+00D108	2	var_D108	var	refs=2
+00D110	2	var_D110	var	refs=4
+00D112	2	var_D112	var	refs=4
+00D114	2	var_D114	var	refs=5
+00D116	2	var_D116	var	address taken; refs=10
+00D118	2	var_D118	var	refs=15
+00D11A	2	var_D11A	var	refs=8
+00D11C	2	var_D11C	var	refs=12
+00D11E	2	var_D11E	var	refs=7
+00D120	2	var_D120	var	refs=3
+00D122	1	var_D122	var	refs=7
+00D123	1	var_D123	var	refs=7
+00D124	2	var_D124	var	address taken; refs=4
+00D134	2	var_D134	var	refs=1
+00D136	2	var_D136	var	address taken; refs=4
+00D142	2	var_D142	var	refs=1
+00D144	2	var_D144	var	refs=1
+00D146	2	var_D146	var	refs=2
+00D148	2	var_D148	var	address taken; refs=2
+00D154	2	var_D154	var	refs=3
+00D156	2	var_D156	var	refs=3
+00D158	2	var_D158	var	refs=4
+00D15A	2	var_D15A	var	address taken; refs=2
+00D15E	2	var_D15E	var	refs=2
+00D166	2	var_D166	var	refs=4
+00D168	2	var_D168	var	refs=4
+00D16A	2	var_D16A	var	refs=5
+00D16C	16	var_D16C	var	address taken; cinit; refs=4
+00D180	1	var_D180	var	cinit; refs=4
+00D181	1	var_D181	var	cinit; refs=4
+00D182	1	var_D182	var	cinit; refs=3
+00D183	1	var_D183	var	cinit; refs=4
+00D184	1	var_D184	var	cinit; refs=4
+00D185	1	var_D185	var	cinit; refs=3
+00D186	1	var_D186	var	cinit; refs=4
+00D187	1	var_D187	var	cinit; refs=7
+00D188	1	var_D188	var	cinit; refs=7
+00D189	1	var_D189	var	refs=4
+00D18A	1	var_D18A	var	cinit; refs=7
+00D18B	1	var_D18B	var	cinit; refs=3
+00D18C	1	var_D18C	var	refs=11
+00D18D	1	var_D18D	var	cinit; refs=3
+00D18E	1	var_D18E	var	cinit; refs=6
+00D18F	1	var_D18F	var	cinit; refs=4
+00D190	1	var_D190	var	cinit; refs=5
+00D191	1	var_D191	var	cinit; refs=5
+00D192	1	var_D192	var	cinit; refs=5
+00D193	1	var_D193	var	cinit; refs=3
+00D194	1	var_D194	var	cinit; refs=3
+00D195	1	var_D195	var	cinit; refs=6
+00D196	1	var_D196	var	cinit; refs=4
+00D197	1	var_D197	var	cinit; refs=5
+00D198	1	var_D198	var	cinit; refs=5
+00D199	1	var_D199	var	cinit; refs=4
+00D19A	1	var_D19A	var	cinit; refs=4
+00D19B	1	var_D19B	var	refs=17
+00D19C	2	var_D19C	var	cinit; refs=5
+00D19E	2	var_D19E	var	cinit; refs=4
+00D1A0	2	var_D1A0	var	cinit; refs=2
+00D1A2	2	var_D1A2	var	cinit; refs=4
+00D1A4	2	var_D1A4	var	cinit; refs=1
+00D1A6	2	var_D1A6	var	cinit; refs=3
+00D1A8	2	var_D1A8	var	cinit; refs=3
+00D1AA	2	var_D1AA	var	cinit; refs=8
+00D1AC	2	var_D1AC	var	refs=3
+00D1AE	2	var_D1AE	var	cinit; refs=6
+00D1B0	2	var_D1B0	var	cinit; refs=6
+00D1B2	6	var_D1B2	var	address taken; cinit; refs=2
+00D1B4	2	var_D1B4	var	refs=1
+00D1B6	2	var_D1B6	var	refs=1
+00D1C0	2	var_D1C0	var	refs=8
+00D1C2	2	var_D1C2	var	refs=3
+00D1C4	2	var_D1C4	var	refs=10
+00D1C6	2	var_D1C6	var	refs=11
+00D1C8		var_D1C8	var	address taken; refs=42
+00D1C9	1	var_D1C9	var	refs=5
+00D1CB	1	var_D1CB	var	refs=3
+00D1CE		var_D1CE	var	address taken; refs=1
+00D1D2	2	var_D1D2	var	refs=5
+00D1D4	2	var_D1D4	var	refs=4
+00D1D6	2	var_D1D6	var	refs=5
+00D1D8	2	var_D1D8	var	refs=5
+00D1DE	2	var_D1DE	var	refs=4
+00D1E0	2	var_D1E0	var	refs=4
+00D1E4	2	var_D1E4	var	refs=4
+00D1E8	2	var_D1E8	var	refs=5
+00D1EC	2	var_D1EC	var	refs=4
+00D1EE	1	var_D1EE	var	refs=4
+00D1EF	1	var_D1EF	var	refs=4
+00D200	2	var_D200	var	address taken; refs=6
+00D202	2	var_D202	var	refs=4
+00D204	2	var_D204	var	refs=2
+00D206	2	var_D206	var	refs=2
+00D208	2	var_D208	var	refs=2
+00D20A	2	var_D20A	var	refs=2
+00D210	2	var_D210	var	refs=2
+00D212	2	var_D212	var	refs=2
+00D216	2	var_D216	var	refs=2
+00D21A	2	var_D21A	var	refs=2
+00D21E	2	var_D21E	var	refs=2
+00D220	1	var_D220	var	refs=4
+00D221	1	var_D221	var	refs=5
+00D240		var_D240	var	address taken; refs=1
+00D244	2	var_D244	var	refs=4
+00D246	2	var_D246	var	refs=5
+00D248	2	var_D248	var	refs=2
+00D24A	2	var_D24A	var	refs=8
+00D24C	2	var_D24C	var	refs=37
+00D24E	2	var_D24E	var	refs=3
+00D250	2	var_D250	var	refs=3
+00D252	2	var_D252	var	refs=3
+00D264	2	var_D264	var	refs=1
+00D266	2	var_D266	var	refs=1
+00D268	2	var_D268	var	refs=8
+00D26A	2	var_D26A	var	refs=4
+00D26C	2	var_D26C	var	refs=5
+00D26E	2	var_D26E	var	refs=5
+00D270	2	var_D270	var	refs=2
+00D272	2	var_D272	var	refs=3
+00D274	2	var_D274	var	refs=4
+00D276	2	var_D276	var	refs=3
+00D27A	2	var_D27A	var	refs=3
+00D27C	2	var_D27C	var	refs=8
+00D27E	2	var_D27E	var	refs=12
+00D280	2	var_D280	var	address taken; refs=8
+00D282	2	var_D282	var	refs=2
+00D286	2	var_D286	var	refs=7
+00D28A	2	var_D28A	var	refs=2
+00D28C	2	var_D28C	var	refs=7
+00D28E	2	var_D28E	var	refs=22
+00D290	2	var_D290	var	refs=8
+00D292	2	var_D292	var	refs=2
+00D294	2	var_D294	var	refs=2
+00D296	2	var_D296	var	address taken; refs=3
+00D298	2	var_D298	var	refs=1
+00D29A	2	var_D29A	var	refs=1
+00D29C	2	var_D29C	var	refs=1
+00D29E	2	var_D29E	var	refs=1
+00D2A0	2	var_D2A0	var	refs=1
+00D2A4	2	var_D2A4	var	refs=4
+00D2A6	2	var_D2A6	var	refs=7
+00D2A8	2	var_D2A8	var	address taken; refs=2
+00D2AA	2	var_D2AA	var	refs=1
+00D2AC	2	var_D2AC	var	refs=1
+00D2AE	2	var_D2AE	var	refs=1
+00D2B0	2	var_D2B0	var	refs=1
+00D2B2	2	var_D2B2	var	refs=1
+00D2B6	2	var_D2B6	var	refs=1
+00D2B8	2	var_D2B8	var	refs=5
+00D2BA	2	var_D2BA	var	address taken; refs=2
+00D2BC	2	var_D2BC	var	refs=1
+00D2BE	2	var_D2BE	var	refs=1
+00D2C0	2	var_D2C0	var	refs=1
+00D2C2	2	var_D2C2	var	refs=1
+00D2C4	2	var_D2C4	var	refs=1
+00D2C8	2	var_D2C8	var	refs=1
+00D2CA	2	var_D2CA	var	refs=5
+00D2CC	2	var_D2CC	var	address taken; refs=2
+00D2CE	2	var_D2CE	var	refs=1
+00D2D0	2	var_D2D0	var	refs=1
+00D2D2	2	var_D2D2	var	refs=1
+00D2D4	2	var_D2D4	var	refs=1
+00D2D6	2	var_D2D6	var	refs=1
+00D2DA	2	var_D2DA	var	refs=1
+00D2DC	2	var_D2DC	var	refs=5
+00D2DE	1	var_D2DE	var	refs=12
+00D2DF	1	var_D2DF	var	refs=3
+00D2E0	1	var_D2E0	var	refs=17
+00D2E1	1	var_D2E1	var	refs=1
+00D2E2	1	var_D2E2	var	refs=4
+00D2E4	2	var_D2E4	var	address taken; refs=5
+00D2E6	2	var_D2E6	var	refs=1
+00D2E8	2	var_D2E8	var	refs=1
+00D2EE		var_D2EE	var	address taken; refs=1
+00D300	1	var_D300	var	cinit; refs=5
+00D301	1	var_D301	var	cinit; refs=3
+00D302	1	var_D302	var	cinit; refs=3
+00D303	1	var_D303	var	cinit; refs=3
+00D304	1	var_D304	var	cinit; refs=8
+00D305	1	var_D305	var	cinit; refs=3
+00D306	1	var_D306	var	cinit; refs=8
+00D307	1	var_D307	var	refs=3
+00D308	1	var_D308	var	cinit; refs=4
+00D309	1	var_D309	var	cinit; refs=3
+00D30A	1	var_D30A	var	cinit; refs=4
+00D30B	1	var_D30B	var	cinit; refs=3
+00D30C	1	var_D30C	var	cinit; refs=3
+00D30D	1	var_D30D	var	cinit; refs=5
+00D30E	1	var_D30E	var	cinit; refs=6
+00D30F	1	var_D30F	var	cinit; refs=6
+00D310	1	var_D310	var	cinit; refs=4
+00D311	1	var_D311	var	cinit; refs=4
+00D312	1	var_D312	var	cinit; refs=3
+00D313	1	var_D313	var	cinit; refs=4
+00D314	1	var_D314	var	cinit; refs=6
+00D315	1	var_D315	var	cinit; refs=4
+00D316	1	var_D316	var	cinit; refs=4
+00D317	1	var_D317	var	cinit; refs=4
+00D318	1	var_D318	var	cinit; refs=4
+00D319	1	var_D319	var	cinit; refs=3
+00D31A	1	var_D31A	var	cinit; refs=3
+00D31C	2	var_D31C	var	cinit; refs=8
+00D31E	2	var_D31E	var	address taken; cinit; refs=6
+00D320	2	var_D320	var	cinit; refs=4
+00D322	2	var_D322	var	address taken; cinit; refs=7
+00D324	2	var_D324	var	cinit; refs=2
+00D326	2	var_D326	var	address taken; cinit; refs=6
+00D328	2	var_D328	var	address taken; cinit; refs=4
+00D32A	2	var_D32A	var	address taken; cinit; refs=4
+00D32C	2	var_D32C	var	address taken; cinit; refs=6
+00D32E	2	var_D32E	var	cinit; refs=2
+00D330	2	var_D330	var	cinit; refs=2
+00D332	2	var_D332	var	address taken; cinit; refs=4
+00D334	2	var_D334	var	cinit; refs=25
+00D336	2	var_D336	var	cinit; refs=3
+00D342	1	var_D342	var	refs=2
+00D344	1	var_D344	var	refs=4
+00D345	1	var_D345	var	refs=4
+00D346	1	var_D346	var	refs=10
+00D347	1	var_D347	var	refs=10
+00D349	1	var_D349	var	refs=2
+00D34A	1	var_D34A	var	refs=1
+00D34B	1	var_D34B	var	refs=4
+00D34C	1	var_D34C	var	refs=10
+00D34D	1	var_D34D	var	refs=12
+00D34E	1	var_D34E	var	refs=15
+00D34F	1	var_D34F	var	refs=9
+00D350	1	var_D350	var	refs=1
+00D351	1	var_D351	var	refs=10
+00D352	1	var_D352	var	refs=7
+00D353	1	var_D353	var	refs=22
+00D355	1	var_D355	var	refs=8
+00D356	1	var_D356	var	refs=5
+00D357	1	var_D357	var	refs=3
+00D358	1	var_D358	var	refs=1
+00D359	1	var_D359	var	refs=3
+00D35C	2	var_D35C	var	refs=10
+00D35E	2	var_D35E	var	refs=10
+00D360	2	var_D360	var	refs=8
+00D362	2	var_D362	var	refs=8
+00D364	2	var_D364	var	refs=6
+00D366	2	var_D366	var	refs=6
+00D368	2	var_D368	var	refs=7
+00D36A	2	var_D36A	var	refs=5
+00D382		var_D382	var	address taken; refs=2
+00D44A	1	var_D44A	var	refs=2
+00D44B	1	var_D44B	var	refs=2
+00D44C	1	var_D44C	var	refs=2
+00D44D	1	var_D44D	var	refs=2
+00D44E	1	var_D44E	var	refs=3
+00D44F	1	var_D44F	var	refs=3
+00D45E	1	var_D45E	var	refs=3
+00D45F	1	var_D45F	var	refs=5
+00D480	1	var_D480	var	cinit; refs=5
+00D482		var_D482	var	address taken; refs=2
+00D486	1	var_D486	var	address taken; cinit; refs=3
+00D487	1	var_D487	var	refs=2
+00D488	1	var_D488	var	refs=2
+00D489	1	var_D489	var	refs=1
+00D48A	1	var_D48A	var	refs=1
+00D4C0	1	var_D4C0	var	address taken; cinit; refs=4
+00D540	1	var_D540	var	address taken; cinit; refs=8
+00D541	1	var_D541	var	refs=3
+00D542	1	var_D542	var	refs=2
+00D543	1	var_D543	var	refs=2
+00D544	1	var_D544	var	refs=2
+00D545	1	var_D545	var	refs=1
+00D546	1	var_D546	var	refs=1
+00D600		var_D600	var	address taken; refs=13
+00D601		var_D601	var	address taken; refs=30
+00D602		var_D602	var	address taken; refs=19
+00D641	1	var_D641	var	refs=1
+00D642	1	var_D642	var	refs=1
+00D643		var_D643	var	address taken; refs=5
+00D644	1	var_D644	var	refs=3
+00D645	1	var_D645	var	refs=7
+00D646	1	var_D646	var	refs=8
+00D647	1	var_D647	var	refs=5
+00D648	1	var_D648	var	refs=5
+00D649	1	var_D649	var	refs=4
+00D64A		var_D64A	var	address taken; refs=6
+00D64B		var_D64B	var	address taken; refs=4
+00D64C	1	var_D64C	var	refs=5
+00D64D		var_D64D	var	address taken; refs=4
+00D64E		var_D64E	var	address taken; refs=4
+00D64F		var_D64F	var	address taken; refs=4
+00D650		var_D650	var	address taken; refs=4
+00D651	1	var_D651	var	refs=1
+00D652	1	var_D652	var	refs=1
+00D653		var_D653	var	address taken; refs=4
+00D654	1	var_D654	var	refs=1
+00D655	1	var_D655	var	refs=1
+00D656	1	var_D656	var	refs=1
+00D657	1	var_D657	var	refs=1
+00D658		var_D658	var	address taken; refs=6
+00D659		var_D659	var	address taken; refs=3
+00D65A	1	var_D65A	var	refs=1
+00D65B	1	var_D65B	var	refs=1
+00D65C		var_D65C	var	address taken; refs=7
+00D65D		var_D65D	var	address taken; refs=6
+00D65E		var_D65E	var	address taken; refs=6
+00D65F		var_D65F	var	address taken; refs=6
+00D660	1	var_D660	var	refs=5
+00D661	1	var_D661	var	refs=5
+00D662	1	var_D662	var	refs=5
+00D663	1	var_D663	var	refs=5
+00D664	1	var_D664	var	refs=2
+00D665	1	var_D665	var	refs=2
+00D666	1	var_D666	var	refs=1
+00D667	1	var_D667	var	refs=1
+00D668		var_D668	var	address taken; refs=5
+00D669		var_D669	var	address taken; refs=3
+00D66A		var_D66A	var	address taken; refs=1
+00D66B	1	var_D66B	var	refs=5
+00D66C	1	var_D66C	var	refs=5
+00D66D	1	var_D66D	var	refs=7
+00D66E	1	var_D66E	var	refs=4
+00D66F	1	var_D66F	var	refs=4
+00D670	1	var_D670	var	refs=4
+00D671	1	var_D671	var	refs=3
+00D672	1	var_D672	var	refs=3
+00D673	1	var_D673	var	refs=1
+00D675	1	var_D675	var	refs=2
+00D676	1	var_D676	var	refs=2
+00D677	1	var_D677	var	refs=5
+00D679	1	var_D679	var	refs=2
+00D67A	1	var_D67A	var	refs=10
+00D67B	1	var_D67B	var	refs=4
+00D67C	1	var_D67C	var	refs=2
+00D680		var_D680	var	address taken; refs=8
+00D681	1	var_D681	var	refs=7
+00D682	1	var_D682	var	refs=1
+00D683	1	var_D683	var	refs=1
+00D684	1	var_D684	var	refs=2
+00D685	1	var_D685	var	refs=3
+00D686	1	var_D686	var	refs=6
+00D687	1	var_D687	var	refs=6
+00D688	1	var_D688	var	refs=3
+00D689	1	var_D689	var	refs=9
+00D68A	1	var_D68A	var	refs=10
+00D68B	1	var_D68B	var	refs=10
+00D68C	1	var_D68C	var	refs=9
+00D68D	1	var_D68D	var	refs=2
+00D68E	1	var_D68E	var	refs=2
+00D690	1	var_D690	var	refs=4
+00D691	1	var_D691	var	refs=6
+00D692	1	var_D692	var	refs=6
+00D693	1	var_D693	var	refs=2
+00D694		var_D694	var	address taken; refs=5
+00D695	1	var_D695	var	refs=2
+00D696	1	var_D696	var	refs=2
+00D697	1	var_D697	var	refs=7
+00D698	1	var_D698	var	refs=5
+00D699	1	var_D699	var	refs=7
+00D69A	1	var_D69A	var	refs=6
+00D69B	1	var_D69B	var	refs=2
+00D69C	1	var_D69C	var	refs=2
+00D69D	1	var_D69D	var	refs=2
+00D6C0	2	var_D6C0	var	refs=13
+00D6C2	2	var_D6C2	var	refs=7
+00D6C4	2	var_D6C4	var	refs=4
+00D6C6	2	var_D6C6	var	refs=2
+00D6C8	2	var_D6C8	var	refs=6
+00D6CA	2	var_D6CA	var	refs=87
+00D6CC	2	var_D6CC	var	refs=11
+00D6CE	2	var_D6CE	var	refs=17
+00D6D0	2	var_D6D0	var	refs=10
+00D6D2	2	var_D6D2	var	address taken; refs=38
+00D6D4	2	var_D6D4	var	refs=13
+00D6D6	2	var_D6D6	var	refs=1
+00D6D8	2	var_D6D8	var	refs=1
+00D6DA	2	var_D6DA	var	refs=3
+00D6DC	2	var_D6DC	var	refs=20
+00D6DE	2	var_D6DE	var	address taken; refs=11
+00D6E0	2	var_D6E0	var	refs=6
+00D6E2	2	var_D6E2	var	refs=15
+00D6E4	2	var_D6E4	var	refs=1
+00D6E6	2	var_D6E6	var	refs=1
+00D6E8	2	var_D6E8	var	refs=8
+00D6EA	2	var_D6EA	var	refs=7
+00D6EC	2	var_D6EC	var	refs=6
+00D6EE	2	var_D6EE	var	refs=8
+00D6F0	2	var_D6F0	var	refs=9
+00D6F2	2	var_D6F2	var	refs=8
+00D6F4	2	var_D6F4	var	refs=7
+00D6F6	2	var_D6F6	var	refs=10
+00D6F8	2	var_D6F8	var	refs=7
+00D6FA	2	var_D6FA	var	refs=3
+00D6FC	2	var_D6FC	var	address taken; refs=3
+00D6FE	2	var_D6FE	var	address taken; refs=5
+00D700	2	var_D700	var	refs=1
+00D702	2	var_D702	var	refs=9
+00D704	1	var_D704	var	refs=1
+00D705		var_D705	var	address taken; refs=4
+00D706		var_D706	var	address taken; refs=4
+00D707		var_D707	var	address taken; refs=3
+00D708	1	var_D708	var	refs=2
+00D709		var_D709	var	address taken; refs=7
+00D70A	1	var_D70A	var	refs=1
+00D70B		var_D70B	var	address taken; refs=23
+00D70C	1	var_D70C	var	refs=2
+00D70D	1	var_D70D	var	refs=1
+00D70E	1	var_D70E	var	refs=15
+00D70F	1	var_D70F	var	refs=6
+00D710	1	var_D710	var	refs=2
+00D713	1	var_D713	var	refs=1
+00D715	1	var_D715	var	refs=3
+00D716	1	var_D716	var	refs=4
+00D718	1	var_D718	var	refs=1
+00D719	1	var_D719	var	refs=3
+00D71A	1	var_D71A	var	refs=3
+00D71E		var_D71E	var	address taken; refs=5
+00D71F		var_D71F	var	address taken; refs=8
+00D720	1	var_D720	var	refs=5
+00D721	1	var_D721	var	refs=15
+00D722	1	var_D722	var	refs=3
+00D723	1	var_D723	var	refs=2
+00D724	1	var_D724	var	refs=3
+00D725	1	var_D725	var	refs=3
+00D727	1	var_D727	var	refs=5
+00D728	1	var_D728	var	refs=3
+00D729	1	var_D729	var	refs=18
+00D72A	1	var_D72A	var	refs=30
+00D72B	1	var_D72B	var	refs=2
+00D72C	1	var_D72C	var	refs=4
+00D72D	1	var_D72D	var	refs=10
+00D72E	1	var_D72E	var	refs=6
+00D731		var_D731	var	address taken; refs=3
+00D740	1	var_D740	var	cinit; refs=5
+00D741	1	var_D741	var	cinit; refs=10
+00D742	1	var_D742	var	cinit; refs=3
+00D743	1	var_D743	var	cinit; refs=12
+00D744	1	var_D744	var	cinit; refs=3
+00D745	1	var_D745	var	cinit; refs=2
+00D746	1	var_D746	var	cinit; refs=5
+00D747	1	var_D747	var	cinit; refs=15
+00D748	1	var_D748	var	cinit; refs=5
+00D749	1	var_D749	var	cinit; refs=8
+00D74A	1	var_D74A	var	cinit; refs=16
+00D74B	1	var_D74B	var	cinit; refs=3
+00D74C	1	var_D74C	var	cinit; refs=5
+00D74D	1	var_D74D	var	cinit; refs=4
+00D74E	1	var_D74E	var	cinit; refs=3
+00D74F	1	var_D74F	var	cinit; refs=5
+00D750	1	var_D750	var	cinit; refs=3
+00D751	1	var_D751	var	cinit; refs=2
+00D752	1	var_D752	var	cinit; refs=3
+00D753	1	var_D753	var	refs=4
+00D754	1	var_D754	var	cinit; refs=6
+00D755	1	var_D755	var	cinit; refs=4
+00D756	1	var_D756	var	cinit; refs=3
+00D757	1	var_D757	var	cinit; refs=4
+00D758	1	var_D758	var	cinit; refs=3
+00D759	1	var_D759	var	cinit; refs=21
+00D75A	1	var_D75A	var	cinit; refs=3
+00D75B	1	var_D75B	var	cinit; refs=10
+00D75C	1	var_D75C	var	cinit; refs=4
+00D75D	1	var_D75D	var	cinit; refs=10
+00D75E	1	var_D75E	var	cinit; refs=2
+00D75F	1	var_D75F	var	cinit; refs=3
+00D760	1	var_D760	var	cinit; refs=2
+00D761	1	var_D761	var	cinit; refs=5
+00D780	1	var_D780	var	address taken; cinit; refs=8
+00D781	1	var_D781	var	refs=2
+00D783	1	var_D783	var	refs=1
+00D784	1	var_D784	var	refs=1
+00D799	1	var_D799	var	refs=1
+00D79A	1	var_D79A	var	refs=1
+00D79D	1	var_D79D	var	refs=1
+00D79E	1	var_D79E	var	refs=1
+00D79F	1	var_D79F	var	refs=1
+00D7A0	1	var_D7A0	var	refs=1
+00D7A1	1	var_D7A1	var	refs=1
+00D7A2	1	var_D7A2	var	refs=1
+00D800	1	var_D800	var	address taken; cinit; refs=11
+00D801	1	var_D801	var	refs=7
+00D802	1	var_D802	var	refs=7
+00D803	1	var_D803	var	refs=7
+00D804	1	var_D804	var	refs=7
+00D805	1	var_D805	var	refs=7
+00D880	1	var_D880	var	refs=6
+00D881	1	var_D881	var	refs=9
+00D882	1	var_D882	var	refs=13
+00D884	2	var_D884	var	refs=3
+00D886	2	var_D886	var	refs=9
+00D888	2	var_D888	var	refs=7
+00D8C0		var_D8C0	var	address taken; refs=9
+00D8C2		var_D8C2	var	address taken; refs=3
+00D8C3		var_D8C3	var	address taken; refs=3
+00D8CA	1	var_D8CA	var	refs=1
+00D8CB	1	var_D8CB	var	refs=1
+00D8D2	1	var_D8D2	var	refs=1
+00D8D3	1	var_D8D3	var	refs=1
+00D8DA	1	var_D8DA	var	refs=1
+00D8DB	1	var_D8DB	var	refs=1
+00D8E2	1	var_D8E2	var	refs=1
+00D8E3	1	var_D8E3	var	refs=1
+00D8EA	1	var_D8EA	var	refs=1
+00D8EB	1	var_D8EB	var	refs=1
+00D8EC	2	var_D8EC	var	refs=2
+00D8F2	1	var_D8F2	var	refs=1
+00D8F3	1	var_D8F3	var	refs=1
+00D8F8		var_D8F8	var	address taken; refs=1
+00D900	1	var_D900	var	cinit; refs=2
+00D901	1	var_D901	var	cinit; refs=5
+00D902	1	var_D902	var	cinit; refs=4
+00D903	1	var_D903	var	cinit; refs=3
+00D904	1	var_D904	var	cinit; refs=7
+00D905	1	var_D905	var	refs=3
+00D906	1	var_D906	var	cinit; refs=0
+00D907	1	var_D907	var	cinit; refs=0
+00D908	1	var_D908	var	cinit; refs=3
+00D909	1	var_D909	var	cinit; refs=6
+00D90A	1	var_D90A	var	cinit; refs=5
+00D90B	1	var_D90B	var	cinit; refs=3
+00D90C	1	var_D90C	var	cinit; refs=3
+00D90D	1	var_D90D	var	cinit; refs=6
+00D90E	2	var_D90E	var	cinit; refs=10
+00D910	1	var_D910	var	address taken; cinit; refs=2
+00D911	1	var_D911	var	refs=1
+00D912	1	var_D912	var	refs=1
+00D913	1	var_D913	var	refs=1
+00D914	1	var_D914	var	refs=1
+00D915	1	var_D915	var	refs=1
+00D916	1	var_D916	var	refs=1
+00D917	1	var_D917	var	refs=1
+00D918	1	var_D918	var	refs=1
+00D919	1	var_D919	var	refs=1
+00D940		var_D940	var	address taken; refs=18
+00D963	1	var_D963	var	refs=1
+00D964	1	var_D964	var	refs=1
+00D96B	1	var_D96B	var	refs=1
+00D96C	1	var_D96C	var	refs=1
+00D980		var_D980	var	address taken; refs=4
+00D981	1	var_D981	var	refs=2
+00D982	2	var_D982	var	refs=2
+00D988	1	var_D988	var	refs=2
+00D98A	2	var_D98A	var	refs=1
+00D98C		var_D98C	var	address taken; refs=3
+00D98D	1	var_D98D	var	refs=2
+00D98E	2	var_D98E	var	refs=2
+00D992	1	var_D992	var	refs=2
+00D993	1	var_D993	var	refs=3
+00D99A	2	var_D99A	var	refs=1
+00D99C	2	var_D99C	var	refs=1
+00D9A4		var_D9A4	var	address taken; refs=4
+00D9A5	1	var_D9A5	var	refs=3
+00D9A6	1	var_D9A6	var	refs=2
+00D9A8	2	var_D9A8	var	refs=1
+00D9AA	2	var_D9AA	var	refs=1
+00D9AC	2	var_D9AC	var	refs=2
+00D9AE	2	var_D9AE	var	refs=3
+00D9B2	2	var_D9B2	var	refs=1
+00D9B4	1	var_D9B4	var	refs=1
+00D9C2	1	var_D9C2	var	refs=2
+00D9C3	1	var_D9C3	var	refs=1
+00D9C6		var_D9C6	var	address taken; refs=2
+00D9C7	1	var_D9C7	var	refs=1
+00D9C8	1	var_D9C8	var	refs=1
+00D9C9	1	var_D9C9	var	refs=1
+00D9CA	1	var_D9CA	var	refs=1
+00D9CB	1	var_D9CB	var	refs=1
+00D9CC	1	var_D9CC	var	refs=1
+00D9CD	1	var_D9CD	var	refs=1
+00D9CE	1	var_D9CE	var	refs=1
+00D9CF	1	var_D9CF	var	refs=1
+00D9D0	1	var_D9D0	var	refs=1
+00D9D1	1	var_D9D1	var	refs=1
+00D9D2	1	var_D9D2	var	refs=1
+00D9D3	1	var_D9D3	var	refs=1
+00D9D4	1	var_D9D4	var	refs=1
+00D9D5	1	var_D9D5	var	refs=1
+00D9D6	1	var_D9D6	var	refs=1
+00D9D7	1	var_D9D7	var	refs=1
+00D9D8	1	var_D9D8	var	refs=1
+00D9D9	1	var_D9D9	var	refs=1
+00D9DA	1	var_D9DA	var	refs=1
+00D9DB	1	var_D9DB	var	refs=1
+00D9DC	1	var_D9DC	var	refs=1
+00D9DD	1	var_D9DD	var	refs=1
+00D9DE	1	var_D9DE	var	refs=1
+00D9DF	1	var_D9DF	var	refs=1
+00D9E0	1	var_D9E0	var	refs=1
+00D9E1	1	var_D9E1	var	refs=1
+00D9E2	1	var_D9E2	var	refs=1
+00D9E3	1	var_D9E3	var	refs=1
+00D9E4	1	var_D9E4	var	refs=1
+00D9E5	1	var_D9E5	var	refs=1
+00DA00		var_DA00	var	address taken; refs=1
+00E000		var_E000	var	address taken; refs=1
+00FFFF		var_FFFF	var	address taken; refs=2
+010000		var_10000	var	address taken; refs=1
+012000		var_12000	var	address taken; refs=1
+3E8000	1	version	const	firmware version 187 (0x00BB)
+3F34E5	4	cinit_3F34E5	cinit	var=0xCDC0 n=1
+3F34E9	4	cinit_3F34E9	cinit	var=0xCDC1 n=1
+3F34ED	4	cinit_3F34ED	cinit	var=0xCDC2 n=1
+3F34F1	4	cinit_3F34F1	cinit	var=0xCDC3 n=1
+3F34F5	4	cinit_3F34F5	cinit	var=0xCDC4 n=1
+3F34F9	4	cinit_3F34F9	cinit	var=0xCDC5 n=1
+3F34FD	4	cinit_3F34FD	cinit	var=0xCDC6 n=1
+3F3501	4	cinit_3F3501	cinit	var=0xCDC7 n=1
+3F3505	4	cinit_3F3505	cinit	var=0xCDC8 n=1
+3F3509	4	cinit_3F3509	cinit	var=0xCDC9 n=1
+3F350D	4	cinit_3F350D	cinit	var=0xCDCC n=1
+3F3511	4	cinit_3F3511	cinit	var=0xCDCD n=1
+3F3515	4	cinit_3F3515	cinit	var=0xCDD2 n=1
+3F3519	4	cinit_3F3519	cinit	var=0xCDD3 n=1
+3F351D	4	cinit_3F351D	cinit	var=0xCDD4 n=1
+3F3521	4	cinit_3F3521	cinit	var=0xCDD5 n=1
+3F3525	4	cinit_3F3525	cinit	var=0xCDD6 n=1
+3F3529	4	cinit_3F3529	cinit	var=0xCDD7 n=1
+3F352D	4	cinit_3F352D	cinit	var=0xCDD8 n=1
+3F3531	4	cinit_3F3531	cinit	var=0xCDD9 n=1
+3F3535	4	cinit_3F3535	cinit	var=0xCDDA n=1
+3F3539	4	cinit_3F3539	cinit	var=0xCDDB n=1
+3F353D	4	cinit_3F353D	cinit	var=0xCDDC n=1
+3F3541	4	cinit_3F3541	cinit	var=0xCDDD n=1
+3F3545	4	cinit_3F3545	cinit	var=0xCDDE n=1
+3F3549	4	cinit_3F3549	cinit	var=0xCDDF n=1
+3F354D	4	cinit_3F354D	cinit	var=0xCDE0 n=1
+3F3551	4	cinit_3F3551	cinit	var=0xCDE1 n=1
+3F3555	4	cinit_3F3555	cinit	var=0xCDE2 n=1
+3F3559	4	cinit_3F3559	cinit	var=0xCDE3 n=1
+3F355D	4	cinit_3F355D	cinit	var=0xCDE4 n=1
+3F3561	4	cinit_3F3561	cinit	var=0xCDE5 n=1
+3F3565	4	cinit_3F3565	cinit	var=0xCDE6 n=1
+3F3569	4	cinit_3F3569	cinit	var=0xCDE7 n=1
+3F356D	4	cinit_3F356D	cinit	var=0xCDE8 n=1
+3F3571	4	cinit_3F3571	cinit	var=0xCDE9 n=1
+3F3575	4	cinit_3F3575	cinit	var=0xCDEA n=1
+3F3579	4	cinit_3F3579	cinit	var=0xCDEB n=1
+3F357D	4	cinit_3F357D	cinit	var=0xCDEC n=1
+3F3581	4	cinit_3F3581	cinit	var=0xCDED n=1
+3F3585	4	cinit_3F3585	cinit	var=0xCDEE n=1
+3F3589	4	cinit_3F3589	cinit	var=0xCDEF n=1
+3F358D	4	cinit_3F358D	cinit	var=0xCDF0 n=1
+3F3591	4	cinit_3F3591	cinit	var=0xCDF1 n=1
+3F3595	4	cinit_3F3595	cinit	var=0xCDF2 n=1
+3F3599	4	cinit_3F3599	cinit	var=0xCDF3 n=1
+3F359D	4	cinit_3F359D	cinit	var=0xCDF4 n=1
+3F35A1	4	cinit_3F35A1	cinit	var=0xCDF5 n=1
+3F35A5	4	cinit_3F35A5	cinit	var=0xCDF6 n=1
+3F35A9	4	cinit_3F35A9	cinit	var=0xCDF7 n=1
+3F35AD	4	cinit_3F35AD	cinit	var=0xCDF8 n=1
+3F35B1	4	cinit_3F35B1	cinit	var=0xCDF9 n=1
+3F35B5	4	cinit_3F35B5	cinit	var=0xCDFA n=1
+3F35B9	4	cinit_3F35B9	cinit	var=0xCDFB n=1
+3F35BD	4	cinit_3F35BD	cinit	var=0xCDFC n=1
+3F35C1	4	cinit_3F35C1	cinit	var=0xCDFD n=1
+3F35C5	4	cinit_3F35C5	cinit	var=0xCDFE n=1
+3F35C9	4	cinit_3F35C9	cinit	var=0xCDFF n=1
+3F35CD	4	cinit_3F35CD	cinit	var=0xCE00 n=1
+3F35D1	4	cinit_3F35D1	cinit	var=0xCE01 n=1
+3F35D5	4	cinit_3F35D5	cinit	var=0xCE02 n=1
+3F35D9	5	cinit_3F35D9	cinit	var=0xCE04 n=2
+3F35DE	5	cinit_3F35DE	cinit	var=0xCE06 n=2
+3F35E3	5	cinit_3F35E3	cinit	var=0xCE08 n=2
+3F35E8	5	cinit_3F35E8	cinit	var=0xCE0A n=2
+3F35ED	5	cinit_3F35ED	cinit	var=0xCE0C n=2
+3F35F2	5	cinit_3F35F2	cinit	var=0xCE0E n=2
+3F35F7	5	cinit_3F35F7	cinit	var=0xCE10 n=2
+3F35FC	5	cinit_3F35FC	cinit	var=0xCE12 n=2
+3F3601	5	cinit_3F3601	cinit	var=0xCE14 n=2
+3F3606	5	cinit_3F3606	cinit	var=0xCE16 n=2
+3F360B	5	cinit_3F360B	cinit	var=0xCE18 n=2
+3F3610	5	cinit_3F3610	cinit	var=0xCE1A n=2
+3F3615	5	cinit_3F3615	cinit	var=0xCE1C n=2
+3F361A	5	cinit_3F361A	cinit	var=0xCE1E n=2
+3F361F	5	cinit_3F361F	cinit	var=0xCE20 n=2
+3F3624	5	cinit_3F3624	cinit	var=0xCE22 n=2
+3F3629	5	cinit_3F3629	cinit	var=0xCE24 n=2
+3F362E	5	cinit_3F362E	cinit	var=0xCE26 n=2
+3F3633	5	cinit_3F3633	cinit	var=0xCE28 n=2
+3F3638	5	cinit_3F3638	cinit	var=0xCE2A n=2
+3F363D	5	cinit_3F363D	cinit	var=0xCE2C n=2
+3F3642	5	cinit_3F3642	cinit	var=0xCE2E n=2
+3F3647	5	cinit_3F3647	cinit	var=0xCE30 n=2
+3F364C	5	cinit_3F364C	cinit	var=0xCE32 n=2
+3F3651	5	cinit_3F3651	cinit	var=0xCE34 n=2
+3F3656	5	cinit_3F3656	cinit	var=0xCE36 n=2
+3F365B	5	cinit_3F365B	cinit	var=0xCE38 n=2
+3F3660	5	cinit_3F3660	cinit	var=0xCE3A n=2
+3F3665	5	cinit_3F3665	cinit	var=0xCE3C n=2
+3F366A	5	cinit_3F366A	cinit	var=0xCE3E n=2
+3F366F	5	cinit_3F366F	cinit	var=0xCE40 n=2
+3F3674	5	cinit_3F3674	cinit	var=0xCE42 n=2
+3F3679	5	cinit_3F3679	cinit	var=0xCE44 n=2
+3F367E	5	cinit_3F367E	cinit	var=0xCE46 n=2
+3F3683	5	cinit_3F3683	cinit	var=0xCE48 n=2
+3F3688	5	cinit_3F3688	cinit	var=0xCE4A n=2
+3F368D	5	cinit_3F368D	cinit	var=0xCE4C n=2
+3F3692	5	cinit_3F3692	cinit	var=0xCE4E n=2
+3F3697	5	cinit_3F3697	cinit	var=0xCE50 n=2
+3F369C	5	cinit_3F369C	cinit	var=0xCE52 n=2
+3F36A1	5	cinit_3F36A1	cinit	var=0xCE54 n=2
+3F36A6	5	cinit_3F36A6	cinit	var=0xCE56 n=2
+3F36AB	5	cinit_3F36AB	cinit	var=0xCE58 n=2
+3F36B0	5	cinit_3F36B0	cinit	var=0xCE5A n=2
+3F36B5	5	cinit_3F36B5	cinit	var=0xCE5C n=2
+3F36BA	5	cinit_3F36BA	cinit	var=0xCE5E n=2
+3F36BF	5	cinit_3F36BF	cinit	var=0xCE60 n=2
+3F36C4	5	cinit_3F36C4	cinit	var=0xCE62 n=2
+3F36C9	5	cinit_3F36C9	cinit	var=0xCE64 n=2
+3F36CE	5	cinit_3F36CE	cinit	var=0xCE66 n=2
+3F36D3	5	cinit_3F36D3	cinit	var=0xCE68 n=2
+3F36D8	203	cinit_3F36D8	cinit	var=0xCEC0 n=200
+3F37A3	4	cinit_3F37A3	cinit	var=0xD300 n=1
+3F37A7	4	cinit_3F37A7	cinit	var=0xD301 n=1
+3F37AB	4	cinit_3F37AB	cinit	var=0xD302 n=1
+3F37AF	4	cinit_3F37AF	cinit	var=0xD303 n=1
+3F37B3	4	cinit_3F37B3	cinit	var=0xD304 n=1
+3F37B7	4	cinit_3F37B7	cinit	var=0xD305 n=1
+3F37BB	4	cinit_3F37BB	cinit	var=0xD306 n=1
+3F37BF	4	cinit_3F37BF	cinit	var=0xD308 n=1
+3F37C3	4	cinit_3F37C3	cinit	var=0xD309 n=1
+3F37C7	4	cinit_3F37C7	cinit	var=0xD30A n=1
+3F37CB	4	cinit_3F37CB	cinit	var=0xD30B n=1
+3F37CF	4	cinit_3F37CF	cinit	var=0xD30C n=1
+3F37D3	4	cinit_3F37D3	cinit	var=0xD30D n=1
+3F37D7	4	cinit_3F37D7	cinit	var=0xD30E n=1
+3F37DB	4	cinit_3F37DB	cinit	var=0xD30F n=1
+3F37DF	4	cinit_3F37DF	cinit	var=0xD310 n=1
+3F37E3	4	cinit_3F37E3	cinit	var=0xD311 n=1
+3F37E7	4	cinit_3F37E7	cinit	var=0xD312 n=1
+3F37EB	4	cinit_3F37EB	cinit	var=0xD313 n=1
+3F37EF	4	cinit_3F37EF	cinit	var=0xD314 n=1
+3F37F3	4	cinit_3F37F3	cinit	var=0xD315 n=1
+3F37F7	4	cinit_3F37F7	cinit	var=0xD316 n=1
+3F37FB	4	cinit_3F37FB	cinit	var=0xD317 n=1
+3F37FF	4	cinit_3F37FF	cinit	var=0xD318 n=1
+3F3803	4	cinit_3F3803	cinit	var=0xD319 n=1
+3F3807	4	cinit_3F3807	cinit	var=0xD31A n=1
+3F380B	5	cinit_3F380B	cinit	var=0xD31C n=2
+3F3810	5	cinit_3F3810	cinit	var=0xD31E n=2
+3F3815	5	cinit_3F3815	cinit	var=0xD320 n=2
+3F381A	5	cinit_3F381A	cinit	var=0xD322 n=2
+3F381F	5	cinit_3F381F	cinit	var=0xD324 n=2
+3F3824	5	cinit_3F3824	cinit	var=0xD326 n=2
+3F3829	5	cinit_3F3829	cinit	var=0xD328 n=2
+3F382E	5	cinit_3F382E	cinit	var=0xD32A n=2
+3F3833	5	cinit_3F3833	cinit	var=0xD32C n=2
+3F3838	5	cinit_3F3838	cinit	var=0xD32E n=2
+3F383D	5	cinit_3F383D	cinit	var=0xD330 n=2
+3F3842	5	cinit_3F3842	cinit	var=0xD332 n=2
+3F3847	5	cinit_3F3847	cinit	var=0xD334 n=2
+3F384C	5	cinit_3F384C	cinit	var=0xD336 n=2
+3F3851	4	cinit_3F3851	cinit	var=0xD180 n=1
+3F3855	4	cinit_3F3855	cinit	var=0xD181 n=1
+3F3859	4	cinit_3F3859	cinit	var=0xD182 n=1
+3F385D	4	cinit_3F385D	cinit	var=0xD183 n=1
+3F3861	4	cinit_3F3861	cinit	var=0xD184 n=1
+3F3865	4	cinit_3F3865	cinit	var=0xD185 n=1
+3F3869	4	cinit_3F3869	cinit	var=0xD186 n=1
+3F386D	4	cinit_3F386D	cinit	var=0xD187 n=1
+3F3871	4	cinit_3F3871	cinit	var=0xD188 n=1
+3F3875	4	cinit_3F3875	cinit	var=0xD18A n=1
+3F3879	4	cinit_3F3879	cinit	var=0xD18B n=1
+3F387D	4	cinit_3F387D	cinit	var=0xD18D n=1
+3F3881	4	cinit_3F3881	cinit	var=0xD18E n=1
+3F3885	4	cinit_3F3885	cinit	var=0xD18F n=1
+3F3889	4	cinit_3F3889	cinit	var=0xD190 n=1
+3F388D	4	cinit_3F388D	cinit	var=0xD191 n=1
+3F3891	4	cinit_3F3891	cinit	var=0xD192 n=1
+3F3895	4	cinit_3F3895	cinit	var=0xD193 n=1
+3F3899	4	cinit_3F3899	cinit	var=0xD194 n=1
+3F389D	4	cinit_3F389D	cinit	var=0xD195 n=1
+3F38A1	4	cinit_3F38A1	cinit	var=0xD196 n=1
+3F38A5	4	cinit_3F38A5	cinit	var=0xD197 n=1
+3F38A9	4	cinit_3F38A9	cinit	var=0xD198 n=1
+3F38AD	4	cinit_3F38AD	cinit	var=0xD199 n=1
+3F38B1	4	cinit_3F38B1	cinit	var=0xD19A n=1
+3F38B5	5	cinit_3F38B5	cinit	var=0xD19C n=2
+3F38BA	5	cinit_3F38BA	cinit	var=0xD19E n=2
+3F38BF	5	cinit_3F38BF	cinit	var=0xD1A0 n=2
+3F38C4	5	cinit_3F38C4	cinit	var=0xD1A2 n=2
+3F38C9	5	cinit_3F38C9	cinit	var=0xD1A4 n=2
+3F38CE	5	cinit_3F38CE	cinit	var=0xD1A6 n=2
+3F38D3	5	cinit_3F38D3	cinit	var=0xD1A8 n=2
+3F38D8	5	cinit_3F38D8	cinit	var=0xD1AA n=2
+3F38DD	5	cinit_3F38DD	cinit	var=0xD1AE n=2
+3F38E2	5	cinit_3F38E2	cinit	var=0xD1B0 n=2
+3F38E7	9	cinit_3F38E7	cinit	var=0xD1B2 n=6
+3F38F0	4	cinit_3F38F0	cinit	var=0xCFC0 n=1
+3F38F4	4	cinit_3F38F4	cinit	var=0xCFC1 n=1
+3F38F8	4	cinit_3F38F8	cinit	var=0xCFC2 n=1
+3F38FC	4	cinit_3F38FC	cinit	var=0xCFC3 n=1
+3F3900	4	cinit_3F3900	cinit	var=0xCFC4 n=1
+3F3904	4	cinit_3F3904	cinit	var=0xCFC5 n=1
+3F3908	4	cinit_3F3908	cinit	var=0xCFC6 n=1
+3F390C	4	cinit_3F390C	cinit	var=0xCFC8 n=1
+3F3910	4	cinit_3F3910	cinit	var=0xCFCB n=1
+3F3914	4	cinit_3F3914	cinit	var=0xCFCC n=1
+3F3918	4	cinit_3F3918	cinit	var=0xCFCD n=1
+3F391C	4	cinit_3F391C	cinit	var=0xCFCE n=1
+3F3920	4	cinit_3F3920	cinit	var=0xCFCF n=1
+3F3924	4	cinit_3F3924	cinit	var=0xCFD0 n=1
+3F3928	4	cinit_3F3928	cinit	var=0xCFD1 n=1
+3F392C	4	cinit_3F392C	cinit	var=0xCFD2 n=1
+3F3930	4	cinit_3F3930	cinit	var=0xCFD3 n=1
+3F3934	4	cinit_3F3934	cinit	var=0xCFD4 n=1
+3F3938	4	cinit_3F3938	cinit	var=0xCFD5 n=1
+3F393C	4	cinit_3F393C	cinit	var=0xCFD6 n=1
+3F3940	4	cinit_3F3940	cinit	var=0xCFD7 n=1
+3F3944	4	cinit_3F3944	cinit	var=0xCFD8 n=1
+3F3948	4	cinit_3F3948	cinit	var=0xCFD9 n=1
+3F394C	4	cinit_3F394C	cinit	var=0xCFDA n=1
+3F3950	4	cinit_3F3950	cinit	var=0xCFDB n=1
+3F3954	4	cinit_3F3954	cinit	var=0xCFDC n=1
+3F3958	5	cinit_3F3958	cinit	var=0xCFDE n=2
+3F395D	5	cinit_3F395D	cinit	var=0xCFE0 n=2
+3F3962	5	cinit_3F3962	cinit	var=0xCFE2 n=2
+3F3967	5	cinit_3F3967	cinit	var=0xCFE6 n=2
+3F396C	5	cinit_3F396C	cinit	var=0xCFE8 n=2
+3F3971	5	cinit_3F3971	cinit	var=0xCFEA n=2
+3F3976	5	cinit_3F3976	cinit	var=0xCFEE n=2
+3F397B	5	cinit_3F397B	cinit	var=0xCFF4 n=2
+3F3980	5	cinit_3F3980	cinit	var=0xCFF6 n=2
+3F3985	5	cinit_3F3985	cinit	var=0xCFF8 n=2
+3F398A	5	cinit_3F398A	cinit	var=0xCFFA n=2
+3F398F	4	cinit_3F398F	cinit	var=0xD740 n=1
+3F3993	4	cinit_3F3993	cinit	var=0xD741 n=1
+3F3997	4	cinit_3F3997	cinit	var=0xD742 n=1
+3F399B	4	cinit_3F399B	cinit	var=0xD743 n=1
+3F399F	4	cinit_3F399F	cinit	var=0xD744 n=1
+3F39A3	4	cinit_3F39A3	cinit	var=0xD745 n=1
+3F39A7	4	cinit_3F39A7	cinit	var=0xD746 n=1
+3F39AB	4	cinit_3F39AB	cinit	var=0xD747 n=1
+3F39AF	4	cinit_3F39AF	cinit	var=0xD748 n=1
+3F39B3	4	cinit_3F39B3	cinit	var=0xD749 n=1
+3F39B7	4	cinit_3F39B7	cinit	var=0xD74A n=1
+3F39BB	4	cinit_3F39BB	cinit	var=0xD74B n=1
+3F39BF	4	cinit_3F39BF	cinit	var=0xD74C n=1
+3F39C3	4	cinit_3F39C3	cinit	var=0xD74D n=1
+3F39C7	4	cinit_3F39C7	cinit	var=0xD74E n=1
+3F39CB	4	cinit_3F39CB	cinit	var=0xD74F n=1
+3F39CF	4	cinit_3F39CF	cinit	var=0xD750 n=1
+3F39D3	4	cinit_3F39D3	cinit	var=0xD751 n=1
+3F39D7	4	cinit_3F39D7	cinit	var=0xD752 n=1
+3F39DB	4	cinit_3F39DB	cinit	var=0xD754 n=1
+3F39DF	4	cinit_3F39DF	cinit	var=0xD755 n=1
+3F39E3	4	cinit_3F39E3	cinit	var=0xD756 n=1
+3F39E7	4	cinit_3F39E7	cinit	var=0xD757 n=1
+3F39EB	4	cinit_3F39EB	cinit	var=0xD758 n=1
+3F39EF	4	cinit_3F39EF	cinit	var=0xD759 n=1
+3F39F3	4	cinit_3F39F3	cinit	var=0xD75A n=1
+3F39F7	4	cinit_3F39F7	cinit	var=0xD75B n=1
+3F39FB	4	cinit_3F39FB	cinit	var=0xD75C n=1
+3F39FF	4	cinit_3F39FF	cinit	var=0xD75D n=1
+3F3A03	4	cinit_3F3A03	cinit	var=0xD75E n=1
+3F3A07	4	cinit_3F3A07	cinit	var=0xD75F n=1
+3F3A0B	4	cinit_3F3A0B	cinit	var=0xD760 n=1
+3F3A0F	4	cinit_3F3A0F	cinit	var=0xD761 n=1
+3F3A13	4	cinit_3F3A13	cinit	var=0xD780 n=1
+3F3A17	4	cinit_3F3A17	cinit	var=0xD800 n=1
+3F3A1B	4	cinit_3F3A1B	cinit	var=0xC000 n=1
+3F3A1F	4	cinit_3F3A1F	cinit	var=0xC001 n=1
+3F3A23	4	cinit_3F3A23	cinit	var=0xC002 n=1
+3F3A27	4	cinit_3F3A27	cinit	var=0xC006 n=1
+3F3A2B	4	cinit_3F3A2B	cinit	var=0xC007 n=1
+3F3A2F	4	cinit_3F3A2F	cinit	var=0xC008 n=1
+3F3A33	4	cinit_3F3A33	cinit	var=0xC009 n=1
+3F3A37	4	cinit_3F3A37	cinit	var=0xC00A n=1
+3F3A3B	4	cinit_3F3A3B	cinit	var=0xC00B n=1
+3F3A3F	4	cinit_3F3A3F	cinit	var=0xC00C n=1
+3F3A43	4	cinit_3F3A43	cinit	var=0xC00E n=1
+3F3A47	4	cinit_3F3A47	cinit	var=0xC00F n=1
+3F3A4B	4	cinit_3F3A4B	cinit	var=0xC010 n=1
+3F3A4F	4	cinit_3F3A4F	cinit	var=0xC011 n=1
+3F3A53	4	cinit_3F3A53	cinit	var=0xC015 n=1
+3F3A57	4	cinit_3F3A57	cinit	var=0xC016 n=1
+3F3A5B	4	cinit_3F3A5B	cinit	var=0xC017 n=1
+3F3A5F	4	cinit_3F3A5F	cinit	var=0xC018 n=1
+3F3A63	4	cinit_3F3A63	cinit	var=0xC019 n=1
+3F3A67	4	cinit_3F3A67	cinit	var=0xC01A n=1
+3F3A6B	4	cinit_3F3A6B	cinit	var=0xC01B n=1
+3F3A6F	4	cinit_3F3A6F	cinit	var=0xC01C n=1
+3F3A73	4	cinit_3F3A73	cinit	var=0xCDAC n=1
+3F3A77	4	cinit_3F3A77	cinit	var=0xCDAD n=1
+3F3A7B	4	cinit_3F3A7B	cinit	var=0xCDAE n=1
+3F3A7F	4	cinit_3F3A7F	cinit	var=0xCDAF n=1
+3F3A83	4	cinit_3F3A83	cinit	var=0xCDB0 n=1
+3F3A87	4	cinit_3F3A87	cinit	var=0xCDB1 n=1
+3F3A8B	4	cinit_3F3A8B	cinit	var=0xCDB2 n=1
+3F3A8F	4	cinit_3F3A8F	cinit	var=0xCDB3 n=1
+3F3A93	4	cinit_3F3A93	cinit	var=0xCDB4 n=1
+3F3A97	4	cinit_3F3A97	cinit	var=0xCDB5 n=1
+3F3A9B	4	cinit_3F3A9B	cinit	var=0xCDB6 n=1
+3F3A9F	4	cinit_3F3A9F	cinit	var=0xCDB7 n=1
+3F3AA3	4	cinit_3F3AA3	cinit	var=0xCDB8 n=1
+3F3AA7	4	cinit_3F3AA7	cinit	var=0xCDB9 n=1
+3F3AAB	4	cinit_3F3AAB	cinit	var=0xCDBA n=1
+3F3AAF	4	cinit_3F3AAF	cinit	var=0xCDBB n=1
+3F3AB3	4	cinit_3F3AB3	cinit	var=0xCDBC n=1
+3F3AB7	4	cinit_3F3AB7	cinit	var=0xCDBD n=1
+3F3ABB	4	cinit_3F3ABB	cinit	var=0xD900 n=1
+3F3ABF	4	cinit_3F3ABF	cinit	var=0xD901 n=1
+3F3AC3	4	cinit_3F3AC3	cinit	var=0xD902 n=1
+3F3AC7	4	cinit_3F3AC7	cinit	var=0xD903 n=1
+3F3ACB	4	cinit_3F3ACB	cinit	var=0xD904 n=1
+3F3ACF	4	cinit_3F3ACF	cinit	var=0xD906 n=1
+3F3AD3	4	cinit_3F3AD3	cinit	var=0xD907 n=1
+3F3AD7	4	cinit_3F3AD7	cinit	var=0xD908 n=1
+3F3ADB	4	cinit_3F3ADB	cinit	var=0xD909 n=1
+3F3ADF	4	cinit_3F3ADF	cinit	var=0xD90A n=1
+3F3AE3	4	cinit_3F3AE3	cinit	var=0xD90B n=1
+3F3AE7	4	cinit_3F3AE7	cinit	var=0xD90C n=1
+3F3AEB	4	cinit_3F3AEB	cinit	var=0xD90D n=1
+3F3AEF	5	cinit_3F3AEF	cinit	var=0xD90E n=2
+3F3AF4	4	cinit_3F3AF4	cinit	var=0xD910 n=1
+3F3AF8	4	cinit_3F3AF8	cinit	var=0xCF88 n=1
+3F3AFC	4	cinit_3F3AFC	cinit	var=0xCF89 n=1
+3F3B00	4	cinit_3F3B00	cinit	var=0xCF8A n=1
+3F3B04	4	cinit_3F3B04	cinit	var=0xCF8B n=1
+3F3B08	4	cinit_3F3B08	cinit	var=0xCF8C n=1
+3F3B0C	4	cinit_3F3B0C	cinit	var=0xCF8D n=1
+3F3B10	4	cinit_3F3B10	cinit	var=0xCF8E n=1
+3F3B14	4	cinit_3F3B14	cinit	var=0xCF90 n=1
+3F3B18	19	cinit_3F3B18	cinit	var=0xD16C n=16
+3F3B2B	4	cinit_3F3B2B	cinit	var=0xD480 n=1
+3F3B2F	4	cinit_3F3B2F	cinit	var=0xD486 n=1
+3F3B33	4	cinit_3F3B33	cinit	var=0xD4C0 n=1
+3F3B37	4	cinit_3F3B37	cinit	var=0xD540 n=1
+3F3B3B	4	cinit_3F3B3B	cinit	var=0xCFB4 n=1
+3F3B3F	5	cinit_3F3B3F	cinit	var=0xCFB6 n=2
+3F3B44	5	cinit_3F3B44	cinit	var=0xCFB8 n=2
+3F3B49	5	cinit_3F3B49	cinit	var=0xCBBE n=2
+3F3B4E	5	cinit_3F3B4E	cinit	var=0xCDBE n=2
+3F3B53	5	cinit_3F3B53	cinit	var=0xCFBA n=2
+3F3B58	4	cinit_3F3B58	cinit	var=0xCBB2 n=1
+3F3B5C	4	cinit_3F3B5C	cinit	var=0xCBC1 n=1
+3F3B60	4	cinit_3F3B60	cinit	var=0xCFBD n=1
+3F3B64	2	cinit_end	cinit	two 0 words the linker writes after the records (--rom_model)
+3F3B66	256	PieVectTableInit	pievect	128 vectors, copied into the PIE vector table by main's init
+3F3C66	256	auchCRCHi	const	Modbus CRC table, one byte per word
+3F3D66	256	auchCRCLo	const	Modbus CRC table, one byte per word
+3F3E66	34	fptrs_3F3E66	fptrs	17 code addresses
+3F3E88	68	sw_arm_page0	switch	34 entries; dispatch at 0x3EAD3F
+3F3ECC	60	sw_arm_page2	switch	30 entries; dispatch at 0x3EB197
+3F3F08	42	sw_arm_page4	switch	21 entries; dispatch at 0x3EB4C6
+3F3F32	34	sw_arm_page7	switch	17 entries; dispatch at 0x3EB9D5
+3F3FFC	1	app_valid	const	0xAA: the boot loader starts the application
+3F7F80	118	csm_rsvd	csm	CSM reserved words, all 0; section=csm_rsvd
+3F7FF8	8	CsmPwl	csm	CSM password locations; section=csmpasswds
