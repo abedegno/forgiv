@@ -9,11 +9,11 @@
 
 void app_init(void)
 {
-    sub_3F2249(0);
-    sub_3EFDAE(0);
-    sub_3F1170(0);
-    var_A7DF = 1200;
-    var_A7DE = 1000;
+    set_run_mode(0);
+    set_batt_mode(0);
+    leak_test_set(0);
+    pv_v_min = 1200;
+    pv_v_off = 1000;
 }
 
 /* The application's main: device and application set-up, the tasks, then os_start, which never
@@ -60,6 +60,6 @@ void create_tasks(void)
    c_int00. */
 void start(void)
 {
-    sub_3F3020();
+    DisableDog();
     c_int00();
 }

@@ -1,41 +1,24 @@
 // cflags: -Ooff
-#define Device_cal (void (*)(void))0x3D7C80
-#include "F2806x_Device.h"
-#include "F2806x_Adc.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_ECap.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_Sci.h"
-#include "F2806x_SysCtrl.h"
-#include <string.h>
-#include <math.h>
-#include "util.h"
-#include "os.h"
-#include "sci.h"
+/* F2806x_EPwm.c: TI's PWM file: the pin functions. */
 #include "globals.h"
 
-
-void sub_3F3379(void)
+void InitEPwm(void)
 {
 }
 
-void sub_3F337A(void)
+void InitEPwmGpio(void)
 {
-    sub_3F338B();
-    sub_3F339D();
-    sub_3F33AF();
-    sub_3F33C3();
-    sub_3F33D7();
-    sub_3F33E9();
-    sub_3F33FB();
-    sub_3F3409();
+    InitEPwm1Gpio();
+    InitEPwm2Gpio();
+    InitEPwm3Gpio();
+    InitEPwm4Gpio();
+    InitEPwm5Gpio();
+    InitEPwm6Gpio();
+    InitEPwm7Gpio();
+    InitEPwm8Gpio();
 }
 
-void sub_3F338B(void)
+void InitEPwm1Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO0 = 1;
@@ -45,7 +28,7 @@ void sub_3F338B(void)
     EDIS;
 }
 
-void sub_3F339D(void)
+void InitEPwm2Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO2 = 1;
@@ -55,7 +38,7 @@ void sub_3F339D(void)
     EDIS;
 }
 
-void sub_3F33AF(void)
+void InitEPwm3Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO4 = 1;
@@ -65,7 +48,7 @@ void sub_3F33AF(void)
     EDIS;
 }
 
-void sub_3F33C3(void)
+void InitEPwm4Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO6 = 1;
@@ -75,7 +58,7 @@ void sub_3F33C3(void)
     EDIS;
 }
 
-void sub_3F33D7(void)
+void InitEPwm5Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO8 = 1;
@@ -85,7 +68,7 @@ void sub_3F33D7(void)
     EDIS;
 }
 
-void sub_3F33E9(void)
+void InitEPwm6Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO10 = 1;
@@ -95,7 +78,7 @@ void sub_3F33E9(void)
     EDIS;
 }
 
-void sub_3F33FB(void)
+void InitEPwm7Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO30 = 1;
@@ -105,7 +88,7 @@ void sub_3F33FB(void)
     EDIS;
 }
 
-void sub_3F3409(void)
+void InitEPwm8Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPBPUD.bit.GPIO42 = 1;
@@ -115,7 +98,7 @@ void sub_3F3409(void)
     EDIS;
 }
 
-void sub_3F341B(void)
+void InitEPwmSyncGpio(void)
 {
     GpioCtrlRegs.GPBPUD.bit.GPIO32 = 0;
     GpioCtrlRegs.GPBQSEL1.bit.GPIO32 = 0;
@@ -124,7 +107,7 @@ void sub_3F341B(void)
     GpioCtrlRegs.GPBMUX1.bit.GPIO33 = 2;
 }
 
-void sub_3F342C(void)
+void InitTzGpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPBPUD.bit.GPIO50 = 0;

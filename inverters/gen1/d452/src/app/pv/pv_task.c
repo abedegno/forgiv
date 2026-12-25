@@ -1,0 +1,575 @@
+// cflags: -Ooff
+/* pv_task.c: task3, every half grid period: DC voltages, the insulation test before a start, bus and PV voltage
+   protection, the precharge of the bus and the trackers of meas_mppt.c. */
+#include "globals.h"
+
+// ebss-begin
+unsigned int var_B080 = 0;
+unsigned int var_B092 = 0;
+unsigned int var_B094 = 0;
+unsigned int var_B090 = 0;
+unsigned int var_B08F = 0;
+unsigned int var_B093 = 0;
+unsigned int var_B091 = 0;
+unsigned int var_B099 = 1;
+unsigned int var_B098 = 0;
+unsigned int var_B09B;
+unsigned int var_B096 = 0;
+unsigned int precharge_duty = 0;
+unsigned int var_B09A = 1;
+unsigned int var_B097 = 0;
+unsigned int var_B085 = 0;
+unsigned int var_B084 = 0;
+unsigned int var_B087 = 0;
+unsigned int var_B082 = 0;
+unsigned int var_B081 = 0;
+unsigned int var_B086 = 0;
+unsigned int var_B083 = 0;
+unsigned int var_B08C = 0;
+unsigned int pv_ok_cnt = 0;
+unsigned int pv_v_high = 0;
+unsigned int var_B089 = 0;
+unsigned int var_B088 = 0;
+unsigned int var_B08D = 0;
+unsigned int var_B08A = 0;
+// ebss-end
+
+/* empty in this version */
+void iso_relay1_set(unsigned int level)
+{
+}
+
+/* empty in this version */
+void iso_relay2_set(unsigned int level)
+{
+}
+
+/* insulation test, PV input 1 */
+unsigned int iso_test_pv1(void)
+{
+    if (var_B090 < 5) {
+        if (iso_adc < (unsigned long)pv1_v * iso_low / 1000 || iso_adc > (unsigned long)pv1_v * iso_high / 1000) {
+            if (var_B090 < 5) {
+                var_B090++;
+            }
+            if (var_B090 == 5) {
+                fault_set(FAULT_ISOLATION);
+                var_B09A = 0;
+                iso_at_fault = iso_adc;
+            }
+        } else {
+            var_B090 = 0;
+        }
+    } else if (iso_adc > pv1_v * ((unsigned long)iso_low + 1) / 1000 && iso_adc < pv1_v * ((unsigned long)iso_high - 4) / 1000) {
+        if (var_B090 < 10) {
+            var_B090++;
+        }
+        if (var_B090 == 10) {
+            fault_clear(FAULT_ISOLATION);
+            var_B09A = 1;
+            var_B090 = 0;
+        }
+    } else {
+        var_B090 = 5;
+    }
+    return var_B09A;
+}
+
+/* insulation test, PV input 2 */
+unsigned int iso_test_pv2(void)
+{
+    if (var_B08F < 5) {
+        if (iso_adc < (unsigned long)pv2_v * iso_low / 1000 || iso_adc > (unsigned long)pv2_v * iso_high / 1000) {
+            if (var_B08F < 5) {
+                var_B08F++;
+            }
+            if (var_B08F == 5) {
+                fault_set(FAULT_ISOLATION);
+                var_B099 = 0;
+                iso_at_fault = iso_adc;
+            }
+        } else {
+            var_B08F = 0;
+        }
+    } else if (iso_adc > pv2_v * ((unsigned long)iso_low + 1) / 1000 && iso_adc < pv2_v * ((unsigned long)iso_high - 4) / 1000) {
+        if (var_B08F < 10) {
+            var_B08F++;
+        }
+        if (var_B08F == 10) {
+            fault_clear(FAULT_ISOLATION);
+            var_B099 = 1;
+            var_B08F = 0;
+        }
+    } else {
+        var_B08F = 5;
+    }
+    return var_B099;
+}
+
+/* runs the insulation tests before a start */
+void iso_check(void)
+{
+    var_B092 = (unsigned long)iso_adc * 1000 / pv1_v;
+    var_B091 = (unsigned long)iso_adc * 1000 / pv2_v;
+    if ((module_h & 1) || var_B084 != (long)pv_input_mode || iso_ok == 1 || run_mode == 1 || (pv_input_mode >= 3 && (unsigned int)fabs((float)(int)(pv1_v - pv2_v)) > 1500)) {
+        iso_relay1_set(0);
+        iso_relay2_set(0);
+        if ((module_h & 1) || (pv_input_mode >= 3 && (unsigned int)fabs((float)(int)(pv1_v - pv2_v)) > 1500)) {
+            iso_ok = 1;
+        } else if (run_mode == 1 || var_B084 != (long)pv_input_mode) {
+            iso_ok = 0;
+        }
+        fault_clear(FAULT_ISOLATION);
+        var_B090 = 0;
+        var_B08F = 0;
+        var_B094 = 0;
+        var_B093 = 0;
+        var_B096 = 0;
+        var_B085 = 0;
+        var_B087 = 0;
+        var_B086 = 0;
+        var_B084 = pv_input_mode;
+        var_B081 = 0;
+    } else {
+        var_B084 = pv_input_mode;
+        if (var_B096 == 0 || var_B085 == 0) {
+            iso_ok = 0;
+        }
+        if (var_B081 < 200) {
+            var_B081++;
+        } else {
+            if (pv_input_mode == 1 || pv_input_mode >= 3) {
+                var_B094 = 1;
+                if (pv_input_mode == 1) {
+                    var_B093 = 0;
+                    var_B085 = 1;
+                }
+                if (pv1_v < 2000) {
+                    if (grid_connected == 1) {
+                        var_B098 = 2;
+                    } else {
+                        var_B098 = 12;
+                    }
+                } else if (pv1_v < 3000) {
+                    if (grid_connected == 1) {
+                        var_B098 = 3;
+                    } else {
+                        var_B098 = 13;
+                    }
+                } else if (grid_connected == 1) {
+                    var_B098 = 5;
+                } else {
+                    var_B098 = 15;
+                }
+            } else {
+                var_B094 = 0;
+                var_B096 = 1;
+                var_B098 = 0;
+            }
+            if (pv_input_mode == 2 || pv_input_mode >= 3) {
+                var_B093 = 1;
+                if (pv_input_mode == 2) {
+                    var_B094 = 0;
+                    var_B096 = 1;
+                }
+                if (pv2_v < 2000) {
+                    if (grid_connected == 1) {
+                        var_B097 = 2;
+                    } else {
+                        var_B097 = 12;
+                    }
+                } else if (pv2_v < 3000) {
+                    if (grid_connected == 1) {
+                        var_B097 = 3;
+                    } else {
+                        var_B097 = 13;
+                    }
+                } else if (grid_connected == 1) {
+                    var_B097 = 5;
+                } else {
+                    var_B097 = 15;
+                }
+            } else {
+                var_B093 = 0;
+                var_B085 = 1;
+                var_B097 = 0;
+            }
+            iso_low = var_B098 + var_B097;
+            if (grid_connected == 1) {
+                iso_high = 390;
+            } else {
+                iso_high = 480;
+            }
+            if (var_B094 == 0) {
+                iso_relay1_set(0);
+            }
+            if (var_B093 == 0) {
+                iso_relay2_set(0);
+            }
+            if (var_B094 == 1 && var_B096 == 0 && var_B087 < 600) {
+                var_B087++;
+                iso_relay1_set(1);
+                if (var_B087 + 100 > 600) {
+                    if (iso_test_pv1() != 0) {
+                        if (var_B087 == 600) {
+                            var_B096 = 1;
+                            iso_relay1_set(0);
+                            var_B087 = 0;
+                        } else {
+                            var_B096 = 0;
+                        }
+                    } else {
+                        var_B087 = 500;
+                        var_B096 = 0;
+                    }
+                }
+            }
+            if (var_B093 == 1 && var_B085 == 0 && var_B096 == 1 && var_B086 < 600) {
+                var_B086++;
+                iso_relay2_set(1);
+                if (var_B086 + 100 > 600) {
+                    if (iso_test_pv2() != 0) {
+                        if (var_B086 == 600) {
+                            var_B085 = 1;
+                            iso_relay2_set(0);
+                            var_B086 = 0;
+                        } else {
+                            var_B085 = 0;
+                        }
+                    } else {
+                        var_B086 = 500;
+                        var_B085 = 0;
+                    }
+                }
+            }
+            if (var_B096 == 1 && var_B085 == 1) {
+                iso_ok = 1;
+            } else {
+                iso_ok = 0;
+            }
+        }
+    }
+}
+
+/* fault 0x10000000 */
+void pv_over_v_check(void)
+{
+    if (pv1_v > bus_v_limit || pv2_v > bus_v_limit) {
+        if (var_B080 < 3) {
+            var_B080++;
+        } else {
+            fault_set(FAULT_PV_V);
+            if (pv1_v > pv2_v) {
+                pv_v_at_fault = pv1_v;
+            } else {
+                pv_v_at_fault = pv2_v;
+            }
+        }
+    } else {
+        var_B080 = 0;
+    }
+    if (fault_test(FAULT_PV_V) != 0) {
+        if (bus_v_limit > pv1_v + 20 && bus_v_limit > pv2_v + 20) {
+            var_B083++;
+            if (var_B083 >= 250) {
+                fault_clear(FAULT_PV_V);
+                var_B083 = 0;
+            }
+        } else {
+            var_B083 = 0;
+        }
+    } else {
+        var_B083 = 0;
+    }
+}
+
+/* fault 0x400000, and overload when the bus sags off grid */
+void bus_v_check(void)
+{
+    if (bus_v > bus_v_limit + 200) {
+        var_B082++;
+        if (var_B082 == 3) {
+            fault_set(FAULT_BUS_V);
+            var_B082 = 0;
+        }
+    } else {
+        var_B082 = 0;
+    }
+    if (bus_v_limit > bus_v + 100) {
+        var_B08D++;
+        if (var_B08D >= 250) {
+            fault_clear(FAULT_BUS_V);
+            var_B08D = 0;
+        }
+    } else {
+        var_B08D = 0;
+    }
+    if (bus_v_floor > bus_v + 600 && (bus_ramp_state == 2 || dcdc_mode == 1) && (batt_cal_request == 0 || (batt_cal_request == 1 && dcdc_running == 1))) {
+        var_B08C++;
+        if (var_B08C >= 5) {
+            var_B08C = 0;
+            if (grid_connected == 0 && batt_mode == 5) {
+                if (ups.active != 1) {
+                    overload_wait = 1000;
+                    if (fault_test(FAULT_OVERLOAD) == 0 && overload_cnt < 5) {
+                        overload_cnt++;
+                    }
+                    fault_set(FAULT_OVERLOAD);
+                    overload_trace |= 1;
+                }
+            } else {
+                set_run_mode(0);
+                set_batt_mode(0);
+                stop_trace |= 2048;
+            }
+        }
+    } else {
+        var_B08C = 0;
+    }
+}
+
+/* open-loop boost duty that lifts the bus */
+void boost_precharge(void)
+{
+    if (precharge_on == 0) {
+        precharge_duty = 0;
+    } else {
+        if (var_B089 != (long)pv_input_mode || trip_timer != 0) {
+            precharge_duty = 0;
+        }
+        var_B089 = pv_input_mode;
+        if (pv1_v >= pv2_v) {
+            pv_v_high = pv1_v;
+        } else {
+            pv_v_high = pv2_v;
+        }
+        if (bus_v < bus_v_ref && pv_v_high < bus_v + 120) {
+            if (precharge_duty < 700) {
+                if (pv1_v > pv_v_min || pv2_v > pv_v_min) {
+                    if (precharge_duty < 500) {
+                        precharge_duty += 5;
+                    } else {
+                        precharge_duty += 2;
+                    }
+                } else {
+                    precharge_duty = 0;
+                }
+            } else {
+                precharge_duty = 700;
+            }
+            if (pv_input_mode >= 3) {
+                if (pv1_v > pv2_v) {
+                    pv1_duty = precharge_duty;
+                    pv2_duty = 0;
+                    pv1_boost_on = 1;
+                    pv2_boost_on = 0;
+                } else {
+                    pv1_duty = 0;
+                    pv2_duty = precharge_duty;
+                    pv1_boost_on = 0;
+                    pv2_boost_on = 1;
+                }
+            } else if (pv_input_mode == 2) {
+                pv1_duty = 0;
+                pv2_duty = precharge_duty;
+                pv1_boost_on = 0;
+                pv2_boost_on = 1;
+            } else if (pv_input_mode == 1) {
+                pv1_duty = precharge_duty;
+                pv2_duty = 0;
+                pv1_boost_on = 1;
+                pv2_boost_on = 0;
+            } else {
+                pv1_duty = 0;
+                pv2_duty = 0;
+                precharge_duty = 0;
+                pv1_boost_on = 0;
+                pv2_boost_on = 0;
+            }
+        } else {
+            pv1_duty = 0;
+            pv2_duty = 0;
+            precharge_duty = 0;
+            pv1_boost_on = 0;
+            pv2_boost_on = 0;
+        }
+    }
+}
+
+/* every half grid period: DC side */
+void task3(void)
+{
+    unsigned int events;
+    unsigned int pv_wait;
+    pv_wait = 0;
+    while (arm_pages_seen != 127) {
+        os_wait(0);
+    }
+    for (;;) {
+        events = os_wait(0);
+        if ((events & 2)) {
+            if (var_A6CC == 1) {
+                pv_wait = 30000;
+            } else {
+                pv_wait = 300;
+            }
+            if (pv_stage_on == 0) {
+                if (pv1_v > pv_start_v || pv2_v > pv_start_v) {
+                    if (pv_ok == 0) {
+                        if (pv_ok_cnt < pv_wait) {
+                            pv_ok_cnt++;
+                        } else {
+                            pv_ok_cnt = 0;
+                            pv_ok = 1;
+                            var_A6CC = 0;
+                        }
+                    } else {
+                        pv_ok_cnt = 0;
+                    }
+                } else {
+                    if (var_B08A == 0 && (pv1_boost_on == 1 || pv2_boost_on == 1)) {
+                        var_A6CC = 1;
+                    }
+                    pv_ok_cnt = 0;
+                    pv_ok = 0;
+                }
+            } else {
+                pv_ok_cnt = 0;
+            }
+            if ((batt_cal_request == 1 && grid_connected == 1) || soc_force_adjust == 1) {
+                pv_ok = 0;
+            }
+            if (soc_force_adjust == 3) {
+                pv_ok = 1;
+            }
+            var_B08A = run_mode;
+            if (var_A791 == 1) {
+                power_down_check();
+            }
+            if (pv_input_mode == 3) {
+                pv1_i_max = pv_i_max << 2;
+                pv2_i_max = pv_i_max << 2;
+            } else {
+                pv1_i_max = pv_i_max << 1;
+                pv2_i_max = pv_i_max << 1;
+            }
+            inv_i_limit = 1800;
+            if (adc_zero_cnt == 768) {
+                adc_zero_cnt += 1;
+                inv_i_zero = var_AFDA / 768;
+                dci_zero = var_AFDE / 768;
+                grid_v_zero = var_AFDC / 768;
+                eps_v_zero = var_AFE2 / 768;
+                relay_v_zero = var_AFE6 / 768;
+                dcdc_i_zero = var_AFE0 / 768;
+                pv1_i_zero = var_AFEC / 768;
+                pv2_i_zero = var_AFEE / 768;
+                var_AFDA = 0;
+                var_AFDE = 0;
+                var_AFDC = 0;
+                var_AFE2 = 0;
+                var_AFE6 = 0;
+                var_AFE0 = 0;
+                var_AFEC = 0;
+                var_AFEE = 0;
+                adc_zero_ready = 1;
+            }
+            pv1_v = mean_u(var_A880, dc_samples);
+            pv1_v = cal_apply((long)cal_offset0 * 10, pv1_v, cal_gain0);
+            pv2_v = mean_u(var_A87A, (int)dc_samples);
+            pv2_v = cal_apply((long)cal_offset2 * 10, pv2_v, cal_gain2);
+            hv_v = mean_u(var_A87C, (int)dc_samples);
+            batt_v = mean_u(var_A88C, (int)dc_samples);
+            batt_v = cal_apply((long)cal_offset8 * 100, batt_v, cal_gain8);
+            bus_v = mean_u(var_A870, (int)dc_samples);
+            bus_v = cal_apply((long)cal_offset4 * 10, bus_v, cal_gain4);
+            iso_adc = mean_u(var_A8BA, iso_samples);
+            pv1_p_now = (unsigned long)pv1_v * pv1_i / 100;
+            pv2_p_now = (unsigned long)pv2_v * pv2_i / 100;
+            if (pv_stage_on == 0) {
+                pv1_p_now = 0;
+                pv2_p_now = 0;
+            }
+            if (pv_input_mode == 3 && pv_stage_on == 1) {
+                if (pv_lead_input == 1) {
+                    if (pv1_i > pv2_i) {
+                        pv2_share_trim++;
+                    } else if (pv1_i < pv2_i) {
+                        pv2_share_trim--;
+                    }
+                    if (pv2_boost_on == 0) {
+                        pv2_share_trim = 0;
+                    }
+                } else if (pv_lead_input == 2) {
+                    if (pv2_i > pv1_i) {
+                        pv1_share_trim++;
+                    } else if (pv2_i < pv1_i) {
+                        pv1_share_trim--;
+                    }
+                    if (pv1_boost_on == 0) {
+                        pv1_share_trim = 0;
+                    }
+                }
+                if (pv1_share_trim > 1000) {
+                    pv1_share_trim = 1000;
+                } else if (pv1_share_trim < -1000) {
+                    pv1_share_trim = 64536;
+                }
+                if (pv2_share_trim > 1000) {
+                    pv2_share_trim = 1000;
+                } else if (pv2_share_trim < -1000) {
+                    pv2_share_trim = 64536;
+                }
+            } else {
+                pv1_share_trim = 0;
+                pv2_share_trim = 0;
+            }
+            if (var_A833 < 100U) {
+                var_A8AE += pv1_p_now;
+                var_A8CC += pv2_p_now;
+                var_A833++;
+            }
+            var_A6A3 = bus_v - 3600;
+            if (var_A6A3 <= 0) {
+                var_A6A3 = 0;
+            } else if (var_A6A3 >= 2400) {
+                var_A6A3 = 2400;
+            }
+            var_A6A2 = var_A6A3 >> 5;
+            if (var_A6A2 >= 75) {
+                var_A6A2 = 75;
+            } else if (var_A6A2 == 0) {
+                var_A6A2 = 0;
+            }
+            bus_scale = bus_scale_tbl[var_A6A2];
+            if (var_B088 < 5) {
+                var_B088++;
+            }
+            if (var_B088 == 5) {
+                current_ramp_update();
+                bus_v_check();
+                pv_input_mode_update();
+                pv_over_v_check();
+                if (pv_input_mode != 0 && pv_ok == 1) {
+                    iso_check();
+                    boost_precharge();
+                    mppt_run();
+                } else {
+                    fault_clear(FAULT_ISOLATION);
+                    fault_clear(FAULT_PV_V);
+                    pv_ok = 0;
+                    iso_ok = 1;
+                    pv_direct = 0;
+                    pv_stage_stop();
+                }
+            }
+        }
+        if (bms_tx_state >= 2) {
+            bms_tx_state++;
+            if (bms_tx_state >= 4) {
+                bms_tx_state = 0;
+                rs485_dir_set(0);
+            }
+        }
+    }
+}

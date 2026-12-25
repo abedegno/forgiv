@@ -41,11 +41,11 @@ linker = "cgt"
 # file by file in this order (each file's in its .ebss order); "rts:" names a library member and
 # "blob:N" stands for N original words whose file is not proved yet. File stems, found under src/.
 cinit_order = [
-    "globals", "f1", "ram", "f2", "f5", "f4", "f7", "f3", "f8", "f17", "f9", "f10",
+    "globals", "grid_ctrl", "converter_isr", "meas_mppt", "pv_task", "batt_task", "bms_link", "arm_link", "util", "ups_detect", "run_state", "connect",
     "os_core",
     "boot_vars",
     "rts:exit.obj",
-    "f6",
+    "system_init",
     "rts:_lock.obj",
     "sci"]
 

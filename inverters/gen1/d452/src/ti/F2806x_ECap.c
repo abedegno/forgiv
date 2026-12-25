@@ -5,18 +5,18 @@
 #include "F2806x_GlobalPrototypes.h"
 #include "globals.h"
 
-void sub_3F3882(void)
+void InitECap(void)
 {
 }
 
-void sub_3F3883(void)
+void InitECapGpio(void)
 {
-    sub_3F388A();
-    sub_3F3898();
-    sub_3F38A6();
+    InitECap1Gpio();
+    InitECap2Gpio();
+    InitECap3Gpio();
 }
 
-void sub_3F388A(void)
+void InitECap1Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO24 = 0;
@@ -25,7 +25,7 @@ void sub_3F388A(void)
     EDIS;
 }
 
-void sub_3F3898(void)
+void InitECap2Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO25 = 0;
@@ -34,7 +34,7 @@ void sub_3F3898(void)
     EDIS;
 }
 
-void sub_3F38A6(void)
+void InitECap3Gpio(void)
 {
     EALLOW;
     GpioCtrlRegs.GPAPUD.bit.GPIO9 = 0;

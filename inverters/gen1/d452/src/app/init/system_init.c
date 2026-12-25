@@ -1,30 +1,18 @@
 // cflags: -Ooff
-#define Device_cal (void (*)(void))0x3D7C80
-#include "F2806x_Device.h"
-#include "F2806x_Adc.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_ECap.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_Sci.h"
-#include "F2806x_SysCtrl.h"
-#include <math.h>
-#include <string.h>
-#include "util.h"
+/* system_init.c: Clocks, interrupts and peripherals at start, the output pins and the PWM trip setup. */
+#include "globals.h"
+
 extern Uint16 RamfuncsRunStart[], RamfuncsLoadStart[], RamfuncsLoadSize[];
 #include "os.h"
 #include "sci.h"
 #include "globals.h"
 
 // ebss-begin
-int var_AF7E = 0;
-unsigned int var_AF7D = 0;
+int temp_cal_slope = 0;
+unsigned int temp_cal_offset = 0;
 // ebss-end
 
-
+/* called from main before the tasks start */
 void init_system(void)
 {
     long s2;
@@ -39,23 +27,23 @@ void init_system(void)
     InitPieVectTable();
     memcpy(RamfuncsRunStart, RamfuncsLoadStart, (Uint32)RamfuncsLoadSize);
     InitFlash();
-    sub_3F10A0();
-    sub_3F11E9();
-    sub_3F1219();
-    sub_3F1005();
-    sub_3F1270();
+    gpio_setup();
+    sci_setup();
+    ecap_setup();
+    adc_setup();
+    pwm_setup();
     timer2_init();
     ring_reset(0, 45);
     ring_reset(1, 60);
-    var_A78C = 0;
-    var_A757 = 550;
-    var_A892 = 34470;
-    var_A896 = 32770;
-    var_A8AA = 100;
-    var_A8B0 = 80;
-    var_A836 = 513;
+    modulation_mode = 0;
+    grid_ff_gain = 550;
+    inv_kp = 34470;
+    inv_ki = 32770;
+    boost_kp = 100;
+    boost_ki = 80;
+    p_active_arm = 513;
     for (s3 = 0; s3 < 10; s3++) {
-        var_A8E2[s3] = 0;
+        bms_serial[s3] = 0;
     }
     EALLOW;
     PieVectTable.TINT2 = &timer2_isr;
@@ -84,9 +72,10 @@ void init_system(void)
     ERTM;
 }
 
-void sub_3F1005(void)
+/* ADC start-of-conversion setup */
+void adc_setup(void)
 {
-    sub_3F29AC();
+    InitAdc();
     EALLOW;
     AdcRegs.ADCCTL2.bit.ADCNONOVERLAP = 1;
     AdcRegs.ADCCTL1.bit.INTPULSEPOS = 1;
@@ -128,14 +117,15 @@ void sub_3F1005(void)
     EDIS;
 }
 
-void sub_3F10A0(void)
+/* output pins */
+void gpio_setup(void)
 {
-    sub_3F38B8();
-    sub_3F38CE();
-    sub_3F388A();
-    sub_3F3898();
-    sub_3F29D7();
-    sub_3F342C();
+    InitSciaGpio();
+    InitScibGpio();
+    InitECap1Gpio();
+    InitECap2Gpio();
+    InitAdcAio();
+    InitTzGpio();
     EALLOW;
     GpioCtrlRegs.GPBPUD.bit.GPIO57 = 0;
     GpioCtrlRegs.GPBMUX2.bit.GPIO57 = 0;
@@ -172,103 +162,112 @@ void sub_3F10A0(void)
     EDIS;
 }
 
-void sub_3F1110(unsigned int a1)
+/* GPIO57: set before a BMS request, cleared after it */
+void rs485_dir_set(unsigned int level)
 {
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPBCLEAR.bit.GPIO57 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         GpioDataRegs.GPBSET.bit.GPIO57 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPBTOGGLE.bit.GPIO57 = 1;
     }
 }
 
-void sub_3F1128(unsigned int a1)
+/* GPIO31: pulsed while the output is on */
+void relay_drive_set(unsigned int level)
 {
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPACLEAR.bit.GPIO31 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         GpioDataRegs.GPASET.bit.GPIO31 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPATOGGLE.bit.GPIO31 = 1;
     }
 }
 
-void sub_3F1140(unsigned int a1)
+/* GPIO21: set by the off-grid start */
+void eps_relay_a_set(unsigned int level)
 {
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPACLEAR.bit.GPIO21 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         GpioDataRegs.GPASET.bit.GPIO21 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPATOGGLE.bit.GPIO21 = 1;
     }
 }
 
-void sub_3F1158(unsigned int a1)
+/* GPIO53: set by the off-grid start */
+void eps_relay_b_set(unsigned int level)
 {
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPBCLEAR.bit.GPIO53 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         GpioDataRegs.GPBSET.bit.GPIO53 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPBTOGGLE.bit.GPIO53 = 1;
     }
 }
 
-void sub_3F1170(unsigned int a1)
+/* GPIO52: on for part of the leakage self test */
+void leak_test_set(unsigned int level)
 {
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         GpioDataRegs.GPBSET.bit.GPIO52 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPBTOGGLE.bit.GPIO52 = 1;
     }
 }
 
-void sub_3F1188(unsigned int a1)
+/* GPIO27: set only after everything is stopped (update, lost link, power gone); what it drives is not visible here */
+void restart_pin_set(unsigned int level)
 {
     unsigned long s2;
     s2 = 0;
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPACLEAR.bit.GPIO27 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         while (s2 < 100000) {
-            sub_3F2249(0);
-            sub_3EFDAE(0);
-            var_A731 |= 256;
+            set_run_mode(0);
+            set_batt_mode(0);
+            stop_trace |= 256;
             s2 = 1 + s2;
         }
         GpioDataRegs.GPASET.bit.GPIO27 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPATOGGLE.bit.GPIO27 = 1;
     }
 }
 
-void sub_3F11B9(unsigned int a1)
+/* GPIO22: toggled by the battery task */
+void led_set(unsigned int level)
 {
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPACLEAR.bit.GPIO22 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         GpioDataRegs.GPASET.bit.GPIO22 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPATOGGLE.bit.GPIO22 = 1;
     }
 }
 
-void sub_3F11D1(unsigned int a1)
+/* GPIO10: toggled by ecap2_isr */
+void eps_zero_set(unsigned int level)
 {
-    if (a1 == 0) {
+    if (level == 0) {
         GpioDataRegs.GPACLEAR.bit.GPIO10 = 1;
-    } else if (a1 == 1) {
+    } else if (level == 1) {
         GpioDataRegs.GPASET.bit.GPIO10 = 1;
-    } else if (a1 == 2) {
+    } else if (level == 2) {
         GpioDataRegs.GPATOGGLE.bit.GPIO10 = 1;
     }
 }
 
-void sub_3F11E9(void)
+/* both SCI ports at 9600 baud */
+void sci_setup(void)
 {
     SciaRegs.SCICCR.all = 7;
     SciaRegs.SCICTL1.all = 3;
@@ -293,7 +292,8 @@ void timer2_init(void)
     CpuTimer2Regs.TCR.bit.TSS = 0;
 }
 
-void sub_3F1219(void)
+/* capture units 1 and 2 */
+void ecap_setup(void)
 {
     ECap1Regs.ECEINT.all = 0;
     ECap1Regs.ECCLR.all = 0xFFFF;
@@ -339,7 +339,8 @@ void sub_3F1219(void)
     ECap2Regs.ECEINT.bit.CEVT1 = 1;
 }
 
-void sub_3F1270(void)
+/* PWM units */
+void pwm_setup(void)
 {
     EALLOW;
     SysCtrlRegs.PCLKCR0.bit.TBCLKSYNC = 0;
@@ -482,19 +483,20 @@ void sub_3F1270(void)
     EPwm5Regs.TBPRD = 2344;
     EPwm7Regs.TBPRD = 1666;
     EPwm8Regs.TBPRD = 1666;
-    sub_3F1498();
+    trip_setup_eps();
     EALLOW;
     SysCtrlRegs.PCLKCR0.bit.TBCLKSYNC = 1;
     EDIS;
-    sub_3F338B();
-    sub_3F33AF();
-    sub_3F33C3();
-    sub_3F33D7();
-    sub_3F33FB();
-    sub_3F3409();
+    InitEPwm1Gpio();
+    InitEPwm3Gpio();
+    InitEPwm4Gpio();
+    InitEPwm5Gpio();
+    InitEPwm7Gpio();
+    InitEPwm8Gpio();
 }
 
-void sub_3F1433(void)
+/* one-shot trips */
+void trip_setup_grid(void)
 {
     EALLOW;
     EPwm3Regs.TZSEL.bit.OSHT1 = 1;
@@ -531,12 +533,13 @@ void sub_3F1433(void)
     EPwm8Regs.TZEINT.bit.OST = 0;
     EPwm8Regs.TZCLR.bit.OST = 1;
     EDIS;
-    var_A7AB = 0;
+    trip_timer = 0;
 }
 
-void sub_3F1498(void)
+/* cycle-by-cycle trips */
+void trip_setup_eps(void)
 {
-    var_A7AB = 0;
+    trip_timer = 0;
     EALLOW;
     EPwm3Regs.TZSEL.bit.CBC1 = 1;
     EPwm3Regs.TZSEL.bit.OSHT1 = 0;
@@ -567,40 +570,42 @@ void sub_3F1498(void)
     EDIS;
 }
 
-void sub_3F14ED(void)
+/* two-point calibration; no caller in the image */
+void temp_sensor_cal(void)
 {
-    long s4;
-    unsigned int s5;
-    int s6;
-    int s7;
-    s4 = 26067768;
-    s6 = 0;
-    s7 = 0;
+    long span;
+    unsigned int i;
+    int low;
+    int high;
+    span = 26067768;
+    low = 0;
+    high = 0;
     DSP28x_usDelay(898);
-    s5 = 0;
-    while (s5 < 8) {
+    i = 0;
+    while (i < 8) {
         AdcRegs.ADCSOCFRC1.bit.SOC14 = 1;
         while (AdcRegs.ADCCTL1.bit.ADCBSY == 0);
-        s7 += AdcResult.ADCRESULT14;
+        high += AdcResult.ADCRESULT14;
         AdcRegs.ADCSOCFRC1.bit.SOC15 = 1;
         while (AdcRegs.ADCCTL1.bit.ADCBSY == 0);
-        s6 += AdcResult.ADCRESULT15;
-        s5++;
+        low += AdcResult.ADCRESULT15;
+        i++;
     }
-    s7 = s7 >> 3;
-    s6 = s6 >> 3;
-    var_AF7E = s4 / (long)(s7 - s6);
-    var_AF7D = (s6 << 1) - s7;
+    high = high >> 3;
+    low = low >> 3;
+    temp_cal_slope = span / (long)(high - low);
+    temp_cal_offset = (low << 1) - high;
 }
 
-int sub_3F152D(unsigned int a1)
+/* uses that calibration; no caller in the image */
+int temp_sensor_read(unsigned int raw)
 {
     int s2;
     s2 = 0;
-    s2 = a1 - var_AF7D;
+    s2 = raw - temp_cal_offset;
     if (s2 < 0) {
         s2 = 0;
     }
-    s2 = (unsigned long)var_AF7E * s2 >> 14;
+    s2 = (unsigned long)temp_cal_slope * s2 >> 14;
     return s2 > 4096 ? 4096 : s2;
 }

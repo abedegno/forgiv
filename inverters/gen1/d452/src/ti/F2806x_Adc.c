@@ -1,25 +1,10 @@
 // cflags: -Ooff
-#define Device_cal (void (*)(void))0x3D7C80
-#include "F2806x_Device.h"
-#include "F2806x_Adc.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_ECap.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_Sci.h"
-#include "F2806x_SysCtrl.h"
-#include <string.h>
-#include <math.h>
-#include "util.h"
-#include "os.h"
-#include "sci.h"
+/* F2806x_Adc.c: TI's ADC file: power-up, analogue pins and the offset self calibration. */
 #include "globals.h"
 
+#define Device_cal (void (*)(void))0x3D7C80
 
-void sub_3F29AC(void)
+void InitAdc(void)
 {
     EALLOW;
     SysCtrlRegs.PCLKCR0.bit.ADCENCLK = 1;
@@ -39,7 +24,7 @@ void sub_3F29AC(void)
     DSP28x_usDelay(17998);
 }
 
-void sub_3F29D7(void)
+void InitAdcAio(void)
 {
     EALLOW;
     GpioCtrlRegs.AIOMUX1.bit.AIO2 = 2;
@@ -51,21 +36,21 @@ void sub_3F29D7(void)
     EDIS;
 }
 
-void sub_3F29F9(void)
+void AdcOffsetSelfCal(void)
 {
     unsigned int s1;
     EALLOW;
     AdcRegs.ADCCTL1.bit.ADCREFSEL = 0;
     AdcRegs.ADCCTL1.bit.VREFLOCONV = 1;
-    sub_3F2A20(13);
+    AdcChanSelect(13);
     AdcRegs.ADCOFFTRIM.bit.OFFTRIM = 80;
-    s1 = sub_3F2A95();
+    s1 = AdcConversion();
     AdcRegs.ADCOFFTRIM.bit.OFFTRIM = 80 - s1;
     AdcRegs.ADCCTL1.bit.VREFLOCONV = 0;
     EDIS;
 }
 
-void sub_3F2A20(unsigned int a1)
+void AdcChanSelect(unsigned int a1)
 {
     AdcRegs.ADCSOC0CTL.bit.CHSEL = a1;
     AdcRegs.ADCSOC1CTL.bit.CHSEL = a1;
@@ -85,7 +70,7 @@ void sub_3F2A20(unsigned int a1)
     AdcRegs.ADCSOC15CTL.bit.CHSEL = a1;
 }
 
-unsigned int sub_3F2A95(void)
+unsigned int AdcConversion(void)
 {
     unsigned long s2;
     unsigned int s3;

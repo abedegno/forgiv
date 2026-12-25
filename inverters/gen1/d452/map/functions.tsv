@@ -7,153 +7,153 @@ addr	size	name	kind	notes
 3E9A6D	27	InitFlash	ramfunc	run=0x9A65
 3E9A88	4	DSP28x_usDelay	ramfunc	run=0x9A80
 3EC000	86	c_int00	rts	member=boot28.obj
-3EC056	184	sub_3EC056	c	
-3EC10E	540	sub_3EC10E	c	
-3EC32A	729	sub_3EC32A	c	
-3EC603	124	sub_3EC603	c	
-3EC67F	71	sub_3EC67F	c	
-3EC6C6	223	sub_3EC6C6	c	
-3EC7A5	301	sub_3EC7A5	c	
-3EC8D2	104	sub_3EC8D2	c	
-3EC93A	141	sub_3EC93A	c	
-3EC9C7	11	sub_3EC9C7	c	
-3EC9D2	1022	sub_3EC9D2	c	
-3ECDD0	71	sub_3ECDD0	c	
-3ECE17	81	sub_3ECE17	c	
-3ECE68	56	sub_3ECE68	c	
-3ECEA0	436	sub_3ECEA0	c	
-3ED054	585	sub_3ED054	c	
-3ED29D	846	sub_3ED29D	c	
-3ED5EB	283	sub_3ED5EB	c	
-3ED706	763	sub_3ED706	c	
-3EDA01	258	sub_3EDA01	c	
-3EDB03	221	sub_3EDB03	c	
-3EDBE0	30	sub_3EDBE0	c	unreferenced
-3EDBFE	38	sub_3EDBFE	c	
+3EC056	184	pf_curve_point	c	
+3EC10E	540	volt_var_ctrl	c	
+3EC32A	729	reactive_mode_update	c	
+3EC603	124	rated_limits_update	c	
+3EC67F	71	bus_v_derate	c	
+3EC6C6	223	grid_v_derate	c	
+3EC7A5	301	export_limit_update	c	
+3EC8D2	104	heatsink_protect	c	
+3EC93A	141	restart_ramp_update	c	
+3EC9C7	11	spare_limit_update	c	
+3EC9D2	1022	freq_watt_update	c	
+3ECDD0	71	current_limit_update	c	
+3ECE17	81	power_limit_update	c	
+3ECE68	56	auto_test_step	c	
+3ECEA0	436	auto_test_run	c	
+3ED054	585	grid_freq_check	c	
+3ED29D	846	grid_voltage_check	c	
+3ED5EB	283	dci_check	c	
+3ED706	763	leak_check	c	
+3EDA01	258	bus_floor_update	c	
+3EDB03	221	phase_lead_update	c	
+3EDBE0	30	grid_ff_gain_update	c	unreferenced
+3EDBFE	38	power_meas_clear	c	
 3EDC24	928	task1	c	ref=const
-3EDFC4	71	sub_3EDFC4	c	
-3EE00B	473	sub_3EE00B	c	
-3EE1E4	473	sub_3EE1E4	c	
-3EE3BD	9	sub_3EE3BD	c	
-3EE3C6	9	sub_3EE3C6	c	
-3EE3CF	464	sub_3EE3CF	c	
-3EE59F	464	sub_3EE59F	c	
-3EE76F	1109	sub_3EE76F	c	
-3EEBC4	451	sub_3EEBC4	c	
-3EED87	309	sub_3EED87	c	
-3EEEBC	162	sub_3EEEBC	c	
-3EEF5E	406	sub_3EEF5E	c	
-3EF0F4	37	sub_3EF0F4	c	
-3EF119	1216	sub_3EF119	c	
-3EF5D9	205	sub_3EF5D9	c	
-3EF6A6	1312	sub_3EF6A6	c	
+3EDFC4	71	pv_i_ref_preload	c	
+3EE00B	473	pv1_mppt_step	c	
+3EE1E4	473	pv2_mppt_step	c	
+3EE3BD	9	pv1_mppt_clear	c	
+3EE3C6	9	pv2_mppt_clear	c	
+3EE3CF	464	pv1_mppt	c	
+3EE59F	464	pv2_mppt	c	
+3EE76F	1109	bus_v_ref_update	c	
+3EEBC4	451	boost_select	c	
+3EED87	309	pv_input_mode_update	c	
+3EEEBC	162	current_ramp_update	c	
+3EEF5E	406	mppt_run	c	
+3EF0F4	37	crc16	c	
+3EF119	1216	arm_tx_build	c	
+3EF5D9	205	model_limits_set	c	
+3EF6A6	1312	arm_rx_parse	c	
 3EFBC6	166	task5	c	ref=const
 3EFC6C	316	task4	c	ref=const
-3EFDA8	6	sub_3EFDA8	c	
-3EFDAE	80	sub_3EFDAE	c	
-3EFDFE	466	sub_3EFDFE	c	
-3EFFD0	18	sub_3EFFD0	c	
-3EFFE2	46	sub_3EFFE2	c	
-3F0010	48	sub_3F0010	c	
-3F0040	104	sub_3F0040	c	
-3F00A8	35	sub_3F00A8	c	
-3F00CB	94	sub_3F00CB	c	
-3F0129	10	sub_3F0129	c	
-3F0133	360	sub_3F0133	c	
-3F029B	182	sub_3F029B	c	
-3F0351	40	sub_3F0351	c	
-3F0379	66	sub_3F0379	c	
-3F03BB	18	sub_3F03BB	c	
-3F03CD	7	sub_3F03CD	c	
-3F03D4	7	sub_3F03D4	c	
-3F03DB	48	sub_3F03DB	c	
-3F040B	35	sub_3F040B	c	
-3F042E	55	sub_3F042E	c	
-3F0465	59	sub_3F0465	c	
+3EFDA8	6	dcdc_off	c	
+3EFDAE	80	set_batt_mode	c	
+3EFDFE	466	batt_mode_select	c	
+3EFFD0	18	batt_mode0_idle	c	
+3EFFE2	46	batt_mode1_charge	c	
+3F0010	48	batt_mode2_charge	c	
+3F0040	104	batt_mode3_charge	c	
+3F00A8	35	batt_mode4_float	c	
+3F00CB	94	batt_mode5_discharge	c	
+3F0129	10	batt_mode6_fault	c	
+3F0133	360	charge_i_ref_step	c	
+3F029B	182	discharge_i_ref_step	c	
+3F0351	40	discharge_ctrl_clear	c	
+3F0379	66	charge_ctrl_clear	c	
+3F03BB	18	dcdc_ctrl_clear	c	
+3F03CD	7	dcdc_start_charge	c	
+3F03D4	7	dcdc_start_discharge	c	
+3F03DB	48	batt_over_v_check	c	
+3F040B	35	charger_temp_check	c	
+3F042E	55	batt_temp_check	c	
+3F0465	59	batt_vars_clear	c	
 3F04A0	910	task2	c	ref=const
-3F082E	4	sub_3F082E	c	
-3F0832	4	sub_3F0832	c	
-3F0836	134	sub_3F0836	c	
-3F08BC	134	sub_3F08BC	c	
-3F0942	464	sub_3F0942	c	
-3F0B12	85	sub_3F0B12	c	
-3F0B67	139	sub_3F0B67	c	
-3F0BF2	207	sub_3F0BF2	c	
+3F082E	4	iso_relay1_set	c	
+3F0832	4	iso_relay2_set	c	
+3F0836	134	iso_test_pv1	c	
+3F08BC	134	iso_test_pv2	c	
+3F0942	464	iso_check	c	
+3F0B12	85	pv_over_v_check	c	
+3F0B67	139	bus_v_check	c	
+3F0BF2	207	boost_precharge	c	
 3F0CC1	678	task3	c	ref=const
 3F0F67	158	init_system	c	
-3F1005	155	sub_3F1005	c	
-3F10A0	112	sub_3F10A0	c	
-3F1110	24	sub_3F1110	c	
-3F1128	24	sub_3F1128	c	
-3F1140	24	sub_3F1140	c	
-3F1158	24	sub_3F1158	c	
-3F1170	24	sub_3F1170	c	
-3F1188	49	sub_3F1188	c	
-3F11B9	24	sub_3F11B9	c	
-3F11D1	24	sub_3F11D1	c	
-3F11E9	33	sub_3F11E9	c	
+3F1005	155	adc_setup	c	
+3F10A0	112	gpio_setup	c	
+3F1110	24	rs485_dir_set	c	
+3F1128	24	relay_drive_set	c	
+3F1140	24	eps_relay_a_set	c	
+3F1158	24	eps_relay_b_set	c	
+3F1170	24	leak_test_set	c	
+3F1188	49	restart_pin_set	c	
+3F11B9	24	led_set	c	
+3F11D1	24	eps_zero_set	c	
+3F11E9	33	sci_setup	c	
 3F120A	15	timer2_init	c	
-3F1219	87	sub_3F1219	c	
-3F1270	451	sub_3F1270	c	
-3F1433	101	sub_3F1433	c	
-3F1498	85	sub_3F1498	c	
-3F14ED	64	sub_3F14ED	c	unreferenced
-3F152D	25	sub_3F152D	c	unreferenced
-3F1546	334	sub_3F1546	c	
-3F1694	28	sub_3F1694	c	
+3F1219	87	ecap_setup	c	
+3F1270	451	pwm_setup	c	
+3F1433	101	trip_setup_grid	c	
+3F1498	85	trip_setup_eps	c	
+3F14ED	64	temp_sensor_cal	c	unreferenced
+3F152D	25	temp_sensor_read	c	unreferenced
+3F1546	334	bms_parse_hr	c	
+3F1694	28	bms_relay_reply	c	
 3F16B0	1118	task6	c	ref=const
-3F1B0E	56	sub_3F1B0E	c	
-3F1B46	23	sub_3F1B46	c	unreferenced
-3F1B5D	33	sub_3F1B5D	c	
-3F1B7E	18	sub_3F1B7E	c	
-3F1B90	13	sub_3F1B90	c	unreferenced
-3F1B9D	19	sub_3F1B9D	c	
-3F1BB0	21	sub_3F1BB0	c	
-3F1BC5	77	sub_3F1BC5	c	
-3F1C12	77	sub_3F1C12	c	
-3F1C5F	146	sub_3F1C5F	c	
-3F1CF1	63	sub_3F1CF1	c	
-3F1D30	100	sub_3F1D30	c	
-3F1D94	16	sub_3F1D94	c	
-3F1DA4	14	sub_3F1DA4	c	
-3F1DB2	28	sub_3F1DB2	c	unreferenced
-3F1DCE	42	sub_3F1DCE	c	unreferenced
-3F1DF8	35	sub_3F1DF8	c	
-3F1E1B	16	sub_3F1E1B	c	
-3F1E2B	13	sub_3F1E2B	c	
-3F1E38	8	sub_3F1E38	c	
-3F1E40	15	sub_3F1E40	c	
-3F1E4F	16	sub_3F1E4F	c	
-3F1E5F	11	sub_3F1E5F	c	unreferenced
-3F1E6A	8	sub_3F1E6A	c	
-3F1E72	32	sub_3F1E72	c	
-3F1E92	14	sub_3F1E92	c	
-3F1EA0	14	sub_3F1EA0	c	
-3F1EAE	58	sub_3F1EAE	c	
-3F1EE8	7	sub_3F1EE8	c	
-3F1EEF	28	sub_3F1EEF	c	
-3F1F0B	56	sub_3F1F0B	c	
-3F1F43	116	sub_3F1F43	c	unreferenced
-3F1FB7	53	sub_3F1FB7	c	
-3F1FEC	9	sub_3F1FEC	c	
+3F1B0E	56	min13	c	
+3F1B46	23	max3	c	unreferenced
+3F1B5D	33	median3	c	
+3F1B7E	18	clamp	c	
+3F1B90	13	cal_gain_check	c	unreferenced
+3F1B9D	19	cal_apply	c	
+3F1BB0	21	cal_apply_l	c	
+3F1BC5	77	grid_freq_update	c	
+3F1C12	77	eps_freq_update	c	
+3F1C5F	146	freq_jump_check	c	
+3F1CF1	63	rms32	c	
+3F1D30	100	rms64	c	
+3F1D94	16	mean_u	c	
+3F1DA4	14	mean_i	c	
+3F1DB2	28	scale_adc	c	unreferenced
+3F1DCE	42	scale_adc_mean	c	unreferenced
+3F1DF8	35	fault_set	c	
+3F1E1B	16	fault_clear	c	
+3F1E2B	13	fault_test	c	
+3F1E38	8	fault_any	c	
+3F1E40	15	warning_set	c	
+3F1E4F	16	warning_clear	c	
+3F1E5F	11	warning_test	c	unreferenced
+3F1E6A	8	warning_any	c	
+3F1E72	32	inv_ctrl_clear	c	
+3F1E92	14	pv1_boost_off	c	
+3F1EA0	14	pv2_boost_off	c	
+3F1EAE	58	pv_ctrl_clear	c	
+3F1EE8	7	output_relay_off	c	
+3F1EEF	28	output_relay_on	c	
+3F1F0B	56	connect_restart	c	
+3F1F43	116	num_to_ascii	c	unreferenced
+3F1FB7	53	relay_weld_check	c	
+3F1FEC	9	ups_clear	c	
 3F1FF5	295	task0	c	ref=const
-3F211C	27	sub_3F211C	c	
-3F2137	40	sub_3F2137	c	
-3F215F	40	sub_3F215F	c	
-3F2187	16	sub_3F2187	c	
-3F2197	16	sub_3F2197	c	
-3F21A7	41	sub_3F21A7	c	
-3F21D0	22	sub_3F21D0	c	
-3F21E6	18	sub_3F21E6	c	
-3F21F8	14	sub_3F21F8	c	
-3F2206	67	sub_3F2206	c	
-3F2249	76	sub_3F2249	c	
-3F2295	11	sub_3F2295	c	
-3F22A0	30	sub_3F22A0	c	
-3F22BE	39	sub_3F22BE	c	
-3F22E5	101	sub_3F22E5	c	
-3F234A	40	sub_3F234A	c	
-3F2372	60	sub_3F2372	c	
+3F211C	27	run_mode0_wait	c	
+3F2137	40	pv1_loop_clear	c	
+3F215F	40	pv2_loop_clear	c	
+3F2187	16	bus_loop_clear	c	
+3F2197	16	eps_loop_clear	c	
+3F21A7	41	current_loop_clear	c	
+3F21D0	22	pv_stage_stop	c	
+3F21E6	18	inv_stage_stop	c	
+3F21F8	14	pv_stage_restart	c	
+3F2206	67	run_mode1_run	c	
+3F2249	76	set_run_mode	c	
+3F2295	11	run_mode3_fault	c	
+3F22A0	30	enter_update	c	
+3F22BE	39	power_down_check	c	
+3F22E5	101	connect_grid_step	c	
+3F234A	40	run_start	c	
+3F2372	60	connect_eps_step	c	
 3F23AE	10	INT13_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
 3F23B8	10	INT14_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
 3F23C2	10	DATALOG_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
@@ -246,16 +246,16 @@ addr	size	name	kind	notes
 3F2728	13	EMPTY_ISR	c	unreferenced; ref=table
 3F2735	10	PIE_RESERVED	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
 3F273F	10	rsvd_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
-3F2749	392	sub_3F2749	c	
-3F28D1	30	sub_3F28D1	c	
-3F28EF	48	sub_3F28EF	c	
-3F291F	23	sub_3F291F	c	
+3F2749	392	connect_tick	c	
+3F28D1	30	lowest_bit	c	
+3F28EF	48	update_watch	c	
+3F291F	23	link_loss_watch	c	
 3F2936	118	task7	c	ref=const
-3F29AC	43	sub_3F29AC	c	
-3F29D7	34	sub_3F29D7	c	
-3F29F9	39	sub_3F29F9	c	unreferenced
-3F2A20	117	sub_3F2A20	c	
-3F2A95	337	sub_3F2A95	c	
+3F29AC	43	InitAdc	c	
+3F29D7	34	InitAdcAio	c	
+3F29F9	39	AdcOffsetSelfCal	c	unreferenced
+3F2A20	117	AdcChanSelect	c	
+3F2A95	337	AdcConversion	c	
 3F2BE6	58	ring_reset	c	
 3F2C20	258	sci_rx	c	
 3F2D22	72	sci_tx	c	
@@ -265,18 +265,18 @@ addr	size	name	kind	notes
 3F2DD9	30	sci_tx_ready	c	unreferenced
 3F2DF7	22	sci_putc	c	unreferenced
 3F2E0D	18	sci_getc	c	
-3F2E1F	465	sub_3F2E1F	c	
-3F2FF0	12	sub_3F2FF0	c	
+3F2E1F	465	ups_transfer	c	
+3F2FF0	12	short_delay	c	
 3F2FFC	26	InitSysCtrl	c	
-3F3016	10	sub_3F3016	c	unreferenced
-3F3020	8	sub_3F3020	c	
-3F3028	85	sub_3F3028	c	
-3F307D	46	sub_3F307D	c	unreferenced
-3F30AB	86	sub_3F30AB	c	
-3F3101	16	sub_3F3101	c	unreferenced
-3F3111	20	sub_3F3111	c	unreferenced
-3F3125	20	sub_3F3125	c	
-3F3139	22	sub_3F3139	c	unreferenced
+3F3016	10	ServiceDog	c	unreferenced
+3F3020	8	DisableDog	c	
+3F3028	85	InitPll	c	
+3F307D	46	InitPll2	c	unreferenced
+3F30AB	86	InitPeripheralClocks	c	
+3F3101	16	IntOsc1Sel	c	unreferenced
+3F3111	20	IntOsc2Sel	c	unreferenced
+3F3125	20	XtalOscSel	c	
+3F3139	22	ExtOscSel	c	unreferenced
 3F314F	38	tz_trip_isr	c	ref=const
 3F3175	53	timer2_isr	c	ref=const
 3F31AA	50	scia_rx_isr	c	ref=const
@@ -287,21 +287,21 @@ addr	size	name	kind	notes
 3F32AE	58	LL$$MOD	rts	member=ll_div28.obj
 3F32E8	47	ULL$$DIV	rts	member=ll_div28.obj
 3F3317	98	ULL$$MOD	rts	member=ll_div28.obj
-3F3379	1	sub_3F3379	c	unreferenced
-3F337A	17	sub_3F337A	c	unreferenced
-3F338B	18	sub_3F338B	c	
-3F339D	18	sub_3F339D	c	
-3F33AF	20	sub_3F33AF	c	
-3F33C3	20	sub_3F33C3	c	
-3F33D7	18	sub_3F33D7	c	
-3F33E9	18	sub_3F33E9	c	
-3F33FB	14	sub_3F33FB	c	
-3F3409	18	sub_3F3409	c	
-3F341B	17	sub_3F341B	c	unreferenced
-3F342C	16	sub_3F342C	c	
+3F3379	1	InitEPwm	c	unreferenced
+3F337A	17	InitEPwmGpio	c	unreferenced
+3F338B	18	InitEPwm1Gpio	c	
+3F339D	18	InitEPwm2Gpio	c	
+3F33AF	20	InitEPwm3Gpio	c	
+3F33C3	20	InitEPwm4Gpio	c	
+3F33D7	18	InitEPwm5Gpio	c	
+3F33E9	18	InitEPwm6Gpio	c	
+3F33FB	14	InitEPwm7Gpio	c	
+3F3409	18	InitEPwm8Gpio	c	
+3F341B	17	InitEPwmSyncGpio	c	unreferenced
+3F342C	16	InitTzGpio	c	
 3F343C	187	os_stack_init	c	
-3F34F7	63	sub_3F34F7	c	
-3F3536	117	sub_3F3536	c	
+3F34F7	63	ups_rms32	c	
+3F3536	117	ups_v_detect	c	
 3F35AB	49	os_wait	c	
 3F35DC	13	os_take_events	c	unreferenced
 3F35E9	31	os_post	c	unreferenced
@@ -327,15 +327,15 @@ addr	size	name	kind	notes
 3F384C	16	os_start_high	c	
 3F385C	35	os_ctx_sw_isr	c	ref=const
 3F387F	3	os_int_ctx_sw	c	
-3F3882	1	sub_3F3882	c	unreferenced
-3F3883	7	sub_3F3883	c	unreferenced
-3F388A	14	sub_3F388A	c	
-3F3898	14	sub_3F3898	c	
-3F38A6	12	sub_3F38A6	c	
-3F38B2	1	sub_3F38B2	c	unreferenced
-3F38B3	5	sub_3F38B3	c	unreferenced
-3F38B8	22	sub_3F38B8	c	
-3F38CE	18	sub_3F38CE	c	
+3F3882	1	InitECap	c	unreferenced
+3F3883	7	InitECapGpio	c	unreferenced
+3F388A	14	InitECap1Gpio	c	
+3F3898	14	InitECap2Gpio	c	
+3F38A6	12	InitECap3Gpio	c	
+3F38B2	1	InitSci	c	unreferenced
+3F38B3	5	InitSciGpio	c	unreferenced
+3F38B8	22	InitSciaGpio	c	
+3F38CE	18	InitScibGpio	c	
 3F38E0	15	L$$DIV	rts	member=l_div28.obj
 3F38EF	14	L$$MOD	rts	member=l_div28.obj
 3F38FD	7	UL$$DIV	rts	member=l_div28.obj

@@ -51,7 +51,7 @@ void sci_rx(unsigned int port)
     }
     if (sci_rx_ready(port) == 0) {
         if (port == 0) {
-            if (var_A73C == 1) {
+            if (bms_update_active == 1) {
                 c = sci_getc(port);
                 switch (sci_relay_pos) {
                 case 0:
@@ -69,7 +69,7 @@ void sci_rx(unsigned int port)
                 case 2:
                     if (c == 'S') {
                         sci_relay_pos++;
-                        sub_3F1110(1);
+                        rs485_dir_set(1);
                     } else
                         sci_relay_pos = 0;
                     break;
@@ -79,15 +79,15 @@ void sci_rx(unsigned int port)
                 default:
                     sci_relay_pos++;
                     if (sci_relay_pos == 5)
-                        var_A8D0[0] = c;
+                        update_tail[0] = c;
                     else if (sci_relay_pos == 6)
-                        var_A8D0[1] = c;
+                        update_tail[1] = c;
                     else if (sci_relay_pos == 7)
-                        var_A8D0[2] = c;
+                        update_tail[2] = c;
                     if (sci_relay_pos < 1034) {
                         ScibRegs.SCITXBUF = c;
                     } else {
-                        sub_3F1110(0);
+                        rs485_dir_set(0);
                         sci_relay_pos = 0;
                     }
                     break;
@@ -116,8 +116,8 @@ void sci_rx(unsigned int port)
                 }
             }
         } else if (port == 1) {
-            if (var_A73C == 1) {
-                var_A738 = 0;
+            if (bms_update_active == 1) {
+                bms_update_timer = 0;
                 SciaRegs.SCITXBUF = sci_getc(port);
             } else {
                 r->buf[r->wr] = sci_getc(port);
@@ -135,24 +135,24 @@ void sci_rx(unsigned int port)
 void sci_tx(unsigned int port)
 {
     if (port == 0) {
-        if (var_A7A2 < 45) {
+        if (arm_tx_idx < 45) {
             SciaRegs.SCICTL2.bit.TXINTENA = 1;
-            SciaRegs.SCITXBUF = var_A940[var_A7A2];
-            var_A7A2++;
+            SciaRegs.SCITXBUF = arm_tx_frame[arm_tx_idx];
+            arm_tx_idx++;
         } else {
-            var_A7A2 = 0;
+            arm_tx_idx = 0;
             SciaRegs.SCICTL2.bit.TXINTENA = 0;
         }
     } else if (port == 1) {
-        if (var_A75D < var_A760) {
+        if (bms_tx_idx < bms_tx_len) {
             ScibRegs.SCICTL2.bit.TXINTENA = 1;
-            ScibRegs.SCITXBUF = var_AA40[var_A75D];
-            var_A75D++;
+            ScibRegs.SCITXBUF = bms_tx_buf[bms_tx_idx];
+            bms_tx_idx++;
         } else {
-            var_A75D = 0;
+            bms_tx_idx = 0;
             ScibRegs.SCICTL2.bit.TXINTENA = 0;
-            if (var_A75F == 1)
-                var_A75F = 2;
+            if (bms_tx_state == 1)
+                bms_tx_state = 2;
         }
     }
 }
