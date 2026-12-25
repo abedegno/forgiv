@@ -9,6 +9,19 @@
 #include "usb_otg_types.h"
 #include "usbh_types.h"
 
+/* usb_class_code (bInterfaceClass) and usb_device_inserted (HR22) */
+#define USB_CLASS_CDC 2 /* the dongle */
+#define USB_CLASS_MSC 8 /* a stick */
+
+/* usb_reset_state: the dongle watchdog's restart. From USB_RESET_COUNT on it counts the 500 ms
+   passes of task_schedule */
+#define USB_RESET_NONE 0
+#define USB_RESET_REQUESTED 1 /* the OTG FS clock is off */
+#define USB_RESET_COUNT 2
+#define USB_RESET_REINIT 0x11 /* task_usb puts the host state machine back to 3 */
+#define USB_RESET_REINIT_DONE 0x12
+#define USB_RESET_END 0x14
+
 /* data */
 extern uint BSP_delay;
 extern uchar CDC_Desc[];

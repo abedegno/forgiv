@@ -10,6 +10,14 @@
 /* Readings, filled by meter_rx_frame from the big-endian floats of the meter's replies. The
    *_valid words have one bit per item received since they were last cleared: 0x1FF is a complete
    meter 1 round, 0x188 a complete meter 2 round. */
+#define METER1_VALID_ALL 0x1ff
+#define METER2_VALID_ALL 0x188
+
+/* meter_link_state */
+#define METER_LINK_OK 0      /* answering, or no meter set */
+#define METER_LINK_LOST 1    /* no answer for 2000 passes */
+#define METER_LINK_RESUMED 2 /* a frame came in after that */
+
 extern ushort meter1_voltage;
 extern ushort meter1_frequency;
 extern short meter1_current;

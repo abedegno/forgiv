@@ -108,8 +108,8 @@ addr	size	name	kind	file
 080203E0	19A	cfg_load_defaults	code	src/app/board.c
 0802057A	274	cfg_load_all	code	src/app/board.c
 080207EE	26	led_meter_init	code	src/app/board.c
-08020814	1A	buzzer_pin_set	code	src/app/board.c
-0802082E	2C	buzzer_gpio_init	code	src/app/board.c
+08020814	1A	output_drive_pin_set	code	src/app/board.c
+0802082E	2C	output_drive_gpio_init	code	src/app/board.c
 0802085A	28	i2c_gpio_init	code	src/app/board.c
 08020882	26	gpio_pd2_init	code	src/app/board.c
 080208A8	28	led_fault_gpio_init	code	src/app/board.c
@@ -134,8 +134,8 @@ addr	size	name	kind	file
 08020BC6	1A	panel_led_pc6_set	code	src/app/board.c
 08020BE0	1E	panel_led_pv_set	code	src/app/board.c
 08020BFE	1E	panel_led_load_set	code	src/app/board.c
-08020C1C	1E	panel_led_batt_discharge_set	code	src/app/board.c
-08020C3A	32	panel_led_batt_charge_set	code	src/app/board.c
+08020C1C	1E	panel_led_import_set	code	src/app/board.c
+08020C3A	32	panel_led_export_set	code	src/app/board.c
 08020C6C	2C	calc_checksum_xor_index	code	src/app/util.c
 08020C98	1E	min3	code	src/app/util.c
 08020CB6	1E	max3	code	src/app/util.c
@@ -149,8 +149,8 @@ addr	size	name	kind	file
 08020DC0	12	dsp_warning_test	code	src/app/control/monitor.c
 08020DD2	28	fault_check_mode	code	src/app/control/monitor.c
 08020DFA	E	fault_none	code	src/app/control/monitor.c
-08020E08	A	buzzer_off	code	src/app/control/monitor.c
-08020E12	A	buzzer_on	code	src/app/control/monitor.c
+08020E08	A	output_drive_off	code	src/app/control/monitor.c
+08020E12	A	output_drive_on	code	src/app/control/monitor.c
 08020E1C	C	counter_wrap_inc	code	src/app/control/monitor.c
 08020E28	210	led_status_update	code	src/app/control/monitor.c
 08021038	1C	fault_code_update	code	src/app/control/monitor.c

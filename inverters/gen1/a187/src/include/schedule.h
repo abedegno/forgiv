@@ -34,7 +34,7 @@ extern uchar rtc_poll_phase;
 extern uchar status_output_start_ticks;
 extern uchar rtc_init_retries;
 extern uchar bms_update_start_ticks;
-extern ushort hr200_request_ticks;
+extern ushort bms_hr3_request_ticks;
 extern ushort forced_state_low_soc_ticks;
 extern uchar rtc_init_finished;
 extern uchar night_charge_active;

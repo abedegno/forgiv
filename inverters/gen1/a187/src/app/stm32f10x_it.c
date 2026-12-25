@@ -1,6 +1,6 @@
 // clang-format off
 /* at: NMI_Handler 0x08014318, HardFault_Handler 0x0801431A, MemManage_Handler 0x0801433E, BusFault_Handler 0x08014342, UsageFault_Handler 0x08014346, SVC_Handler 0x0801434A, DebugMon_Handler 0x0801434C, TIM3_IRQHandler 0x0801434E, TIM4_IRQHandler 0x080143A8, aux_uart_rx_byte 0x080143E4, USART1_IRQHandler 0x0801456E, USART2_IRQHandler 0x080143B4, USART3_IRQHandler 0x080145BA, UART4_IRQHandler 0x08014608, ADC1_2_IRQHandler 0x08014656, EXTI1_IRQHandler 0x08014ABA, SysTick_Handler 0x08014AD6, TIM2_IRQHandler 0x08014B20, OTG_FS_IRQHandler 0x08014B28 */
-/* at: adc_start_toggle 0x2000000E, buzzer_div 0x20000010, drm_bits_halves 0x20000011, grid_country 0x200001CD, output_enabled 0x200001F8, rs485_modbus_de_hold 0x20000263, drm_bits 0x200002B8, aux_rx_state 0x200002E0, aux_rx_bit 0x200002E1, usb_task_tick_count 0x2000032B, modbus_usb_wait 0x200003F0, uart_rx_buf 0x20001688, cfg_settings 0x200019E6, aux_wave_buf 0x20001B64, USB_OTG_Core 0x20002F78, USB_Host 0x20003528, adc_sample_ch0 0x20000000, adc_sample_ch1 0x20000002, adc_sample_ch5 0x20000004, adc_offset_samples 0x20000012, adc_sumsq_ch0 0x20000014, adc_sumsq_ch1 0x20000018, adc_sumsq_ch5 0x2000001C, pd2_low_count 0x20000020, pd2_high_count 0x20000022, aux_sync_count 0x20000024, adc_sample_ch7 0x20000026, adc_sumsq_ch7 0x20000028, adc_sumprod_ch0_ch7 0x2000002C, adc_cycle_samples 0x20000030, adc_cycle_end 0x20000032, adc_isr_phase 0x20000033, adc_cycle_sumsq_ch0 0x20000170, adc_cycle_sumsq_ch1 0x20000178, adc_cycle_sumsq_ch5 0x2000017C, adc_sum_ch0 0x2000019C, adc_sum_ch1 0x200001A0, adc_sum_ch5 0x200001A4, adc_offset_state 0x200001A8, adc_offset_ch0 0x200001AA, adc_offset_ch1 0x200001AC, adc_offset_ch5 0x200001AE, adc_wave_idx 0x200002BA, aux_tx_byte 0x200002BC, aux_tx_repeat_count 0x200002BD, aux_tx_restart_count 0x200002BE, adc_cycle_n 0x200002C0, adc_cycle_sumsq_ch7 0x200002C4, adc_cycle_sumprod 0x200002C8, usb_reset_state 0x200002DC, aux_rx_idx 0x200002E2, aux_pages_seen 0x200002F0, adc_ntc_charger 0x20000316, adc_ntc_heatsink 0x2000031A, adc_dma_buf 0x2000062E, adc_wave_buf 0x20001CE4 */
+/* at: adc_start_toggle 0x2000000E, output_drive_phase 0x20000010, drm_bits_halves 0x20000011, grid_country 0x200001CD, output_enabled 0x200001F8, rs485_modbus_de_hold 0x20000263, drm_bits 0x200002B8, aux_rx_state 0x200002E0, aux_rx_bit 0x200002E1, usb_task_tick_count 0x2000032B, modbus_usb_wait 0x200003F0, uart_rx_buf 0x20001688, cfg_settings 0x200019E6, aux_wave_buf 0x20001B64, USB_OTG_Core 0x20002F78, USB_Host 0x20003528, adc_sample_ch0 0x20000000, adc_sample_ch1 0x20000002, adc_sample_ch5 0x20000004, adc_offset_samples 0x20000012, adc_sumsq_ch0 0x20000014, adc_sumsq_ch1 0x20000018, adc_sumsq_ch5 0x2000001C, pd2_low_count 0x20000020, pd2_high_count 0x20000022, aux_sync_count 0x20000024, adc_sample_ch7 0x20000026, adc_sumsq_ch7 0x20000028, adc_sumprod_ch0_ch7 0x2000002C, adc_cycle_samples 0x20000030, adc_cycle_end 0x20000032, adc_isr_phase 0x20000033, adc_cycle_sumsq_ch0 0x20000170, adc_cycle_sumsq_ch1 0x20000178, adc_cycle_sumsq_ch5 0x2000017C, adc_sum_ch0 0x2000019C, adc_sum_ch1 0x200001A0, adc_sum_ch5 0x200001A4, adc_offset_state 0x200001A8, adc_offset_ch0 0x200001AA, adc_offset_ch1 0x200001AC, adc_offset_ch5 0x200001AE, adc_wave_idx 0x200002BA, aux_tx_byte 0x200002BC, aux_tx_repeat_count 0x200002BD, aux_tx_restart_count 0x200002BE, adc_cycle_n 0x200002C0, adc_cycle_sumsq_ch7 0x200002C4, adc_cycle_sumprod 0x200002C8, usb_reset_state 0x200002DC, aux_rx_idx 0x200002E2, aux_pages_seen 0x200002F0, adc_ntc_charger 0x20000316, adc_ntc_heatsink 0x2000031A, adc_dma_buf 0x2000062E, adc_wave_buf 0x20001CE4 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* stm32f10x_it.c: the interrupt handlers. ST's template order first (NMI, HardFault, MemManage,
@@ -88,7 +88,7 @@ void DebugMon_Handler() { return; }
 
 /* TIM3 update, about 19.1 kHz: starts an ADC scan on every second interrupt. While
    output_enabled is 1 it also drives the buzzer pin on for two interrupts and off for one
-   (inference: a tone of about 6.4 kHz while the output relay is in, buzzer_on/off in monitor.c). */
+   (inference: a tone of about 6.4 kHz while the output relay is in, output_drive_on/off in monitor.c). */
 void TIM3_IRQHandler() {
 
     TIM_ClearFlag(TIM3_BASE, 1);
@@ -99,15 +99,15 @@ void TIM3_IRQHandler() {
         adc_start_toggle = 0;
     }
     if (output_enabled == '\x01') {
-        if (buzzer_div < 2) {
-            buzzer_div = buzzer_div + 1;
-            buzzer_on();
+        if (output_drive_phase < 2) {
+            output_drive_phase = output_drive_phase + 1;
+            output_drive_on();
         } else {
-            buzzer_div = '\0';
-            buzzer_off();
+            output_drive_phase = '\0';
+            output_drive_off();
         }
     } else {
-        buzzer_div = '\0';
+        output_drive_phase = '\0';
     }
     return;
 }
@@ -164,7 +164,7 @@ void aux_uart_rx_byte() {
             }
             break;
         case 1:
-            if (c == 0x77 && uart_rx_buf[0][0] == 0x77 && adc_wave_idx >= 1000) {
+            if (c == 0x77 && uart_rx_buf[0][0] == 0x77 && adc_wave_idx >= ADC_WAVE_COMPLETE) {
                 uart_rx_buf[0][aux_rx_idx] = c;
                 aux_rx_idx = aux_rx_idx + 1;
             } else {
@@ -172,7 +172,7 @@ void aux_uart_rx_byte() {
             }
             break;
         default:
-            if (aux_rx_idx < 0x65 && uart_rx_buf[0][0] == 0x77 && adc_wave_idx >= 1000) {
+            if (aux_rx_idx < 0x65 && uart_rx_buf[0][0] == 0x77 && adc_wave_idx >= ADC_WAVE_COMPLETE) {
                 uart_rx_buf[0][aux_rx_idx] = c;
                 aux_rx_idx = aux_rx_idx + 1;
                 if (aux_rx_idx == 0x65 && uart_rx_buf[0][98] <= 3) {
@@ -326,7 +326,7 @@ void ADC1_2_IRQHandler() {
                     aux_tx_restart_count = 0;
                 }
                 if (aux_sync_count == 0xd) {
-                    if (usb_reset_state == 1) {
+                    if (usb_reset_state == USB_RESET_REQUESTED) {
                         USART_SendData(USART1_BASE, 0xab);
                     } else {
                         USART_SendData(USART1_BASE, 0);
@@ -354,7 +354,7 @@ void ADC1_2_IRQHandler() {
         adc_cycle_sumsq_ch0 = 0;
         adc_cycle_sumsq_ch1 = 0;
         adc_cycle_sumsq_ch5 = 0;
-        adc_offset_state = 0;
+        adc_offset_state = ADC_OFFSET_SUMMING;
         adc_offset_ch0 = 0x746;
         adc_offset_ch1 = 0x746;
         adc_offset_ch5 = 0x746;
@@ -367,7 +367,7 @@ void ADC1_2_IRQHandler() {
             adc_sum_ch1 = adc_sum_ch1 + adc_sample_ch1;
         }
     } else {
-        adc_offset_state = 1;
+        adc_offset_state = ADC_OFFSET_SUMS_READY;
     }
     adc_sample_ch0 = adc_sample_ch0 - (short)adc_offset_ch0;
     adc_sample_ch5 = adc_sample_ch5 - (short)adc_offset_ch5;
@@ -403,7 +403,7 @@ void ADC1_2_IRQHandler() {
         adc_sumsq_ch0 = 0;
         adc_sumsq_ch1 = 0;
         adc_sumsq_ch5 = 0;
-        os_flags_post(0, 2);
+        os_flags_post(TASK_MEASURE, EV_ADC_CYCLE);
     } else {
         if (adc_cycle_samples > 0xfa) {
             adc_cycle_samples = 0;
@@ -414,14 +414,14 @@ void ADC1_2_IRQHandler() {
             adc_sumsq_ch5 = 0;
         }
     }
-    if (adc_wave_idx < 0x3e8) {
+    if (adc_wave_idx < ADC_WAVE_COMPLETE) {
         if (adc_wave_idx < 0xcc) {
             if (adc_wave_idx >= 0xd) {
                 adc_wave_buf[adc_wave_idx - 0xd] = adc_sample_ch0;
             }
             adc_wave_idx = adc_wave_idx + 1;
         } else {
-            adc_wave_idx = 0x3e8;
+            adc_wave_idx = ADC_WAVE_COMPLETE;
         }
     }
     return;

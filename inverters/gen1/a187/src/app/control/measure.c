@@ -39,23 +39,23 @@
 #include "../../include/uart.h"
 
 /* Decides output_enabled: off at once while the DSP's frame byte 9 is 0, or HR53 = 0,
-   or (in run mode 1) a fault is set; otherwise on after 20 passes. buzzer_on/off follow
+   or (in run mode 1) a fault is set; otherwise on after 20 passes. output_drive_on/off follow
    it (TIM3_IRQHandler drives PB5 while output_enabled is 1). Inference: the output relay or its
    drive. */
 void inv_output_enable_ctrl() {
 
     if (dsp_output_permitted == 0 || cfg_settings.inverter_state == 0) {
-        buzzer_off();
+        output_drive_off();
         output_enable_count = 0;
         output_enabled = 0;
     } else {
-        if (inv_run_mode == 1) {
+        if (inv_run_mode == RUN_NORMAL) {
             if (fault_check_mode() != 0) {
-                buzzer_off();
+                output_drive_off();
                 output_enable_count = 0;
                 output_enabled = 0;
             } else {
-                buzzer_on();
+                output_drive_on();
                 if (output_enable_count < 0x14) {
                     output_enable_count = output_enable_count + 1;
                 } else {
@@ -63,7 +63,7 @@ void inv_output_enable_ctrl() {
                 }
             }
         } else {
-            buzzer_on();
+            output_drive_on();
             if (output_enable_count < 0x14) {
                 output_enable_count = output_enable_count + 1;
             } else {
@@ -332,7 +332,7 @@ void bms_update_fail_flag_load() {
             bms_update_failed = 0;
         }
         cal_gains.bms_update_failed = 0;
-        eeprom_dirty = eeprom_dirty | 2;
+        eeprom_dirty = eeprom_dirty | EE_GAINS;
     }
 }
 
@@ -345,19 +345,19 @@ void task_measure() {
 
     while (1) {
         inv_output_enable_ctrl();
-        if ((measure_flags[0] & 1) != 0) {
+        if ((measure_flags[0] & EV_PERIOD) != 0) {
             if (measure_tick_toggle == 0) {
                 measure_tick_toggle = 1;
             } else {
                 measure_tick_toggle = 0;
             }
         }
-        if ((measure_flags[0] & 2) != 0) {
-            if (adc_offset_state == 1) {
+        if ((measure_flags[0] & EV_ADC_CYCLE) != 0) {
+            if (adc_offset_state == ADC_OFFSET_SUMS_READY) {
                 adc_offset_ch0 = (uint)adc_sum_ch0 / 0x300;
                 adc_offset_ch1 = (uint)adc_sum_ch1 / 0x300;
                 adc_offset_ch5 = (uint)adc_sum_ch5 / 0x300;
-                adc_offset_state = 2;
+                adc_offset_state = ADC_OFFSET_SET;
             }
             adc_rms_ch0 = isqrt_div(adc_cycle_sumsq_ch0, adc_cycle_n);
             i_rms_ch5 = 0xffff & isqrt_div(adc_cycle_sumsq_ch5, adc_cycle_n) * 10;

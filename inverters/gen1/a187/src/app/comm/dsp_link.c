@@ -1,6 +1,6 @@
 // clang-format off
 /* at: fault_debounce_count 0x080152AC */
-/* at: dsp_link_settle_count 0x2000004E, calibration_release_count 0x20000054, hr201_send_count 0x20000052, adc_offset_state 0x200001A8, grid_country_byte_a 0x200001BE, grid_country_byte_b 0x200001BF, cfg_changed_flags 0x200001C0, dsp_reserved_page4_word 0x200001C6, dsp_ignored_mode_byte 0x200001D2, dsp_pv_bus_mode_byte 0x200001F7, p_eps_sample 0x200002D0, peek_addr 0x2000030E, charger_temp 0x20000318, heatsink_temp 0x2000031C, batt_temp 0x20000320, drm0_active 0x20000331, meter_link_state 0x200003F2, bms_update_pending 0x20000402, hr200_request 0x20000405, hr201_request 0x20000410, cal_gains 0x20001AAF, dsp_bms_page_valid 0x20000050, dsp_bms_subpage 0x20000051, dsp_tx_flags 0x20000056, dsp_tx_crc 0x20000058, dsp_rx_timeout 0x2000005B, dsp_rx_flags 0x2000005C, dsp_rx_byte 0x2000005D, dsp_rx_crc 0x2000005E, dsp_rx_crc_errs 0x20000060, dsp_rx_ok_count 0x20000061, pv_power_override 0x20000064, fault_flags 0x20000144, dsp_page0_fresh 0x20000148, dsp_p3_w14 0x2000018C, inv_countdown 0x200001B2, dsp_hr4_hr5 0x200001B4, save_req_pending 0x200001CA, grid_country 0x200001CD, inv_run_mode 0x200001D0, v_ac_dsp 0x200001D6, grid_current 0x200001DA, dsp_p3_w11 0x200001DC, p_apparent_dsp 0x200001E0, f_ac_dsp 0x200001EA, dsp_output_permitted 0x200001F2, pf_dsp 0x200001F4, dsp_p0_w17 0x200001FA, bus_p_voltage 0x200001FC, pv1_voltage 0x20000200, pv2_voltage 0x20000202, pv1_current 0x20000208, pv2_current 0x2000020A, pv1_power 0x2000020C, pv2_power 0x20000210, dsp_p2_b01 0x20000231, dsp_rx_idx 0x20000243, g_20000244 0x20000244, dsp_tx_page 0x20000245, dsp_rx_pages_seen 0x20000246, dsp_fault_data1 0x20000250, dsp_fault_data2 0x20000252, dsp_p3_w07 0x20000254, dsp_p2_w14 0x20000256, dsp_p3_w03 0x20000258, dsp_p3_w05 0x2000025A, dsp_p2_w12 0x2000025C, fault_code 0x2000025E, dsp_version_hr19 0x20000260, dsp_fw_version 0x20000264, auto_test_state 0x20000267, dsp_p4_b02 0x20000268, dsp_p4_w03 0x2000026A, dsp_p4_w07 0x2000026C, dsp_p4_w14 0x20000270, dsp_p4_w12 0x20000272, dsp_p4_w05 0x20000274, dsp_p4_w10 0x20000276, dsp_p4_b09 0x2000027A, dsp_p4_w19 0x2000027E, eeprom_dirty 0x20000280, p_inverter_dsp 0x2000028C, dsp_p2_d17 0x2000029C, dsp_p1_b21 0x200002AE, sys_mode 0x200002EE, charge_status 0x200002F1, dsp_warning_word 0x200002F2, charge_active 0x200002F4, discharge_active 0x200002F5, batt_state_dsp 0x200002F6, batt_voltage 0x200002F8, batt_current 0x200002FA, p_battery_dsp 0x200002FC, batt_soc_dsp 0x200002FF, batt_capacity_bms 0x20000300, batt_temp_dsp 0x20000302, bus_hv_voltage 0x20000304, eps_voltage 0x20000306, eps_frequency 0x20000308, peek_value 0x20000310, arm_update_state 0x20000323, dsp_flash_step 0x20000324, batt_full_flag 0x2000032F, drm_power_limit 0x20000330, batt_cal_request 0x200003F3, dsp_p3_b19 0x200003F4, bms_chip_version 0x200003F6, bms_fw_version 0x200003FC, dsp_flash_mode 0x200003FE, dsp_p4_b16 0x20000403, bms_present 0x20000408, force_state_hr329 0x2000041C, bms_charge_limit_a 0x2000041D, bms_discharge_limit_a 0x2000041E, os_task_dly_idx 0x200004F0, OSTCBCur 0x200004F8, dsp_bms_raw 0x2000063E, dsp_rx_frame 0x20001245, dsp_tx_frame 0x20001272, cfg_settings 0x200019E6, bms_serial_bytes 0x20001E64, dsp_fault_words 0x20001E6E, task_tbl 0x2000649C */
+/* at: dsp_link_settle_count 0x2000004E, calibration_release_count 0x20000054, bms_restart_send_count 0x20000052, adc_offset_state 0x200001A8, dci_trip_time 0x200001BE, dci_trip_time_it 0x200001BF, cfg_changed_flags 0x200001C0, dsp_reserved_page4_word 0x200001C6, dsp_ignored_mode_byte 0x200001D2, dsp_pv_bus_mode_byte 0x200001F7, p_eps_sample 0x200002D0, peek_addr 0x2000030E, charger_temp 0x20000318, heatsink_temp 0x2000031C, batt_temp 0x20000320, drm0_run_allowed 0x20000331, meter_link_state 0x200003F2, bms_update_pending 0x20000402, bms_hr3_request 0x20000405, bms_restart_request 0x20000410, cal_gains 0x20001AAF, dsp_bms_page_valid 0x20000050, dsp_bms_subpage 0x20000051, dsp_tx_flags 0x20000056, dsp_tx_crc 0x20000058, dsp_rx_timeout 0x2000005B, dsp_rx_flags 0x2000005C, dsp_rx_byte 0x2000005D, dsp_rx_crc 0x2000005E, dsp_rx_crc_errs 0x20000060, dsp_rx_ok_count 0x20000061, pv_power_override 0x20000064, fault_flags 0x20000144, dsp_page0_fresh 0x20000148, dc_component_dsp 0x2000018C, inv_countdown 0x200001B2, grid_power_max_pv 0x200001B4, save_req_pending 0x200001CA, grid_country 0x200001CD, inv_run_mode 0x200001D0, v_ac_dsp 0x200001D6, grid_current 0x200001DA, leakage_rms_dsp 0x200001DC, p_apparent_dsp 0x200001E0, f_ac_dsp 0x200001EA, dsp_output_permitted 0x200001F2, pf_dsp 0x200001F4, load_percent_dsp 0x200001FA, bus_p_voltage 0x200001FC, pv1_voltage 0x20000200, pv2_voltage 0x20000202, pv1_current 0x20000208, pv2_current 0x2000020A, pv1_power 0x2000020C, pv2_power 0x20000210, pv_input_mode_dsp 0x20000231, dsp_rx_idx 0x20000243, g_20000244 0x20000244, dsp_tx_page 0x20000245, dsp_rx_pages_seen 0x20000246, dsp_fault_data1 0x20000250, dsp_fault_data2 0x20000252, dsp_p3_w07 0x20000254, dsp_p2_w14 0x20000256, dsp_p3_w03 0x20000258, dsp_p3_w05 0x2000025A, dsp_p2_w12 0x2000025C, fault_code 0x2000025E, dsp_version_hr19 0x20000260, dsp_fw_version 0x20000264, auto_test_state 0x20000267, autotest_step 0x20000268, autotest_count 0x2000026A, autotest_trip_time 0x2000026C, autotest_time_limit 0x20000270, autotest_trip_value 0x20000272, autotest_test_value 0x20000274, autotest_limit_value 0x20000276, autotest_result 0x2000027A, autotest_trip_value_kept 0x2000027E, eeprom_dirty 0x20000280, p_inverter_dsp 0x2000028C, p_reactive_dsp 0x2000029C, dsp_p1_b21 0x200002AE, sys_mode 0x200002EE, charge_status 0x200002F1, dsp_warning_word 0x200002F2, charge_active 0x200002F4, discharge_active 0x200002F5, batt_state_dsp 0x200002F6, batt_voltage 0x200002F8, batt_current 0x200002FA, p_battery_dsp 0x200002FC, batt_soc_dsp 0x200002FF, batt_capacity_bms 0x20000300, batt_temp_dsp 0x20000302, bus_hv_voltage 0x20000304, eps_voltage 0x20000306, eps_frequency 0x20000308, peek_value 0x20000310, arm_update_state 0x20000323, dsp_flash_step 0x20000324, batt_full_flag 0x2000032F, drm_power_limit 0x20000330, batt_cal_request 0x200003F3, dsp_p3_b19 0x200003F4, bms_chip_version 0x200003F6, bms_fw_version 0x200003FC, dsp_flash_mode 0x200003FE, bms_relay_request 0x20000403, bms_present 0x20000408, force_state_hr329 0x2000041C, bms_charge_limit_a 0x2000041D, bms_discharge_limit_a 0x2000041E, os_task_dly_idx 0x200004F0, OSTCBCur 0x200004F8, dsp_bms_raw 0x2000063E, dsp_rx_frame 0x20001245, dsp_tx_frame 0x20001272, cfg_settings 0x200019E6, bms_serial_bytes 0x20001E64, dsp_fault_words 0x20001E6E, task_tbl 0x2000649C */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* dsp_link.c: the serial link to the TI C2000 DSP on UART4 (9600 8N1). The DSP runs the power
@@ -81,7 +81,7 @@ int fault_debounce_count(int unused_fault, uchar count, int threshold, int value
 void dsp_link_settle_tick() {
     ushort v_diff;
 
-    if (adc_offset_state != 2) {
+    if (adc_offset_state != ADC_OFFSET_SET) {
         return;
     }
     if (dsp_link_settle_count < 0x1f4) {
@@ -96,18 +96,18 @@ void dsp_link_settle_tick() {
    from the page number byte; words are big-endian.
 
      page 0: 2 PV1 V, 4 PV1 I, 6-9 PV1 P, 10 PV2 V, 12 PV2 I, 14 inv_countdown, 16 sys_mode,
-             17 dsp_p0_w17, 19 inverter power / 10 (signed), 21 SOC (batt_soc_dsp),
+             17 load_percent_dsp, 19 inverter power / 10 (signed), 21 SOC (batt_soc_dsp),
              22 battery V (0.01 V), 24 battery I (0.01 A), 26 battery P, 28 battery temperature
      page 1: 1 grid current, 3 PF, 5 grid frequency, 7 grid voltage, (9-12 skipped),
              13 bus voltage, 15-18 apparent power, 19 DSP version (HR19), 21 dsp_p1_b21,
              22 high bus voltage, 24 EPS voltage, 26 EPS frequency
-     page 2: 1 dsp_p2_b01, 2-5 PV2 P, 6-9 HR4/HR5, 10 BMS capacity (HR55 read-back),
-             12/14 two words, 16 battery "full" byte, 17-20 dsp_p2_d17, 21 BMS chip version
+     page 2: 1 pv_input_mode_dsp, 2-5 PV2 P, 6-9 HR4/HR5, 10 BMS capacity (HR55 read-back),
+             12/14 two words, 16 battery "full" byte, 17-20 p_reactive_dsp, 21 BMS chip version
              (HR46), 23 BMS firmware version (HR18)
      page 3: 1 fault data 2, 3/5/7 words, 9 fault data 1, 11 word, 13 fault code,
              14 word, 16 DSP firmware version, 18 battery state, 19 dsp_p3_b19,
              20-29 the BMS serial (BMS HR5-9; served as HR8-12)
-     page 4: 1 auto test state, 2-15 words and bytes (IR225-234), 16 dsp_p4_b16 (asks for the
+     page 4: 1 auto test state, 2-15 words and bytes (IR225-234), 16 bms_relay_request (asks for the
              battery firmware relay, task_schedule), 17 BMS-present word, 19 word,
              21-30 DSP fault words bytes 0-9 (CF12-CF16)
      page 5: 1 "BMS data valid"; when 1: 2 sub-page 0..4, 3-22 twenty raw bytes of the BMS's
@@ -146,7 +146,7 @@ void dsp_parse_page(uchar frame_idx) {
         frame_idx = (uchar)(frame_idx + 2);
         sys_mode = dsp_rx_frame[frame_idx];
         frame_idx = (uchar)(frame_idx + 1);
-        dsp_p0_w17 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+        load_percent_dsp = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
         frame_idx = (uchar)(frame_idx + 2);
         inverter_power = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
         p_inverter_dsp = inverter_power * 10;
@@ -198,7 +198,7 @@ void dsp_parse_page(uchar frame_idx) {
         } else {
             if (dsp_rx_frame[frame_idx] == 2) {
                 frame_idx = (uchar)(frame_idx + 1);
-                dsp_p2_b01 = dsp_rx_frame[frame_idx];
+                pv_input_mode_dsp = dsp_rx_frame[frame_idx];
                 frame_idx = (uchar)(frame_idx + 1);
                 pv2_power =
                     (0xffff0000 & dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100
@@ -208,7 +208,7 @@ void dsp_parse_page(uchar frame_idx) {
                 if (pv_power_override > 0x12c) {
                     pv2_power = pv_power_override / 2;
                 }
-                dsp_hr4_hr5 =
+                grid_power_max_pv =
                     (0xffff0000 & dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100
                                       << 0x10) +
                     (dsp_rx_frame[frame_idx + 3] + dsp_rx_frame[frame_idx + 2] * 0x100);
@@ -221,7 +221,7 @@ void dsp_parse_page(uchar frame_idx) {
                 frame_idx = (uchar)(frame_idx + 2);
                 batt_full_flag = dsp_rx_frame[frame_idx];
                 frame_idx = (uchar)(frame_idx + 1);
-                dsp_p2_d17 =
+                p_reactive_dsp =
                     (0xffff0000 & dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100
                                       << 0x10) +
                     (dsp_rx_frame[frame_idx + 3] + dsp_rx_frame[frame_idx + 2] * 0x100);
@@ -245,12 +245,12 @@ void dsp_parse_page(uchar frame_idx) {
                     frame_idx = (uchar)(frame_idx + 2);
                     dsp_fault_data1 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                     frame_idx = (uchar)(frame_idx + 2);
-                    dsp_p3_w11 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                    leakage_rms_dsp = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                     frame_idx = (uchar)(frame_idx + 2);
                     fault_code = dsp_rx_frame[frame_idx];
                     frame_idx = (uchar)(frame_idx + 1);
-                    dsp_p3_w14 = 0;
-                    dsp_p3_w14 =
+                    dc_component_dsp = 0;
+                    dc_component_dsp =
                         (ushort)(dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100);
                     frame_idx = (uchar)(frame_idx + 2);
                     dsp_fw_version = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
@@ -286,27 +286,27 @@ void dsp_parse_page(uchar frame_idx) {
                         frame_idx = (uchar)(frame_idx + 1);
                         auto_test_state = dsp_rx_frame[frame_idx];
                         frame_idx = (uchar)(frame_idx + 1);
-                        dsp_p4_b02[0] = dsp_rx_frame[frame_idx];
+                        autotest_step[0] = dsp_rx_frame[frame_idx];
                         frame_idx = (uchar)(frame_idx + 1);
-                        dsp_p4_w03 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                        autotest_count = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
-                        dsp_p4_w05 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                        autotest_test_value = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
-                        dsp_p4_w07 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                        autotest_trip_time = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
-                        dsp_p4_b09[0] = dsp_rx_frame[frame_idx];
+                        autotest_result[0] = dsp_rx_frame[frame_idx];
                         frame_idx = (uchar)(frame_idx + 1);
-                        dsp_p4_w10 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                        autotest_limit_value = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
-                        dsp_p4_w12 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                        autotest_trip_value = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
-                        dsp_p4_w14 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                        autotest_time_limit = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
-                        dsp_p4_b16 = dsp_rx_frame[frame_idx];
+                        bms_relay_request = dsp_rx_frame[frame_idx];
                         frame_idx = (uchar)(frame_idx + 1);
                         bms_present = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
-                        dsp_p4_w19 = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
+                        autotest_trip_value_kept = dsp_rx_frame[frame_idx + 1] + dsp_rx_frame[frame_idx] * 0x100;
                         frame_idx = (uchar)(frame_idx + 2);
                         dsp_fault_words[0] = dsp_rx_frame[frame_idx++];
                         dsp_fault_words[1] = dsp_rx_frame[frame_idx++];
@@ -379,7 +379,7 @@ typedef __packed struct {
      page 0: 1 HR2, 3 HR61, 5 HR60 PV start voltage (1550 while HR175 = 1), 7 HR125, 8 HR1,
              10 HR50 (DRM cap), 11 HR51, 12 HR52, 14 HR110, 15 charge_active,
              16 discharge_active, 17 the battery mode: HR27, 0 while HR29 is set, or
-             battery_power_mode_now with HR110 = 100 and HR27 = 1, 18 HR53 (or drm0_active for
+             battery_power_mode_now with HR110 = 100 and HR27 = 1, 18 HR53 (or drm0_run_allowed for
              grid code 3 with HR41 = 1 and HR53 = 1), 19 dsp_ignored_mode_byte,
              20 HR122, 21 dsp_pv_bus_mode_byte, 22 HR62, 24 0, 25 HR33, 26 settings +0x74,
              27 HR54, 28 HR55, 30 charger, 32 heatsink, 34 battery temperature
@@ -426,7 +426,7 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
             dsp_tx_frame[frame_idx++] = cfg_settings.v_pv_input_start >> 8;
             dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.v_pv_input_start;
         }
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr125;
+        dsp_tx_frame[frame_idx++] = cfg_settings.freq_response_mode;
         dsp_tx_frame[frame_idx++] = cfg_settings.inverter_module_h >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.inverter_module_h;
         if (grid_country == 3 && cfg_settings.enable_drm_rj45 == 1 &&
@@ -444,25 +444,25 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         /* HR110 = 100 with HR27 = 1: the export slots (sched_export_slots_eval) choose the mode. A
            calibration (HR29) sends 0. */
         if (cfg_settings.battery_soc_reserve == 100 && cfg_settings.battery_power_mode == 1) {
-            if (cfg_settings.soc_force_adjust == 0 && battery_power_mode_now == 1) {
+            if (cfg_settings.soc_force_adjust == CALIB_OFF && battery_power_mode_now == 1) {
                 dsp_tx_frame[frame_idx++] = 1;
             } else {
                 dsp_tx_frame[frame_idx++] = 0;
             }
         } else {
-            if (cfg_settings.soc_force_adjust == 0) {
+            if (cfg_settings.soc_force_adjust == CALIB_OFF) {
                 dsp_tx_frame[frame_idx++] = cfg_settings.battery_power_mode;
             } else {
                 dsp_tx_frame[frame_idx++] = 0;
             }
         }
         if (grid_country == 3 && cfg_settings.enable_drm_rj45 == 1 && cfg_settings.inverter_state == 1) {
-            dsp_tx_frame[frame_idx++] = drm0_active;
+            dsp_tx_frame[frame_idx++] = drm0_run_allowed;
         } else {
             dsp_tx_frame[frame_idx++] = cfg_settings.inverter_state;
         }
         dsp_tx_frame[frame_idx++] = dsp_ignored_mode_byte;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr122;
+        dsp_tx_frame[frame_idx++] = cfg_settings.reactive_power_mode;
         dsp_tx_frame[frame_idx++] = dsp_pv_bus_mode_byte;
         dsp_tx_frame[frame_idx++] = cfg_settings.inverter_restart_delay >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.inverter_restart_delay;
@@ -534,58 +534,58 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         dsp_tx_frame[frame_idx++] = cfg_settings.f_ac_low_c >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.f_ac_low_c;
         dsp_tx_frame[frame_idx++] = cfg_changed_flags;
-        dsp_tx_frame[frame_idx++] = grid_country_byte_a;
+        dsp_tx_frame[frame_idx++] = dci_trip_time;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr128;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr123;
+        dsp_tx_frame[frame_idx++] = cfg_settings.ofr_droop;
         dsp_tx_frame[frame_idx++] = cfg_settings.v_10_min_protection >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.v_10_min_protection;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr121;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr143;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr142;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr144 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr144;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr145 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr145;
+        dsp_tx_frame[frame_idx++] = cfg_settings.freq_stage_sel;
+        dsp_tx_frame[frame_idx++] = cfg_settings.qu_lock_out_p;
+        dsp_tx_frame[frame_idx++] = cfg_settings.qu_lock_in_p;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pfp_lock_in_v >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pfp_lock_in_v;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pfp_lock_out_v >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pfp_lock_out_v;
         dsp_tx_frame[frame_idx++] = cfg_settings.grid_port_max_power >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.grid_port_max_power;
         dsp_tx_frame[frame_idx++] = cfg_settings.enable_60hz_freq_mode;
         dsp_tx_frame[frame_idx++] = cfg_settings.soc_force_adjust;
         dsp_tx_frame[frame_idx++] = meter_ct_age;
     } else if (dsp_tx_page == 3) {
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr130 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr130;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr131 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr131;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr132 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr132;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr133 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr133;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr134 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr134;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr135 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr135;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr136 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr136;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr137 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr137;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr138 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr138;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr139 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr139;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr140 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr140;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr141 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr141;
-        dsp_tx_frame[frame_idx++] = grid_country_byte_b;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr321 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr321;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_p1 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_p1;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_pf1 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_pf1;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_p2 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_p2;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_pf2 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_pf2;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_p3 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_p3;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_pf3 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_pf3;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_p4 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_p4;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pf_curve_pf4 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.pf_curve_pf4;
+        dsp_tx_frame[frame_idx++] = cfg_settings.qu_v_high1 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.qu_v_high1;
+        dsp_tx_frame[frame_idx++] = cfg_settings.qu_v_high2 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.qu_v_high2;
+        dsp_tx_frame[frame_idx++] = cfg_settings.qu_v_low1 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.qu_v_low1;
+        dsp_tx_frame[frame_idx++] = cfg_settings.qu_v_low2 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.qu_v_low2;
+        dsp_tx_frame[frame_idx++] = dci_trip_time_it;
+        dsp_tx_frame[frame_idx++] = cfg_settings.ofr_start_freq >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.ofr_start_freq;
         dsp_tx_frame[frame_idx++] = peek_addr >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)peek_addr;
         dsp_tx_frame[frame_idx++] = meter_ct_age;
         dsp_tx_frame[frame_idx++] = cfg_settings.fA7;
     } else if (dsp_tx_page == 4) {
         dsp_tx_frame[frame_idx++] = meter_ct_age;
-        dsp_tx_frame[frame_idx++] = hr124_value;
+        dsp_tx_frame[frame_idx++] = fast_trip_on;
         dsp_tx_frame[frame_idx++] = dsp_reserved_page4_word >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)dsp_reserved_page4_word;
         dsp_tx_frame[frame_idx++] = cfg_settings.dci_limit >> 8;
@@ -601,8 +601,8 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
             calibration_release_count = 0;
         }
         dsp_tx_frame[frame_idx++] = batt_cal_request;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr109;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr176;
+        dsp_tx_frame[frame_idx++] = cfg_settings.bms_full_poll;
+        dsp_tx_frame[frame_idx++] = cfg_settings.grid_func_bits;
         if (batt_line_res_high >= 1) {
             dsp_tx_frame[frame_idx++] = batt_charge_limit_now;
         } else {
@@ -618,67 +618,67 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         } else {
             dsp_tx_frame[frame_idx++] = cfg_settings.battery_discharge_min_power_reserve;
         }
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr115;
+        dsp_tx_frame[frame_idx++] = cfg_settings.island_detect_enable;
         dsp_tx_frame[frame_idx++] = pv_power_override >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)pv_power_override;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr177;
         dsp_tx_frame[frame_idx++] = bms_update_pending;
-        dsp_tx_frame[frame_idx++] = hr200_request;
+        dsp_tx_frame[frame_idx++] = bms_hr3_request;
         if (cfg_settings.enable_ammeter >= 1) {
             dsp_tx_frame[frame_idx++] = meter_link_state;
-        } else if (((uchar)fault_flags & 0x40) != 0) {
+        } else if (((uchar)fault_flags & FAULT_AUX_LINK) != 0) {
             dsp_tx_frame[frame_idx++] = 1;
         } else {
             dsp_tx_frame[frame_idx++] = 0;
         }
     } else if (dsp_tx_page == 5) {
-        dsp_tx_frame[frame_idx++] = cal_gains.gain0 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain0;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset0 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset0;
-        dsp_tx_frame[frame_idx++] = cal_gains.gain1 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain1;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset1 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset1;
-        dsp_tx_frame[frame_idx++] = cal_gains.gain2 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain2;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset2 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset2;
-        dsp_tx_frame[frame_idx++] = cal_gains.gain3 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain3;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset3 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset3;
-        dsp_tx_frame[frame_idx++] = cal_gains.gain4 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain4;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset4 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset4;
-        dsp_tx_frame[frame_idx++] = cal_gains.gain5 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain5;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset5 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset5;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_pv1_v >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_pv1_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_pv1_v >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_pv1_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_pv1_i >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_pv1_i;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_pv1_i >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_pv1_i;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_pv2_v >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_pv2_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_pv2_v >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_pv2_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_pv2_i >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_pv2_i;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_pv2_i >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_pv2_i;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_bus_v >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_bus_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_bus_v >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_bus_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_grid_v >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_grid_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_grid_v >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_grid_v;
         dsp_tx_frame[frame_idx++] = meter_ct_age;
-        dsp_tx_frame[0x2a] = hr201_request;
-        if (hr201_request == 1) {
-            if (hr201_send_count++ >= 4) {
-                hr201_send_count = 0;
-                hr201_request = 0;
+        dsp_tx_frame[0x2a] = bms_restart_request;
+        if (bms_restart_request == 1) {
+            if (bms_restart_send_count++ >= 4) {
+                bms_restart_send_count = 0;
+                bms_restart_request = 0;
             }
         } else {
-            hr201_send_count = 0;
+            bms_restart_send_count = 0;
         }
     } else if (dsp_tx_page == 6) {
-        dsp_tx_frame[frame_idx++] = cal_gains.gain6 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain6;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset6 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset6;
-        dsp_tx_frame[frame_idx++] = cal_gains.gain7 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain7;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset7 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset7;
-        dsp_tx_frame[frame_idx++] = cal_gains.gain8 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain8;
-        dsp_tx_frame[frame_idx++] = cal_gains.offset8 >> 8 & 0xff;
-        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset8;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_hr4106 >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_hr4106;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_hr4363 >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_hr4363;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_power >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_power;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_power >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_power;
+        dsp_tx_frame[frame_idx++] = cal_gains.gain_batt_v >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.gain_batt_v;
+        dsp_tx_frame[frame_idx++] = cal_gains.offset_batt_v >> 8 & 0xff;
+        dsp_tx_frame[frame_idx++] = (uchar)cal_gains.offset_batt_v;
         dsp_tx_frame[frame_idx++] = dsp_bms_raw[152];
         dsp_tx_frame[frame_idx++] = ((bms_mailbox_t *)dsp_bms_raw)->tx[0];
         dsp_tx_frame[frame_idx++] = ((bms_mailbox_t *)dsp_bms_raw)->tx[1];
@@ -690,41 +690,41 @@ void dsp_build_page(uchar frame_idx, int unused_page) {
         dsp_bms_raw[152] = 0;
         dsp_tx_frame[frame_idx++] = 0;
         dsp_tx_frame[frame_idx++] = 0;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr300 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr300;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr301 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr301;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr302 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr302;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr303 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr303;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr178;
+        dsp_tx_frame[frame_idx++] = cfg_settings.ofr_delay >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.ofr_delay;
+        dsp_tx_frame[frame_idx++] = cfg_settings.q_pt1_tau >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.q_pt1_tau;
+        dsp_tx_frame[frame_idx++] = cfg_settings.power_ramp_rate_reconnect >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.power_ramp_rate_reconnect;
+        dsp_tx_frame[frame_idx++] = cfg_settings.ofr_recover_delay >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.ofr_recover_delay;
+        dsp_tx_frame[frame_idx++] = cfg_settings.export_limit_on;
         dsp_tx_frame[frame_idx++] = 0;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr305;
+        dsp_tx_frame[frame_idx++] = cfg_settings.pv_mode_cfg;
         dsp_tx_frame[frame_idx++] = 0;
         dsp_tx_frame[frame_idx++] = 0;
     } else if (dsp_tx_page == 7) {
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr306 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr306;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr307 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr307;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr308 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr308;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr309 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr309;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr310;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr101;
+        dsp_tx_frame[frame_idx++] = cfg_settings.power_ramp_rate >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.power_ramp_rate;
+        dsp_tx_frame[frame_idx++] = cfg_settings.grid_v_nominal >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.grid_v_nominal;
+        dsp_tx_frame[frame_idx++] = cfg_settings.batt_charge_power_max >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.batt_charge_power_max;
+        dsp_tx_frame[frame_idx++] = cfg_settings.batt_charge_current_max >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.batt_charge_current_max;
+        dsp_tx_frame[frame_idx++] = cfg_settings.charge_target_soc_now;
+        dsp_tx_frame[frame_idx++] = cfg_settings.grid_import_limit_amps;
         dsp_tx_frame[frame_idx++] = cfg_settings.hr312 >> 8;
         dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr312;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr313;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr314;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr315 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr315;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr316 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr316;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr102 >> 8;
-        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.hr102;
-        dsp_tx_frame[frame_idx++] = cfg_settings.hr318;
+        dsp_tx_frame[frame_idx++] = cfg_settings.force_charge_pct;
+        dsp_tx_frame[frame_idx++] = cfg_settings.force_discharge_pct;
+        dsp_tx_frame[frame_idx++] = cfg_settings.fast_trip_v_low >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.fast_trip_v_low;
+        dsp_tx_frame[frame_idx++] = cfg_settings.fast_trip_v_high >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.fast_trip_v_high;
+        dsp_tx_frame[frame_idx++] = cfg_settings.import_eps_flags >> 8;
+        dsp_tx_frame[frame_idx++] = (uchar)cfg_settings.import_eps_flags;
+        dsp_tx_frame[frame_idx++] = cfg_settings.sched_window;
         dsp_tx_frame[frame_idx++] = 0;
         dsp_tx_frame[frame_idx++] = 0;
         dsp_tx_frame[frame_idx++] = cfg_settings.enable_charge_target;
@@ -741,13 +741,13 @@ void task_dsp_tx() {
     short v;
     int st = 0;
 
-    task_tbl[TASK_DSP_TX].FlagsRdy |= 0x10;
+    task_tbl[TASK_DSP_TX].FlagsRdy |= EV_DSP_SENT;
     /* match: the low byte of FlagsRdy, loaded signed; (sbyte)OSTCBCur->FlagsRdy loads the
        halfword */
     dsp_tx_flags = *(sbyte *)&OSTCBCur->FlagsRdy;
     while (1) {
-        if (dsp_flash_mode != 1 && dsp_flash_step < 2 && (dsp_tx_flags & 0x10) != 0) {
-            for (i = 0; i < 0x2d; i++) {
+        if (dsp_flash_mode != 1 && dsp_flash_step < DSP_UPD_ENTER && (dsp_tx_flags & EV_DSP_SENT) != 0) {
+            for (i = 0; i < DSP_FRAME_LEN; i++) {
                 dsp_tx_frame[i] = 0;
             }
             fault_code_update();
@@ -755,13 +755,13 @@ void task_dsp_tx() {
             dsp_tx_frame[1] = inv_run_mode;
             dsp_tx_frame[2] = fault_flags >> 4;
             if (force_state_hr329 != 0) {
-                st = 2;
+                st = FORCE_DISCHARGE;
             } else if (charge_active == 1 || batt_cal_request == 1) {
-                st = 1;
+                st = FORCE_CHARGE;
             } else if (discharge_active != 0) {
-                st = 2;
+                st = FORCE_DISCHARGE;
             } else {
-                st = 0;
+                st = FORCE_NONE;
             }
             if (grid_country == 3 && cfg_settings.enable_drm_rj45 == 1 &&
                 cfg_settings.active_power_rate > drm_power_limit) {
@@ -779,12 +779,12 @@ void task_dsp_tx() {
             } else {
                 dsp_tx_page = 0;
             }
-            dsp_tx_crc = crc16_modbus(dsp_tx_frame, 0x2b);
-            dsp_tx_frame[0x2b] = dsp_tx_crc / 256;
-            dsp_tx_frame[0x2c] = dsp_tx_crc % 256;
+            dsp_tx_crc = crc16_modbus(dsp_tx_frame, DSP_FRAME_CRC);
+            dsp_tx_frame[DSP_FRAME_CRC] = dsp_tx_crc / 256;
+            dsp_tx_frame[DSP_FRAME_CRC + 1] = dsp_tx_crc % 256;
             g_20000244 = 0;
-            uart_tx_start(3, dsp_tx_frame, 0x2d);
-            task_tbl[TASK_DSP_TX].FlagsRdy &= ~0x10;
+            uart_tx_start(3, dsp_tx_frame, DSP_FRAME_LEN);
+            task_tbl[TASK_DSP_TX].FlagsRdy &= ~EV_DSP_SENT;
         }
         task_tbl[TASK_DSP_TX].count = 0;
         task_tbl[TASK_DSP_TX].period = 0x3c;
@@ -814,19 +814,19 @@ void task_dsp_rx() {
     int fault_word = 0;
 
     dsp_rx_flags = *(sbyte *)&OSTCBCur->FlagsRdy;
-    uart_rx_reset(3, 0x2d);
+    uart_rx_reset(3, DSP_FRAME_LEN);
     while (1) {
         if (dsp_flash_mode == 1) {
             bms_fw_update_process();
             task_tbl[TASK_DSP_RX].count = 0;
             task_tbl[TASK_DSP_RX].period = 0x64;
         } else {
-            if (arm_update_state > 0 && (dsp_flash_step == 0 || dsp_flash_step == 5)) {
+            if (arm_update_state > ARM_UPD_NONE && (dsp_flash_step == DSP_UPD_NONE || dsp_flash_step == DSP_UPD_DONE)) {
                 arm_fw_update_arm_bootflag();
             }
-            if (dsp_flash_step > 0) {
-                if (inv_run_mode != 4) {
-                    eeprom_dirty = eeprom_dirty | 8;
+            if (dsp_flash_step > DSP_UPD_NONE) {
+                if (inv_run_mode != RUN_UPDATE) {
+                    eeprom_dirty = eeprom_dirty | EE_ENERGY;
                     save_req_pending = 1;
                     for (page_idx = 0; page_idx < 5; page_idx++) {
                         os_task_delay((uchar)os_task_dly_idx, 0x7d0, 0xa);
@@ -836,33 +836,33 @@ void task_dsp_rx() {
                         }
                     }
                 }
-                inv_run_mode = 4;
+                inv_run_mode = RUN_UPDATE;
             }
-            if (inv_run_mode == 4) {
+            if (inv_run_mode == RUN_UPDATE) {
                 task_tbl[TASK_MEASURE].period = 0;
                 task_tbl[TASK_MONITOR].period = 0;
                 task_tbl[TASK_SCHEDULE].period = 0;
                 TIM_ITConfig(TIM3_BASE, 1, 0);
                 TIM_Cmd(TIM3_BASE, 0);
                 dsp_fw_update_process();
-                task_tbl[TASK_DSP_RX].FlagsRdy = task_tbl[TASK_DSP_RX].FlagsRdy & -9;
+                task_tbl[TASK_DSP_RX].FlagsRdy = task_tbl[TASK_DSP_RX].FlagsRdy & ~EV_DSP_FRAME;
                 task_tbl[TASK_DSP_RX].count = 0;
                 task_tbl[TASK_DSP_RX].period = 0xa;
             } else {
-                if ((dsp_rx_flags & 8) != 0) {
+                if ((dsp_rx_flags & EV_DSP_FRAME) != 0) {
                     while (uart_rx_getc(3, &dsp_rx_byte) == 0) {
                         if (dsp_rx_idx == 0) {
                             if (dsp_rx_byte == DSP_FRAME_RX) {
                                 dsp_rx_frame[0] = dsp_rx_byte;
                                 dsp_rx_idx = dsp_rx_idx + 1;
                             }
-                        } else if (dsp_rx_idx < 0x2d) {
+                        } else if (dsp_rx_idx < DSP_FRAME_LEN) {
                             dsp_rx_frame[dsp_rx_idx] = dsp_rx_byte;
                             dsp_rx_idx = dsp_rx_idx + 1;
                         }
                     }
-                    dsp_rx_crc = dsp_rx_frame[44] + dsp_rx_frame[43] * 0x100;
-                    if (crc16_modbus(&dsp_rx_frame[0], 0x2b) == dsp_rx_crc) {
+                    dsp_rx_crc = dsp_rx_frame[DSP_FRAME_CRC + 1] + dsp_rx_frame[DSP_FRAME_CRC] * 0x100;
+                    if (crc16_modbus(&dsp_rx_frame[0], DSP_FRAME_CRC) == dsp_rx_crc) {
                         inv_run_mode = dsp_rx_frame[1];
                         charge_status = dsp_rx_frame[2];
                         fault_word =
@@ -871,22 +871,22 @@ void task_dsp_rx() {
                         *(int *)&fault_flags = (fault_word & -4033) + (fault_flags & 0xfc0);
                         dsp_warning_word = dsp_rx_frame[8] + dsp_rx_frame[7] * 0x100;
                         fault_check_mode();
-                        if (cfg_settings.soc_force_adjust > 0) {
-                            if (dsp_warning_test(0x800) != 0) {
-                                cfg_settings.soc_force_adjust = cfg_settings.soc_force_adjust | 2;
-                                eeprom_dirty = eeprom_dirty | 1;
+                        if (cfg_settings.soc_force_adjust > CALIB_OFF) {
+                            if (dsp_warning_test(WARN_BMS_EMPTY) != 0) {
+                                cfg_settings.soc_force_adjust = cfg_settings.soc_force_adjust | CALIB_EMPTY;
+                                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
                                 save_req_pending = 1;
                             } else {
-                                if (dsp_warning_test(0x400) != 0 || dsp_warning_test(2) != 0) {
+                                if (dsp_warning_test(WARN_BMS_FULL) != 0 || dsp_warning_test(WARN_BATT_OV) != 0) {
                                     cfg_settings.soc_force_adjust =
-                                        cfg_settings.soc_force_adjust | 4;
-                                    eeprom_dirty = eeprom_dirty | 1;
+                                        cfg_settings.soc_force_adjust | CALIB_FULL;
+                                    eeprom_dirty = eeprom_dirty | EE_SETTINGS;
                                     save_req_pending = 1;
                                 }
                             }
-                            if (cfg_settings.soc_force_adjust >= 7) {
-                                cfg_settings.soc_force_adjust = 0;
-                                eeprom_dirty = eeprom_dirty | 1;
+                            if (cfg_settings.soc_force_adjust >= CALIB_COMPLETE) {
+                                cfg_settings.soc_force_adjust = CALIB_OFF;
+                                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
                                 save_req_pending = 1;
                             }
                         }
@@ -900,7 +900,7 @@ void task_dsp_rx() {
                     } else {
                         dsp_rx_crc_errs = dsp_rx_crc_errs + 1;
                         if (dsp_rx_crc_errs > 0x32) {
-                            uart_rx_reset(3, 0x2d);
+                            uart_rx_reset(3, DSP_FRAME_LEN);
                             dsp_rx_crc_errs = 0;
                             fault_set(FAULT_DSP_LINK);
                         }
@@ -910,7 +910,7 @@ void task_dsp_rx() {
                 } else {
                     dsp_rx_timeout = dsp_rx_timeout + 1;
                     if (dsp_rx_timeout > 0x32) {
-                        uart_rx_reset(3, 0x2d);
+                        uart_rx_reset(3, DSP_FRAME_LEN);
                         dsp_rx_timeout = 0;
                         fault_set(FAULT_DSP_LINK);
                         dsp_rx_idx = 0;
@@ -919,7 +919,7 @@ void task_dsp_rx() {
                 if (dsp_rx_ok_count >= 0xa && dsp_rx_pages_seen >= 0xf) {
                     dsp_link_settle_tick();
                 }
-                task_tbl[TASK_DSP_RX].FlagsRdy = task_tbl[TASK_DSP_RX].FlagsRdy & -9;
+                task_tbl[TASK_DSP_RX].FlagsRdy = task_tbl[TASK_DSP_RX].FlagsRdy & ~EV_DSP_FRAME;
                 task_tbl[TASK_DSP_RX].count = 0;
                 task_tbl[TASK_DSP_RX].period = 0xc8;
             }

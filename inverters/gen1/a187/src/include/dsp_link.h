@@ -15,6 +15,59 @@
 #define DSP_FRAME_TX 0x43
 #define DSP_FRAME_RX 0x44
 
+#define DSP_FRAME_LEN 0x2d     /* a whole frame, both ways */
+#define DSP_FRAME_CRC 0x2b     /* bytes the CRC covers, and its place in the frame */
+
+/* inv_run_mode: DSP frame byte 1, IR0. D187's run mode function (arm_link.c) gives 0, 1, 3 and 4;
+   2 is only shown by the LEDs and by IR0 */
+#define RUN_WAITING 0
+#define RUN_NORMAL 1
+#define RUN_WARNING 2
+#define RUN_FAULT 3
+#define RUN_UPDATE 4 /* firmware update: set here too, by task_dsp_rx */
+
+/* charge_status: DSP frame byte 2, IR14, from D187's arm_charge_status */
+#define CHG_OFF 0           /* the battery converter is off */
+#define CHG_SOC_LOW 1       /* SOC up to 4 % */
+#define CHG_SOC_MID 2       /* up to 90 % */
+#define CHG_SOC_HIGH 3      /* up to 97 % */
+#define CHG_SOC_FULL 4      /* 98 % and up */
+#define CHG_NEGATIVE 5      /* the converter's current reference is negative */
+#define CHG_WARNING 6       /* any battery warning */
+#define CHG_VOLTAGE_FAULT 7 /* the battery voltage does not match */
+
+/* the battery force mode, byte 4 of the ARM's frame, from D187's batt_power_setpoint */
+#define FORCE_NONE 0 /* battery power from the meter reading */
+#define FORCE_CHARGE 1
+#define FORCE_DISCHARGE 2
+
+/* dsp_warning_word bits this code tests: byte 7 is the BMS's alarm (BMS HR20), byte 8 the DSP's own
+   battery warnings */
+#define WARN_BATT_OV 0x002
+#define WARN_BMS_FULL 0x400
+#define WARN_BMS_EMPTY 0x800
+
+/* dsp_flash_step: the DSP update, from dsp_fw_update_process */
+#define DSP_UPD_NONE 0
+#define DSP_UPD_PREPARE 1 /* DSPStore.bin found: wait, then stop task_dsp_tx */
+#define DSP_UPD_ENTER 2   /* send "W" */
+#define DSP_UPD_START 3   /* send "S" and the start address */
+#define DSP_UPD_DATA 4    /* send "D" and 128 bytes */
+#define DSP_UPD_DONE 5
+#define DSP_UPD_ENTER_WAIT 0xa2 /* waiting for the answer to each of them */
+#define DSP_UPD_START_WAIT 0xa3
+#define DSP_UPD_DATA_WAIT 0xa4
+
+/* arm_update_state */
+#define ARM_UPD_NONE 0
+#define ARM_UPD_FOUND 1  /* ARMStore.bin found */
+#define ARM_UPD_MARKED 2 /* the version word at 0x08013FFC is cleared */
+
+/* dsp_flash_ok_state: the "OK" detector of the battery relay (drivers/uart.c) */
+#define OK_NONE 0
+#define OK_GOT_O 1
+#define OK_GOT_K 2
+
 /* data */
 extern uchar arm_update_state; /* 0 none, 1 ARM image found, 2 version word cleared */
 extern short charger_temp;
@@ -53,21 +106,21 @@ extern ushort eps_voltage;
 extern uchar force_state_hr329; /* HR329: forces state 2 and a discharge stop SOC of 4 */
 extern ushort dsp_link_settle_count;
 extern ushort calibration_release_count;
-extern ushort hr201_send_count;
+extern ushort bms_restart_send_count;
 extern uchar dsp_page0_fresh;
-extern int dsp_p3_w14;
-extern int dsp_hr4_hr5;
+extern int dc_component_dsp;
+extern int grid_power_max_pv;
 extern ushort dsp_reserved_page4_word;
 extern uchar dsp_ignored_mode_byte;
 extern ushort v_ac_dsp;
-extern ushort dsp_p3_w11;
+extern ushort leakage_rms_dsp;
 extern int p_apparent_dsp;
 extern ushort f_ac_dsp;
 extern uchar dsp_output_permitted; /* frame byte 9: 0 keeps the inverter output off */
 extern short pf_dsp;
 extern uchar dsp_pv_bus_mode_byte;
-extern ushort dsp_p0_w17;
-extern uchar dsp_p2_b01;
+extern ushort load_percent_dsp;
+extern uchar pv_input_mode_dsp;
 extern uchar g_20000244;
 extern ushort dsp_fault_data1;
 extern ushort dsp_fault_data2;
@@ -78,24 +131,24 @@ extern ushort dsp_p3_w05;
 extern ushort dsp_p2_w12;
 extern ushort dsp_version_hr19;
 extern uchar auto_test_state;
-extern uchar dsp_p4_b02[];
-extern ushort dsp_p4_w03;
-extern ushort dsp_p4_w07;
-extern ushort dsp_p4_w14;
-extern ushort dsp_p4_w12;
-extern ushort dsp_p4_w05;
-extern ushort dsp_p4_w10;
-extern uchar dsp_p4_b09[];
-extern ushort dsp_p4_w19;
-extern uint dsp_p2_d17;
+extern uchar autotest_step[];
+extern ushort autotest_count;
+extern ushort autotest_trip_time;
+extern ushort autotest_time_limit;
+extern ushort autotest_trip_value;
+extern ushort autotest_test_value;
+extern ushort autotest_limit_value;
+extern uchar autotest_result[];
+extern ushort autotest_trip_value_kept;
+extern uint p_reactive_dsp;
 extern uchar dsp_p1_b21;
 extern int p_eps_sample;
 extern ushort batt_capacity_bms;
 extern short peek_value;
 extern uchar dsp_p3_b19[];
-extern uchar dsp_p4_b16; /* the DSP asks for the battery firmware relay */
-extern uchar hr200_request;
-extern ushort hr201_request;
+extern uchar bms_relay_request; /* the DSP asks for the battery firmware relay */
+extern uchar bms_hr3_request;
+extern ushort bms_restart_request;
 extern short heatsink_temp;
 extern uchar save_req_pending; /* ask task_monitor to save the dirty EEPROM blocks */
 

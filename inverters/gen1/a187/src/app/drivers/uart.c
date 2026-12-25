@@ -103,7 +103,7 @@ void uart_tx_isr_uart4() {
 
     if (p->idx >= p->len) {
         p->busy = 0;
-        task_tbl[TASK_DSP_TX].FlagsRdy = task_tbl[TASK_DSP_TX].FlagsRdy | 0x10;
+        task_tbl[TASK_DSP_TX].FlagsRdy = task_tbl[TASK_DSP_TX].FlagsRdy | EV_DSP_SENT;
         return;
     }
     USART_SendData(UART4_BASE, p->buf[p->idx]);
@@ -155,41 +155,41 @@ void uart_rx_isr(int ch) {
         }
         p->busy = 0;
     } else if (ch == 3) {
-        f = task_tbl[TASK_DSP_RX].FlagsRdy & 8;
+        f = task_tbl[TASK_DSP_RX].FlagsRdy & EV_DSP_FRAME;
         if (dsp_flash_mode == 1) {
             c = USART_ReceiveData(UART4_BASE);
-            if (dsp_flash_ok_state == 0) {
+            if (dsp_flash_ok_state == OK_NONE) {
                 if (c == 0x4f)
-                    dsp_flash_ok_state = 1;
+                    dsp_flash_ok_state = OK_GOT_O;
                 else
-                    dsp_flash_ok_state = 0;
-            } else if (dsp_flash_ok_state == 1) {
+                    dsp_flash_ok_state = OK_NONE;
+            } else if (dsp_flash_ok_state == OK_GOT_O) {
                 if (c == 0x4b)
-                    dsp_flash_ok_state = 2;
+                    dsp_flash_ok_state = OK_GOT_K;
                 else
-                    dsp_flash_ok_state = 0;
+                    dsp_flash_ok_state = OK_NONE;
             }
-            if (dsp_flash_ok_state >= 2) {
-                dsp_flash_ok_state = 0;
+            if (dsp_flash_ok_state >= OK_GOT_K) {
+                dsp_flash_ok_state = OK_NONE;
                 dsp_flash_ok = 1;
             }
         } else if (f == 0) {
             c = USART_ReceiveData(UART4_BASE);
             p->buf[p->write_index] = c;
-            if (dsp_flash_step > 0) {
-                if (dsp_flash_step >= 2 && uart_rx_buf[ch][0] == 0xa) {
+            if (dsp_flash_step > DSP_UPD_NONE) {
+                if (dsp_flash_step >= DSP_UPD_ENTER && uart_rx_buf[ch][0] == 0xa) {
                     if (p->write_index < p->size)
                         p->write_index++;
                     p->busy = 0;
                     if (p->write_index >= 5)
                         dsp_flash_reply = 1;
                 }
-            } else if (uart_rx_buf[ch][0] == 0x44) {
+            } else if (uart_rx_buf[ch][0] == DSP_FRAME_RX) {
                 if (p->write_index < p->size)
                     p->write_index++;
                 p->busy = 0;
-                if (p->write_index >= 0x2d) {
-                    task_tbl[TASK_DSP_RX].FlagsRdy |= 8;
+                if (p->write_index >= DSP_FRAME_LEN) {
+                    task_tbl[TASK_DSP_RX].FlagsRdy |= EV_DSP_FRAME;
                     OSRdyGrp |= 2;
                 }
             } else {

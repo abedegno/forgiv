@@ -1,10 +1,10 @@
 // clang-format off
-/* at: sys_runtime_vars_init 0x0801F988, uart_init_all 0x0801F9FC, gpio_pc9_set 0x0801FC3A, gpio_pc9_init 0x0801FC58, adc_dma_init 0x0801FC86, tim3_init 0x0801FE86, cal_gain_validate 0x0801FEC8, cal_gains_validate_all 0x0801FEEA, grid_load_country_bytes 0x0801FF54, grid_load_country_limits 0x0801FF8A, grid_country_from_setting 0x080202B6, cfg_defaults_grid 0x0802032A, cfg_load_defaults 0x080203E0, cfg_load_all 0x0802057A, buzzer_pin_set 0x08020814, buzzer_gpio_init 0x0802082E, i2c_gpio_init 0x0802085A, gpio_pd2_init 0x08020882, led_fault_gpio_init 0x080208A8, led_set 0x080208D0, led_gpio_init 0x08020912, panel_gpio_init 0x08020936, board_init 0x08020980, hex_nibble_to_ascii 0x080209C8, cfg_limit_check 0x080209DE, rs485_modbus_de_set 0x080209E4, tim4_init 0x08020A74 */
-/* at: settings_commit_flags 0x200001B0, grid_country_byte_a 0x200001BE, grid_country_byte_b 0x200001BF, g_200001C1 0x200001C1, grid_table_set 0x200001C5, dsp_reserved_page4_word 0x200001C6, eeprom_load_failed 0x200001C8, eeprom_load_ok 0x200001C9, hr31_value 0x200001CE, hr32_value 0x200001CF, inv_run_mode 0x200001D0, g_200001D1 0x200001D1, dsp_ignored_mode_byte 0x200001D2, g_200001D4 0x200001D4, dsp_output_permitted 0x200001F2, g_200001F6 0x200001F6, output_enabled 0x200001F8, pv1_voltage 0x20000200, dsp_rx_pages_seen 0x20000246, rs485_modbus_de_hold 0x20000263, eeprom_dirty 0x20000280, g_20000281 0x20000281, g_20000282 0x20000282, g_20000283 0x20000283, g_20000284 0x20000284, g_20000285 0x20000285, g_20000287 0x20000287, fault_recover_window 0x200002A8, g_200002AA 0x200002AA, g_200002AB 0x200002AB, g_200002B7 0x200002B7, usb_start_delay 0x20000322, meter_link_state 0x200003F2, adc_dma_buf 0x2000062E, fault_log 0x200018EF, cfg_settings 0x200019E6, cal_gains 0x20001AAF, energy_totals 0x20001AE7 */
+/* at: sys_runtime_vars_init 0x0801F988, uart_init_all 0x0801F9FC, gpio_pc9_set 0x0801FC3A, gpio_pc9_init 0x0801FC58, adc_dma_init 0x0801FC86, tim3_init 0x0801FE86, cal_gain_validate 0x0801FEC8, cal_gains_validate_all 0x0801FEEA, grid_load_country_bytes 0x0801FF54, grid_load_country_limits 0x0801FF8A, grid_country_from_setting 0x080202B6, cfg_defaults_grid 0x0802032A, cfg_load_defaults 0x080203E0, cfg_load_all 0x0802057A, output_drive_pin_set 0x08020814, output_drive_gpio_init 0x0802082E, i2c_gpio_init 0x0802085A, gpio_pd2_init 0x08020882, led_fault_gpio_init 0x080208A8, led_set 0x080208D0, led_gpio_init 0x08020912, panel_gpio_init 0x08020936, board_init 0x08020980, hex_nibble_to_ascii 0x080209C8, cfg_limit_check 0x080209DE, rs485_modbus_de_set 0x080209E4, tim4_init 0x08020A74 */
+/* at: settings_commit_flags 0x200001B0, dci_trip_time 0x200001BE, dci_trip_time_it 0x200001BF, g_200001C1 0x200001C1, grid_table_set 0x200001C5, dsp_reserved_page4_word 0x200001C6, eeprom_load_failed 0x200001C8, eeprom_load_ok 0x200001C9, hr31_value 0x200001CE, hr32_value 0x200001CF, inv_run_mode 0x200001D0, g_200001D1 0x200001D1, dsp_ignored_mode_byte 0x200001D2, g_200001D4 0x200001D4, dsp_output_permitted 0x200001F2, g_200001F6 0x200001F6, output_enabled 0x200001F8, pv1_voltage 0x20000200, dsp_rx_pages_seen 0x20000246, rs485_modbus_de_hold 0x20000263, eeprom_dirty 0x20000280, g_20000281 0x20000281, g_20000282 0x20000282, g_20000283 0x20000283, g_20000284 0x20000284, g_20000285 0x20000285, g_20000287 0x20000287, fault_recover_window 0x200002A8, g_200002AA 0x200002AA, g_200002AB 0x200002AB, g_200002B7 0x200002B7, usb_start_delay 0x20000322, meter_link_state 0x200003F2, adc_dma_buf 0x2000062E, fault_log 0x200018EF, cfg_settings 0x200019E6, cal_gains 0x20001AAF, energy_totals 0x20001AE7 */
 /* at: nvic_init 0x08020AB6 */
 /* at: stub_noop_1 0x08020B64, stub_noop_2 0x08020B66 */
 /* at: stub_noop_3 0x08020B68, stub_noop_4 0x08020B6A */
-/* at: gpio_pe2_init 0x08020B6C, gpio_pe2_set 0x08020B92, panel_led_pc7_set 0x08020BAC, panel_led_pc6_set 0x08020BC6, panel_led_pv_set 0x08020BE0, panel_led_batt_discharge_set 0x08020C1C, panel_led_batt_charge_set 0x08020C3A */
+/* at: gpio_pe2_init 0x08020B6C, gpio_pe2_set 0x08020B92, panel_led_pc7_set 0x08020BAC, panel_led_pc6_set 0x08020BC6, panel_led_pv_set 0x08020BE0, panel_led_import_set 0x08020C1C, panel_led_export_set 0x08020C3A */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* board.c: board bring-up and the settings defaults. It sets up the GPIO, the three UARTs, the
@@ -16,14 +16,14 @@
    calib_table_defaults lives in monitor.c. The NVIC set-up, the panel LED driver and the
    empty stubs are in this file too: they share its literal pools. Small drivers used from
    everywhere: led_set,
-   led_fault_set, led_meter_set, buzzer_pin_set, gpio_pc9_set, rs485_modbus_de_set.
+   led_fault_set, led_meter_set, output_drive_pin_set, gpio_pc9_set, rs485_modbus_de_set.
    Dead: hex_nibble_to_ascii, tim4_init.
    Data: the four grid tables grid_limits_tbl..tbl4 (const, flash); it defines most of the RAM
    blocks the settings live in (cfg_settings, cal_gains, energy_totals,
    fault_log; see settings.h, energy.h) and a set of run-time bytes zeroed by
    sys_runtime_vars_init.
    Neighbours: drivers/eeprom.c and drivers/i2c.c (the EEPROM it loads), monitor.c
-   (calib_table_defaults, buzzer_off), the Modbus slave (the HR handlers that call back in here).
+   (calib_table_defaults, output_drive_off), the Modbus slave (the HR handlers that call back in here).
 
    Pins, as the code drives them (what each pin does on the board is inference from the names):
      PA9/PA10  USART1 aux MCU link          PC10/PC11 UART4 DSP link
@@ -73,7 +73,7 @@ const ushort grid_limits_tbl[2][16][12] = {
      {1940, 2420, 4950, 5050, 100, 50, 8, 8, 30, 120, 2000, 50},
      {1980, 2420, 4800, 5100, 86, 40, 3, 3, 30, 401, 2000, 50}}};
 /* Second grid table, one row of 10 per country: limits copied to the "_out" set of settings
-   (HR63-70) and two more words (byte 0x12 is grid_country_byte_b, sent to the DSP on page 3). */
+   (HR63-70) and two more words (byte 0x12 is dci_trip_time_it, sent to the DSP on page 3). */
 const ushort grid_limits_tbl2[16][10] = {
     {1860, 2630, 4753, 5147, 8, 8, 6, 6, 2000, 50},
     {1860, 2630, 4753, 5147, 8, 8, 6, 6, 9000, 50},
@@ -109,13 +109,13 @@ const ushort grid_limits_tbl4[16] = {2530, 2530, 2530, 2530, 2530, 2530, 2530, 2
    in the image reads them for a purpose, so they have no meaning to name. */
 void sys_runtime_vars_init() {
 
-    buzzer_off();
+    output_drive_off();
     g_200001D1 = 0;
     pv1_voltage = 0;
     pv1_voltage = 0;
     dsp_output_permitted = 0;
-    hr124_value = 0;
-    inv_run_mode = 0;
+    fast_trip_on = 0;
+    inv_run_mode = RUN_WAITING;
     g_20000285 = 0;
     g_20000284 = 0;
     fault_recover_window = 0;
@@ -339,7 +339,7 @@ uint cal_gain_validate(ushort *gain) {
     if (!((*gain < 0x2d0) || (0x533 < *gain))) {
         return 1;
     } else {
-        *gain = 0x400;
+        *gain = GAIN_UNITY;
         return 0;
     }
 }
@@ -348,15 +348,15 @@ uint cal_gain_validate(ushort *gain) {
    +0x28, +0x2C and +0x30. Called once from cfg_load_all. */
 void cal_gains_validate_all() {
 
-    cal_gain_validate(&cal_gains.gain0);
-    cal_gain_validate(&cal_gains.gain1);
-    cal_gain_validate(&cal_gains.gain2);
-    cal_gain_validate(&cal_gains.gain3);
-    cal_gain_validate(&cal_gains.gain4);
-    cal_gain_validate(&cal_gains.gain5);
-    cal_gain_validate(&cal_gains.gain6);
-    cal_gain_validate(&cal_gains.gain7);
-    cal_gain_validate(&cal_gains.gain8);
+    cal_gain_validate(&cal_gains.gain_pv1_v);
+    cal_gain_validate(&cal_gains.gain_pv1_i);
+    cal_gain_validate(&cal_gains.gain_pv2_v);
+    cal_gain_validate(&cal_gains.gain_pv2_i);
+    cal_gain_validate(&cal_gains.gain_bus_v);
+    cal_gain_validate(&cal_gains.gain_grid_v);
+    cal_gain_validate(&cal_gains.gain_hr4106);
+    cal_gain_validate(&cal_gains.gain_power);
+    cal_gain_validate(&cal_gains.gain_batt_v);
     cal_gain_validate(&cal_gains.gain_24);
     cal_gain_validate(&cal_gains.gain_28);
     cal_gain_validate(&cal_gains.gain_2C);
@@ -368,8 +368,8 @@ void cal_gains_validate_all() {
    country's row in grid_limits_tbl[grid_table_set] and of word 9 of its row in grid_limits_tbl2. */
 void grid_load_country_bytes() {
 
-    grid_country_byte_a = (uchar)grid_limits_tbl[grid_table_set][grid_country][11];
-    grid_country_byte_b = (uchar)grid_limits_tbl2[grid_country][9];
+    dci_trip_time = (uchar)grid_limits_tbl[grid_table_set][grid_country][11];
+    dci_trip_time_it = (uchar)grid_limits_tbl2[grid_country][9];
 }
 
 /* Copies the grid code's trip limits into the settings: HR71-78 and HR62/HR61 from
@@ -418,20 +418,20 @@ int grid_country_from_setting() {
 
     grid_table_set = 0;
     module_code = (uchar)cfg_settings.inverter_module_l;
-    if (module_code == 0x24) {
-        cfg_settings.hr308 = 0x9c4;
-        cfg_settings.hr309 = 0x3c;
+    if (module_code == MODULE_3K6) {
+        cfg_settings.batt_charge_power_max = 0x9c4;
+        cfg_settings.batt_charge_current_max = 0x3c;
     } else {
-        if (module_code == 0x2e) {
-            cfg_settings.hr308 = 0x9c4;
-            cfg_settings.hr309 = 0x3c;
+        if (module_code == MODULE_4K6) {
+            cfg_settings.batt_charge_power_max = 0x9c4;
+            cfg_settings.batt_charge_current_max = 0x3c;
         } else {
-            cfg_settings.hr308 = 0x9c4;
-            cfg_settings.hr309 = 0x3c;
+            cfg_settings.batt_charge_power_max = 0x9c4;
+            cfg_settings.batt_charge_current_max = 0x3c;
         }
     }
     if (0x10 > (int)((uint)cfg_settings.inverter_module_l >> 8) &&
-        (uchar)cfg_settings.inverter_module_l <= 0x32) {
+        (uchar)cfg_settings.inverter_module_l <= MODULE_5K0) {
         grid_country = (uint)cfg_settings.inverter_module_l >> 8;
         return 0;
     }
@@ -444,40 +444,40 @@ int grid_country_from_setting() {
 void cfg_defaults_grid() {
 
     cfg_settings.hr128 = 1;
-    cfg_settings.hr123 = 0x18;
-    cfg_settings.hr129 = 1;
+    cfg_settings.ofr_droop = 0x18;
+    cfg_settings.save_reactive_settings = 1;
     cfg_settings.active_power_rate = 100;
     cfg_settings.reactive_power_rate = 0;
     cfg_settings.power_factor = 0;
     cfg_settings.f09 = 0;
     cfg_settings.inverter_state = 1;
-    cfg_settings.hr130 = 0xff;
-    cfg_settings.hr131 = 20000;
-    cfg_settings.hr132 = 0xff;
-    cfg_settings.hr133 = 20000;
-    cfg_settings.hr134 = 0xff;
-    cfg_settings.hr135 = 20000;
-    cfg_settings.hr136 = 0xff;
-    cfg_settings.hr137 = 20000;
-    cfg_settings.hr122 = 0;
-    cfg_settings.hr145 = 0x8fc;
-    cfg_settings.hr144 = 0x96f;
-    cfg_settings.hr142 = 0x14;
-    cfg_settings.hr143 = 5;
-    cfg_settings.hr138 = 0x9b4;
-    cfg_settings.hr139 = 0x9e2;
-    cfg_settings.hr140 = 0x844;
-    cfg_settings.hr141 = 0x816;
-    cfg_settings.hr125 = 1;
-    cfg_settings.hr121 = 0;
-    cfg_settings.hr321 = 0x139c;
+    cfg_settings.pf_curve_p1 = 0xff;
+    cfg_settings.pf_curve_pf1 = 20000;
+    cfg_settings.pf_curve_p2 = 0xff;
+    cfg_settings.pf_curve_pf2 = 20000;
+    cfg_settings.pf_curve_p3 = 0xff;
+    cfg_settings.pf_curve_pf3 = 20000;
+    cfg_settings.pf_curve_p4 = 0xff;
+    cfg_settings.pf_curve_pf4 = 20000;
+    cfg_settings.reactive_power_mode = QM_OFF;
+    cfg_settings.pfp_lock_out_v = 0x8fc;
+    cfg_settings.pfp_lock_in_v = 0x96f;
+    cfg_settings.qu_lock_in_p = 0x14;
+    cfg_settings.qu_lock_out_p = 5;
+    cfg_settings.qu_v_high1 = 0x9b4;
+    cfg_settings.qu_v_high2 = 0x9e2;
+    cfg_settings.qu_v_low1 = 0x844;
+    cfg_settings.qu_v_low2 = 0x816;
+    cfg_settings.freq_response_mode = 1;
+    cfg_settings.freq_stage_sel = FREQ_STAGES_OUTER;
+    cfg_settings.ofr_start_freq = 0x139c;
     cfg_settings.f74 = 200;
     return;
 }
 
 typedef __packed struct {
     volatile ushort f : 16;
-} hr102_word_t;
+} import_eps_word_t;
 
 /* Writes the factory defaults of block 1 (cfg_settings) into RAM when the argument is 1; any other
    value does nothing. It starts from the grid code (HR2):
@@ -502,9 +502,9 @@ void cfg_load_defaults(int block) {
         cfg_settings.v_pv_input_start = 0x5dc;
         cfg_settings.hr31 = 0x14;
         cfg_settings.f06 = 1;
-        cfg_settings.hr166 = 0;
+        cfg_settings.ram_only_writes = 0;
         cfg_settings.hr167 = 1;
-        cfg_settings.battery_type = 1;
+        cfg_settings.battery_type = BATT_BMS;
         cfg_settings.battery_capacity = 0x64;
         cfg_settings.battery_power_mode = 1;
         cfg_settings.meter_type = 1;
@@ -516,14 +516,14 @@ void cfg_load_defaults(int block) {
         cfg_settings.enable_ammeter = 0;
         cfg_settings.enable_reverse_ct_clamp = 2;
         cfg_settings.battery_soc_reserve = 4;
-        cfg_settings.hr108 = 6;
-        cfg_settings.hr109 = 1;
+        cfg_settings.night_charge_minutes = 6;
+        cfg_settings.bms_full_poll = 1;
         cfg_settings.battery_charge_limit = 0x32;
         cfg_settings.battery_discharge_limit = 0x32;
         cfg_settings.battery_discharge_min_power_reserve = 4;
-        cfg_settings.hr176 = 0;
-        cfg_settings.hr113 = 0;
-        cfg_settings.hr115 = 1;
+        cfg_settings.grid_func_bits = 0;
+        cfg_settings.fault_led_enable = 0;
+        cfg_settings.island_detect_enable = 1;
         cfg_settings.enable_discharge = 0;
         cfg_settings.discharge_slot_1_start = 0;
         cfg_settings.discharge_slot_1_end = 0;
@@ -532,38 +532,38 @@ void cfg_load_defaults(int block) {
         cfg_settings.enable_charge = 0;
         cfg_settings.charge_slot_1_start = 0;
         cfg_settings.charge_slot_1_end = 0;
-        cfg_settings.soc_force_adjust = 0;
+        cfg_settings.soc_force_adjust = CALIB_OFF;
         cfg_settings.hr177 = 0;
         cfg_settings.reverse_115_meter_dir = 0;
         cfg_settings.reverse_418_meter_dir = 0;
-        cfg_settings.hr43 = 0;
+        cfg_settings.meter_dir_judged = 0;
         cfg_settings.enable_auto_judge_battery_type = 1;
         cfg_settings.enable_charge_target = 0;
         cfg_settings.charge_target_soc = 4;
         cfg_settings.fA7 = 0;
-        cfg_settings.hr179 = 0;
-        cfg_settings.hr300 = 0xa;
-        cfg_settings.hr301 = 0x96;
-        cfg_settings.hr303 = 0x3a98;
-        cfg_settings.hr178 = 0;
-        cfg_settings.hr305 = 0;
-        cfg_settings.hr307 = 0x8fc;
-        cfg_settings.hr310 = 0x64;
+        cfg_settings.line_res_check_enable = 0;
+        cfg_settings.ofr_delay = 0xa;
+        cfg_settings.q_pt1_tau = 0x96;
+        cfg_settings.ofr_recover_delay = 0x3a98;
+        cfg_settings.export_limit_on = 0;
+        cfg_settings.pv_mode_cfg = 0;
+        cfg_settings.grid_v_nominal = 0x8fc;
+        cfg_settings.charge_target_soc_now = 0x64;
         cfg_settings.hr311 = 0;
         cfg_settings.hr312 = 0x3a98;
-        cfg_settings.hr313 = 0x64;
-        cfg_settings.hr314 = 0x64;
-        cfg_settings.hr315 = 0x47e;
-        cfg_settings.hr316 = 0xac8;
-        ((hr102_word_t *)&cfg_settings.hr102)->f = 0xffbf;
-        cfg_settings.hr318 = 0;
-        cfg_settings.hr101 = 0x64;
-        if (grid_country == 4) {
-            cfg_settings.hr302 = 0x64;
-            cfg_settings.hr306 = 0x64;
+        cfg_settings.force_charge_pct = 0x64;
+        cfg_settings.force_discharge_pct = 0x64;
+        cfg_settings.fast_trip_v_low = 0x47e;
+        cfg_settings.fast_trip_v_high = 0xac8;
+        ((import_eps_word_t *)&cfg_settings.import_eps_flags)->f = 0xffbf;
+        cfg_settings.sched_window = 0;
+        cfg_settings.grid_import_limit_amps = 0x64;
+        if (grid_country == GRID_CODE_ITALY) {
+            cfg_settings.power_ramp_rate_reconnect = 0x64;
+            cfg_settings.power_ramp_rate = 0x64;
         } else {
-            cfg_settings.hr302 = 0x1388;
-            cfg_settings.hr306 = 0x1770;
+            cfg_settings.power_ramp_rate_reconnect = 0x1388;
+            cfg_settings.power_ramp_rate = 0x1770;
         }
     }
 }
@@ -624,7 +624,7 @@ void cfg_load_all() {
     load_result = eeprom_load(2, 5);
     if (load_result == 2) {
         calib_table_defaults();
-        eeprom_dirty = eeprom_dirty | 2;
+        eeprom_dirty = eeprom_dirty | EE_GAINS;
     } else {
         if (load_result == 1) {
             block_len = 0x2d;
@@ -632,7 +632,7 @@ void cfg_load_all() {
             for (i = 0; i < block_len; i = (uchar)(i + 1)) {
                 block_data[i] = 0;
             }
-            eeprom_dirty = eeprom_dirty | 2;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             if (load_result == 0) {
                 calib_table_defaults();
@@ -641,13 +641,13 @@ void cfg_load_all() {
                 for (i = 0; i < block_len; i = (uchar)(i + 1)) {
                     block_data[i] = 0;
                 }
-                eeprom_dirty = eeprom_dirty | 2;
+                eeprom_dirty = eeprom_dirty | EE_GAINS;
             }
         }
     }
     load_result = eeprom_load(3, 5);
     if (load_result == 0) {
-        eeprom_dirty = eeprom_dirty | 4;
+        eeprom_dirty = eeprom_dirty | EE_EVENTS;
     }
     load_result = eeprom_load(4, 5);
     if (load_result == 0) {
@@ -656,20 +656,20 @@ void cfg_load_all() {
         for (i = 0; i < block_len; i = (uchar)(i + 1)) {
             block_data[i] = 0;
         }
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
     }
     if (eeprom_dirty > 0) {
         eeprom_load_failed = 1;
     } else {
-        eeprom_load_ok = 1;
+        eeprom_load_ok = EE_LOADED;
     }
     if (grid_country_from_setting() != 0) {
         grid_load_country_limits();
-        eeprom_dirty = eeprom_dirty | 1;
+        eeprom_dirty = eeprom_dirty | EE_SETTINGS;
     }
     if (cfg_settings.f06 != 1) {
         grid_load_country_limits();
-        eeprom_dirty = eeprom_dirty | 1;
+        eeprom_dirty = eeprom_dirty | EE_SETTINGS;
     }
     grid_load_country_bytes();
     cal_gains_validate_all();
@@ -686,19 +686,19 @@ void cfg_load_all() {
     if (cfg_settings.settings_layout_version < 0x13) { /* settings layout version (inference) */
         cfg_settings.settings_layout_version = 0x14;
         cfg_settings.meter_type = 1;
-        cfg_settings.hr109 = 1;
-        eeprom_dirty = eeprom_dirty | 1;
+        cfg_settings.bms_full_poll = 1;
+        eeprom_dirty = eeprom_dirty | EE_SETTINGS;
     }
     if (cfg_settings.settings_layout_version <= 0x14) {
         cfg_settings.settings_layout_version = 0x14;
         cfg_settings.battery_low_voltage_limit = 0x10e0;
         cfg_settings.battery_high_voltage_limit = 0x16da;
-        eeprom_dirty = eeprom_dirty | 1;
+        eeprom_dirty = eeprom_dirty | EE_SETTINGS;
     }
-    if (cfg_settings.hr101 < 0x28 || cfg_settings.hr101 > 0xc8) {
-        cfg_settings.hr101 = 0x64;
-        cfg_settings.hr102 = cfg_settings.hr102 & ~0x40;
-        eeprom_dirty = eeprom_dirty | 1;
+    if (cfg_settings.grid_import_limit_amps < 0x28 || cfg_settings.grid_import_limit_amps > 0xc8) {
+        cfg_settings.grid_import_limit_amps = 0x64;
+        cfg_settings.import_eps_flags = cfg_settings.import_eps_flags & ~IMPORT_LIMIT_ON;
+        eeprom_dirty = eeprom_dirty | EE_SETTINGS;
     }
 }
 
@@ -714,8 +714,8 @@ void led_meter_init() {
     return;
 }
 
-/* Drives PB5, the buzzer (inference from buzzer_on/off and TIM3_IRQHandler). */
-void buzzer_pin_set(int level) {
+/* Drives PB5, the buzzer (inference from output_drive_on/off and TIM3_IRQHandler). */
+void output_drive_pin_set(int level) {
 
     if (level == 0) {
         GPIO_ResetBits(GPIOB_BASE, 0x20);
@@ -726,7 +726,7 @@ void buzzer_pin_set(int level) {
 }
 
 /* PB5 as a push-pull output, low. */
-void buzzer_gpio_init() {
+void output_drive_gpio_init() {
     GPIO_InitTypeDef gpio_config;
 
     RCC_APB2PeriphClockCmd(8, 1);
@@ -734,7 +734,7 @@ void buzzer_gpio_init() {
     gpio_config.GPIO_Speed = 0x3;
     gpio_config.GPIO_Mode = 0x10;
     GPIO_Init((uint *)GPIOB_BASE, &gpio_config);
-    buzzer_pin_set(0);
+    output_drive_pin_set(0);
     return;
 }
 
@@ -834,7 +834,7 @@ void board_init() {
     led_fault_gpio_init();
     gpio_pd2_init();
     i2c_gpio_init();
-    buzzer_gpio_init();
+    output_drive_gpio_init();
     led_meter_init();
     cfg_load_all();
     tim3_init();
@@ -1030,7 +1030,7 @@ void panel_led_load_set(int level) {
 }
 
 /* Drives PB15 (battery discharging). */
-void panel_led_batt_discharge_set(int level) {
+void panel_led_import_set(int level) {
 
     if (level == 0) {
         GPIO_ResetBits(GPIOB_BASE, 0x8000);
@@ -1041,7 +1041,7 @@ void panel_led_batt_discharge_set(int level) {
 }
 
 /* Drives PB14 (battery charging). */
-void panel_led_batt_charge_set(int level) {
+void panel_led_export_set(int level) {
 
     if (level == 0) {
         GPIO_ResetBits(GPIOB_BASE, 0x4000);

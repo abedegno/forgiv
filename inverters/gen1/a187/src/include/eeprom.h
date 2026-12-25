@@ -6,6 +6,18 @@
 
 #include "firmware_types.h"
 
+/* eeprom_dirty bits, from eeprom_save_dirty */
+#define EE_SETTINGS 1
+#define EE_GAINS 2 /* the gains and the fault log */
+#define EE_EVENTS 4
+#define EE_ENERGY 8
+#define EE_HEADER 0x10 /* the header copy of HR1, HR2 and the Modbus address */
+#define EE_ALL 0x1f
+
+/* eeprom_load_ok */
+#define EE_LOADED 1
+#define EE_TASKS_STARTED 2 /* set by task_monitor */
+
 /* data */
 extern uchar eeprom_buf[];
 extern uchar eeprom_dirty; /* blocks to save: 1 settings, 2 gains+fault log, 4 events, 8 energy,

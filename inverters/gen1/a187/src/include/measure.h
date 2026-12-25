@@ -8,6 +8,15 @@
 
 #include "firmware_types.h"
 
+/* adc_offset_state */
+#define ADC_OFFSET_SUMMING 0
+#define ADC_OFFSET_SUMS_READY 1
+#define ADC_OFFSET_SET 2
+
+/* adc_wave_idx beyond the samples: the capture is whole, then task_monitor has used it */
+#define ADC_WAVE_COMPLETE 1000
+#define ADC_WAVE_USED 2000
+
 /* data */
 extern uchar adc_cycle_end;
 extern ushort adc_cycle_n;
@@ -40,7 +49,7 @@ extern int ct_i2_acc;
 extern short ct_i_rms; /* CT current x 10 (IR58 without meters) */
 extern int ct_p_acc;
 extern int ct_power; /* CT power, sum(v x i) / 0x776, sign by HR42 */
-extern uchar drm0_active;
+extern uchar drm0_run_allowed;
 extern ushort drm_ramp_ticks; /* drm_mode_eval */
 extern int p_pv1; /* copies of the DSP's PV powers for the registers (power_flow_update) */
 extern int p_pv2;

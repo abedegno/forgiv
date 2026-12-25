@@ -42,6 +42,13 @@ typedef __packed struct {
     uchar f83;           /* +0x83 the low byte of block 1 data 34-35 (IR115) */
 } bms_t;
 
+/* bms_update_state: the battery image relay, from bms_fw_update_process */
+#define BMS_UPD_OPEN 0
+#define BMS_UPD_SEND 1
+#define BMS_UPD_READ_ERROR 2
+#define BMS_UPD_WAIT_OK 0xa1
+#define BMS_UPD_END 0xa2
+
 /* data */
 extern uchar batt_cal_request;   /* HR175: while 1 the DSP gets "charge" and PV start 155.0 V */
 extern short batt_current;       /* DSP page 0, 0.01 A (IR51) */
