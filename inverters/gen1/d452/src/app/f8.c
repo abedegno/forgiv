@@ -483,9 +483,9 @@ unsigned int sub_3F1F43(unsigned int a1, int a2, unsigned int *a3)
         s15 = 1;
     } else {
         s4 = a1;
-        for (s17 = 0; a2 > s17; s17++) {
+        for (s17 = 0; s17 < (int)(unsigned int)a2; s17++) {
             if (s4 <= 9999999) {
-                s4 = (s4 << 3) + (s4 << 1);
+                s4 = s4 * 10;
             } else {
                 s4 = 0x5F5E0FF;
             }

@@ -93,7 +93,8 @@ void sci_rx(unsigned int port)
                     break;
                 }
             } else {
-                if ((os_tcb[4].events &= 8) == 0) {
+                ev = os_tcb[4].events & 8;
+                if (ev == 0) {
                     r->buf[r->wr] = sci_getc(port);
                     if (sci_rx_buf[port][0] == 'C') {
                         r->wr++;

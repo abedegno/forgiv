@@ -22,33 +22,33 @@ extern void sub_3F1E40(unsigned int bits);
 extern void sub_3F1E4F(unsigned int bits);
 
 // ebss-begin
-unsigned int var_AC2E;
-unsigned int var_AC33;
-unsigned int var_AC32;
-unsigned int var_AC35;
-unsigned int var_AC30;
-unsigned int var_AC2F;
 unsigned int var_AC34;
 unsigned int var_AC31;
+unsigned int var_AC30;
+unsigned int var_AC33;
+unsigned int var_AC32;
+unsigned int var_AC25;
 unsigned int var_AC24;
-unsigned int var_AC23;
+unsigned int var_AC27;
 unsigned int var_AC26;
 int var_AC21;
 unsigned int var_AC20;
-unsigned int var_AC25;
+unsigned int var_AC23;
 unsigned int var_AC22;
+unsigned int var_AC2D;
+unsigned int var_AC2C;
+unsigned int var_AC2F;
+unsigned int var_AC2E;
+unsigned int var_AC29;
+unsigned int var_AC28;
 unsigned int var_AC2B;
 unsigned int var_AC2A;
-unsigned int var_AC2D;
-unsigned int var_AC28;
-unsigned int var_AC27;
-unsigned int var_AC2C;
-unsigned int var_AC29;
+unsigned int var_AC35;
 unsigned long var_AC36;
 unsigned long var_AC38;
-unsigned long var_AC3C;
-long var_AC3A;
 unsigned long var_AC3E;
+long var_AC3A;
+unsigned long var_AC3C;
 // ebss-end
 
 
@@ -60,22 +60,28 @@ void sub_3EFDA8(void)
 
 void sub_3EFDAE(unsigned int a1)
 {
-    if ((var_A768 & 8) == 0 || a1 != 5 || var_A74B == 1) {
-        if ((var_A768 & 4)) {
-            if ((a1 == 0 || a1 > 4) && var_A74B == 1 && a1 == 5) {
-            }
+    if ((var_A768 & 8) && a1 == 5 && var_A74B != 1) {
+        return;
+    }
+    if ((var_A768 & 4)) {
+        if (a1 != 0 && a1 <= 4) {
+            return;
+        }
+        if (var_A74B == 1 && a1 == 5) {
+            return;
         } else {
-            if (var_A7D4 != 1 && var_A7CF != (long)a1 && (var_A74A != 1 || var_A743 != 1 || var_A73D != 1 || (var_A706 & 4))) {
-                sub_3F1F0B();
-            }
-            if (var_A749 == 1) {
-                var_A7CF = a1;
-            } else {
-                var_A7CF = 7;
-            }
-            sub_3EFDA8();
+            ;
         }
     }
+    if (var_A7D4 != 1 && var_A7CF != (long)a1 && (var_A74A != 1 || var_A743 != 1 || var_A73D != 1 || (var_A706 & 4))) {
+        sub_3F1F0B();
+    }
+    if (var_A749 == 1) {
+        var_A7CF = a1;
+    } else {
+        var_A7CF = 7;
+    }
+    sub_3EFDA8();
 }
 
 void sub_3EFDFE(void)
@@ -395,7 +401,7 @@ void sub_3F0133(void)
 void sub_3F029B(void)
 {
     var_A779 = 0;
-    if ((var_A8B2 << 10) >> 10 < (unsigned long)fabs((float)var_A854) + 1500) {
+    if ((unsigned long)fabs((float)var_A854) + 1500 > (var_A8B2 << 10) >> 10) {
         if (var_A77C > 5) {
             var_A77C -= 5;
         } else {
@@ -561,7 +567,7 @@ void sub_3F042E(void)
         } else if (var_AC2D < 20) {
             var_AC2D++;
         }
-    } else if (var_A81A + 30 < var_A769 * 50 + 500) {
+    } else if (var_A81A + 30 < (int)((unsigned int)var_A769 * 50 + 500)) {
         if (var_AC2D == 0) {
             sub_3F1E4F(64);
         } else if (var_AC2D != 0) {
@@ -648,26 +654,22 @@ void task2(void)
                     sub_3F1E4F(8);
                 }
                 if (var_A769 == 1) {
-                    if ((var_A7CF == 0 || var_A7CF > 4) && var_A74B != 1) {
-                        goto L_3F05BD;
-                    }
-                    if ((var_A768 & 4)) {
-                        var_A76A = 1;
-                        var_A714 = var_A713;
+                    if ((var_A7CF != 0 && var_A7CF <= 4) || var_A74B == 1) {
+                        if ((var_A768 & 4)) {
+                            var_A76A = 1;
+                            var_A714 = var_A713;
+                            sub_3EFDAE(0);
+                        }
+                    } else if (var_A7CF == 5 && var_A74B == 0 && (var_A768 & 8)) {
+                        var_A70F = var_A713;
+                        if (var_A70F >= var_A707 + 3) {
+                            var_A70F = var_A707 + 3;
+                        }
+                        if (var_A70F <= var_A707) {
+                            var_A70F = var_A707;
+                        }
                         sub_3EFDAE(0);
                     }
-                }
-                goto L_3F0603;
-                L_3F05BD:;
-                if (var_A7CF == 5 && var_A74B == 0 && (var_A768 & 8)) {
-                    var_A70F = var_A713;
-                    if (var_A70F >= var_A707 + 3) {
-                        var_A70F = var_A707 + 3;
-                    }
-                    if (var_A70F <= var_A707) {
-                        var_A70F = var_A707;
-                    }
-                    sub_3EFDAE(0);
                 }
                 switch (var_A7CF) {
                 case 0:
@@ -771,7 +773,7 @@ void task2(void)
             var_A729 = 0;
             var_A728 = 0;
         }
-        if (var_A88A > ((var_AC3A << 2) + (var_AC3A << 4)) / 10 || (var_A792 < 1700 && var_A729 >= 25 && var_A8DC.x0 != 1)) {
+        if (var_A88A > (20 * var_AC3A) / 10 || (var_A792 < 1700 && var_A729 >= 25 && var_A8DC.x0 != 1)) {
             if (var_A8DC.x4 != 1) {
                 if (var_AC30 < 4) {
                     var_AC30++;
@@ -785,7 +787,7 @@ void task2(void)
                     var_A720 |= 2;
                 }
             }
-        } else if (var_A88A > ((var_AC3A << 4) - var_AC3A) / 10 || var_A8A4 > ((var_AC3A << 4) - var_AC3A) / 10) {
+        } else if (var_A88A > (15 * var_AC3A) / 10 || var_A8A4 > (15 * var_AC3A) / 10) {
             if (var_A8DC.x4 != 1) {
                 if (var_AC28 < 250) {
                     var_AC28++;

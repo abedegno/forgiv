@@ -11,7 +11,7 @@ void InitFlash(void)
     FlashRegs.FOPT.bit.ENPIPE = 1;
     FlashRegs.FBANKWAIT.bit.PAGEWAIT = 3;
     FlashRegs.FBANKWAIT.bit.RANDWAIT = 3;
-    FlashRegs.FOTPWAIT.bit.OTPWAIT = 3;
+    FlashRegs.FOTPWAIT.bit.OTPWAIT = 5;
     FlashRegs.FSTDBYWAIT.bit.STDBYWAIT = 0x01FF;
     FlashRegs.FACTIVEWAIT.bit.ACTIVEWAIT = 0x01FF;
     EDIS;

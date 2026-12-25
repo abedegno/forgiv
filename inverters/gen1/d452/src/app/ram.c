@@ -325,8 +325,11 @@ interrupt void ecap2_isr(void)
     unsigned long s2;
     long s4;
     s4 = ECap2Regs.CAP1;
-    if (ECap2Regs.ECFLG.bit.CTROVF == 1 && var_AFA7 == 0) {
-        var_AFA7++;
+    if (ECap2Regs.ECFLG.bit.CTROVF == 1) {
+        ECap2Regs.ECCLR.bit.CTROVF;
+        if (var_AFA7 == 0) {
+            var_AFA7++;
+        }
     }
     sub_3F11D1(2);
     s2 = s4 - var_B01A;
@@ -1762,20 +1765,4 @@ interrupt void control_isr(void)
     PieCtrlRegs.PIEACK.all = 4;
 }
 
-void InitFlash(void)
-{
-    EALLOW;
-    FlashRegs.FOPT.bit.ENPIPE = 1;
-    FlashRegs.FBANKWAIT.bit.PAGEWAIT = 3;
-    FlashRegs.FBANKWAIT.bit.RANDWAIT = 3;
-    FlashRegs.FOTPWAIT.bit.OTPWAIT = 5;
-    FlashRegs.FSTDBYWAIT.bit.STDBYWAIT = 511;
-    FlashRegs.FACTIVEWAIT.bit.ACTIVEWAIT = 511;
-    EDIS;
-    asm(" RPT #7 || NOP");
-}
 
-void DSP28x_usDelay(void)
-{
-    while (UNK<('phi', 39552, 'ACC')> - 1 >= 0);
-}

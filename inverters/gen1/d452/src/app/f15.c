@@ -30,6 +30,7 @@ interrupt void tz_trip_isr(void)
     PieCtrlRegs.PIEACK.all = 2;
 }
 
+
 interrupt void timer2_isr(void)
 {
     os_tick();
@@ -37,7 +38,6 @@ interrupt void timer2_isr(void)
         var_A83E++;
     }
 }
-
 interrupt void scia_rx_isr(void)
 {
     sci_rx(0);

@@ -350,7 +350,7 @@ void task6(void)
                                 }
                                 var_A884 |= 16;
                             } else if (var_AF7B == 0) {
-                                if ((var_A70B & 768) >> 8 == 2 && var_A70A == 2 && var_AF78 < 8) {
+                                if (((unsigned int)var_A70B & 768) >> 8 == 2 && var_A70A == 2 && var_AF78 < 8) {
                                     var_AF7B = 1;
                                 }
                                 var_A760 = 8;
