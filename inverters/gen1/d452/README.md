@@ -44,7 +44,19 @@ found here: the scheduler, the serial drivers, TI's files and some helpers.
 
 - **Current limit from the BMS (HR25):** `task2` (`battery/batt_task.c`) applies it only to a lithium battery
   and only when HR109 is 1 or 2. With HR109 = 1 it limits charging only, with 2 also discharging.
-  With HR109 = 0 it is read and not used. Other limits: capacity times HR111 or HR112, and 50 A.
+  With HR109 = 0 it is read and not used. Other limits: capacity times HR111 or HR112, and 50 A. Outside
+  discharge the limit is 10 A up to 48.00 V and from 56.50 V.
+- **BMS silence:** after 60 s without a reply `task6` (`battery/bms_link.c`) sets `bms_present` to 0. The state
+  of charge, HR25, the alarms and the count of good replies keep their last values, and `task2` goes on
+  using them. With HR29 (`soc_force_adjust`) set, `bms_present` is not cleared either.
+- **Faults that stay until a restart:** the fifth overload with less than 10 minutes of running between them
+  (`task2`); a leakage fault, because the code that clears it runs only while the inverter runs
+  (`leak_check`, `grid/grid_ctrl.c`); a failed leakage self test; and the sensor fault, which three DC
+  injection faults within 10 minutes also give (`dci_check`). The last three also clear when HR1
+  switches the check off.
+- **Over-frequency, grid code 7:** `freq_watt_update` derates from 50.20 to 51.50 Hz. Above 51.50 Hz it treats
+  the frequency as back to normal and lets the limit rise again. Only the frequency trip then stops
+  the inverter.
 - **DC injection on grid:** `grid_period_isr` (`control/converter_isr.c`) sets `dci_done` to 0 instead of
   copying the sum. While grid periods are seen, `dci_mean` is therefore 0, and the running DC injection test
   (`dci_check`, `grid/grid_ctrl.c`), the DC trim and the value on telemetry page 3 have nothing to work with.
@@ -78,8 +90,15 @@ Run these from this directory, with the image at `../../../firmware/gen1/D452_DS
 are in `toolchain.toml`; see `toolchain.example.toml` for local paths. `docs/rebuild.json` records the
 hashes of the last proof. `map/functions.tsv` and `map/data.tsv` list every function and global with its
 address, and `map/names.tsv` says what each name rests on. The names are descriptive, not GivEnergy's.
-About 200 variables, mostly counters used in one function, are still called `var_` and their
-address. Locals called `sN` have only their stack offset as a name.
+Ten variables are still called `var_` and their address: the image writes them, or only clears them, and
+nothing shows what they were for. Another 47 are called `unused_` and their address, because nothing in the
+image refers to them.
+
+The variables and constants are declared by subsystem in `src/include`: `settings.h` (what the ARM sends),
+`faults.h`, `arm_link.h`, `bms_link.h`, `battery.h`, `converter.h`, `pv.h`, `grid.h`, `ups.h`, `meas.h`,
+`run_state.h` and `util.h`. The comment after a variable is its evidence from `map/names.tsv`, and each
+group of constants says where its meaning comes from. A comment that starts with `match:` marks code that
+is only there to give the original words. All files include them through `globals.h`.
 
 Before changing a file, read [HANDOFF.md](HANDOFF.md): the order of the variables depends on the
 declarations.

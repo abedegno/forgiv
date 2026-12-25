@@ -7,21 +7,36 @@
 - All functions of `map/functions.tsv` are exact, from source or from the library. None are left.
 - `python3 tools/gate.py` and `--native` print IDENTICAL. A version constant of 0x01C5
   (`src/boot/app_header.c`) makes the gate fail with one different word at 3E8000.
-- About 200 variables are still `var_` plus the address, and many locals are `sN`.
+- The readability pass is done: named constants, one header per subsystem, a comment on every function. The
+  variables without a name are listed below.
 
 ## Next steps, all optional
 
-- Name the remaining variables. Most are counters in `grid_ctrl.c`, `converter_isr.c`, `meas_mppt.c` and
-  `pv_task.c`.
+- Explain grid codes 2, 3, 7, 8, 10 and 11. They are still numbers, because only 4 (Italy, CEI 0-21) is
+  documented.
 - Find what the six `if (0)` blocks in `converter_isr.c` were.
+
+## What has no name
+
+- Only cleared: `var_A71D` (`batt_vars_clear`), `var_A7A9` (`set_run_mode`), `var_AC48` (`freq_watt_update`),
+  `var_ADE6`, `var_ADE7`, `var_ADEF` (`mppt_run`), `var_AC2B` (`task2`, with the overload counters).
+- Cleared and tested, never raised: `var_AC62` (`leak_check`).
+- Written with values and never read: `var_A726` (`converter_isr.c`: 0 from the start of a change-over, 1
+  otherwise) and `var_A7E4` (`model_limits_set`: 0, or 1 in the other modulation mode).
+- 47 variables `unused_XXXX` have no reference in the image. They only hold their place, and have no row in
+  `map/data.tsv`; the tools take the address from the name.
+- Names that say what the code does and not what it is for: `BMS_STATUS_LOW2`, the `PV_BUS_RAMP` modes,
+  `restart_pin_set` (GPIO27) and the settings called `hrNNN`.
 
 ## Rules when editing
 
-- After any change of declarations or a rename, run `python3 tools/ebss_solve.py --all --check`. The order of
+- After any change of declarations or a rename, run `python3 tools/ebss_solve.py --all`. The order of
   a file's variables in `.ebss` depends on the order of definition, the size and the spelling of the names.
-  `ebss_solve.py` finds the order for most files; it wants the name in `map/data.tsv` first.
-- `src/app/globals.c` (534 variables) is too large for its search. There it works to measure the layout,
-  apply the inverse permutation to the block and repeat; two rounds were enough each time.
+  `ebss_solve.py` finds the order, in one or two rounds for every file, `globals.c` too. It wants the name in
+  `map/data.tsv` first: a variable without an address there makes the search run for a long time and fail.
+- The headers of `src/include` come in through `globals.h` only. A constant (`#define`) cannot move variables
+  or change code if its value is spelled as the number was: 0x8000 is unsigned, 32768 is a long.
+- `match:` in a comment marks a shape that is needed for the original words.
 - Initialised variables make `.cinit` records and uninitialised ones do not; `= {0}` on an array makes one
   of one word. The records come in the order of `cinit_order` in `toolchain.toml`, which uses file stems.
 - A name in `src/` needs the same name in `map/data.tsv` or `map/functions.tsv`.
