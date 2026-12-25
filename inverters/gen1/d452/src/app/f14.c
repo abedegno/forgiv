@@ -19,16 +19,6 @@
 #include "globals.h"
 
 
-void sub_3F2FF0(void)
-{
-    unsigned int s1;
-    s1 = 0;
-    s1 = 0;
-    while (s1 < 3) {
-        s1++;
-    }
-}
-
 void InitSysCtrl(void)
 {
     sub_3F3020();
@@ -99,15 +89,15 @@ void sub_3F3028(unsigned int a1, unsigned int a2)
 void sub_3F307D(unsigned int a1, unsigned int a2, unsigned int a3)
 {
     EALLOW;
-    if ((var_0881 & 0x4000)) {
-        var_0881 &= 0xBFFF;
+    if (DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS == 1) {
+        DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS = 0;
     }
     SysCtrlRegs.PLL2CTL.bit.PLL2EN = 1;
     SysCtrlRegs.PLL2CTL.bit.PLL2CLKSRCSEL = a1;
     SysCtrlRegs.PLL2MULT.bit.PLL2MULT = a2;
     sub_3F3020();
-    while ((SysCtrlRegs.PLL2STS.all & 1) != 1);
-    var_0881 = (var_0881 & 0xBFFF) | (a3 & 1) << 14;
+    while (SysCtrlRegs.PLL2STS.bit.PLL2LOCKS != 1);
+    DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS = a3;
     EDIS;
 }
 

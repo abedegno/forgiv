@@ -24,7 +24,7 @@ void sub_3F2E1F(void)
     long long s4;
     s4 = 0;
     var_A8DC.x1 = var_AFCC;
-    sub_3F3536(43228);
+    sub_3F3536(&var_A8DC);
     var_A735 = var_A8DC.x0;
     if (var_A73D == 0 && var_A7D4 == 1 && var_A7CE == 0) {
         var_AFA9++;

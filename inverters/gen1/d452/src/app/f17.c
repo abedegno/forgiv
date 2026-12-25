@@ -57,22 +57,15 @@ unsigned int sub_3F34F7(unsigned long a1, unsigned int a2)
     }
 }
 
-void sub_3F3536(unsigned int *a1)
+void sub_3F3536(struct st_A8DC *a1)
 {
-    long s2;
-    long s4;
-    unsigned int s1;
+    long long s4;
     s4 = 0;
-    s2 = 0;
-    s1 = 0;
-    s4 = (long long)((long)(var_B0DB + var_B0D9) * 4032 - (long)a1->x1 * 3969);
-    s2 = HI64((long long)((long)(var_B0DB + var_B0D9) * 4032 - (long)a1->x1 * 3969));
+    s4 = (long)(var_B0DB + var_B0D9) * 4032 - (long)a1->x1 * 3969;
     var_B0DB = s4 >> 12;
-    s4 = (unsigned long)var_B0DB * (long)var_B0DB + (unsigned long)a1->x1 * (long)a1->x1;
-    s2 = 0;
-    s1 = 0;
+    s4 = (unsigned long)a1->x1 * a1->x1 + (unsigned long)var_B0DB * var_B0DB;
     var_B0D8 = sub_3F34F7(s4, 1);
-    var_B0DC = (var_B0D8 >> 3) + (unsigned int)((unsigned long)var_B0DC * 7 >> 3);
+    var_B0DC = ((unsigned long)7 * var_B0DC >> 3) + (var_B0D8 >> 3);
     var_B0D9 = a1->x1;
     a1->x2 = var_B0DC;
     if (var_B0E0 < 0x1C200) {
@@ -86,8 +79,7 @@ void sub_3F3536(unsigned int *a1)
             a1->x3 = 2;
         }
         if (a1->x4 == 1) {
-            var_B0DA++;
-            if (var_B0DA >= 768) {
+            if (var_B0DA++ >= 768) {
                 a1->x4 = 0;
                 var_B0DA = 0;
                 var_B0DE = 0;
