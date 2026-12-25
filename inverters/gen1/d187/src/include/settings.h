@@ -26,7 +26,7 @@
 #define BATT_FORCE_CHARGE    1
 #define BATT_FORCE_DISCHARGE 2
 
-/* cfg2.sched_window (HR318), from batt_current_limits and soc_floor */
+/* cfg2.sched_window (HR318), from current_limit_tapers and soc_floor */
 #define SCHED_NO_CHARGE    1
 #define SCHED_NO_DISCHARGE 2
 #define SCHED_BATT_OFF     3 /* a battery fault stands */
@@ -210,7 +210,7 @@ struct cfg_t {
 extern struct cfg_t cfg;
 
 struct cfg2_t {
-    unsigned int power_ramp_rate_reconnect;
+    unsigned int power_ramp_rate;
     unsigned int freq_stage_sel;
     unsigned int qu_lock_in_p;
     unsigned int qu_lock_out_p;
@@ -230,7 +230,7 @@ struct cfg2_t {
     unsigned int active_power_rate;
     unsigned int power_factor_set;
     unsigned int ofr_it_param;
-    unsigned int power_ramp_rate;
+    unsigned int power_ramp_rate_reconnect;
     unsigned int fast_trip_v_low_set;
     unsigned int fast_trip_v_high_set;
     unsigned int qu_v_low1;

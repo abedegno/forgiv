@@ -21,10 +21,11 @@ unsigned int bms_serial[10] = {0};
 unsigned int arm_tx_frame[ARM_FRAME_LEN];
 /* ebss-end */
 
-/* The ARM link task: receives the 45 byte frame (first byte 67, CRC in the last two), sets stop
-   fault b2 when 300 passes bring none, and every fourth tick answers with one of seven frames
-   (first byte 68). Every answer carries the word at peek_addr. In state 4 the DSP stops
-   sending. */
+/* The ARM link task, tick 60 ms. Receives the 45 byte frame (first byte ARM_FRAME_FROM_ARM, CRC in
+   the last two) and parses it. 300 passes without a good one (18 s of silence) set
+   fault_stop2.arm_link_lost, unless a BMS request of the ARM is being passed on. Every fourth tick
+   it answers with one of seven pages (first byte ARM_FRAME_TO_ARM). Every answer carries the word
+   at peek_addr. In OP_UPDATE the DSP stops sending. */
 void task5_arm_link(void)
 {
     unsigned int ev;
@@ -149,10 +150,11 @@ void task5_arm_link(void)
     }
 }
 
-/* The fault word for the ARM from the stop faults; bits 6 to 11 are always zero. */
+/* The fault word for the ARM, from the stop faults. The low half is written anew on every call, so
+   arm_fault_word.overload, which arm_power_check sets, lasts only until the next call. */
 void arm_fault_word_build(void)
 {
-    /* match: the low half as one 16-bit field; arm_fault_word's own type spells out b3 */
+    /* match: the low half as one 16-bit field; arm_fault_word's own type spells out bit 3 */
     union {
         unsigned long all;
         struct {
@@ -566,8 +568,10 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
 void (*const arm_page_tbl[8])(unsigned int) = {
     arm_page0, arm_page1, arm_page2, arm_page3, arm_page4, arm_page5, arm_page6, arm_page7,
 };
-/* The ARM's frame: run command, demand response bits, power rate, battery force mode, setpoint
-   and one settings page. */
+/* The ARM's frame. Byte 1 run command, 2 two of the ARM's fault flags, 3 active power rate in
+   percent (up to 104 is taken; active_power_rate_limit cuts at 100), 4 battery force mode, 5 and 6
+   the meter's power in 1 W (kept in 0.1 W, positive is import), 7 the page number, then the
+   settings page. qu_q_max is set to 43.8 % on every frame. */
 void arm_frame_parse(void)
 {
     unsigned int i;
@@ -632,8 +636,8 @@ void arm_frame_parse(void)
     }
 }
 
-/* The run command byte: more than five 4s in a row start the firmware update state; every value
-   is kept as arm_run_mode. */
+/* The run command byte. The sixth 4 (OP_UPDATE) posts EV0_UPDATE; other values do not reset the
+   count, so the six need not follow each other. Every value is kept as arm_run_mode. */
 void arm_run_command(unsigned int cmd)
 {
     unsigned int mode;
@@ -813,7 +817,7 @@ void arm_page0(unsigned int start)
     }
 }
 
-/* Settings page 1: the power the ARM measures, battery voltage limits, grid voltage and
+/* Settings page 1: the EPS power the ARM measures, battery voltage limits, grid voltage and
    frequency limits, auto test request. */
 void arm_page1(unsigned int start)
 {

@@ -2,7 +2,7 @@
 #include <string.h>
 #include "app.h"
 
-/* Clears the RCMU state. */
+/* Clears the RCMU state. The limit of 0.86 A lasts only until rcmu_watch_step writes 0.3 A. */
 void rcmu_init(void)
 {
     memset(&rcmu, 0, sizeof(rcmu));
@@ -20,7 +20,7 @@ void rcmu_step(void)
     rcmu_watch_step();
 }
 
-/* The zero offset of the residual current sensor (ac.x52), after 500 passes. */
+/* The zero offset of the residual current sensor (ac.rcmu_zero, in A), after 500 passes (10 s). */
 void rcmu_zero_step(void)
 {
     if (dsp_settings.rcmu_enable == 0 || rcmu.test.failed == 1) {
@@ -62,7 +62,8 @@ void rcmu_selftest_step(void)
     run_status.bit.rcmu_ok = rcmu.test.passed;
 }
 
-/* Watches the residual current on grid, once the self test has passed; the limit is 0.3 A. */
+/* Watches the residual current once the self test has passed; the limit is 0.3 A. It starts in the
+   grid states; elsewhere the arm flag keeps its last value. */
 void rcmu_watch_step(void)
 {
     if (dsp_settings.rcmu_enable == 0 || rcmu.test.failed == 1) {

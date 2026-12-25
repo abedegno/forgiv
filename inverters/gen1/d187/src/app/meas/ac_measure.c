@@ -45,8 +45,8 @@ unsigned long arm_power_trip_timer = 0;
 unsigned long ecap_period_hist[3] = {1200000, 1200000, 1200000};
 /* ebss-end */
 
-/* The AC measurement task: event 1 after a grid cycle, event 2 after an EPS cycle, event 0 the
-   periodic checks and the choice of run mode. */
+/* The AC measurement task: EV1_GRID_PERIOD after a grid cycle, EV1_EPS_PERIOD after an EPS cycle,
+   the tick for the periodic checks and the choice of run mode. */
 void task1_ac_measure(void)
 {
     unsigned long ev;
@@ -93,9 +93,10 @@ void task1_ac_measure(void)
     }
 }
 
-/* The power the ARM reports against the rating: over it long enough, relay C opens and
-   arm_fault_word b3 is set. It closes again after 1500 passes, but only twice; then after
-   180000. */
+/* The EPS power that the ARM reports (ac.arm_eps_power, 0.1 W) against rated_power, outside the
+   EPS states. Over 1.5 times for 25 passes, or over 1.1 times (0.9 in a forced charge) for 500,
+   relay C is set to RELAY_ON and arm_fault_word.overload set. After 1500 passes (30 s) it goes
+   back to RELAY_OFF, twice; then only after 180000 (1 hour). */
 void arm_power_check(void)
 {
     float slow_limit;
@@ -163,8 +164,9 @@ void arm_power_check(void)
     }
 }
 
-/* The requested run mode from the ARM's words and the fault words: 5 grid with PV, 6 grid with
-   battery, 7 EPS with PV, 8 EPS with battery, 3 fault, 0 stand-by. */
+/* The requested run mode from the ARM's words and the fault words: OP_GRID_PV or OP_GRID_BATT
+   without a grid fault, OP_EPS_PV or OP_EPS_BATT with one, OP_FAULT with a stop fault, else
+   OP_IDLE. */
 void select_state(void)
 {
     if (dsp_settings.arm_run_mode == OP_UPDATE) {
@@ -237,9 +239,9 @@ void grid_voltage_rms(void)
    Hz. */
 void grid_freq_measure(void)
 {
-    unsigned int spare3;
-    unsigned long spare2;
-    unsigned long spare0;
+    unsigned int spare3; /* match: never used, the image keeps its place on the stack */
+    unsigned long spare2; /* match: never used, the image keeps its place on the stack */
+    unsigned long spare0; /* match: never used, the image keeps its place on the stack */
     freq_hist_idx++;
     if (freq_hist_idx >= 3) {
         freq_hist_idx = 0;
@@ -294,8 +296,8 @@ void leak_rms_calc(void)
     ac.leak_rms_k = ac.leak_rms * 0.001f;
 }
 
-/* In the running states, filtered active and apparent power, the load in percent and the
-   reactive power; else zero. */
+/* From OP_GRID_PV up, filtered active and apparent power, the load in percent and the reactive
+   power (without sign); else zero. */
 void grid_power_filter(void)
 {
     if (op_state >= OP_GRID_PV) {
@@ -320,8 +322,11 @@ void grid_power_filter(void)
     }
 }
 
-/* EPS faults: over-voltage (b13), overload (b12), under-voltage (b8), short circuit (stop fault
-   b8), with their clear timers; three trips lock EPS out (run_status b6). */
+/* EPS faults: eps_over_v (110 % for 51 passes or 120 % for 26), eps_overload (110 % of rated_power
+   for 151 or 150 % for 6), eps_under_v (85 % for 51 or 80 % for 26) and fault_stop1.eps_short
+   (under 40.0 V with over 15.0 A). They clear after 1500 passes (30 s). The third eps_under_v or
+   eps_bus_low sets run_status.eps_locked_out for 1 hour, or until the grid is used; the other
+   faults do not count. */
 void eps_output_check(void)
 {
     unsigned int v_low;
@@ -494,8 +499,8 @@ void eps_dc_offset_trim(void)
     EINT;
 }
 
-/* The DC bus reference: 430 V, or the grid peak plus 40 V in the pv_bus_mode setting, or 400 V
-   in EPS; changed by at most 5 V a pass. */
+/* The DC bus reference: 430.0 V; with pv_bus_mode the grid peak plus 40.0 V, within 370.0 V to
+   420.0 V; 400.0 V in EPS. Changed by at most 5.0 V a pass. */
 void bus_voltage_ref_update(void)
 {
     float v;
@@ -543,8 +548,10 @@ void grid_freq_detect(unsigned int freq)
     }
 }
 
-/* The grid relay test's voltages: with b4 the inverter and grid voltage must agree, with b5
-   they must be apart; the fifth failure sets stop fault b11 for 180000 passes. */
+/* The grid relay test's voltages. With check_relay_closed the inverter and grid voltage may differ
+   by 30.0 V at most; with check_relay_open the inverter side must be at 160.0 V or less and the
+   EPS side at 160.0 V or more. Ten bad passes are a failure (EV0_STOP); the fifth failure sets
+   fault_stop1.relay_test for 180000 passes (1 hour). */
 void relay_test_check(void)
 {
     if (state_flags.bit.check_relay_closed == 1) {
@@ -599,8 +606,8 @@ void relay_test_check(void)
     }
 }
 
-/* Counts passes without a grid cycle; over the limit the grid values are cleared and event 2
-   goes to the state machine. */
+/* Counts passes without a grid cycle; over the limit it sets grid_lost, clears the grid values and
+   posts EV0_GRID_FAULT. */
 void grid_loss_watchdog(unsigned int limit)
 {
     ac.grid_loss_count++;
@@ -638,8 +645,9 @@ void grid_loss_watchdog_kick(void)
     ac.grid_loss_count = 0;
 }
 
-/* Active power with its calibration word, apparent power, and the power factor when a reactive
-   power mode sets it. */
+/* Active power with its calibration word, in 0.1 W. In q_mode 0 to 3 the apparent power is worked
+   out from the active power and pf_code; above 3 from the active power and the reactive setpoint,
+   and pf_code from those. match: 64536 is -1000 as an unsigned int. */
 void grid_power_pf_calc(void)
 {
     if (ac_sums.n_grid != 0) {
@@ -726,7 +734,8 @@ void eps_voltage_control(void)
     EINT;
 }
 
-/* The PI that holds the active power at out_power_limit in the grid states. */
+/* The PI that holds the active power at out_power_limit in the grid states, 150 passes after their
+   start; its output is within +-350.0 W. */
 void grid_power_limit_pi(void)
 {
     if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {

@@ -1,8 +1,9 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* The limit over ten readings and the sudden rise checks of 135, 54 and 27 mA; the trip clears
-   after 250 quiet readings. */
+/* The residual current limit (eleven readings over it) and the sudden rise checks of 135, 54 and
+   27 mA (1, 3 and 10 readings); the trip clears after 250 quiet readings. The change of src[0] is
+   compared with base1, not base0; D187 has it so. */
 void rcmu_watch(struct rcmu_watch_t *w)
 {
     float *src;

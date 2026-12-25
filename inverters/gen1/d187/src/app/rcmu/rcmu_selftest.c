@@ -1,8 +1,8 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* The self test: a test current through GPIO52 must show as 20 to 150 mA; two failures set
-   failed. */
+/* The self test: a test current through GPIO52 must change the reading by 20 to 150 mA; the second
+   failure sets failed, and nothing clears that. */
 void rcmu_selftest(struct rcmu_selftest_t *t)
 {
     float *src;

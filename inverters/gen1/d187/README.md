@@ -51,7 +51,7 @@ anything specific against this source.
   `bms_link.c` has no edge detection on it. D922 does both.
 - **SoC floor:** when HR19 bit 12 or 13 comes on, `soc_floor` keeps the SoC of that moment as the floor
   until both bits are off. D922 does not.
-- **Discharge block (`batt_blocks` b11):** sets on the first pass. D922 waits for 250.
+- **Discharge block (`batt_blocks.no_discharge`):** sets on the first pass. D922 waits for 250.
 - **Aging test:** none of D922's aging test modes.
 
 ## What changed from D189
@@ -85,10 +85,20 @@ write) for 187. They give the faster response, compared with the 4xx series, to 
 - **BMS limits in the short poll:** above BMS version 3010, `bms_parse_hr` (`battery/bms_link.c`) takes the
   current limits from HR26 and HR27. The short poll stops at HR25, so with `bms_full_poll` 0 those
   words would be the CRC and old buffer content. The version itself is only read in the full poll.
-- **Relay c on ARM power:** `arm_power_check` (`meas/ac_measure.c`) switches relay c when the power that the
-  ARM measures is too high, releases it twice after 1500 passes, then only after 180,000.
-- **Off grid on the battery alone:** needs `eps_cfg` b9, which settings page 7 sets unless a battery
-  calibration, the EPS lock-out (`run_status` b6) or the low battery latch (`soc_flags` b3) is on.
+- **Relay C on ARM power:** `arm_power_check` (`meas/ac_measure.c`) switches relay C when the EPS power that
+  the ARM measures is too high, switches it back twice after 1500 passes (30 s), then only after 180,000 (1 hour).
+- **Q(U) curve:** in `q_of_u_curve` (`grid/grid_support.c`) the lower limit is the negative of an unsigned
+  int, so it is 65098 and not -438. `limitf` applies it last, and every value of the active curve becomes 65098.
+  The reactive current then goes to its cap, 0.8 of `grid_current_max`, always with the same sign. D922 negates a
+  float and does not have this.
+- **Grid code 4 (Italy):** between the inner and the outer high voltage limit, `grid_volt_protect` clears its count
+  on every pass outside the auto test. In normal running only the ten minute mean trips there.
+- **Residual current self test:** after two failures `rcmu_selftest` stays failed until a restart, and
+  `state0_idle` starts no grid mode while the monitor is enabled.
+- **Insulation test:** `pv_iso_check` faults on the fourth low result and never resets the count, so after a fault
+  one more low result is enough until the next restart.
+- **Off grid on the battery alone:** needs `eps_cfg.eps_allowed`, which settings page 7 sets unless a battery
+  calibration, the EPS lock-out (`run_status.eps_locked_out`) or the low battery latch (`soc_flags.low_batt_latch`) is on.
 - **No callers:** `volt_watt_limit_old`, `has_fast_fault` and some of the control library.
 - **Memory read-back:** every answer to the ARM carries one word of DSP memory. The ARM picks its
   address on settings page 3, from 0xC000 to 0xE000.
@@ -105,8 +115,8 @@ Run these from this directory, with the image at `../../../firmware/gen1/D187_DS
 are in `toolchain.toml`; see `toolchain.example.toml` for local paths. `docs/rebuild.json` records the
 hashes of the last proof. `map/functions.tsv` and `map/data.tsv` list every function and global with its
 address, and `map/names.tsv` says what each name rests on. The names are descriptive, not GivEnergy's.
-Struct members called `xNN` (NN is the offset) or `unusedN` have no use in this image, or none that
-tells what they are.
+Struct members called `xNN` (NN is the offset) or `unusedN`, and bits called `bN`, have no use in this image, or
+none that tells what they are; [HANDOFF.md](HANDOFF.md) lists them.
 
 Before changing a file, read [HANDOFF.md](HANDOFF.md): the order of the variables depends on the
 declarations.

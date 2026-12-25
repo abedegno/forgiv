@@ -89,7 +89,7 @@ union fault_eps_u {
         Uint16 rsvd1 : 8;
         Uint16 eps_under_v : 1; /* b8: eps_output_check: the EPS output voltage is low */
         Uint16 rsvd2 : 2;
-        Uint16 eps_bus_low : 1; /* b11: eps_bus_low_check: the DC bus is too low for the EPS output */
+        Uint16 eps_bus_low : 1; /* b11: eps_bus_voltage_check: the DC bus is too low for the EPS output */
         Uint16 eps_overload : 1; /* b12: eps_output_check */
         Uint16 eps_over_v : 1; /* b13: eps_output_check: the EPS output voltage is high */
         Uint16 rsvd3 : 2;

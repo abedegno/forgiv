@@ -71,8 +71,8 @@ void arm_page6(unsigned int start)
     case 34:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg2.power_ramp_rate = v;
-        limitu(&cfg2.power_ramp_rate, 30000, 10);
+        cfg2.power_ramp_rate_reconnect = v;
+        limitu(&cfg2.power_ramp_rate_reconnect, 30000, 10);
         break;
     case 36:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -119,8 +119,8 @@ void arm_page7(unsigned int start)
     case 8:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg2.power_ramp_rate_reconnect = v;
-        limitu(&cfg2.power_ramp_rate_reconnect, 30000, 10);
+        cfg2.power_ramp_rate = v;
+        limitu(&cfg2.power_ramp_rate, 30000, 10);
         break;
     case 10:
         v = arm_rx_frame[pos++] << 8 & 0xff00;

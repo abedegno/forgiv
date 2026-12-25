@@ -1,8 +1,8 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* The DC measurement task: event 1 runs the measurements and checks on a new set of sums, event
-   0 turns fault words into state machine events and runs the MPPT rescan. */
+/* The DC measurement task: EV3_DC_SUMS runs the measurements and checks on a new set of sums; the
+   tick (10 ms) turns fault words into state machine events and runs the MPPT rescan. */
 void task3_measure(void)
 {
     unsigned long ev;

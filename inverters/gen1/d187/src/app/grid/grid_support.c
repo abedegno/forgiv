@@ -157,8 +157,8 @@ void task4(void)
     }
 }
 
-/* The counters that run with task 4: start-up passes, auto test time and the delay of the over-
-   frequency response (grid code 4). */
+/* The counters that run with task 4, in passes of 20 ms: start-up passes (up to 500), auto test
+   time in ms and the delay of the over-frequency response of grid code 4 in ms. */
 void ctl_timers_tick(void)
 {
     if (task4_pass_count < 500) {
@@ -180,7 +180,10 @@ void ctl_timers_tick(void)
     }
 }
 
-/* The ARM's power rate in percent as a limit, with a slope that depends on the grid code. */
+/* The ARM's active power rate (percent) as a limit in 0.1 W. The slope per pass depends on the
+   grid code: 50 W for most; power_ramp_rate for code 7; for codes 2, 9, 11 and 13 0.3 W
+   (OP_GRID_BATT) or 0.01 % of the rating, or 40 W with grid_func.rate_slope_on in some reactive
+   power modes. */
 float active_power_rate_limit(void)
 {
     if (cfg2.active_power_rate > 100) {
@@ -202,7 +205,7 @@ float active_power_rate_limit(void)
             rate_limit(&rate_limit_out, power_limits.rate_limit_prev, rating_params.rated_ac_power * 0.0001f, -rating_params.rated_ac_power * 0.0001f);
         }
     } else if (grid_code == 7) {
-        rate_limit(&rate_limit_out, power_limits.rate_limit_prev, (float)cfg2.power_ramp_rate_reconnect * rating_params.rated_ac_power * 3.333e-07f, -(float)cfg2.power_ramp_rate_reconnect * rating_params.rated_ac_power * 3.333e-07f);
+        rate_limit(&rate_limit_out, power_limits.rate_limit_prev, (float)cfg2.power_ramp_rate * rating_params.rated_ac_power * 3.333e-07f, -(float)cfg2.power_ramp_rate * rating_params.rated_ac_power * 3.333e-07f);
     } else {
         rate_limit(&rate_limit_out, power_limits.rate_limit_prev, 500.0f, -500.0f);
     }
@@ -211,7 +214,8 @@ float active_power_rate_limit(void)
     return rate_limit_out;
 }
 
-/* The active power left beside the reactive power, by the rated apparent power. */
+/* The active power left beside the reactive power, by the rated power as apparent power. With a
+   reactive setpoint at or over the rating it returns the full rating. */
 float p_limit_by_q(void)
 {
     if (fabsf(q_ref.q_setpoint) < fabsf(rating_params.rated_ac_power)) {
@@ -222,16 +226,18 @@ float p_limit_by_q(void)
     return p_by_q_out;
 }
 
-/* The over-frequency power reduction. Grid code 4 has a branch of its own; most other codes use
-   the droop with a hold and a slow return. */
+/* The over-frequency power reduction, in OP_GRID_PV with grid_func.ofr_on. Most codes: the power
+   at the start of the event falls with the frequency by the droop; the return waits for
+   ofr_recover_freq and ofr_recover_delay and is a slow ramp. Grid code 4 has a branch of its own
+   with zones and a delay in ms. */
 float ofr_power_limit(void)
 {
     float f_start;
-    unsigned int spare7;
+    unsigned int spare7; /* match: never used, the image keeps its place on the stack */
     float f_recover;
-    unsigned int spare5;
+    unsigned int spare5; /* match: never used, the image keeps its place on the stack */
     float recover_rate;
-    unsigned int spare3;
+    unsigned int spare3; /* match: never used, the image keeps its place on the stack */
     float droop;
     unsigned int f_high;
     f_start = 0.0f;
@@ -395,7 +401,7 @@ float ofr_power_limit(void)
                             if (ofr_limit < ofr_power_at_start + 500.0f) {
                                 ofr_limit += ofr_power_at_start * 0.000062f;
                             } else {
-                                ofr_limit += rating_params.rated_ac_power * (float)cfg2.power_ramp_rate_reconnect * 6.2e-07f;
+                                ofr_limit += rating_params.rated_ac_power * (float)cfg2.power_ramp_rate * 6.2e-07f;
                             }
                             if (ofr_limit > rating_params.rated_ac_power) {
                                 ofr_limit = rating_params.rated_ac_power;
@@ -436,8 +442,11 @@ float ofr_power_limit(void)
     return ofr_limit;
 }
 
-/* For grid code 4 on battery: more discharge below 49.6 or 49.8 Hz, less above the over-
-   frequency start, and a ramp towards charging above 253.0 V. */
+/* For grid code 4 on battery (OP_GRID_BATT). Below 49.60 Hz (49.80 Hz in a forced charge)
+   resp_power rises, down to 49.10 Hz; above the over-frequency start it falls, up to 51.50 Hz;
+   each goes back slowly after 5 to 6.5 minutes within 0.20 Hz of 50 Hz. Above 253.0 V it falls by
+   1 % of the charge rating every 70 passes, to -85 %. resp_power is positive towards the grid:
+   batt_power_setpoint takes it with the sign turned. */
 void freq_response_it(float freq)
 {
     if (dsp_settings.batt_force_mode == BATT_FORCE_CHARGE) {
@@ -628,8 +637,8 @@ void freq_resp_run(void)
     }
 }
 
-/* The limit from the PV side: less with a high PV voltage and, in force mode 1, with the PV
-   power over its rating. */
+/* The limit from the PV side: less with a PV voltage above pv_derate_voltage (28 % less over 570.0
+   V) and, in BATT_FORCE_CHARGE, less by a PI on the PV power over its rating. */
 float dc_side_power_limit(void)
 {
     float limit;
@@ -776,8 +785,10 @@ float volt_watt_limit_old(void)
     return volt_watt_old_out;
 }
 
-/* The volt-watt limit: steps down above 110 percent of the reference voltage when grid_func b6
-   is set, and up again below it. */
+/* The volt-watt limit. Above 110 % of the reference voltage, with grid_func.volt_watt_on, it steps
+   down every fifth pass in OP_GRID_PV (not under 10 % of the rating) but up in any other grid
+   state. Between 230.0 V and that start it steps up again. Under the low voltage threshold it
+   follows the voltage. Else the rating. */
 float volt_watt_limit(void)
 {
     float v_start;
@@ -843,7 +854,10 @@ float volt_watt_limit(void)
     return volt_watt_out;
 }
 
-/* The export limit from the ARM's meter reading. */
+/* The export limit. With grid_func.export_limit_on, outside a forced charge: the inverter's power
+   plus the meter's import plus grid_port_max_power, filtered, so that the export stays at that
+   value. With the meter lost it moves to grid_port_max_power by 0.5 % of the rating a pass. Else
+   the rating. */
 float export_power_limit(void)
 {
     export_limit_off = rating_params.rated_ac_power;
@@ -871,7 +885,9 @@ float export_power_limit(void)
     return export_limit_out;
 }
 
-/* The limit of the grid current taken from the grid, as a peak current. */
+/* The limit of what the inverter takes from the grid, as a peak current in 0.1 A. With
+   eps_cfg.import_limit_on: grid_import_amps (HR101) times the voltage, less what the house takes
+   by the meter. Else 107 % of the rating. */
 float grid_import_current_limit(void)
 {
     float power;
@@ -898,8 +914,10 @@ float grid_import_current_limit(void)
     return import_power_limit * amps_per_watt * 10.0f;
 }
 
-/* The ramp of the output power after the start on the grid; the first ramp and a restart have
-   different rates. */
+/* The ramp of the output power after the start on the grid, a step every fifth pass. The rates are
+   in 0.1 % of the rating a minute: power_ramp_rate (HR306), or power_ramp_rate_reconnect (HR302)
+   after a grid voltage or frequency trip. Before PV has been detected, or once grid_start_done is
+   off, 1/6000 of the rating a pass (2 minutes for all). */
 float soft_start_ramp(void)
 {
     if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
@@ -910,14 +928,14 @@ float soft_start_ramp(void)
                     start_ramp_count = 0;
                     if (0 == run_status.bit.grid_tripped) {
                         if (op_state == OP_GRID_BATT) {
-                            start_ramp_power += (float)cfg2.power_ramp_rate_reconnect * rating_params.batt_chg_power_max * 1.6666667e-06f;
+                            start_ramp_power += (float)cfg2.power_ramp_rate * rating_params.batt_chg_power_max * 1.6666667e-06f;
                         } else {
-                            start_ramp_power += (float)cfg2.power_ramp_rate_reconnect * rating_params.rated_ac_power * 1.6666667e-06f;
+                            start_ramp_power += (float)cfg2.power_ramp_rate * rating_params.rated_ac_power * 1.6666667e-06f;
                         }
                     } else if (op_state == OP_GRID_BATT) {
-                        start_ramp_power += (float)cfg2.power_ramp_rate * rating_params.batt_chg_power_max * 1.6666667e-06f;
+                        start_ramp_power += (float)cfg2.power_ramp_rate_reconnect * rating_params.batt_chg_power_max * 1.6666667e-06f;
                     } else {
-                        start_ramp_power += (float)cfg2.power_ramp_rate * rating_params.rated_ac_power * 1.6666667e-06f;
+                        start_ramp_power += (float)cfg2.power_ramp_rate_reconnect * rating_params.rated_ac_power * 1.6666667e-06f;
                     }
                 }
             } else {
@@ -942,9 +960,9 @@ float soft_start_ramp(void)
 /* The lowest of all power limits, as the two current limits of the grid current controller. */
 void power_limits_update(void)
 {
-    unsigned long spare12;
-    unsigned long spare10;
-    unsigned long spare8;
+    unsigned long spare12; /* match: never used, the image keeps its place on the stack */
+    unsigned long spare10; /* match: never used, the image keeps its place on the stack */
+    unsigned long spare8; /* match: never used, the image keeps its place on the stack */
     float amp_max;
     float amp_min;
     float power;
@@ -1010,8 +1028,9 @@ void power_limits_update(void)
     }
 }
 
-/* The reactive power by q_mode, plus the filter capacitor's own, as the reactive current
-   command. */
+/* The reactive power by q_mode, plus the filter capacitor's own (2 pi f V^2 x 8.4 uF), as the
+   reactive current command: a peak in 0.1 A, within 0.8 of grid_current_max, moving 0.1 A a pass.
+   */
 void reactive_power_update(void)
 {
     float q_amps;
@@ -1067,8 +1086,8 @@ void reactive_power_update(void)
     EINT;
 }
 
-/* Q_mode 1: a fixed power factor. Codes 0 to 2500 and 17500 to 20000 are taken, 10000 is 1.0.
-   */
+/* QM_FIXED_PF: a fixed power factor from power_factor_set. Codes 0 to 2500 and 17500 to 20000 are
+   taken, 10000 is 1.0; from 4 % load up. match: `else extra = extra;` is in the image. */
 float q_fixed_pf(void)
 {
     float extra;
@@ -1102,8 +1121,9 @@ float q_fixed_pf(void)
     return q_fixed_pf_out;
 }
 
-/* Q_mode 2: the power factor falls with the load above 50 percent, with a voltage lock-in for
-   some grid codes. */
+/* QM_COSPHI_P: the power factor falls with the load above 50 percent, to 0.95 (grid codes 3 and 7)
+   or 0.9; grid codes 2, 4, 9, 11 and 13 also need the voltage above the lock-in. match: the
+   constants added at the end come from the image; what they are for is not visible. */
 float q_cosphi_p(void)
 {
     float power;
@@ -1161,7 +1181,7 @@ float pf_curve_interp(float x, float x1, float y1, float x2, float y2)
 {
     float y;
     float x_unity;
-    unsigned int spare1;
+    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
     float y_unity;
     y = 0.0f;
     x_unity = 0.0f;
@@ -1199,10 +1219,11 @@ float pf_curve_interp(float x, float x1, float y1, float x2, float y2)
     return y;
 }
 
-/* Q_mode 3: the power factor from the four point curve over the load. */
+/* QM_PF_CURVE: the power factor from the four point curve over the load; the voltage lock-in is
+   for grid code 4 only. Power factors under 0.8 in the settings are taken as 0.8. */
 float q_pf_curve(void)
 {
-    float spare0;
+    float spare0; /* match: never used, the image keeps its place on the stack */
     if (grid_code == GRID_CODE_ITALY) {
         if (ac.grid_v > (float)cfg2.pfp_lock_in_v) {
             pf_curve_locked_in = 1;
@@ -1261,7 +1282,8 @@ float q_pf_curve(void)
     return q_pf_curve_out;
 }
 
-/* Q_mode 4 and 5: a share of the rated power, not over 60 percent; the sign is the mode's. */
+/* QM_PERCENT_POS and QM_PERCENT_NEG: a share of the rated power, in percent; over 60 it is 0. The
+   sign is the mode's. */
 float q_fixed_percent(void)
 {
     if (cfg2.reactive_power_rate != 0 && cfg2.reactive_power_rate <= 60) {
@@ -1276,7 +1298,8 @@ float q_fixed_percent(void)
     return q_percent_out;
 }
 
-/* Q_mode 8 and 9: fixed voltage curves of four grid codes, at most 43.6 percent. */
+/* QM_FIXED_CURVE_POS and QM_FIXED_CURVE_NEG: fixed voltage curves for grid codes 2, 9, 11 and 13,
+   at most 43.6 percent. */
 float q_of_u_fixed(float v)
 {
     float q;
@@ -1503,8 +1526,9 @@ void grid_v_10min_update(void)
     }
 }
 
-/* Trims the DC part out of the output current by one step at a time and trips (stop fault b0)
-   when it stays over the limit. */
+/* Takes the DC part out of the output current by one step of the trim every 50 passes, and trips
+   (fault_stop1.dci) when it stays over the limit. The fault clears after 1500 passes (30 s)
+   outside the grid states. */
 void dci_control(void)
 {
     if ((op_state == OP_GRID_PV || op_state == OP_GRID_BATT) && dsp_settings.module_bit2 == 1) {
@@ -1566,7 +1590,8 @@ void dci_control(void)
     EINT;
 }
 
-/* The rate of change of frequency: the sum of the changes over p->n samples against p->thr. */
+/* The rate of change of frequency: the sum of the changes over p->n samples (the newest less the
+   oldest) against p->thr, both in 0.01 Hz. */
 void rocof_detect(struct rocof_det_t *p)
 {
     float x;
@@ -1597,8 +1622,9 @@ void rocof_detect(struct rocof_det_t *p)
     }
 }
 
-/* The frequency protection (grid fault b15) with two stages, and the rate of change check for
-   four grid codes. */
+/* The frequency protection (fault_grid1.grid_freq) with two stages in 0.01 Hz and passes of 20 ms,
+   and the rate of change check (over 1.10 Hz in 26 passes) for grid codes 2, 9, 11 and 13. match:
+   the early return with the body in braces. */
 void grid_freq_protect(void)
 {
 if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
@@ -1716,8 +1742,8 @@ if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
     }
 }
 
-/* The voltage protection of every grid code but 4: two stages, and the ten minute mean for
-   some. */
+/* The voltage protection of every grid code but 4: two stages in 0.1 V and passes of 20 ms, and
+   the ten minute mean for some. */
 void grid_volt_trip_std(void)
 {
     if (ac.grid_v_cal < (float)cfg.v_ac_low_out) {
@@ -1777,8 +1803,10 @@ void grid_volt_trip_std(void)
     }
 }
 
-/* The voltage protection (grid fault b12); grid code 4 has the auto test in it, and more than
-   290.0 V trips for every code. */
+/* The voltage protection (fault_grid1.grid_volt). Grid code 4 has the auto test in it; there the
+   count for the inner high limit is cleared on each pass outside the test of that limit, so in
+   normal running only the ten minute mean acts between the inner and the outer high limit. More
+   than 290.0 V twice trips for every code. */
 void grid_volt_protect(void)
 {
     if (state_flags.bit.grid_lost == 1) {
@@ -1921,8 +1949,9 @@ void grid_volt_protect(void)
     }
 }
 
-/* Stops the bridge when the voltage is outside the ARM's fast limits, for five grid codes with
-   grid_func b4 and b15. */
+/* Stops the bridge while the voltage is outside the ARM's fast limits, for grid codes 2, 7, 9, 11
+   and 13 with grid_func.fast_trip_on and fast_trip_v_on; six passes after it is back the bridge
+   starts again. No fault bit is set. */
 void grid_v_fast_trip(void)
 {
     unsigned int v_low;
@@ -1960,7 +1989,8 @@ void grid_v_fast_trip(void)
     }
 }
 
-/* Q_mode 6: the Q(U) curve with the lock-in by load. */
+/* QM_Q_OF_U: the Q(U) curve; grid codes 2, 4, 9, 11 and 13 need the load above the lock-in, codes
+   1, 3, 6 and 7 always run it, the others never. */
 float q_of_u_lockin(float v)
 {
     if (grid_code == GRID_CODE_ITALY || grid_code == 2 || grid_code == 13 || grid_code == 11 || grid_code == 9) {
@@ -1991,7 +2021,11 @@ float q_of_u_lockin(float v)
     return qu_lockin_out;
 }
 
-/* The Q(U) curve through four voltages. */
+/* The Q(U) curve through four voltages, in 0.1 % of the rating. As the source stands, the curve's
+   value is lost whenever it is active: the lower limit is the negative of an unsigned int, so it
+   is 65098, not -438, and limitf tests max first and min last. The result is then 65 times the
+   rating, positive, and reactive_power_update cuts it to 0.8 of grid_current_max. match: the casts
+   are the image's. */
 float q_of_u_curve(float v)
 {
     float permille;

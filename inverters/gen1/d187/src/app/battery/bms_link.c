@@ -350,8 +350,8 @@ void task6_bms_link(void)
     }
 }
 
-/* 750 passes without a good reply: clears the BMS values; battery fault b9 when a battery type
-   is set. */
+/* 750 passes (30 s, the task runs every 40 ms) without a good reply: clears the BMS values, and
+   sets fault_batt.bms_lost when a battery type is set. */
 void bms_lost(void)
 {
     bms_hr17 = 0;

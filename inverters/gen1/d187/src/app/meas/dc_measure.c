@@ -53,8 +53,8 @@ struct dc_acc_t dc_acc;
 struct mppt_t mppt;
 /* ebss-end */
 
-/* Battery voltage, DC/DC current and voltage from the DMA sums, with the ARM's calibration
-   words (1024 is 1.0; values outside 870..1178 are ignored). */
+/* Battery voltage, DC/DC current and voltage from the DMA sums, with the ARM's calibration words
+   (CAL_UNITY is 1.0; values outside CAL_MIN to CAL_MAX are ignored). */
 void meas_batt_dcdc(void)
 {
     float k_v;
@@ -93,13 +93,16 @@ void pv_ref_max_update(void)
     pv2_ref_max = mppt.pv2_voc + 20.0f;
 }
 
-/* The PV insulation test in state 1: switches GPIO20, averages the sense level in both
-   positions, works out a resistance by two formulas and takes the smaller; below the grid
-   code's limit three times sets stop fault b1. After the test, run_status b5 is set. */
+/* The PV insulation test in OP_START. GPIO20 goes low at pass 150 and high at 350; the sense level
+   is averaged over passes 250 to 349 and 450 to 574. At 575 GPIO20 goes low, two formulas give a
+   resistance and the smaller is taken. Below the grid code's limit the test runs again; the fourth
+   low result sets fault_stop1.insulation. iso_fail_count is never reset, so after three low
+   results one more is enough until the next restart. iso_test_done is set at the end. The unit of
+   the resistance is not visible here. */
 void pv_iso_check(void)
 {
     float den;
-    unsigned int spare1;
+    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
     float limit;
     den = 0.0f;
     limit = 550.0f;
@@ -186,8 +189,9 @@ void pv_iso_check(void)
     }
 }
 
-/* Which PV inputs are live (off below 90 V, on above 120 V): mode 1 PV1 only, 2 PV2 only, 0
-   none, 4 both in parallel (pv_mode_cfg), 5 both separate. */
+/* Which PV inputs are live (off at 90.0 V or less, on above 120.0 V), as pv_input_mode: one input,
+   both on one source (pv_mode_cfg 1), both separate, or none. A change between one and two asks
+   for a rescan. */
 void pv_input_detect(void)
 {
     if (dc_meas.pv1_v <= 900.0f) {
@@ -248,8 +252,9 @@ void pv_input_detect_run(void)
     }
 }
 
-/* Per PV input, boost on or off, and the bus voltage reference: the boost is left off while the
-   MPPT reference is within 20 V of the bus reference or above it. */
+/* Per PV input, boost on or off, and the bus voltage reference. A boost that is off stays off
+   while the MPPT reference is within 20.0 V of the bus reference or above it. While one runs, the
+   bus reference is kept 30.0 V above the MPPT reference. */
 void pv_boost_select(void)
 {
     float v_ref;
@@ -397,8 +402,9 @@ void pv_boost_select(void)
     EINT;
 }
 
-/* PV over-voltage (stop fault b4) and PV present or absent (fault_pv b5), with the hand-over
-   between battery and PV operation (mppt_flags b14). */
+/* PV over-voltage (fault_stop1.pv_ov) and PV present or absent (fault_pv.no_pv). In OP_GRID_BATT
+   the PV first runs on trial (mppt_flags.pv_trial): after 3000 passes (1 minute) no_pv clears when
+   an input gives 30 W or more; else the trial ends. */
 void pv_voltage_check(void)
 {
     unsigned int v_start;
@@ -492,8 +498,8 @@ void pv_voltage_check(void)
     }
 }
 
-/* DC bus over-voltage (stop fault b3), and event 2 to the state machine when the bus stays 30 V
-   below its reference. */
+/* DC bus over-voltage (fault_stop1.bus_ov, 20.0 V over bus_ov_limit for 5 passes), and EV0_STOP to
+   the state machine when the bus stays 30.0 V below its reference for 50 passes on the grid. */
 void bus_voltage_check(void)
 {
     if (op_state >= OP_GRID_PV) {
@@ -541,9 +547,9 @@ void bus_voltage_check(void)
    trips. */
 void ntc_temp_check(void)
 {
-    unsigned int spare5;
+    unsigned int spare5; /* match: never used, the image keeps its place on the stack */
     float ntc1;
-    unsigned int spare3;
+    unsigned int spare3; /* match: never used, the image keeps its place on the stack */
     float ntc2;
     float hottest;
     ntc1 = 0.0f;
@@ -570,8 +576,9 @@ void ntc_temp_check(void)
     ntc2 = ntc_to_temp(ntc2);
 }
 
-/* Over-temperature of the heatsink (stop fault b7) and of the charger (b6); the battery
-   temperature only counts. */
+/* Over-temperature of the heatsink (fault_stop1.heatsink_ot) and of the charger (charger_ot), 50
+   passes over the limit, back after 500 passes 10.0 degrees under it; the battery temperature only
+   counts. */
 void temp_check(void)
 {
     if (0 == fault_words.fault_stop1.bit.heatsink_ot) {
@@ -669,7 +676,7 @@ void bus_voltage_filter(void)
     EINT;
 }
 
-/* A PV input that carries current with almost no voltage: stop faults b14 and b15. */
+/* A PV input under 30.0 V that carries more than 3.00 A: fault_stop1.pv1_short and pv2_short. */
 void pv_short_check(void)
 {
     if (dc_meas.pv1_v < 300.0f && dc_meas.pv1_i_raw > 300.0f) {
@@ -696,7 +703,8 @@ void pv_short_check(void)
     }
 }
 
-/* Flags for the MPPT when the PV power is over its limit (mppt_flags b0 and b1). */
+/* Flags for the MPPT when the PV power is over its limit (mppt_flags.pv1_limited and pv2_limited).
+   Both compare the sum of the two inputs, so they go together. */
 void pv_power_limit_flags(void)
 {
     if (op_state >= OP_GRID_PV) {
@@ -728,7 +736,7 @@ void pv_power_limit_flags(void)
     }
 }
 
-/* The insulation sense level, less an offset while the grid is connected. */
+/* The insulation sense level, less a fixed offset while the grid is over 120.0 V. */
 void pv_iso_offset(void)
 {
     float v;
@@ -745,7 +753,7 @@ void pv_iso_offset(void)
     }
 }
 
-/* The mean residual current, also for the RCMU (ac.leak_mean_k). */
+/* The mean residual current in mA, also in A for the RCMU (ac.leak_mean_k). */
 void meas_leak_mean(void)
 {
     dc_meas.leak_mean = dc_acc.leak_i * dc_acc.inv_n;
@@ -918,8 +926,8 @@ void meas_init(void)
     dc_acc_isr.n = 384;
 }
 
-/* In EPS operation, the bus against the peak of the nominal voltage and against the battery
-   side: EPS fault b11. */
+/* In EPS operation: fault_eps.eps_bus_low when the bus is under 79 % (150 passes) or 75 % (5
+   passes) of the peak of the nominal voltage, or less than 20.0 V above hv_v (50 passes). */
 void eps_bus_voltage_check(void)
 {
     float v_peak;
@@ -960,7 +968,8 @@ void eps_bus_voltage_check(void)
     }
 }
 
-/* Lets the insulation test run again 3000 passes after its fault. */
+/* Lets the insulation test run again 3000 ticks (30 s, task 3 ticks every 10 ms) after its fault.
+   */
 void iso_fault_clear(void)
 {
     if (fault_words.fault_stop1.bit.insulation == 1) {

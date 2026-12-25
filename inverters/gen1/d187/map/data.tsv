@@ -1446,7 +1446,7 @@ addr	size	name	kind	notes
 00D691	1	cfg2.active_power_rate	var	refs=6
 00D692	1	cfg2.power_factor_set	var	refs=6
 00D693	1	cfg2.ofr_it_param	var	refs=2
-00D694		cfg2.power_ramp_rate	var	address taken; refs=5
+00D694		cfg2.power_ramp_rate_reconnect	var	address taken; refs=5
 00D695	1	cfg2.fast_trip_v_low_set	var	refs=2
 00D696	1	cfg2.fast_trip_v_high_set	var	refs=2
 00D697	1	cfg2.qu_v_low1	var	refs=7

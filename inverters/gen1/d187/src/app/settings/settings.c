@@ -59,8 +59,8 @@ void settings_defaults(void)
     cfg.f_ac_low_out_time = 5;
     cfg.x33 = 150;
     cfg.dci_trip_time = 150;
-    cfg2.power_ramp_rate_reconnect = 1000;
     cfg2.power_ramp_rate = 1000;
+    cfg2.power_ramp_rate_reconnect = 1000;
     cfg.ofr_delay = 10;
     cfg.ofr_recover_delay = 0;
     cfg.ofr_recover_freq = 5010;
@@ -76,8 +76,9 @@ void (*const rating_preset_tbl[9])(void) = {
     preset_5kw, preset_none, preset_none, preset_none,
 };
 
-/* The preset of the rating code, and the countdown of the next start: the restart delay after a
-   grid fault, else the start time. */
+/* The preset of the rating code (fault_stop1.no_rating without one), and the countdown of the next
+   start in passes: the restart delay after a grid fault, else the start time, from seconds, within
+   30 s to 10 minutes. */
 void rating_apply(void)
 {
     if (dsp_settings.preset_index != 0) {

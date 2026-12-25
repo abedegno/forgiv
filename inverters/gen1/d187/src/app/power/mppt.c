@@ -22,8 +22,10 @@ unsigned int pv2_po_state_prev = 0;
 unsigned int mppt_start_delay = 0;
 /* ebss-end */
 
-/* Perturb and observe for PV1: pv1_po_state 0 more power, 1 more power after less, 2 less
-   power, 3 less power again (turn round). */
+/* Perturb and observe for PV1. PO_TURN turns round by a whole step. PO_RISING goes on by a whole
+   step when it is new; while it lasts it goes back and forth by half a step. PO_DROPPED and
+   PO_RECOVERED hold the reference. After 50 passes without a change it turns round. The reference
+   stays at 120.0 V or more and under pv1_ref_max. */
 void mppt_po_pv1(void)
 {
     if (mppt.pv1_p_sum > mppt.pv1_p_prev + mppt.p_hyst) {
@@ -210,14 +212,14 @@ void mppt_po_pv2(void)
 void mppt_pv1(void)
 {
     float p_mean;
-    unsigned int spare1;
+    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
     float p_low;
     p_mean = 0.0f;
     p_low = 0.0f;
     if (pv_detect_state == PV_DETECTED || pv_detect_state == 2) {
         if (!(mppt_flags.flags.all & PV1_TRACKING_M)) {
             if (op_state == OP_GRID_PV || op_state == OP_EPS_PV || mppt_flags.flags.bit.pv_trial == 1) {
-if (pv1_start_count++ > 30) {
+if (pv1_start_count++ > 30) { /* match: counted inside the test */
                     mppt_flags.flags.bit.pv1_tracking = 1;
                     pv1_start_count = 0;
                     mppt.pv1_p_prev = 0.0f;
@@ -316,7 +318,7 @@ if (pv1_start_count++ > 30) {
 void mppt_pv2(void)
 {
     float p_mean;
-    unsigned int spare1;
+    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
     float p_low;
     if (pv_detect_state == PV_DETECTED || pv_detect_state == 2) {
         if (!(mppt_flags.flags.all & PV2_TRACKING_M)) {

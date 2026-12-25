@@ -809,7 +809,7 @@ addr	name	evidence
 00D691	cfg2.active_power_rate	role read from its use in active_power_rate_limit, settings_defaults, q_cosphi_p, arm_frame_parse
 00D692	cfg2.power_factor_set	role read from its use in q_fixed_pf, arm_page0
 00D693	cfg2.ofr_it_param	role read from its use in ofr_power_limit, settings_defaults
-00D694	cfg2.power_ramp_rate	role read from its use in soft_start_ramp, settings_defaults, arm_page6
+00D694	cfg2.power_ramp_rate_reconnect	HR302 by the page 6 layout of A187 dsp_build_page; soft_start_ramp uses it after a grid trip
 00D695	cfg2.fast_trip_v_low_set	role read from its use in settings_defaults, grid_v_fast_trip, arm_page7
 00D696	cfg2.fast_trip_v_high_set	role read from its use in settings_defaults, grid_v_fast_trip, arm_page7
 00D697	cfg2.qu_v_low1	role read from its use in q_of_u_curve, settings_defaults, arm_page3

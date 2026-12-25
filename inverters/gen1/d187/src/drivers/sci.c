@@ -3,7 +3,7 @@
    SCI-B (the BMS bus).
 
    Receive: sci_rx (from the receive interrupts, sci_isr.c) puts each byte into the port's ring.
-   Port 0 keeps only frames whose first byte is 'C' and posts event 8 to task 5 when 45 bytes are
+   Port 0 keeps only frames whose first byte is 'C' and posts EV5_ARM_FRAME to task 5 when 45 bytes are
    in. The tasks take bytes with ring_read and empty a ring with ring_reset.
    Send: port 0 through sci_send, then one byte per transmit interrupt; port 1 sends bms_tx_buf.
 

@@ -17,8 +17,9 @@ struct fault_words_t fault_words;
 struct power_limits_t power_limits;
 /* ebss-end */
 
-/* Idle: everything off; waits for a run request, 500 passes before a grid mode and 1500 with a
-   battery calibration request. */
+/* Idle: everything off; waits for a run request. 500 passes (10 s) before a grid mode, where
+   rcmu_enable also needs the self test passed: after a failed self test no grid mode starts. 1500
+   passes (30 s) with a battery calibration request. */
 void state0_idle(void)
 {
     unsigned long ev;
@@ -132,7 +133,10 @@ void state1_start(void)
     }
 }
 
-/* On grid with PV; state_trace says why the state was left. */
+/* On grid with PV. match: a PV fault leaves the loop without a new state, so the task enters this
+   function again. state_trace says why the state was left: the tens are the place (1
+   start_grid_pv, 2 start_grid_batt, 3 start_eps_pv, 4 start_eps_batt, 5 state7, 6 state5, 7
+   state6, 8 state8). Nothing reads it but the memory read-back. */
 void state5_grid_pv(void)
 {
     unsigned long ev;
@@ -332,8 +336,8 @@ void state3_fault(void)
     }
 }
 
-/* Everything off; after about 100 ticks the ARM link stops and event 7 enters the boot loader
-   (boot_update). */
+/* Everything off; after about 100 ticks (2 s) the ARM link has stopped and EV0_BOOT enters the
+   boot loader (boot_update). */
 void state4_update(void)
 {
     unsigned long ev;
@@ -386,8 +390,9 @@ void converters_stop(void)
     conv_mode = CONV_OFF;
 }
 
-/* The start on grid with PV: raises the bus, tests the relays, counts connect_countdown down;
-   returns 5 when done. */
+/* The start on grid with PV: counts connect_countdown down while the grid is in range. Under 1000
+   it raises the bus (from PV with a battery fault, else through the DC/DC stage), under 750 it
+   tests the relays; at 1 it returns OP_GRID_PV. */
 unsigned int start_grid_pv(void)
 {
     unsigned long ev;
@@ -449,7 +454,7 @@ unsigned int start_grid_pv(void)
     }
 }
 
-/* The start on grid with the battery; returns 6 when done. */
+/* The start on grid with the battery; returns OP_GRID_BATT when done. */
 unsigned int start_grid_batt(void)
 {
     unsigned long ev;
@@ -507,7 +512,8 @@ unsigned int start_grid_batt(void)
     }
 }
 
-/* The start off grid with PV; with low_batt_wake the PV raises the bus; returns 7 when done. */
+/* The start off grid with PV; with low_batt_wake the PV raises the bus; returns OP_EPS_PV when
+   done. */
 unsigned int start_eps_pv(void)
 {
     unsigned long ev;
@@ -577,7 +583,7 @@ unsigned int start_eps_pv(void)
     }
 }
 
-/* The start off grid with the battery; returns 8 when done. */
+/* The start off grid with the battery; returns OP_EPS_BATT when done. */
 unsigned int start_eps_batt(void)
 {
     unsigned long ev;
@@ -655,8 +661,9 @@ void state_init(void)
     cfg.pv_bus_mode = 0;
 }
 
-/* The relay test, one step a pass: opens and closes relay A and sets the flags for the checks
-   between. */
+/* The relay test, one step a pass: relay A closes at 25 and opens at 100 with the open check at
+   75, a second open check runs from 200 to 250, and A closes at 300 with the closed check from 400
+   to 450. The case numbers are the passes. */
 void relay_test_step(void)
 {
     if (dsp_settings.relay_test_pass < 650) {
@@ -712,7 +719,8 @@ void relay_test_step(void)
     }
 }
 
-/* Raises the bus with the PV boosts at a slowly rising duty until it is near its reference. */
+/* Raises the bus with the PV boosts at a slowly rising duty (2 counts a pass, up to 600) until it
+   is within 10.0 V of its reference. */
 void pv_boost_precharge(void)
 {
     if (dc_meas.bus_v < dc_meas.bus_v_ref) {
@@ -798,7 +806,8 @@ unsigned int has_pv_fault(void)
     }
 }
 
-/* Any grid fault of the slow checks or an EPS fault in the low byte. */
+/* Any grid fault of the slow checks (not the low byte of fault_grid1), or an EPS fault in the low
+   byte. */
 unsigned int has_grid_fault(void)
 {
     if (0 != fault_words.fault_grid1.byte.hi || fault_words.fault_grid2.byte.lo != 0 || 0 != fault_words.fault_grid2.byte.hi || fault_words.fault_eps.byte.lo != 0) {
@@ -838,7 +847,7 @@ unsigned int has_eps_fault(void)
     }
 }
 
-/* Any battery fault, or status bit b11 of the BMS. */
+/* Any battery fault, or bit 11 of bms.status2, which nothing sets. */
 unsigned int has_batt_fault(void)
 {
     if (fault_words.fault_batt.byte.lo != 0 || 0 != fault_words.fault_batt.byte.hi || 0 != bms.status2.bit.b11) {
@@ -860,8 +869,9 @@ void set_pv_fault_flag(unsigned int on)
     state_flags.bit.pv_fault = on;
 }
 
-/* The DC/DC stage's soft start: raises the duty until the bus side voltage is 5.5 times the
-   battery's; battery fault b5 after 8000 passes. Returns 1 when done. */
+/* The DC/DC stage's soft start: raises the duty by 1 a pass, by 50 once hv_v is within 10.0 V of
+   5.5 times the battery's. fault_batt.start_or_hv_ov after 8000 passes (160 s). Returns 1 when
+   done. */
 unsigned int soft_start(void)
 {
     unsigned int done;

@@ -41,8 +41,8 @@ struct leak_fast_acc_t leak_fast_acc;
 struct relay_ctl_t relay_ctl;
 /* ebss-end */
 
-/* The control loop's samples per grid cycle, 384 at 50 Hz or 320 at 60 Hz, and the two sample
-   numbers at which relay A may switch. */
+/* The control loop's samples per grid cycle, 384 at 50 Hz or 320 at 60 Hz (19.2 kHz), and the two
+   sample numbers, half a cycle apart, at which relay A may switch. */
 void grid_freq_setup(unsigned int is_60hz)
 {
     if (is_60hz == 0) {
@@ -155,7 +155,7 @@ void pv_ctrl_reset(void)
    controller. */
 void grid_ctrl_init(void)
 {
-    unsigned int spare1;
+    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
     grid_ictl_blk.kp_i = 4.5f;
     grid_ictl_blk.rep_lead = 5;
     grid_ictl_blk.pi_bus.e = 0.0f;
@@ -322,8 +322,9 @@ void dcdc_ctrl_init(void)
     dcdc_ref.wake_bus_pi.umin = 0.0f;
 }
 
-/* The hardware trip: forces every bridge off, stops the converter, sets grid fault b4 and re-
-   arms the trip. */
+/* The hardware trip: forces every bridge off, stops the converter, sets fault_grid1.tz_trip, asks
+   for a PV rescan and clears the trip latches. It switches its own interrupt off; epwm_trip_clear
+   turns that on again at the next start. */
 void tz_trip_isr(void)
 {
     EPwm5Regs.AQCSFRC.bit.CSFA = 1;
@@ -437,8 +438,9 @@ void q_loop_run(void)
     q_loop_step(&q_loop);
 }
 
-/* The isolated DC/DC stage's PWM (ePWM7 and 8) from the soft start duty; for a calibration
-   request only ePWM7 runs. */
+/* The isolated DC/DC stage's PWM (ePWM7 and 8) from the soft start duty, while the soft start
+   ramps or is done. With batt_cal_request only ePWM7 switches. Else both are forced low at a set
+   point of the period. */
 void iso_dcdc_pwm(void)
 {
     if (soft_start_phase == SSP_RAMP || (soft_start_phase & 50) == 50) {
@@ -464,8 +466,10 @@ void iso_dcdc_pwm(void)
     }
 }
 
-/* One step of the DC/DC stage: the current controller in the running modes; with low_batt_wake
-   a voltage loop that wakes the battery at 56.0 V; else off. */
+/* One step of the DC/DC stage. In the running modes: the current controller, with the duty held in
+   700 to 2300 of 2343 counts. With low_batt_wake, after the soft start and the precharge: a PI
+   that brings the battery to 56.0 V, duty 1 to 700. Else off. The second PI there (wake_bus_pi,
+   bus at 320.0 V) is worked out and not used. */
 void converter_mode(void)
 {
     float duty;
@@ -596,8 +600,10 @@ void dcdc_ctrl_clear(void)
     dcdc_ref.wake_bus_pi.u = 0.0f;
 }
 
-/* The ADC results, less their offsets, scaled: 0.1 V, grid side current 0.1 A, DC currents 0.01
-   A; also the notch history of the grid voltage. */
+/* The ADC results, each the mean of two conversions less its offset, scaled: voltages in 0.1 V,
+   inv_i in 0.1 A, the PV and hv_i currents in 0.01 A, the residual current in mA. Also
+   grid_v_hist.lead: 1.5625 times the second difference of the grid voltage, low-passed and held
+   inside +-10.0 V. */
 void adc_scale(void)
 {
     adc_ch.pv1_v_raw.v = adc_dma_buf[0] + adc_dma_buf[16] >> 1;
@@ -653,7 +659,7 @@ void adc_scale(void)
     }
 }
 
-/* The EPS sums of squares; handed to task 1 (event 2) at the end of an EPS cycle. */
+/* The EPS sums of squares; handed to task 1 (EV1_EPS_PERIOD) at the end of an EPS cycle. */
 void eps_rms_accum(void)
 {
     ac_sums_isr.eps_i_sq += meas_fast.inv_i * meas_fast.inv_i;
@@ -694,7 +700,7 @@ void grid_rms_accum(void)
     }
 }
 
-/* The DC sums; handed to task 3 (event 1) after a grid cycle's worth of samples. */
+/* The DC sums; handed to task 3 (EV3_DC_SUMS) after a grid cycle's worth of samples. */
 void dc_acc_step(void)
 {
     dc_acc_isr.batt_v += meas_fast.batt_v;
@@ -735,7 +741,8 @@ void dc_acc_step(void)
     }
 }
 
-/* Clears the EPS voltage controller, a part of its repetitive buffer each call. */
+/* Clears the EPS voltage controller's PIs and outputs. Its repetitive buffer is not cleared here
+   but in eps_vctl_init. */
 void eps_vctl_clear(void)
 {
     eps_vctl_blk.pi_v.e = 0.0f;
@@ -751,7 +758,8 @@ void eps_vctl_clear(void)
     eps_vctl_blk.ramp_done = 0;
 }
 
-/* Clears the grid current controller, a part of its repetitive buffer each call. */
+/* Clears the grid current controller and the reactive current loop, and one entry of the
+   repetitive buffer per call (430 calls for all). */
 void grid_ictl_clear(void)
 {
     q_loop.ref_sum = 0.0f;
@@ -777,8 +785,9 @@ void grid_ictl_clear(void)
     grid_ictl_blk.res.buf[grid_buf_clear_idx] = 0.0f;
 }
 
-/* The relay outputs: A on GPIO31 (closed at a set point of the cycle, then pulsed), B on
-   GPIO21, C on GPIO53. */
+/* The relay outputs, once a sample: A on GPIO31, B on GPIO21, C on GPIO53. A closes only at a set
+   point of the grid cycle; 50 cycles later it goes to RELAY_PULSED, where the pin is toggled on
+   every sample. */
 void relay_drive(void)
 {
     if (relay_ctl.relay_a == RELAY_ON) {
@@ -811,8 +820,8 @@ void relay_drive(void)
     }
 }
 
-/* Runs the island detector once a cycle on the PLL's frequency when grid_func b11 is set; a
-   detection stops the bridge. */
+/* Runs the island detector once a cycle on the PLL's frequency when grid_func.island_detect_on is
+   set; a detection stops the bridge and asks for a PV rescan. */
 void island_detect_run(void)
 {
     if (grid_pll.n == 100) {
@@ -835,8 +844,9 @@ void island_detect_run(void)
     }
 }
 
-/* A PI on the bus voltage that limits the PV boosts' current, and the limits of the PV voltage
-   references. */
+/* On control slot 6: a PI on the bus voltage that limits the PV boosts' current to 13.50 A at
+   most. It aims at the bus reference plus 10.0 V in EPS or 20.0 V on grid, so it acts when the bus
+   rises above that. Also holds the PV voltage references inside 120.0 V to 570.0 V. */
 void pv_bus_limit(void)
 {
     float margin;
@@ -983,8 +993,10 @@ void pv2_ctrl(void)
     }
 }
 
-/* Means over eight samples, the notch filter on the bus voltage and the DC/DC feed-forward
-   duty. */
+/* Means over eight samples, the notch filter on the bus voltage (one set of coefficients for 50 Hz
+   and one for 60 Hz) and the DC/DC feed-forward duty. Both feedback terms of the notch use the
+   last output: bus_v_filt_z1 equals it, and bus_v_filt_z2 is written and never read. D922 has the
+   same. */
 void meas_avg8(void)
 {
     grid_ictl_blk.slot++;
@@ -1028,8 +1040,10 @@ void meas_avg8(void)
     }
 }
 
-/* The checks of every sample: grid peak, output current, bus voltage, DC/DC current and
-   voltage; fast_trip_code names the last one that acted. */
+/* The checks of every sample; fast_trip_code names the last one that acted. Grid peak over 396.0 V
+   for more than 76 samples; output over 35.0 A; bus over bus_ov_limit; hv_i over 20.00 A twice;
+   hv_v over 400.0 V five times; any battery fault. Also the mean of ten residual current samples
+   for rcmu_fast_check. */
 void fast_fault_check(void)
 {
     if (fabsf(meas_fast.grid_v) > 3960.0f) {
@@ -1124,8 +1138,8 @@ void grid_angle_update(void)
     }
 }
 
-/* The capture of a grid zero crossing: the period, and the grid sums handed to task 1 (event
-   1). */
+/* The capture of a grid zero crossing: the period in 90 MHz counts, held at 25 ms (40 Hz) at most,
+   and the grid sums handed to task 1 (EV1_GRID_PERIOD). */
 void grid_period_isr(void)
 {
     unsigned long t;

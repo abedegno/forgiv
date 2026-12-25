@@ -7,13 +7,30 @@
 - All functions of `map/functions.tsv` are exact, from source or from the library. None are left.
 - `python3 tools/gate.py` prints IDENTICAL. Changing the version constant (187 in `arm_link_frame`) to 188
   makes it fail with one different word at 3EA5BE.
-- Every variable has a name. Some struct members do not (`xNN`, `unusedN`). Bits of the fault and
-  status words are still numbers (`bit.b9`), as is `op_state` (0 idle, 1 start, 3 fault, 4 update,
-  5 grid with PV, 6 grid with battery, 7 EPS with PV, 8 EPS with battery).
+- Every variable has a name. Fault, status and flag bits are named bitfield members, and states, events, frame
+  bytes and modes are constants. Each group in `src/include` says what its names rest on.
+- Every function has a comment that was checked against the code. `match:` marks a shape that is there only
+  because the image needs it.
 
-## Next steps, all optional
+## What has no name, and why
 
-- Name the fault bits and states with constants, as D922 does.
+- **Members never read, or only cleared or set once** (`xNN`, `unusedN`): in `bms`, `bms_request`, `relay_ctl`,
+  `pv_bus_pi`, `grid_v_hist`, `meas_fast`, `meas_avg`, `adc_ch`, `dcdc_ref`, `freq_resp`, `ofr_it`, `autotest`,
+  `dc_acc`, `mppt`, `dc_meas`, `ac_sums`, `ac`, `mppt_flags`, `rcmu`, `rating_params`, `dsp_settings`, `cfg`, `cfg2`
+  and `power_limits` (`x10`). `power_limits.lim_spare` is always the rating.
+- **`cfg.cal_x11`, `cal_x12`, `cal_x14` to `cal_x17`:** set to 1.0 with the calibration words, never read.
+- **`fault_grid1.b3`:** nothing sets it; it stops the PV boosts and is cleared by a timer.
+- **`eps_cfg.b4` and `b14`:** the use does not tell the meaning.
+- **`bms.alarm_flags` b0, b3, b5, b8, b12 and `bms.status2` b0, b1, b3, b6, b7, b11:** read, but nothing
+  in the image sets them.
+- **RCMU `trip` and `fast_trip`:** one-bit flags, `b0`.
+- **Numbers left as numbers:** grid codes other than 4, the steps of the relay, insulation and residual current
+  tests, and `state_trace` (see `state5_grid_pv`).
+- **BMS HR1** is called the wake. The image shows only that it is written 1 with the calibration request (HR175)
+  and 0 after it.
+
+## Next step, optional
+
 - Use this tree as the start for D189 to D199.
 
 ## Rules when editing
@@ -25,6 +42,9 @@
   get a variable.
 - A name in `src/` needs the same name in `map/data.tsv` or `map/functions.tsv`.
 - The `.cinit` records come in the order of `cinit_order` in `toolchain.toml`.
+- A constant must have the type of the number it replaces, so all are plain `#define`s without a suffix or cast.
+- Keep the form of a bit test. `x.all & NAME_M` and `x.bit.name` give different code, so both exist.
+- Do not add or remove a declaration, a cast or an `else` that looks useless without running the gate.
 - Declarations called `spareN` are locals that the original reserves room for and never uses.
 
 ## Compiler
@@ -36,8 +56,8 @@ CGT 16.9.6, `-v28 -ml -mt --float_support=fpu32 -O1`. All but the control librar
 
 - Two memory operands compared: the right one is loaded first. An integer sum of two globals has them the
   other way round. `a + b*(c)` and `b*c + a` use different registers.
-- `AND`/`LSR` and a branch, without `TBIT` or `CMPB`: `0 == x.bit.bN`. `TBIT`: `x.bit.bN == 0` or
-  `if (x.bit.bN)`. `CMPB #1`: `x.bit.bN == 1`.
+- `AND`/`LSR` and a branch, without `TBIT` or `CMPB`: `0 == x.bit.name`. `TBIT`: `x.bit.name == 0` or
+  `if (x.bit.name)`. `CMPB #1`: `x.bit.name == 1`.
 - `MOV AL,#K; CMP AL,@u` is `u == K`. `MOVL XAR4,#K; MOVU ACC,@u; CMPL` is `K == u`.
 - Two `MOVB #0`, `TBIT`, `NTC`, `CMPB #0` is `x = !(v & 1)`.
 - A tree of compares after the bodies is a `switch`, often on a local copy of the parameter.

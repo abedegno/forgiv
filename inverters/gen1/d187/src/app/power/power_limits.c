@@ -65,8 +65,8 @@ void task2_control(void)
     }
 }
 
-/* Allows the DC/DC soft start: at once when hv_v is 220 V or more, after 6000 passes below
-   that; refused while a battery fault is set. */
+/* Allows the DC/DC soft start: at once when hv_v is 220.0 V or more, after 6000 passes (2 minutes)
+   below that; refused while a battery fault is set. */
 void soft_start_permit(void)
 {
     if (has_batt_fault() == 0) {
@@ -86,12 +86,13 @@ void soft_start_permit(void)
     }
 }
 
-/* Applies the SoC flags to a battery power command (positive charges): b9 raises it to a 300 W
-   charge, b11 stops discharge, b8 stops charge; BMS status bit 5 forces at least a 200 W
-   discharge. */
+/* Applies the SoC flags to a battery power command (0.1 W, positive charges).
+   batt_blocks.force_charge, or HR19 without charge_ok_2, raises it to a 300 W charge; else
+   no_discharge stops discharge, or batt_full stops charge. HR19 force_discharge then makes it a
+   discharge of 200 W at least. A battery calibration switches the HR19 bits off. */
 float batt_power_blocks(float p)
 {
-    unsigned int spare1;
+    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
     if ((fault_words.batt_blocks.bit.force_charge == 1 || dsp_settings.battery_type != BATT_NO_BMS && !(bms.hr19_status.all & HR19_CHARGE_OK_M) && batt_cal_stage == 0) && p <= 3000.0f) {
         p = 3000.0f;
     } else if (fault_words.batt_blocks.bit.no_discharge == 1 && p < 0.0f) {
@@ -105,8 +106,9 @@ float batt_power_blocks(float p)
     return p;
 }
 
-/* The SoC taper of the battery power limits: charge falls above 90 %, to zero on BMS alarm bit
-   1; alarm bit 2 leaves 10 % of the discharge power. */
+/* The SoC taper of the battery power limits. Charge falls by 9.5 % for each percent above 90 %
+   (7.5 % in a calibration), to zero on BMS alarm full. BMS alarm empty leaves 10 % of the
+   discharge power; below 15 % SoC `below` is worked out and not used. */
 void soc_power_limits(void)
 {
     float above;
@@ -208,6 +210,7 @@ void current_limit_tapers(float v)
         bms.chg_current_limit = 6000;
         bms.dis_current_limit = 6000;
     }
+    /* match: the two limits in one expression, as the image has them: 1.00 to 80.00 A charge, 2.00 to 80.00 A discharge */
 bms.chg_current_limit = (bms.chg_current_limit = bms.chg_current_limit >= 8000 ? 8000 : bms.chg_current_limit) <= 100 ? 100 : bms.chg_current_limit;
 bms.dis_current_limit = (bms.dis_current_limit = bms.dis_current_limit >= 8000 ? 8000 : bms.dis_current_limit) <= 200 ? 200 : bms.dis_current_limit;
     bms.chg_plim_current = (float)(int)bms.chg_current_limit * dc_meas.batt_v * 0.01f;
@@ -298,10 +301,11 @@ over = (over = over >= 100.0f ? 100.0f : over) <= 0.0f ? 0.0f : over;
     EINT;
 }
 
-/* The battery power command: the ARM's setpoint in mode 0, forced charge or discharge in modes
-   1 and 2, or the grid response power; then the soft start limit, the SoC flags and the change
-   to a DC/DC current. A discharge command from the ARM is limited by the charge power rating.
-   */
+/* The battery power command (0.1 W, positive charges). BATT_FOLLOW: with each new meter reading,
+   the present battery power less half the import, within +-the charge rating; 0 without the meter.
+   BATT_FORCE_CHARGE and BATT_FORCE_DISCHARGE: a share of the rating until the target SoC. A grid
+   response replaces both. Then the soft start limit, the SoC flags and the change to a DC/DC
+   current. */
 void batt_power_setpoint(void)
 {
     float v;
@@ -384,8 +388,11 @@ void batt_power_setpoint(void)
     }
 }
 
-/* The full, floor and force-charge flags from the BMS state of charge, each with its own delay;
-   also the BMS alarm fault bits and the latch in soc_flags bit 3. */
+/* The batt_full, no_discharge and force_charge flags from the BMS state of charge: force_charge
+   after 250 passes at the floor and off 4 % above it, no_discharge at once up to 3 % above it and
+   off at 7 %. Also fault_batt.bms_alarm and hr19_or_window, and the latch
+   soc_flags.low_batt_latch, which goes 30000 passes (10 minutes) after both, or with a grid fault
+   as soon as both are off. */
 void soc_floor(void)
 {
     if (dsp_settings.battery_type != BATT_NO_BMS) {
@@ -544,8 +551,9 @@ void full_current_trim(void)
     EINT;
 }
 
-/* Battery faults from the measured voltage: mismatch with the BMS reading (b1), under-voltage
-   (b2), over-voltage (b6), and the DC/DC ratio of 5.5 (b4); also the start permit. */
+/* Battery faults from the measured voltage, 0.1 V: v_mismatch (5.0 V from the BMS reading; without
+   a BMS under 20.0 V), under_v, over_v (1.0 V over the limit for 50 passes, 2.0 V for 2) and
+   dcdc_ratio (hv_v 50.0 V from 5.5 times the battery); also the start permit. */
 void batt_voltage_monitor(void)
 {
     float v_max;
@@ -678,14 +686,16 @@ void ctl_voltage_limits_set(void)
     dcdc_ref.batt_v_min = 460.0f;
 }
 
-/* The DC/DC stage's current limit. */
+/* The DC/DC stage's current limit, 15.0 A. */
 void hv_current_max_set(void)
 {
     dcdc_ref.i_cmd_max = 150.0f;
 }
 
-/* Blinks the LED (GPIO22) at two rates and pulls the reset line (GPIO27) after a settings
-   change, the end of a firmware update, a latched stop fault or a stalled BMS relay. */
+/* Blinks the LED (GPIO22), every 15 passes with a BMS and every 50 without, and raises the reset
+   line (GPIO27) 15 s after a settings change, 5 s after the "END" tag of a firmware update, after
+   30000 passes (10 minutes) without the ARM link, or after 15000 passes (5 minutes) of
+   bms_relay_active. */
 void status_led_and_reset(void)
 {
     if (dsp_settings.battery_type != BATT_NO_BMS) {

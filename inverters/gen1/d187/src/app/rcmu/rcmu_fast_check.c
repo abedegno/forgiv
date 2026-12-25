@@ -1,7 +1,8 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* In RAM: the sudden rise check on the fastest reading, and stop fault b6. */
+/* In RAM: the sudden rise check (135 mA) on the fastest reading, and fault_stop2.residual_current
+   from both trips. */
 void rcmu_fast_check(void)
 {
     float *src;
