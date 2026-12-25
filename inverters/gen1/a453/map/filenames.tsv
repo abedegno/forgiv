@@ -1,0 +1,44 @@
+a187_file	file	kind	evidence
+src/app/application_startup.c	src/app/application_startup.c	descriptive	sys_irq_disable, sys_irq_enable, sys_startup_delay, main (creates the seven tasks). First application object after the C library startup; in ST template order main.c comes before stm32f10x_it.c and system_stm32f10x.c. Named for what the whole file holds, as in A922
+src/app/board.c	src/app/board.c	descriptive	board and settings init: uart_init_all, adc_dma_init, tim3_init, GPIO/LED/buzzer init, board_init, cfg_load_defaults, cfg_load_all, the per-country grid limit tables; then nvic_init, four empty dead functions, the panel LED functions and the dead PE2 pair, which share its literal pools
+src/app/comm/crc32_helpers.c	src/app/comm/crc32_helpers.c	descriptive	crc32_init, bit_reflect. Kept apart from scheduler.c: with bit_reflect defined earlier in the same file armcc saves fewer registers in crc32_table_init than the image does
+src/app/comm/dsp_link.c	src/app/comm/dsp_link.c	descriptive	UART4 link to the TI DSP: dsp_parse_page, dsp_build_page, task_dsp_tx, task_dsp_rx
+src/app/comm/modbus_slave.c	src/app/comm/modbus_slave.c	likely	Modbus RTU slave (USART3 and USB CDC) and master of the energy meters on the same port: crc16_modbus and its tables, FC3/4/6 handlers, modbus_slave_process, be_bytes_to_float, meter_rx_frame, task_modbus_rs485. In A922 the meter part is in comm/meter.c and on USART2; here it lies between the slave functions. Above the 32 KB link limit, so the gate proves it by object placement
+src/app/control/measure.c	src/app/control/measure.c	descriptive	task_measure (prio 0): inv_output_enable_ctrl, calib_apply_q10, bms_poll, bms_update_fail_flag_load
+src/app/control/monitor.c	src/app/control/monitor.c	descriptive	task_monitor and what it calls: faults, LEDs, buzzer, NTC temperatures, batt_soc_from_voltage, DRM, power_flow_update; starts with isqrt_div
+src/app/control/scheduler.c	src/app/control/scheduler.c	descriptive	crc32 table and update, energy_accumulate, slot evaluation, night recovery charge, batt_auto_judge_type, task_schedule; its .data holds most of the shared application globals
+src/app/drivers/delay.c	src/app/drivers/delay.c	descriptive	sys_delay_loops (dead). Main's literal pool comes before it, and one file has one pool at its end, so it is a separate object between main and stm32f10x_it. Named for what the file holds, as in A922
+src/app/drivers/eeprom.c	src/app/drivers/eeprom.c	likely	24Cxx EEPROM block store: eeprom_write_page, eeprom_read_block, eeprom_save_dirty, eeprom_load
+src/app/drivers/i2c.c	src/app/drivers/i2c.c	likely	bit-banged I2C on PB6/PB7 (i2c_delay, i2c_start, i2c_stop, i2c_read_byte, i2c_write_byte ...)
+src/app/drivers/rtc.c	src/app/drivers/rtc.c	likely	RTC_NVIC_Config, RTC_Get_Week, Is_Leap_Year, RTC_Get, RTC_Set, RTC_Init, RTC_IRQHandler, RTC_Alarm_Set, table_week, mon_table: the common STM32 RTC calendar code
+src/app/drivers/uart.c	src/app/drivers/uart.c	likely	UART transmit/receive queues for USART1-3 and UART4 (uart_tx_start, uart_rx_isr, uart_rx_getc)
+src/app/stm32f10x_it.c	src/app/stm32f10x_it.c	original	ST template stm32f10x_it.c: NMI, HardFault, MemManage, BusFault, UsageFault, SVC, DebugMon handlers in template order (PendSV is in os_cpu_a.s), then the application IRQ handlers; second file of the ST USER group
+src/app/usb/usb_bsp.c	src/app/usb/usb_bsp.c	original	ST USB host example usb_bsp.c: USB_OTG_BSP_TimeInit, _Init, _EnableInterrupt, _DriveVBUS, BSP_SetTime, BSP_Delay, _mDelay, _ConfigVBUS, _uDelay, _TimerIRQ (TIM2)
+src/app/usb/usb_task.c	src/app/usb/usb_task.c	descriptive	task_usb (priority 6) and usb_cdc_line_coding_init (57600 8N1)
+src/app/usb/usbh_usr.c	src/app/usb/usbh_usr.c	original	ST example usbh_usr.c: the USBH_USR_* callbacks, then GivEnergy's stick application (usb_check_update_files, DSP/ARM/BMS firmware update)
+src/app/util.c	src/app/util.c	likely	dead helpers: calc_checksum_xor_index, min3, max3, median3, clamp, div_u16_safe. isqrt_div, next, is in monitor.c (fault_set at 0x0801E5A2 is 2 mod 4)
+src/clib/keil_fpinit.c	src/clib/keil_fpinit.c	original	Keil fz_ws.l member fpinit.o (_fp_init, bx lr). Also linked from the library
+src/clib/keil_heapauxi.c	src/clib/keil_heapauxi.c	original	Keil c_w.l member heapauxi.o: its three bx lr stubs (__use_two_region_memory ...). Also linked from the library; stem kept apart from the member name
+src/cmsis/system_stm32f10x.c	src/cmsis/system_stm32f10x.c	original	CMSIS system_stm32f10x.c: SetSysClockTo72, SetSysClock, SystemInit, SystemCoreClockUpdate (+ AHBPrescTable); third file of the ST USER group. Function order differs from ST's release
+src/lib/fatfs/ff_p01.c	src/lib/fatfs/ff_p01.c	original	FatFs R0.12c ff.c, ld_word to create_chain in ff.c source order. Not joinable with ff_p09: with ld_word and st_word defined earlier in the file armcc saves fewer registers in ld_clust, st_clust and get_fileinfo than the image does
+src/lib/fatfs/ff_p09.c	src/lib/fatfs/ff_p09.c	original	FatFs R0.12c ff.c, dir_sdi to f_rename (+ ExCvt) in ff.c source order. See ff_p01 for why the two stay apart
+src/lib/usb_host/cdc/usbh_cdc_core.c	src/lib/usb_host/cdc/usbh_cdc_core.c	original	ST CDC host usbh_cdc_core.c (GivEnergy changes in CDC_ReceiveData, CDC_SendData)
+src/lib/usb_host/cdc/usbh_cdc_funct.c	src/lib/usb_host/cdc/usbh_cdc_funct.c	original	ST CDC host usbh_cdc_funct.c: GET/SET LineCoding, SETControlLineState, ChangeStateToIssueSetConfig, IssueGetConfig
+src/lib/usb_host/core/usbh_core.c	src/lib/usb_host/core/usbh_core.c	original	ST usbh_core.c: USBH_Connected .. USBH_Process, with GivEnergy's usbh_read_line_state, usbh_line_state_stuck, usb_host_port_resume/suspend
+src/lib/usb_host/core/usbh_hcs.c	src/lib/usb_host/core/usbh_hcs.c	original	ST usbh_hcs.c: USBH_Open_Channel, USBH_Modify_Channel, USBH_GetFreeChannel, USBH_Alloc_Channel, USBH_Free_Channel, USBH_DeAllocate_AllChannel. usbh_ioreq.c starts at 0x0802A19E (2 mod 4, no pool)
+src/lib/usb_host/core/usbh_ioreq.c	src/lib/usb_host/core/usbh_ioreq.c	original	ST usbh_ioreq.c: USBH_SubmitSetupRequest, USBH_CtlReq, USBH_CtlSendSetup, USBH_CtlSendData .. USBH_IsocSendData
+src/lib/usb_host/core/usbh_stdreq.c	src/lib/usb_host/core/usbh_stdreq.c	original	ST usbh_stdreq.c whole
+src/lib/usb_host/msc/usbh_msc_bot.c	src/lib/usb_host/msc/usbh_msc_bot.c	original	ST usbh_msc_bot.c: USBH_MSC_Init, BOT_Abort, DecodeCSW, HandleBOTXfer
+src/lib/usb_host/msc/usbh_msc_core.c	src/lib/usb_host/msc/usbh_msc_core.c	original	ST usbh_msc_core.c: InterfaceInit/DeInit, ClassRequest, ErrorHandle, GETMaxLUN, Handle
+src/lib/usb_host/msc/usbh_msc_fatfs.c	src/lib/usb_host/msc/usbh_msc_fatfs.c	original	ST usbh_msc_fatfs.c (the FatFs diskio glue): disk_initialize/status/read/write/ioctl, get_fattime
+src/lib/usb_host/msc/usbh_msc_scsi.c	src/lib/usb_host/msc/usbh_msc_scsi.c	original	ST usbh_msc_scsi.c: TestUnitReady, ReadCapacity10, ModeSense6, RequestSense, Write10, Read10
+src/lib/usb_otg/usb_core.c	src/lib/usb_otg/usb_core.c	original	ST USB OTG usb_core.c: USB_OTG_EnableCommonInt, USB_OTG_CoreReset .. USB_OTG_StopHost (host half). usb_hcd.c starts at 0x0802888A (2 mod 4, no literal pool there)
+src/lib/usb_otg/usb_hcd.c	src/lib/usb_otg/usb_hcd.c	original	ST usb_hcd.c: HCD_Init, HCD_GetCurrentSpeed, HCD_ResetPort, HCD_IsDeviceConnected, HCD_IsPortEnabled, HCD_GetCurrentFrame, HCD_GetURB_State, HCD_GetXferCnt, HCD_GetHCState, HCD_HC_Init, HCD_SubmitRequest
+src/lib/usb_otg/usb_hcd_int.c	src/lib/usb_otg/usb_hcd_int.c	original	ST usb_hcd_int.c: the USB_OTG_USBH_handle_*_ISR handlers and USBH_OTG_ISR_Handler
+src/rtos/os_core.c	src/rtos/os_core.c	likely	scheduler internals with uC/OS-II os_core.c names: OS_SchedNew, OS_Sched, OS_InitMisc, OS_InitTCBList; before os_cpu_c and os_cpu_a.s in link order
+src/rtos/os_cpu_c.c	src/rtos/os_cpu_c.c	likely	Micrium Cortex-M3 port: OSTaskStkInit (port stack frame word for word), OSTaskSwHook, OS_ENTER_CRITICAL, OS_EXIT_CRITICAL; os_cpu_a.s follows
+src/rtos/os_flag.c	src/rtos/os_flag.c	likely	per-task event flags: os_flags_pend, _accept, _post, _post_isr
+src/rtos/os_init.c	src/rtos/os_init.c	descriptive	OSInit alone. Could be one file with os_task.c (not tried)
+src/rtos/os_task.c	src/rtos/os_task.c	likely	OSStart, OSTaskCreate, OSIntExit, OSTaskStkChk
+src/rtos/os_time.c	src/rtos/os_time.c	likely	OSTimeTick, OS_CPU_SysTickInit, os_task_delay
+src/include/firmware_types.h	src/include/firmware_types.h	descriptive	the short integer type names
