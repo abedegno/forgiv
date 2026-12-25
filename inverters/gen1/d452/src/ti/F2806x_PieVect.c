@@ -1,11 +1,10 @@
-/* F2806x_PieVect.c: TI's PieVectTableInit (F2806x_PieVect.c), unchanged: the PIE vector
-   table's first contents in flash, every entry one of TI's default handlers
-   (F2806x_DefaultIsr.c). InitPieVectTable (device_init.c) copies it to the PIE vector table at
-   0x0D00; init_system then puts this firmware's nine handlers in their places (TINT2, USER12,
-   EPWM3_TZINT, EPWM4_INT, ECAP1_INT and the four SCI vectors).
-   Entry points: none (data). Neighbours: F2806x_DefaultIsr.c, drivers/device_init.c.
-   name: original: TI's file and table name.
-   at: PieVectTableInit 0x3F3AC6 */
+// cflags: -Ooff
+/* F2806x_PieVect.c: TI's file: the PIE vector table's first contents in flash, every entry one of
+   TI's default handlers (F2806x_DefaultIsr.c), and InitPieVectTable, which copies it to the PIE
+   vector table at 0x0D00. init_system then puts this firmware's own handlers in their places.
+   Entry 75 (SPITXINTB) names SPITXINTA_ISR, as the image does. */
+#include "F2806x_Device.h"
+#include "F2806x_PieCtrl.h"
 #include "F2806x_PieVect.h"
 #include "F2806x_DefaultIsr.h"
 
@@ -166,3 +165,17 @@ const struct PIE_VECT_TABLE PieVectTableInit = {
     LVF_ISR,         /* 126 LVF */
     LUF_ISR          /* 127 LUF */
 };
+
+/* TI's: copies PieVectTableInit to the PIE vector table, all but the first three entries. */
+void InitPieVectTable(void)
+{
+    int i;
+    unsigned long *Source = (void *)&PieVectTableInit;
+    unsigned long *Dest = (void *)&PieVectTable;
+    Source = Source + 3;
+    Dest = Dest + 3;
+    EALLOW;
+    for (i = 0; i < 125; i++) *Dest++ = *Source++;
+    EDIS;
+    PieCtrlRegs.PIECTRL.bit.ENPIE = 1;
+}

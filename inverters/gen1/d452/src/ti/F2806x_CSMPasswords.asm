@@ -4,11 +4,8 @@
 ;
 ; The change from TI's text: TI's file has 0xFFFF in all eight words (no password). This build
 ; has 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xF5F4, 0xF0F3, 0xF5F2, 0xF2F1, so the device is secure
-; after reset. CsmUnlock (boot/boot_csm.c) writes the same words as keys before the update
-; routine runs from RAM. The words sit in sector A, which the update never erases or writes
-; (boot_flash_loader.c). They are in the clear in DSPStore.bin, which is the whole flash
-; image 0x3E8000..0x3F7FFF.
-; Entry points: none (data). Neighbours: boot/boot_csm.c.
+; after reset. The boot loader that would unlock it is not in this image.
+; Entry points: none (data).
 ; name: original: TI's file name.
 
 ; The "csmpasswds" section contains the actual CSM passwords that will be
