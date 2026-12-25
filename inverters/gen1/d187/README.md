@@ -54,6 +54,25 @@ anything specific against this source.
 - **Discharge block (`batt_blocks` b11):** sets on the first pass. D922 waits for 250.
 - **Aging test:** none of D922's aging test modes.
 
+## What changed from D189
+
+The last DSP before D187 is D189, which shipped with ARM 193. The two DSP images were compared function by
+function, with addresses masked; D189 itself is not rebuilt. 18 application functions differ. The changes
+that alter behaviour:
+
+- **Grid import current limit, new:** `grid_import_current_limit` (`grid/grid_support.c`) limits what the
+  inverter draws from the grid, so that the inverter and the house together stay under HR101 amps (40 to 200,
+  default 100). HR102 = 1 turns it on; the default is off. Settings page 7 of A187 brings both; ARM 193 has neither.
+- **Battery calibration:** in a calibration the BMS limits are kept at 800 or more, and the target SoC and
+  minimum SoC no longer stop the battery.
+- **SoC margin:** the forced charge threshold is the SoC reserve less 3, not less 4.
+- **BMS HR4:** `task6_bms_link` can write 1 to it, for HR201.
+
+The battery's response to the meter did not change: the half step to each new setpoint in
+`batt_power_setpoint` is the same in D189, and the meter polling is the same in ARM 193. On the ARM side
+A187 adds HR166: at 1, many settings writes stay in RAM and are not saved to the EEPROM. A453, whose package is
+labelled "RTCL Function added", adds the same checks of HR166 to A451, so RTCL is probably HR166.
+
 ## Things worth knowing
 
 - **NTC check:** `ntc_temp_check` (`meas/dc_measure.c`) cannot trip, because it compares a constant, not a reading.
