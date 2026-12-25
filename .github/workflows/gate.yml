@@ -48,7 +48,7 @@ jobs:
       - name: Exhume's Python packages
         run: python3 -m venv /opt/venv && /opt/venv/bin/pip install -q -r .exhume/tools/requirements.txt
       - name: The firmware images (public)
-        run: python3 tools/fetch_firmware.py
+        run: python3 tools/fetch_firmware.py --only gen3-lv-316
       - uses: ./.github/actions/forgiv-assets
         with:
           deploy-key: ${{ secrets.FORGIV_ASSETS_DEPLOY_KEY }}
@@ -105,7 +105,7 @@ jobs:
       - name: Wine, age, zstd, Python
         run: sh tools/ci/install-linux.sh
       - name: The firmware images (public)
-        run: python3 tools/fetch_firmware.py
+        run: python3 tools/fetch_firmware.py --only gen3-lv-316
       # TI's public Linux build of CGT 18.12.8 (the native object tools), cached by the script
       # that pins its version and SHA-256. Nothing from the bundle goes in this cache.
       - uses: actions/cache@v6

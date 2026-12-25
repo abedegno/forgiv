@@ -57,7 +57,7 @@ Actions are disabled, so nothing in it ever runs. Inside:
 
 The rest comes from public sources: TI's Linux build of CGT 18.12.8 (the D316 native object
 tools) from TI's server, checked against its SHA-256 and cached by
-`tools/ci/install-c2000-native.sh`; the firmware images from `tools/fetch_firmware.py`; Exhume
+`tools/ci/install-c2000-native.sh`; the version 316 images from `tools/fetch_firmware.py`; Exhume
 checked out at the commit `gate.yml` pins. The bundle is about 30 MB, one part.
 
 ### The licensed MDK
