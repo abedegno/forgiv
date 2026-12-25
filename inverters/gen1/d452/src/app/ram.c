@@ -725,7 +725,10 @@ interrupt void epwm3_isr(void)
                     }
                 } else {
                     var_A6B1 = var_A6B7;
-                    DISABLED_STEP;
+if (0) {
+                        /* match: a disabled statement; what it was is not known */
+                        var_A6DE = 1;
+                    }
                     if (var_AFD4 > var_A825 - 100 || var_A79A > var_AF88 + 200) {
                         var_AFF4 = ((long)var_A6B7 << 12) + (long)var_A6B5 * (-3500) + (long)var_A6B4 * 3000 + var_A6B6;
                     } else {
@@ -1182,7 +1185,10 @@ interrupt void control_isr(void)
         var_AF8C++;
     } else {
         var_AF8C = 0;
-DISABLED_STEP;
+if (0) {
+                        /* match: a disabled statement; what it was is not known */
+                        var_A6DE = 1;
+                    }
     }
     if (var_AF99 == 0 || var_AF99 == 192) {
         var_A6B4 = var_A6B5;
@@ -1249,7 +1255,10 @@ DISABLED_STEP;
     var_AFD5 = (unsigned long)var_AFC3 * 1516 >> 10;
     var_AFC8 = (unsigned long)var_AFC4 * 1516 >> 10;
     var_AFC9 = (unsigned long)var_AFC2 * 1516 >> 10;
-    DISABLED_STEP;
+if (0) {
+                        /* match: a disabled statement; what it was is not known */
+                        var_A6DE = 1;
+                    }
     var_AFC7 = (unsigned long)var_AFC0 * 3182 >> 10;
     var_AFC5 = (long)var_AFB7 * 827 >> 10;
     var_AFC6 = (long)var_AFD2 * 827 >> 10;
@@ -1289,7 +1298,10 @@ DISABLED_STEP;
             }
         } else {
             var_AFA3 = 0;
-            DISABLED_STEP;
+if (0) {
+                        /* match: a disabled statement; what it was is not known */
+                        var_A6DE = 1;
+                    }
         }
     }
     if (var_AFC7 > 6000) {
@@ -1304,7 +1316,10 @@ DISABLED_STEP;
                 var_A752 = var_A6FC;
                 if (var_A78E == 0) {
                     var_A6F1 = var_A6F2;
-                    DISABLED_STEP;
+if (0) {
+                        /* match: a disabled statement; what it was is not known */
+                        var_A6DE = 1;
+                    }
                     var_A6F2 = var_A6D3 - var_A7D7;
                     var_AFF4 = ((long)var_A6FC << 12) + (long)var_A6F2 * (-1700) + (long)var_A6F1 * 1500 + var_A6FB;
                     if (var_AFF4 >= 0) {
@@ -1419,7 +1434,10 @@ DISABLED_STEP;
                 var_A6E1 = var_A6DF;
                 if (var_A78E == 0) {
                     var_A6E0 = var_A6E5;
-                    DISABLED_STEP;
+if (0) {
+                        /* match: a disabled statement; what it was is not known */
+                        var_A6DE = 1;
+                    }
                     var_A6E5 = var_A6D6 - var_A7AE;
                     var_AFF4 = ((long)var_A6DF << 12) + (long)var_A6E5 * (-1700) + (long)var_A6E0 * 1500 + var_A6E2;
                     if (var_AFF4 >= 0) {
