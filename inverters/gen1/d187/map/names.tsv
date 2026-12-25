@@ -259,13 +259,13 @@ addr	name	evidence
 00CDC8	dci_start_count	role read from its use in dci_control
 00CDC9	dci_trim_count	role read from its use in dci_control
 00CDCA	grid_v_10min	role read from its use in grid_volt_protect, grid_v_10min_update, grid_volt_trip_std
-00CDCB	prot_in_low	role read from its use in grid_freq_protect, grid_volt_protect
+00CDCB	prot_out_low	role read from its use in grid_freq_protect, grid_volt_protect
 00CDCC	v10min_slot	role read from its use in grid_v_10min_update
 00CDCD	v10min_samples	role read from its use in grid_v_10min_update
-00CDCE	prot_out_high	role read from its use in grid_volt_protect, grid_freq_protect
+00CDCE	prot_in_high	role read from its use in grid_volt_protect, grid_freq_protect
 00CDCF	grid_unused	no reference in the image; the name says only that
-00CDD0	prot_in_high	role read from its use in grid_freq_protect, grid_volt_protect
-00CDD1	prot_out_low	role read from its use in grid_volt_protect, grid_freq_protect
+00CDD0	prot_out_high	role read from its use in grid_freq_protect, grid_volt_protect
+00CDD1	prot_in_low	role read from its use in grid_volt_protect, grid_freq_protect
 00CDD2	of_recover_count	role read from its use in freq_response_it
 00CDD3	ov_step_count	role read from its use in freq_response_it
 00CDD4	of_start_count	role read from its use in freq_response_it
@@ -290,13 +290,13 @@ addr	name	evidence
 00CDE7	ov_force_mode_prev	role read from its use in freq_response_it
 00CDE8	cosphi_p_locked_in	role read from its use in q_cosphi_p
 00CDE9	ofr_recover_count	role read from its use in ofr_power_limit
-00CDEA	uv_in_count	role read from its use in grid_volt_trip_std
-00CDEB	uv_out_count	role read from its use in grid_volt_trip_std
-00CDEC	ov_out_count	role read from its use in grid_volt_trip_std
+00CDEA	uv_out_count	role read from its use in grid_volt_trip_std
+00CDEB	uv_in_count	role read from its use in grid_volt_trip_std
+00CDEC	ov_in_count	role read from its use in grid_volt_trip_std
 00CDED	qu_lock_out_count	role read from its use in q_of_u_lockin
-00CDEE	of_out_count	role read from its use in grid_freq_protect
-00CDEF	uf_in_count	role read from its use in grid_freq_protect
-00CDF0	of_in_count	role read from its use in grid_freq_protect
+00CDEE	of_in_count	role read from its use in grid_freq_protect
+00CDEF	uf_out_count	role read from its use in grid_freq_protect
+00CDF0	of_out_count	role read from its use in grid_freq_protect
 00CDF1	prot_freq	role read from its use in grid_freq_protect
 00CDF2	freq_ok_count	role read from its use in grid_freq_protect
 00CDF3	grid_present_count	role read from its use in grid_volt_protect
@@ -305,15 +305,15 @@ addr	name	evidence
 00CDF6	fast_trip_active	role read from its use in grid_v_fast_trip
 00CDF7	ov_290v_count	role read from its use in grid_volt_protect
 00CDF8	v10min_ov_count	role read from its use in grid_volt_trip_std
-00CDF9	ov_in_count	role read from its use in grid_volt_trip_std
-00CDFA	it_volt_out_count	role read from its use in grid_volt_protect
-00CDFB	it_volt_in_count	role read from its use in grid_volt_protect
+00CDF9	ov_out_count	role read from its use in grid_volt_trip_std
+00CDFA	it_volt_in_count	role read from its use in grid_volt_protect
+00CDFB	it_volt_out_count	role read from its use in grid_volt_protect
 00CDFC	volt_ok_count	role read from its use in grid_volt_protect
 00CDFD	rocof_samples	role read from its use in rocof_detect
 00CDFE	dci_over_count	role read from its use in dci_control
 00CDFF	dci_over_it_count	role read from its use in dci_control
 00CE00	qu_locked_in	role read from its use in q_of_u_lockin
-00CE01	uf_out_count	role read from its use in grid_freq_protect
+00CE01	uf_in_count	role read from its use in grid_freq_protect
 00CE02	fast_trip_release_count	role read from its use in grid_v_fast_trip
 00CE04	qu_lockin_out	role read from its use in q_of_u_lockin
 00CE06	import_power_limit	role read from its use in grid_import_current_limit
@@ -760,14 +760,14 @@ addr	name	evidence
 00D659	cfg.cal_d819	role read from its use in arm_page6, settings_defaults
 00D65A	cfg.inverter_start_time	role read from its use in rating_apply, arm_page0
 00D65B	cfg.inverter_restart_delay	role read from its use in rating_apply, arm_page0
-00D65C	cfg.v_ac_high_out	role read from its use in arm_page1, volt_watt_limit_old, settings_defaults, grid_volt_trip_std and 2 more
-00D65D	cfg.v_ac_low_out	role read from its use in arm_page1, settings_defaults, grid_volt_trip_std, grid_volt_protect and 1 more
-00D65E	cfg.v_ac_high_in	role read from its use in grid_volt_protect, settings_defaults, grid_volt_trip_std, autotest_run and 1 more
-00D65F	cfg.v_ac_low_in	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
-00D660	cfg.f_ac_high_out	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page1 and 1 more
-00D661	cfg.f_ac_low_out	role read from its use in settings_defaults, grid_freq_protect, autotest_run, ofr_power_limit and 1 more
-00D662	cfg.f_ac_high_in	role read from its use in settings_defaults, grid_freq_protect, autotest_run, ofr_power_limit and 1 more
-00D663	cfg.f_ac_low_in	role read from its use in settings_defaults, grid_freq_protect, autotest_run, ofr_power_limit and 1 more
+00D65C	cfg.v_ac_high_in	the ARM sends HR72 here (A187 dsp_build_page, v_ac_high_in)
+00D65D	cfg.v_ac_low_in	the ARM sends HR71 here (A187 dsp_build_page, v_ac_low_in)
+00D65E	cfg.v_ac_high_out	the ARM sends HR64 here (A187 dsp_build_page, v_ac_high_out)
+00D65F	cfg.v_ac_low_out	the ARM sends HR63 here (A187 dsp_build_page, v_ac_low_out)
+00D660	cfg.f_ac_high_in	the ARM sends HR74 here (A187 dsp_build_page, f_ac_high_in)
+00D661	cfg.f_ac_low_in	the ARM sends HR73 here (A187 dsp_build_page, f_ac_low_in)
+00D662	cfg.f_ac_high_out	the ARM sends HR66 here (A187 dsp_build_page, f_ac_high_out)
+00D663	cfg.f_ac_low_out	the ARM sends HR65 here (A187 dsp_build_page, f_ac_low_out)
 00D664	cfg.v_ac_high_c	role read from its use in grid_in_range, arm_page1
 00D665	cfg.v_ac_low_c	role read from its use in grid_in_range, arm_page1
 00D666	cfg.f_ac_high_c	role read from its use in grid_in_range, arm_page2
@@ -775,14 +775,14 @@ addr	name	evidence
 00D668	cfg.v_10_min_protection	role read from its use in grid_volt_protect, arm_page2, settings_defaults, grid_volt_trip_std
 00D669	cfg.dci_limit	role read from its use in arm_page4, settings_defaults, dci_control
 00D66A	cfg.dci_limit_b	role read from its use in arm_page4
-00D66B	cfg.v_ac_high_out_time	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
-00D66C	cfg.v_ac_low_out_time	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
-00D66D	cfg.v_ac_high_in_time	role read from its use in grid_volt_protect, settings_defaults, grid_volt_trip_std, autotest_run and 1 more
-00D66E	cfg.v_ac_low_in_time	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
-00D66F	cfg.f_ac_high_out_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page1
-00D670	cfg.f_ac_low_out_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page2
-00D671	cfg.f_ac_high_in_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page2
-00D672	cfg.f_ac_low_in_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page2
+00D66B	cfg.v_ac_high_in_time	the ARM sends HR76 here (A187 dsp_build_page, v_ac_high_in_time)
+00D66C	cfg.v_ac_low_in_time	the ARM sends HR75 here (A187 dsp_build_page, v_ac_low_in_time)
+00D66D	cfg.v_ac_high_out_time	the ARM sends HR68 here (A187 dsp_build_page, v_ac_high_out_time)
+00D66E	cfg.v_ac_low_out_time	the ARM sends HR67 here (A187 dsp_build_page, v_ac_low_out_time)
+00D66F	cfg.f_ac_high_in_time	the ARM sends HR78 here (A187 dsp_build_page, f_ac_high_in_time)
+00D670	cfg.f_ac_low_in_time	the ARM sends HR77 here (A187 dsp_build_page, f_ac_low_in_time)
+00D671	cfg.f_ac_high_out_time	the ARM sends HR70 here (A187 dsp_build_page, f_ac_high_out_time)
+00D672	cfg.f_ac_low_out_time	the ARM sends HR69 here (A187 dsp_build_page, f_ac_low_out_time)
 00D675	cfg.dci_trip_time	role read from its use in dci_control, settings_defaults, arm_page2
 00D676	cfg.dci_trip_time_it	role read from its use in dci_control, arm_page3
 00D677	cfg.ofr_start_freq	role read from its use in ofr_power_limit, freq_response_it, arm_page3

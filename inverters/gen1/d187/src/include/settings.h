@@ -121,14 +121,14 @@ struct cfg_t {
     unsigned int cal_d819;
     unsigned int inverter_start_time;
     unsigned int inverter_restart_delay;
-    unsigned int v_ac_high_out;
-    unsigned int v_ac_low_out;
-    unsigned int v_ac_high_in;
-    unsigned int v_ac_low_in;
-    unsigned int f_ac_high_out;
-    unsigned int f_ac_low_out;
-    unsigned int f_ac_high_in;
-    unsigned int f_ac_low_in;
+    unsigned int v_ac_high_in; /* HR72 */
+    unsigned int v_ac_low_in; /* HR71 */
+    unsigned int v_ac_high_out; /* HR64 */
+    unsigned int v_ac_low_out; /* HR63 */
+    unsigned int f_ac_high_in; /* HR74 */
+    unsigned int f_ac_low_in; /* HR73 */
+    unsigned int f_ac_high_out; /* HR66 */
+    unsigned int f_ac_low_out; /* HR65 */
     unsigned int v_ac_high_c;
     unsigned int v_ac_low_c;
     unsigned int f_ac_high_c;
@@ -136,14 +136,14 @@ struct cfg_t {
     unsigned int v_10_min_protection;
     unsigned int dci_limit;
     unsigned int dci_limit_b;
-    unsigned int v_ac_high_out_time;
-    unsigned int v_ac_low_out_time;
-    unsigned int v_ac_high_in_time;
-    unsigned int v_ac_low_in_time;
-    unsigned int f_ac_high_out_time;
-    unsigned int f_ac_low_out_time;
-    unsigned int f_ac_high_in_time;
-    unsigned int f_ac_low_in_time;
+    unsigned int v_ac_high_in_time; /* HR76 */
+    unsigned int v_ac_low_in_time; /* HR75 */
+    unsigned int v_ac_high_out_time; /* HR68 */
+    unsigned int v_ac_low_out_time; /* HR67 */
+    unsigned int f_ac_high_in_time; /* HR78 */
+    unsigned int f_ac_low_in_time; /* HR77 */
+    unsigned int f_ac_high_out_time; /* HR70 */
+    unsigned int f_ac_low_out_time; /* HR69 */
     unsigned int x33;
     unsigned int x34;
     unsigned int dci_trip_time;

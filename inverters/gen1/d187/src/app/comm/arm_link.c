@@ -857,46 +857,46 @@ void arm_page1(unsigned int start)
     case 16:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.v_ac_high_out = v;
-        limitu(&cfg.v_ac_high_out, 3150, 2300);
-        break;
-    case 18:
-        v = arm_rx_frame[pos++] << 8 & 0xff00;
-        v |= arm_rx_frame[pos] & 255;
-        cfg.v_ac_low_out = v;
-        limitu(&cfg.v_ac_low_out, 2300, 0);
-        break;
-    case 20:
-        v = arm_rx_frame[pos++] << 8 & 0xff00;
-        v |= arm_rx_frame[pos] & 255;
-        cfg.f_ac_high_out = v;
-        break;
-    case 22:
-        v = arm_rx_frame[pos++] << 8 & 0xff00;
-        v |= arm_rx_frame[pos] & 255;
-        cfg.f_ac_low_out = v;
-        break;
-    case 24:
-        v = arm_rx_frame[pos++] << 8 & 0xff00;
-        v |= arm_rx_frame[pos] & 255;
         cfg.v_ac_high_in = v;
         limitu(&cfg.v_ac_high_in, 3150, 2300);
         break;
-    case 26:
+    case 18:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.v_ac_low_in = v;
         limitu(&cfg.v_ac_low_in, 2300, 0);
         break;
-    case 28:
+    case 20:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.f_ac_high_in = v;
         break;
-    case 30:
+    case 22:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.f_ac_low_in = v;
+        break;
+    case 24:
+        v = arm_rx_frame[pos++] << 8 & 0xff00;
+        v |= arm_rx_frame[pos] & 255;
+        cfg.v_ac_high_out = v;
+        limitu(&cfg.v_ac_high_out, 3150, 2300);
+        break;
+    case 26:
+        v = arm_rx_frame[pos++] << 8 & 0xff00;
+        v |= arm_rx_frame[pos] & 255;
+        cfg.v_ac_low_out = v;
+        limitu(&cfg.v_ac_low_out, 2300, 0);
+        break;
+    case 28:
+        v = arm_rx_frame[pos++] << 8 & 0xff00;
+        v |= arm_rx_frame[pos] & 255;
+        cfg.f_ac_high_out = v;
+        break;
+    case 30:
+        v = arm_rx_frame[pos++] << 8 & 0xff00;
+        v |= arm_rx_frame[pos] & 255;
+        cfg.f_ac_low_out = v;
         break;
     case 32:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -911,17 +911,17 @@ void arm_page1(unsigned int start)
     case 36:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.v_ac_high_out_time = v;
+        cfg.v_ac_high_in_time = v;
         break;
     case 38:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.v_ac_low_out_time = v;
+        cfg.v_ac_low_in_time = v;
         break;
     case 40:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.f_ac_high_out_time = v;
+        cfg.f_ac_high_in_time = v;
         break;
     case 42:
         v = arm_rx_frame[pos] & 255;
@@ -945,27 +945,27 @@ void arm_page2(unsigned int start)
     case 8:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.f_ac_low_out_time = v;
+        cfg.f_ac_low_in_time = v;
         break;
     case 10:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.v_ac_high_in_time = v;
+        cfg.v_ac_high_out_time = v;
         break;
     case 12:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.v_ac_low_in_time = v;
+        cfg.v_ac_low_out_time = v;
         break;
     case 14:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.f_ac_high_in_time = v;
+        cfg.f_ac_high_out_time = v;
         break;
     case 16:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        cfg.f_ac_low_in_time = v;
+        cfg.f_ac_low_out_time = v;
         break;
     case 18:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
