@@ -1,0 +1,476 @@
+addr	size	name	kind	notes
+3E8004	3	app_entry	c	ref=entry,jump
+3E8008	35	task4	c	ref=const
+3E802B	74	grid_reconnect_check	c	
+3E8075	40	ctl_timers_tick	c	
+3E809D	184	active_power_rate_limit	c	
+3E8155	69	p_limit_by_q	c	
+3E819A	987	ofr_power_limit	c	
+3E8575	780	freq_response_it	c	
+3E8881	124	grid_support_update	c	
+3E88FD	362	dc_side_power_limit	c	
+3E8A67	83	temp_derate_limit	c	
+3E8ABA	471	volt_watt_limit	c	
+3E8C91	206	export_power_limit	c	
+3E8D5F	142	grid_import_current_limit	c	
+3E8DED	210	soft_start_ramp	c	
+3E8EBF	240	power_limits_update	c	
+3E8FAF	296	reactive_power_update	c	
+3E90D7	172	q_fixed_pf	c	
+3E9183	269	q_cosphi_p	c	
+3E9290	369	pf_curve_interp	c	
+3E9401	378	q_pf_curve	c	
+3E957B	70	q_fixed_percent	c	
+3E95C1	199	q_of_u_fixed	c	
+3E9688	60	autotest_ramp	c	
+3E96C4	408	autotest_run	c	
+3E985C	123	grid_v_10min_update	c	
+3E98D7	210	dci_control	c	
+3E99A9	79	rocof_detect	c	
+3E99F8	459	grid_freq_protect	c	
+3E9BC3	191	grid_volt_trip_std	c	
+3E9C82	396	grid_volt_protect	c	
+3E9E0E	150	grid_v_fast_trip	c	
+3E9EA4	95	q_of_u_lockin	c	
+3E9F03	238	q_of_u_curve	c	
+3E9FF1	368	ufr_power_limit	c	
+3EA161	647	ofr_storage_response	c	
+3EA3E8	452	ufr_storage_response	c	
+3EA5AC	251	ovr_storage_response	c	
+3EA6A7	235	uvr_storage_response	c	
+3EA792	180	pf_of_u_adjust	c	
+3EA846	267	q_pt1_response	c	
+3EA951	209	export_overload_check	c	
+3EAA22	153	q_restore_response	c	
+3EAABB	294	task5_arm_link	c	ref=const
+3EABE1	60	arm_fault_word_build	c	
+3EAC1D	18	arm_run_mode	c	
+3EAC2F	46	arm_charge_status	c	
+3EAC5D	22	CRC16	c	
+3EAC73	1135	arm_link_frame	c	
+3EB0E2	150	arm_frame_parse	c	
+3EB178	43	arm_run_command	c	
+3EB1A3	415	arm_page0	c	ref=table
+3EB342	483	arm_page1	c	ref=table
+3EB525	427	arm_page2	c	ref=table
+3EB6D0	356	arm_page3	c	ref=table
+3EB834	317	arm_page4	c	ref=table
+3EB971	315	arm_page5	c	ref=table
+3EBAAC	230	arm_page6	c	ref=table
+3EBB92	403	arm_page7	c	ref=table
+3EBD25	252	task3_measure	c	ref=const
+3EBE21	126	meas_batt_dcdc	c	
+3EBE9F	17	pv_ref_max_update	c	
+3EBEB0	220	pv_iso_check	c	
+3EBF8C	150	pv_input_detect	c	
+3EC022	14	pv_input_detect_run	c	
+3EC030	358	pv_boost_select	c	
+3EC196	343	pv_voltage_check	c	
+3EC2ED	116	bus_voltage_check	c	
+3EC361	51	ntc_temp_check	c	
+3EC394	140	temp_check	c	
+3EC420	172	pv_power_limit_update	c	
+3EC4CC	53	bus_voltage_filter	c	
+3EC501	85	pv_short_check	c	
+3EC556	77	pv_power_limit_flags	c	
+3EC5A3	13	meas_iso	c	
+3EC5B0	21	meas_aux_f16	c	
+3EC5C5	254	meas_pv	c	
+3EC6C3	104	meas_pv_power	c	
+3EC72B	46	meas_bus_voltage	c	
+3EC759	187	ntc_to_temp	c	unreferenced
+3EC814	42	meas_init	c	
+3EC83E	108	eps_bus_voltage_check	c	
+3EC8AA	31	iso_fault_clear	c	
+3EC8C9	24	task2_control	c	ref=const
+3EC8E1	49	aging_test_update	c	
+3EC912	39	soft_start_permit	c	
+3EC939	62	batt_power_blocks	c	
+3EC977	157	soc_power_limits	c	
+3ECA14	985	current_limit_tapers	c	
+3ECDED	481	batt_power_setpoint	c	
+3ECFCE	296	soc_floor	c	
+3ED0F6	117	full_current_trim	c	
+3ED16B	415	batt_voltage_monitor	c	
+3ED30A	32	ctl_voltage_limits_set	c	
+3ED32A	7	hv_current_max_set	c	
+3ED331	111	status_led_and_reset	c	
+3ED3A0	115	init_system	c	
+3ED413	28	InitSysCtrl	c	
+3ED42F	20	XtalOscSel	c	
+3ED443	82	InitPll	c	
+3ED495	54	InitPeripheralClocks	c	
+3ED4CB	33	InitPieCtrl	c	
+3ED4EC	18	InitPieVectTable	c	
+3ED4FE	39	AdcOffsetSelfCal	c	
+3ED525	88	AdcChanSelect	c	
+3ED57D	278	AdcConversion	c	
+3ED693	315	InitAdc	c	
+3ED7CE	353	InitGpio	c	
+3ED92F	45	sci_init	c	
+3ED95C	33	timer2_init	c	
+3ED97D	35	ConfigCpuTimer	c	
+3ED9A0	53	InitECap	c	
+3ED9D5	509	InitEPwm	c	
+3EDBD2	140	epwm_trip_force	c	
+3EDC5E	121	epwm_trip_clear	c	
+3EDCD7	27	InitDmaAdc	c	
+3EDCF2	118	adc_offset_measure	c	
+3EDD68	114	task1_ac_measure	c	ref=const
+3EDDDA	36	relays_off_when_disabled	c	
+3EDDFE	174	arm_power_check	c	
+3EDEAC	189	select_state	c	
+3EDF69	35	eps_voltage_rms	c	
+3EDF8C	15	eps_current_rms	c	
+3EDF9B	6	eps_dc_clear	c	
+3EDFA1	51	eps_power_calc	c	
+3EDFD4	43	grid_voltage_rms	c	
+3EDFFF	90	grid_freq_measure	c	
+3EE059	6	clear_d3e6	c	
+3EE05F	6	clear_d3e4	c	
+3EE065	15	inv_voltage_rms	c	
+3EE074	15	grid_current_rms	c	
+3EE083	15	dc_component_calc	c	
+3EE092	23	current2_rms	c	
+3EE0A9	138	grid_power_filter	c	
+3EE133	408	eps_output_check	c	
+3EE2CB	91	eps_dc_offset_trim	c	
+3EE326	78	bus_voltage_ref_update	c	
+3EE374	63	grid_freq_detect	c	
+3EE3B3	124	relay_test_check	c	
+3EE42F	80	grid_loss_watchdog	c	
+3EE47F	17	grid_loss_watchdog_kick	c	
+3EE490	193	grid_power_pf_calc	c	
+3EE551	192	eps_voltage_control	c	
+3EE611	118	grid_power_limit_pi	c	
+3EE687	29	init_ac_meas	c	
+3EE6A4	47	task0_state_machine	c	ref=const
+3EE6D3	118	state0_idle	c	
+3EE749	66	state1_start	c	
+3EE78B	123	state5_grid_pv	c	
+3EE806	77	state6_grid_batt	c	
+3EE853	99	state7_eps_pv	c	
+3EE8B6	88	state8_eps_batt	c	
+3EE90E	43	state3_fault	c	
+3EE939	47	state4_update	c	
+3EE968	47	converters_stop	c	
+3EE997	240	start_grid_pv	c	
+3EEA87	152	start_grid_batt	c	
+3EEB1F	210	start_eps_pv	c	
+3EEBF1	153	start_eps_batt	c	
+3EEC8A	61	state_init	c	
+3EECC7	115	relay_test_step	c	
+3EED3A	156	pv_boost_precharge	c	
+3EEDD6	86	grid_in_range	c	
+3EEE2C	12	has_pv_fault	c	
+3EEE38	21	has_grid_fault	c	
+3EEE4D	17	has_stop_fault	c	
+3EEE5E	9	has_fault_cf12_low	c	unreferenced
+3EEE67	9	has_eps_fault	c	
+3EEE70	18	has_batt_fault	c	
+3EEE82	7	set_grid_fault_flag	c	
+3EEE89	9	set_pv_fault_flag	c	
+3EEE92	179	soft_start	c	
+3EEF45	12	relay_test_abort	c	
+3EEF51	325	mppt_po_pv1	c	
+3EF096	325	mppt_po_pv2	c	
+3EF1DB	373	mppt_pv1	c	
+3EF350	363	mppt_pv2	c	
+3EF4BB	317	pv_mppt_step	c	
+3EF5F8	49	app_vars_init	c	
+3EF629	207	settings_defaults	c	
+3EF6F8	13	app_init	c	
+3EF705	68	rating_apply	c	
+3EF749	148	preset_5kw	c	ref=table
+3EF7DD	150	preset_4k6w	c	ref=table
+3EF873	150	preset_3k6w	c	ref=table
+3EF909	150	preset_3kw	c	ref=table
+3EF99F	150	preset_2kw	c	ref=table
+3EFA35	1	preset_none	c	ref=table
+3EFA36	237	init_defaults	c	
+3EFB23	4	arm_run_mode_set	c	
+3EFB27	4	run_mode_req_get	c	unreferenced
+3EFB2B	27	grid_freq_setup	c	
+3EFB46	187	eps_vctl_init	c	
+3EFC01	213	pv_ctrl_init	c	
+3EFCD6	111	pv_ctrl_reset	c	
+3EFD45	314	grid_ctrl_init	c	
+3EFE7F	8	inv_off	c	
+3EFE87	60	pv1_stop	c	
+3EFEC3	62	pv2_stop	c	
+3EFF01	92	pv_stop_all	c	
+3EFF5D	224	dcdc_ctrl_init	c	
+3F003D	18	rcmu_init	c	
+3F004F	7	rcmu_step	c	
+3F0056	46	rcmu_zero_step	c	
+3F0084	50	rcmu_selftest_step	c	
+3F00B6	63	rcmu_watch_step	c	
+3F00F5	78	rcmu_zero_cal	c	
+3F0143	308	rcmu_selftest	c	
+3F0277	471	rcmu_watch	c	
+3F044E	342	bms_parse_hr	c	
+3F05A4	18	bms_fc4_reply	c	
+3F05B6	511	task6_bms_link	c	ref=const
+3F07B5	53	bms_lost	c	
+3F07EA	66	batt_warning_update	c	
+3F082C	10	INT13_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0836	10	INT14_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0840	10	DATALOG_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F084A	10	RTOSINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0854	10	EMUINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F085E	10	NMI_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0868	10	ILLEGAL_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0872	10	USER1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F087C	10	USER2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0886	10	USER3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0890	10	USER4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F089A	10	USER5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08A4	10	USER6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08AE	10	USER7_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08B8	10	USER8_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08C2	10	USER9_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08CC	10	USER10_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08D6	10	USER11_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08E0	10	USER12_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08EA	10	ADCINT1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08F4	10	ADCINT2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F08FE	10	XINT1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0908	10	XINT2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0912	10	ADCINT9_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F091C	10	TINT0_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0926	10	WAKEINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0930	10	EPWM1_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F093A	10	EPWM2_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0944	10	EPWM3_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F094E	10	EPWM4_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0958	10	EPWM5_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0962	10	EPWM6_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F096C	10	EPWM7_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0976	10	EPWM8_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0980	10	EPWM1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F098A	10	EPWM2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0994	10	EPWM3_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F099E	10	EPWM4_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09A8	10	EPWM5_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09B2	10	EPWM6_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09BC	10	EPWM7_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09C6	10	EPWM8_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09D0	10	ECAP1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09DA	10	ECAP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09E4	10	ECAP3_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09EE	10	HRCAP1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F09F8	10	HRCAP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A02	10	EQEP1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A0C	10	EQEP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A16	10	HRCAP3_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A20	10	HRCAP4_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A2A	10	USB0_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A34	10	SPIRXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A3E	10	SPITXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A48	10	SPIRXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A52	10	SPITXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A5C	10	MRINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A66	10	MXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A70	10	DINTCH1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A7A	10	DINTCH2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A84	10	DINTCH3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A8E	10	DINTCH4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0A98	10	DINTCH5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AA2	10	DINTCH6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AAC	10	I2CINT1A_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AB6	10	I2CINT2A_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AC0	10	SCIRXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0ACA	10	SCITXINTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AD4	10	SCIRXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0ADE	10	SCITXINTB_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AE8	10	ECAN0INTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AF2	10	ECAN1INTA_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0AFC	10	ADCINT3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B06	10	ADCINT4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B10	10	ADCINT5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B1A	10	ADCINT6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B24	10	ADCINT7_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B2E	10	ADCINT8_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B38	10	CLA1_INT1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B42	10	CLA1_INT2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B4C	10	CLA1_INT3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B56	10	CLA1_INT4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B60	10	CLA1_INT5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B6A	10	CLA1_INT6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B74	10	CLA1_INT7_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B7E	10	CLA1_INT8_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B88	10	XINT3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B92	10	LVF_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0B9C	10	LUF_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0BA6	13	EMPTY_ISR	c	unreferenced
+3F0BB3	10	PIE_RESERVED	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0BBD	10	rsvd_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; ref=table
+3F0BC7	11	DMAInitialize	c	unreferenced
+3F0BD2	10	DMACH1AddrConfig	c	
+3F0BDC	9	DMACH1BurstConfig	c	
+3F0BE5	9	DMACH1TransferConfig	c	
+3F0BEE	10	DMACH1WrapConfig	c	
+3F0BF8	40	DMACH1ModeConfig	c	
+3F0C20	8	StartDMACH1	c	
+3F0C28	10	DMACH2AddrConfig	c	unreferenced
+3F0C32	9	DMACH2BurstConfig	c	unreferenced
+3F0C3B	9	DMACH2TransferConfig	c	unreferenced
+3F0C44	10	DMACH2WrapConfig	c	unreferenced
+3F0C4E	99	DMACH2ModeConfig	c	unreferenced
+3F0CB1	8	StartDMACH2	c	unreferenced
+3F0CB9	10	DMACH3AddrConfig	c	unreferenced
+3F0CC3	9	DMACH3BurstConfig	c	unreferenced
+3F0CCC	9	DMACH3TransferConfig	c	unreferenced
+3F0CD5	10	DMACH3WrapConfig	c	unreferenced
+3F0CDF	99	DMACH3ModeConfig	c	unreferenced
+3F0D42	8	StartDMACH3	c	unreferenced
+3F0D4A	10	DMACH4AddrConfig	c	unreferenced
+3F0D54	9	DMACH4BurstConfig	c	unreferenced
+3F0D5D	9	DMACH4TransferConfig	c	unreferenced
+3F0D66	10	DMACH4WrapConfig	c	unreferenced
+3F0D70	101	DMACH4ModeConfig	c	unreferenced
+3F0DD5	8	StartDMACH4	c	unreferenced
+3F0DDD	10	DMACH5AddrConfig	c	unreferenced
+3F0DE7	9	DMACH5BurstConfig	c	unreferenced
+3F0DF0	9	DMACH5TransferConfig	c	unreferenced
+3F0DF9	10	DMACH5WrapConfig	c	unreferenced
+3F0E03	101	DMACH5ModeConfig	c	unreferenced
+3F0E68	8	StartDMACH5	c	unreferenced
+3F0E70	10	DMACH6AddrConfig	c	unreferenced
+3F0E7A	9	DMACH6BurstConfig	c	unreferenced
+3F0E83	9	DMACH6TransferConfig	c	unreferenced
+3F0E8C	10	DMACH6WrapConfig	c	unreferenced
+3F0E96	101	DMACH6ModeConfig	c	unreferenced
+3F0EFB	8	StartDMACH6	c	unreferenced
+3F0F03	34	checksum_xor	c	unreferenced
+3F0F25	75	min7f	c	
+3F0F70	29	max3f	c	
+3F0F8D	33	median3ul	c	
+3F0FAE	27	limitf	c	
+3F0FC9	16	limitu	c	
+3F0FD9	16	limiti	c	
+3F0FE9	29	min3f	c	
+3F1006	17	clampu	c	unreferenced
+3F1017	13	cal_gain_or_unity	c	unreferenced
+3F1024	10	labs32	c	unreferenced
+3F102E	17	limit_sym	c	unreferenced
+3F103F	74	isqrt_div	c	unreferenced
+3F1089	16	udiv32_16	c	
+3F1099	24	debounce_out	c	unreferenced
+3F10B1	24	debounce_in	c	unreferenced
+3F10C9	21	debounce_gt	c	unreferenced
+3F10DE	21	debounce_lt	c	unreferenced
+3F10F3	9	hexdigit	c	unreferenced
+3F10FC	155	tz_trip_isr	c	ref=const
+3F1197	45	timer2_isr	c	ref=const
+3F11C4	68	scib_rx_isr	c	ref=const
+3F1208	50	scib_tx_isr	c	ref=const
+3F123A	80	scia_rx_isr	c	ref=const
+3F128A	50	scia_tx_isr	c	ref=const
+3F12BC	44	ring_reset	c	
+3F12E8	201	sci_rx	c	
+3F13B1	72	sci_tx	c	
+3F13F9	40	ring_read	c	
+3F1421	47	sci_send	c	
+3F1450	273	expf	rts	member=e_expf.obj; alias=_exp
+3F1561	60	LL$$DIV	rts	member=ll_div.obj
+3F159D	58	LL$$MOD	rts	member=ll_div.obj
+3F15D7	47	ULL$$DIV	rts	member=ll_div.obj
+3F1606	98	ULL$$MOD	rts	member=ll_div.obj
+3F1668	52	os_wait	c	
+3F169C	10	os_take_events	c	unreferenced
+3F16A6	31	os_post	c	
+3F16C5	18	os_post_flag	c	unreferenced
+3F16D7	28	os_post_isr	c	
+3F16F3	136	FS$$DIV	rts	member=fs_div.obj
+3F177B	47	os_highest	c	
+3F17AA	25	os_sched	c	
+3F17C3	6	os_init_stack	c	
+3F17C9	18	os_init_vars	c	
+3F17DB	20	os_init_tcbs	c	
+3F17EF	101	main	c	
+3F1854	10	start	c	
+3F185E	97	cosf	rts	member=s_cosf.obj; alias=_cos
+3F18BF	88	sinf	rts	member=s_sinf.obj; alias=_sin
+3F1917	86	c_int00	rts	member=boot.obj
+3F196D	7	os_init	c	
+3F1974	19	os_start	c	
+3F1987	30	os_task_create	c	
+3F19A5	22	os_sched_isr	c	unreferenced
+3F19BB	70	copy_in	rts	member=cpy_tbl.obj
+3F1A01	16	os_start_high	asm	; inherited assembly identity; native boundary checked
+3F1A11	35	os_ctx_sw_isr	asm	ref=const; inherited assembly identity; native boundary checked
+3F1A34	3	os_int_ctx_sw	asm	; inherited assembly identity; native boundary checked
+3F1A37	26	os_tick	c	
+3F1A51	21	os_sleep	c	unreferenced
+3F1A66	43	os_stack_init	c	
+3F1A91	2	abort	rts	member=exit.obj; alias=C$$EXIT
+3F1A93	39	exit	rts	member=exit.obj
+3F1ABA	37	sqrtf	rts	member=e_sqrtf.obj; alias=_sqrt
+3F1ADF	30	memcpy	rts	member=memcpy.obj
+3F1AFD	26	ddcopy	rts	member=cpy_utils.obj; alias=_dpcopy,_pdcopy,_ppcopy
+3F1B17	25	_args_main	rts	member=args_main.obj
+3F1B30	14	iq_consts_init	c	
+3F1B3E	4	_register_unlock	rts	member=_lock.obj
+3F1B42	4	_register_lock	rts	member=_lock.obj
+3F1B46	1	_nop	rts	member=_lock.obj
+3F1B47	4	os_cpu_sr_save	asm	unreferenced; inherited assembly identity; native boundary checked
+3F1B4B	3	os_cpu_sr_restore	asm	unreferenced; inherited assembly identity; native boundary checked
+3F1B4E	2	_system_pre_init	rts	member=pre_init.obj
+3F1B50	1	_system_post_cinit	rts	member=startup.obj
+3F1B51	476	current_controller	ramfunc	run=0x8000
+3F1D2D	216	pll_step	ramfunc	run=0x81DC
+3F1E05	78	pi_step	ramfunc	run=0x82B4
+3F1E53	88	pid_pos_step	ramfunc	run=0x8302; unreferenced
+3F1EAB	15	pi_reset	ramfunc	run=0x835A; unreferenced
+3F1EBA	54	pi_inc_step	ramfunc	run=0x8369
+3F1EF0	72	pid_inc_step	ramfunc	run=0x839F; unreferenced
+3F1F38	15	pi_reset_b	ramfunc	run=0x83E7; unreferenced
+3F1F47	131	avg_win_step	ramfunc	run=0x83F6
+3F1FCA	105	island_detect	ramfunc	run=0x8479
+3F2033	105	q_loop_step	ramfunc	run=0x84E2
+3F209C	94	rep_filter_step	ramfunc	run=0x854B
+3F20FA	63	eps_vctl_run	ramfunc	run=0x85A9
+3F2139	102	grid_ictl_run	ramfunc	run=0x85E8
+3F219F	89	inv_pwm_update	ramfunc	run=0x864E
+3F21F8	13	pwm34_release	ramfunc	run=0x86A7
+3F2205	21	pwm34_force_off	ramfunc	run=0x86B4
+3F221A	21	pwm78_force_low	ramfunc	run=0x86C9
+3F222F	13	pwm78_release	ramfunc	run=0x86DE
+3F223C	11	pwm5_force_off	ramfunc	run=0x86EB
+3F2247	7	pwm5_release	ramfunc	run=0x86F6
+3F224E	27	grid_pll_run	ramfunc	run=0x86FD
+3F2269	23	q_loop_run	ramfunc	run=0x8718
+3F2280	71	iso_dcdc_pwm	ramfunc	run=0x872F
+3F22C7	444	converter_mode	ramfunc	run=0x8776
+3F2483	133	dcdc_ctrl_reset	ramfunc	run=0x8932
+3F2508	432	adc_scale	ramfunc	run=0x89B7
+3F26B8	79	eps_rms_accum	ramfunc	run=0x8B67
+3F2707	82	grid_rms_accum	ramfunc	run=0x8BB6
+3F2759	202	dc_acc_step	ramfunc	run=0x8C08
+3F2823	46	eps_vctl_clear	ramfunc	run=0x8CD2
+3F2851	93	grid_ictl_clear	ramfunc	run=0x8D00
+3F28AE	87	relay_drive	ramfunc	run=0x8D5D
+3F2905	64	island_detect_run	ramfunc	run=0x8DB4
+3F2945	166	pv_bus_limit	ramfunc	run=0x8DF4
+3F29EB	208	pv1_ctrl	ramfunc	run=0x8E9A
+3F2ABB	250	pv2_ctrl	ramfunc	run=0x8F6A
+3F2BB5	294	meas_avg8	ramfunc	run=0x9064
+3F2CDB	263	fast_fault_check	ramfunc	run=0x918A
+3F2DE2	81	grid_v_check	ramfunc	run=0x9291
+3F2E33	82	grid_angle_update	ramfunc	run=0x92E2
+3F2E85	155	grid_period_isr	ramfunc	run=0x9334; ref=const
+3F2F20	439	control_isr	ramfunc	run=0x93CF; ref=const
+3F30D7	214	grid_ictl	ramfunc	run=0x9586
+3F31AD	198	eps_vctl	ramfunc	run=0x965C
+3F3273	49	rcmu_fast_check	ramfunc	run=0x9722
+3F32A4	46	rate_limit	ramfunc	run=0x9753
+3F32D2	29	InitFlash	ramfunc	run=0x9781
+3F32EF	4	DSP28x_usDelay	ramfunc	run=0x979E
+3F5000	3	boot_update	c	
+3F5004	546	boot_flash_loader	ramfunc	run=0x0400
+3F5226	102	boot_main	asm	ref=entry,jump; inherited assembly identity; native boundary checked
+3F528C	47	CsmUnlock	c	
+3F52BB	9	MemCopy	c	
+3F52C4	16	boot_copy_run	c	
+3F7FF6	2	codestart	asm	ref=entry; inherited assembly identity; native boundary checked

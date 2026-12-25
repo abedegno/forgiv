@@ -1,6 +1,6 @@
 {
   "target": "D319",
-  "date": "2026-10-25",
+  "date": "2026-12-25",
   "image_bytes": 131072,
   "original_sha256": "932fa4ce4ab4ffa5f36af0ac4fdcca3b3a2cd50e7086418e8fe2d41cd293e886",
   "rebuilt_sha256": "932fa4ce4ab4ffa5f36af0ac4fdcca3b3a2cd50e7086418e8fe2d41cd293e886",
@@ -27,7 +27,7 @@
   },
   "source_sha256": {
     "src/app/battery/bms_link.c": "7d991b62d7d602acdbbf51099bc89434e7da186eee7ddc1f30ec3a99ba86a0fe",
-    "src/app/comm/arm_link.c": "4a1655d1a728f1e047ec9e75b02898dc02a2d59ad7fc365cb02789eade5a80b4",
+    "src/app/comm/arm_link.c": "45484418caada085de6c2bcde7907cc45e9dd23c911a6862585165e747ec2a63",
     "src/app/comm/arm_page_write.c": "13c2bc5964f4c3abdd96971e50f649df3e89a41619f2c9feea7de6bd647a0389",
     "src/app/comm/crc16.c": "4c0f5a9f4695d176fae22756336f298d9eb054f923254a165db17cf6b86038ef",
     "src/app/control/ac_ctrl.c": "6e5d69b3484c8780bd8322b386df43be97816fef876e6304f49cfb7ef20f07bb",
