@@ -2,7 +2,7 @@
 #include <string.h>
 #include "app.h"
 
-/* 3EF735 */
+/* Clears the RCMU state. */
 void rcmu_init(void)
 {
     memset(&rcmu, 0, sizeof(rcmu));
@@ -12,7 +12,7 @@ void rcmu_init(void)
     rcmu.c.src = &ac.i2_k;
 }
 
-/* 3EF747 */
+/* One RCMU pass: zero, self test, watch. */
 void rcmu_step(void)
 {
     rcmu_zero_step();
@@ -20,7 +20,7 @@ void rcmu_step(void)
     rcmu_watch_step();
 }
 
-/* 3EF74E */
+/* The zero offset of the residual current sensor (ac.x52), after 500 passes. */
 void rcmu_zero_step(void)
 {
     if (dsp_settings.rcmu_enable == 0 || rcmu.b.failed == 1) {
@@ -28,7 +28,7 @@ void rcmu_zero_step(void)
     } else {
         rcmu.a.en = 1;
     }
-    if (var_CDC3 < 500) {
+    if (task4_pass_count < 500) {
         rcmu.a.arm = 0;
     } else {
         rcmu.a.arm = 1;
@@ -36,13 +36,13 @@ void rcmu_zero_step(void)
     rcmu.a.src = &ac.i2_k;
     rcmu_zero_cal(&rcmu.a);
     if (rcmu.a.done == 1) {
-        ac.x52 = rcmu.a.out;
+        ac.rcmu_zero = rcmu.a.out;
     } else {
-        ac.x52 = 0.0f;
+        ac.rcmu_zero = 0.0f;
     }
 }
 
-/* 3EF781 */
+/* Runs the sensor's self test; not while the ARM link is lost. */
 void rcmu_selftest_step(void)
 {
     if (dsp_settings.rcmu_enable == 0 || rcmu.b.failed == 1) {
@@ -50,7 +50,7 @@ void rcmu_selftest_step(void)
     } else {
         rcmu.b.en = 1;
     }
-    if (var_CDC3 < 500) {
+    if (task4_pass_count < 500) {
         rcmu.b.arm = 0;
     } else {
         rcmu.b.arm = rcmu.a.done;
@@ -59,10 +59,10 @@ void rcmu_selftest_step(void)
     if (!(fault_words.fault_stop2.all & 0x4)) {
         rcmu_selftest(&rcmu.b);
     }
-    var_D601.bit.b7 = rcmu.b.passed;
+    run_status.bit.b7 = rcmu.b.passed;
 }
 
-/* 3EF7B6 */
+/* Watches the residual current on grid, once the self test has passed; the limit is 0.3 A. */
 void rcmu_watch_step(void)
 {
     if (dsp_settings.rcmu_enable == 0 || rcmu.b.failed == 1) {
@@ -70,9 +70,9 @@ void rcmu_watch_step(void)
     } else {
         rcmu.c.en = 1;
     }
-    if (var_CDC3 < 500) {
+    if (task4_pass_count < 500) {
         rcmu.c.arm = 0;
-    } else if (var_CF90 == 5 || var_CF90 == 6) {
+    } else if (op_state == 5 || op_state == 6) {
         rcmu.c.arm = rcmu.b.passed;
     }
     rcmu.c.jump_check_on = dsp_settings.rcmu_step_check_off != 0 == 0;
@@ -83,34 +83,34 @@ void rcmu_watch_step(void)
     rcmu_watch(&rcmu.c);
 }
 
-/* 3EF7F9 */
-void rcmu_zero_cal(struct rcmu_zero_t *a1)
+/* The mean of eight readings as the zero offset; over 60 mA it is thrown away. */
+void rcmu_zero_cal(struct rcmu_zero_t *z)
 {
-    float *loc0;
-    loc0 = a1->src;
-    if (a1->en == 1) {
-        if (a1->arm == 1 && a1->done == 0) {
-            a1->cnt++;
-            if (a1->cnt > 5) {
-                a1->sum += loc0[1];
-                if (a1->cnt >= 13) {
-                    a1->out = a1->sum * 0.125f;
-                    if (fabsf(a1->out) > 0.06f) {
-                        a1->out = 0.0f;
+    float *src;
+    src = z->src;
+    if (z->en == 1) {
+        if (z->arm == 1 && z->done == 0) {
+            z->cnt++;
+            if (z->cnt > 5) {
+                z->sum += src[1];
+                if (z->cnt >= 13) {
+                    z->out = z->sum * 0.125f;
+                    if (fabsf(z->out) > 0.06f) {
+                        z->out = 0.0f;
                     }
-                    a1->cnt = 0;
-                    a1->done = 1;
-                    a1->sum = 0.0f;
+                    z->cnt = 0;
+                    z->done = 1;
+                    z->sum = 0.0f;
                 }
             }
         } else {
-            a1->cnt = 0;
-            a1->sum = 0.0f;
+            z->cnt = 0;
+            z->sum = 0.0f;
         }
     } else {
-        a1->cnt = 0;
-        a1->sum = 0.0f;
-        a1->done = 0;
-        a1->out = 0.0f;
+        z->cnt = 0;
+        z->sum = 0.0f;
+        z->done = 0;
+        z->out = 0.0f;
     }
 }

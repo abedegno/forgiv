@@ -6,7 +6,7 @@ addr	size	name	kind	notes
 3E8170	57	p_limit_by_q	c	
 3E81A9	981	ofr_power_limit	c	
 3E857E	785	freq_response_it	c	
-3E888F	37	freq_resp_reset	c	
+3E888F	37	freq_resp_run	c	
 3E88B4	279	dc_side_power_limit	c	
 3E89CB	105	temp_derate_limit	c	
 3E8A34	310	volt_watt_limit_old	c	unreferenced
@@ -154,7 +154,7 @@ addr	size	name	kind	notes
 3EEEBF	13	has_pv_fault	c	
 3EEECC	20	has_grid_fault	c	
 3EEEE0	16	has_stop_fault	c	
-3EEEF0	9	has_fault_cf12_low	c	unreferenced
+3EEEF0	9	has_fast_fault	c	unreferenced
 3EEEF9	10	has_eps_fault	c	
 3EEF03	19	has_batt_fault	c	
 3EEF16	11	set_grid_fault_flag	c	
@@ -430,7 +430,7 @@ addr	size	name	kind	notes
 3F2417	29	q_loop_run	ramfunc	run=0x868D
 3F2434	101	iso_dcdc_pwm	ramfunc	run=0x86AA
 3F2499	407	converter_mode	ramfunc	run=0x870F
-3F2630	94	dcdc_ctrl_run	ramfunc	run=0x88A6
+3F2630	94	dcdc_ctrl_clear	ramfunc	run=0x88A6
 3F268E	474	adc_scale	ramfunc	run=0x8904
 3F2868	99	eps_rms_accum	ramfunc	run=0x8ADE
 3F28CB	119	grid_rms_accum	ramfunc	run=0x8B41

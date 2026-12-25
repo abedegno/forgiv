@@ -1,140 +1,141 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* 3EF9F4 */
-void rcmu_watch(struct rcmu_watch_t *a1)
+/* The limit over ten readings and the sudden rise checks of 135, 54 and 27 mA; the trip clears
+   after 250 quiet readings. */
+void rcmu_watch(struct rcmu_watch_t *w)
 {
-    float *loc14;
-    float loc12;
-    float loc10;
-    float loc8;
-    float loc6;
-    float loc4;
-    float loc2;
-    float loc0;
-    loc14 = a1->src;
-    loc12 = 0.0f;
-    loc10 = 0.0f;
-    loc8 = 0.0f;
-    loc6 = 0.0f;
-    loc4 = 0.0f;
-    loc2 = 0.0f;
-    loc0 = 0.0f;
-    if (a1->en == 1 && a1->arm == 1) {
-        a1->filt0 = loc14[0] * 0.01f + a1->filt0 * 0.99f;
-        a1->filt1 = loc14[1] * 0.01f + a1->filt1 * 0.99f;
-        a1->settle++;
-        if (a1->settle >= 1100) {
-            a1->settle = 1100;
-            loc0 = fabsf(loc14[1]);
-            if (loc14[0] > a1->limit || fabsf(loc14[1]) > a1->limit) {
-                a1->over_count++;
-                if (a1->over_count > 10) {
-                    a1->over_count = 0;
-                    a1->jump30_count = 0;
-                    a1->jump60_count = 0;
-                    a1->clear_count = 0;
-                    a1->trip.all = 1;
-                    if (loc0 < 0.07f) {
-                        a1->trip_value = loc14[0];
+    float *src;
+    float d1_filt;
+    float d1_prev;
+    float d2_filt;
+    float d0_filt;
+    float d0_prev;
+    float d0_abs;
+    float i_abs;
+    src = w->src;
+    d1_filt = 0.0f;
+    d1_prev = 0.0f;
+    d2_filt = 0.0f;
+    d0_filt = 0.0f;
+    d0_prev = 0.0f;
+    d0_abs = 0.0f;
+    i_abs = 0.0f;
+    if (w->en == 1 && w->arm == 1) {
+        w->filt0 = src[0] * 0.01f + w->filt0 * 0.99f;
+        w->filt1 = src[1] * 0.01f + w->filt1 * 0.99f;
+        w->settle++;
+        if (w->settle >= 1100) {
+            w->settle = 1100;
+            i_abs = fabsf(src[1]);
+            if (src[0] > w->limit || fabsf(src[1]) > w->limit) {
+                w->over_count++;
+                if (w->over_count > 10) {
+                    w->over_count = 0;
+                    w->jump30_count = 0;
+                    w->jump60_count = 0;
+                    w->clear_count = 0;
+                    w->trip.all = 1;
+                    if (i_abs < 0.07f) {
+                        w->trip_value = src[0];
                     } else {
-                        a1->trip_value = loc0;
+                        w->trip_value = i_abs;
                     }
                 }
             } else {
-                a1->over_count = 0;
+                w->over_count = 0;
             }
-            if (a1->jump_check_on == 1) {
-                loc8 = fabsf(loc14[2] - a1->filt1);
-                loc2 = fabsf(loc14[0] - a1->filt0);
-                if (loc8 > 0.135f || loc2 > 0.135f) {
-                    a1->over_count = 0;
-                    a1->jump30_count = 0;
-                    a1->jump60_count = 0;
-                    a1->clear_count = 0;
-                    a1->trip.all = 1;
-                    a1->trip_value = loc0;
+            if (w->jump_check_on == 1) {
+                d2_filt = fabsf(src[2] - w->filt1);
+                d0_abs = fabsf(src[0] - w->filt0);
+                if (d2_filt > 0.135f || d0_abs > 0.135f) {
+                    w->over_count = 0;
+                    w->jump30_count = 0;
+                    w->jump60_count = 0;
+                    w->clear_count = 0;
+                    w->trip.all = 1;
+                    w->trip_value = i_abs;
                 }
-                if (fabsf(loc14[1] - a1->base1) > 0.0061f || fabsf(loc14[0] - a1->base1) > 0.0061f) {
-                    loc10 = fabsf(loc14[1] - a1->prev1);
-                    loc4 = fabsf(loc14[0] - a1->prev0);
+                if (fabsf(src[1] - w->base1) > 0.0061f || fabsf(src[0] - w->base1) > 0.0061f) {
+                    d1_prev = fabsf(src[1] - w->prev1);
+                    d0_prev = fabsf(src[0] - w->prev0);
                 } else {
-                    loc10 = 0.0f;
-                    loc4 = 0.0f;
+                    d1_prev = 0.0f;
+                    d0_prev = 0.0f;
                 }
-                a1->prev1 = a1->last1;
-                a1->last1 = loc14[1];
-                a1->prev0 = a1->last0;
-                a1->last0 = loc14[0];
-                loc12 = fabsf(loc14[1] - a1->filt1);
-                loc6 = fabsf(loc14[0] - a1->filt0);
-                if (a1->jump60_count == 0) {
-                    if (loc10 >= 0.03f || loc4 >= 0.03f) {
-                        a1->jump60_count++;
+                w->prev1 = w->last1;
+                w->last1 = src[1];
+                w->prev0 = w->last0;
+                w->last0 = src[0];
+                d1_filt = fabsf(src[1] - w->filt1);
+                d0_filt = fabsf(src[0] - w->filt0);
+                if (w->jump60_count == 0) {
+                    if (d1_prev >= 0.03f || d0_prev >= 0.03f) {
+                        w->jump60_count++;
                     }
                 } else {
-                    if (loc12 > 0.054f || loc6 > 0.054f) {
-                        a1->jump60_count++;
+                    if (d1_filt > 0.054f || d0_filt > 0.054f) {
+                        w->jump60_count++;
                     } else {
-                        a1->jump60_count = 0;
+                        w->jump60_count = 0;
                     }
-                    if (a1->jump60_count >= 3) {
-                        a1->over_count = 0;
-                        a1->jump30_count = 0;
-                        a1->jump60_count = 0;
-                        a1->clear_count = 0;
-                        a1->trip.all = 1;
-                        a1->trip_value = loc0;
+                    if (w->jump60_count >= 3) {
+                        w->over_count = 0;
+                        w->jump30_count = 0;
+                        w->jump60_count = 0;
+                        w->clear_count = 0;
+                        w->trip.all = 1;
+                        w->trip_value = i_abs;
                     }
                 }
-                if (a1->jump30_count == 0) {
-                    if (loc10 >= 0.03f || loc4 >= 0.03f) {
-                        a1->jump30_count++;
+                if (w->jump30_count == 0) {
+                    if (d1_prev >= 0.03f || d0_prev >= 0.03f) {
+                        w->jump30_count++;
                     }
                 } else {
-                    if (loc12 > 0.027f || loc6 > 0.027f) {
-                        a1->jump30_count++;
+                    if (d1_filt > 0.027f || d0_filt > 0.027f) {
+                        w->jump30_count++;
                     } else {
-                        a1->jump30_count = 0;
+                        w->jump30_count = 0;
                     }
-                    if (a1->jump30_count >= 10) {
-                        a1->over_count = 0;
-                        a1->jump30_count = 0;
-                        a1->jump60_count = 0;
-                        a1->clear_count = 0;
-                        a1->trip.all = 1;
-                        a1->trip_value = loc0;
+                    if (w->jump30_count >= 10) {
+                        w->over_count = 0;
+                        w->jump30_count = 0;
+                        w->jump60_count = 0;
+                        w->clear_count = 0;
+                        w->trip.all = 1;
+                        w->trip_value = i_abs;
                     }
                 }
             }
-            if (a1->trip.all == 1 || a1->fast_trip.all == 1) {
-                if (a1->over_count == 0 && a1->jump60_count == 0 && a1->jump30_count == 0 && loc14[0] < 0.01677f + a1->base0 && loc14[1] < 0.01677f + a1->base1) {
-                    if (a1->clear_count < 250) {
-                        a1->clear_count++;
+            if (w->trip.all == 1 || w->fast_trip.all == 1) {
+                if (w->over_count == 0 && w->jump60_count == 0 && w->jump30_count == 0 && src[0] < 0.01677f + w->base0 && src[1] < 0.01677f + w->base1) {
+                    if (w->clear_count < 250) {
+                        w->clear_count++;
                     } else {
-                        a1->clear_count = 0;
-                        a1->trip.all = 0;
-                        a1->fast_trip.all = 0;
+                        w->clear_count = 0;
+                        w->trip.all = 0;
+                        w->fast_trip.all = 0;
                     }
                 } else {
-                    a1->clear_count = 0;
+                    w->clear_count = 0;
                 }
             } else {
-                a1->clear_count = 0;
+                w->clear_count = 0;
             }
         } else {
-            a1->over_count = 0;
-            a1->jump30_count = 0;
-            a1->jump60_count = 0;
-            a1->clear_count = 0;
+            w->over_count = 0;
+            w->jump30_count = 0;
+            w->jump60_count = 0;
+            w->clear_count = 0;
         }
     } else {
-        a1->over_count = 0;
-        a1->jump30_count = 0;
-        a1->jump60_count = 0;
-        a1->clear_count = 0;
-        a1->settle = 0;
-        a1->trip.all = 0;
-        a1->fast_trip.all = 0;
+        w->over_count = 0;
+        w->jump30_count = 0;
+        w->jump60_count = 0;
+        w->clear_count = 0;
+        w->settle = 0;
+        w->trip.all = 0;
+        w->fast_trip.all = 0;
     }
 }

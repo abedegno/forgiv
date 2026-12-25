@@ -3,92 +3,93 @@
 #include "app.h"
 
 /* ebss-begin */
-int var_C005;
-unsigned int var_C01C = 0;
-unsigned int var_C015 = 0;
-unsigned int var_C016 = 0;
-unsigned int var_C014;
-unsigned int var_C012;
-unsigned int var_C013;
-unsigned int var_C01A = 0;
-unsigned int var_C01B = 384;
-unsigned int var_C019 = 0;
-unsigned int var_C017 = 0;
-unsigned int var_C018 = 0;
-unsigned int var_C00F = 0;
-unsigned int var_C00E = 0;
-unsigned int var_C010 = 0;
-unsigned int var_C011 = 0;
-int var_C00D;
-unsigned int var_C00C = 0;
-unsigned int var_C007 = 0;
-unsigned int var_C008 = 0;
-unsigned int var_C006 = 0;
-int var_C00B = 2343;
-unsigned int var_C009 = 0;
-unsigned int var_C00A = 0;
-unsigned int var_C000 = 0;
-unsigned int var_C001 = 0;
-int var_C004;
-unsigned int var_C003;
-unsigned int var_C002 = 0;
-float var_C026;
-unsigned long var_C022;
-float var_C024;
-unsigned long var_C01E;
-unsigned long var_C020;
+int inv_cmp_a;
+unsigned int inv_on = 0;
+unsigned int relay_sync_a = 0;
+unsigned int relay_sync_b = 0;
+unsigned int ecap_valid_count;
+unsigned int pv1_boost_on;
+unsigned int pv2_boost_on;
+unsigned int hv_oc_count = 0;
+unsigned int grid_cycle_samples = 384;
+unsigned int grid_buf_clear_idx = 0;
+unsigned int grid_vpk_count = 0;
+unsigned int hv_ov_count = 0;
+unsigned int dcdc_start_ok_i = 0;
+unsigned int state_trace = 0;
+unsigned int bms_hr15_i = 0;
+unsigned int hr4000_value = 0;
+int inv_duty;
+unsigned int tz_trip_count = 0;
+unsigned int ctl_unused2 = 0;
+unsigned int ctl_unused3 = 0;
+unsigned int ctl_unused1 = 0;
+int pwm_period = 2343;
+unsigned int leak_current_i = 0;
+unsigned int leak_mean_i = 0;
+unsigned int fast_trip_code = 0;
+unsigned int conv_mode = 0;
+int inv_cmp_b;
+unsigned int dcdc_duty;
+unsigned int soft_start_phase = 0;
+float pll_cos;
+unsigned long ecap_delta;
+float pll_sin;
+unsigned long ecap_last;
+unsigned long ecap_period;
 struct leak_fast_acc_t leak_fast_acc;
 struct relay_ctl_t relay_ctl;
 /* ebss-end */
 
-/* 3F0176 */
-void grid_freq_setup(unsigned int a1)
+/* The control loop's samples per grid cycle, 384 at 50 Hz or 320 at 60 Hz, and the two sample
+   numbers at which relay A may switch. */
+void grid_freq_setup(unsigned int is_60hz)
 {
-    if (a1 == 0) {
+    if (is_60hz == 0) {
         DINT;
-        var_C01B = 384;
-        var_C015 = 40;
-        var_C016 = (var_C01B >> 1) + var_C015;
+        grid_cycle_samples = 384;
+        relay_sync_a = 40;
+        relay_sync_b = (grid_cycle_samples >> 1) + relay_sync_a;
         EINT;
-    } else if (a1 == 1) {
+    } else if (is_60hz == 1) {
         DINT;
-        var_C01B = 320;
-        var_C015 = var_C01B + 7;
-        var_C016 = (var_C01B >> 1) + 7;
+        grid_cycle_samples = 320;
+        relay_sync_a = grid_cycle_samples + 7;
+        relay_sync_b = (grid_cycle_samples >> 1) + 7;
         EINT;
     }
 }
 
-/* 3F0230 */
+/* Sets up the two PV boost controllers' PI blocks and limits. */
 void pv_ctrl_init(void)
 {
-    struct pv_phase_t *loc2;
-    unsigned int loc1;
-    loc1 = 0;
+    struct pv_phase_t *p;
+    unsigned int i;
+    i = 0;
     memset(&pv_phase[0].i_ceiling, 0, 86);
     memset(&pv_phase[1].i_ceiling, 0, 86);
-    for (loc1 = 0; loc1 < 2; loc1++) {
-        loc2 = &pv_phase[loc1];
-        loc2->pi_precharge.kp = 0.01f;
-        loc2->pi_precharge.ki = 0.01f;
-        loc2->pi_precharge.umax = 800.0f;
-        loc2->pi_precharge.umin = 0.0f;
-        loc2->pi_bus.kp = 0.12f;
-        loc2->pi_bus.ki = 0.0217f;
-        loc2->pi_bus.umax = 1350.0f;
-        loc2->pi_bus.umin = 0.0f;
-        loc2->pi_v.kp = 0.08f;
-        loc2->pi_v.ki = 0.003f;
-        loc2->pi_v.umax = 1350.0f;
-        loc2->pi_v.umin = 0.0f;
-        loc2->pi_i.kp = 0.2f;
-        loc2->pi_i.ki = 0.012f;
-        loc2->pi_i.umax = 2108.0f;
-        loc2->pi_i.umin = 0.0f;
-        loc2->i_ceiling = 0.0f;
+    for (i = 0; i < 2; i++) {
+        p = &pv_phase[i];
+        p->pi_precharge.kp = 0.01f;
+        p->pi_precharge.ki = 0.01f;
+        p->pi_precharge.umax = 800.0f;
+        p->pi_precharge.umin = 0.0f;
+        p->pi_bus.kp = 0.12f;
+        p->pi_bus.ki = 0.0217f;
+        p->pi_bus.umax = 1350.0f;
+        p->pi_bus.umin = 0.0f;
+        p->pi_v.kp = 0.08f;
+        p->pi_v.ki = 0.003f;
+        p->pi_v.umax = 1350.0f;
+        p->pi_v.umin = 0.0f;
+        p->pi_i.kp = 0.2f;
+        p->pi_i.ki = 0.012f;
+        p->pi_i.umax = 2108.0f;
+        p->pi_i.umin = 0.0f;
+        p->i_ceiling = 0.0f;
     }
-    var_C012 = 0;
-    var_C013 = 0;
+    pv1_boost_on = 0;
+    pv2_boost_on = 0;
     pv_phase[0].v_loop_out = 0.0f;
     pv_phase[0].i_ref = 0.0f;
     pv_phase[0].pi_i.e1 = 0.0f;
@@ -103,7 +104,7 @@ void pv_ctrl_init(void)
     meas_avg.pv_ramp_tick = 0;
     pv_phase[0].i_limit = 0.0f;
     pv_phase[1].i_limit = 0.0f;
-    var_C00B = 2343;
+    pwm_period = 2343;
     pv_bus_pi.kp = 2.32f;
     pv_bus_pi.p = 0.0f;
     pv_bus_pi.ki = 0.08f;
@@ -112,11 +113,11 @@ void pv_ctrl_init(void)
     pv_bus_pi.x0C = 0.0f;
 }
 
-/* 3F031F */
+/* Clears the PV boost controllers' state. */
 void pv_ctrl_reset(void)
 {
-    var_C012 = 0;
-    var_C013 = 0;
+    pv1_boost_on = 0;
+    pv2_boost_on = 0;
     pv_phase[0].pi_precharge.e1 = 0.0f;
     pv_phase[0].pi_precharge.i = 0.0f;
     pv_phase[0].pi_precharge.u = 0.0f;
@@ -150,10 +151,11 @@ void pv_ctrl_reset(void)
     pv_bus_pi.x0C = 0.0f;
 }
 
-/* 3F0380 */
+/* Sets up the PLL, the island detector, the reactive current loop and the grid current
+   controller. */
 void grid_ctrl_init(void)
 {
-    unsigned int loc1;
+    unsigned int spare1;
     grid_ictl_blk.kp_i = 4.5f;
     grid_ictl_blk.rep_lead = 5;
     grid_ictl_blk.pi_bus.e = 0.0f;
@@ -164,9 +166,9 @@ void grid_ctrl_init(void)
     grid_ictl_blk.pi_bus.u = 0.0f;
     grid_ictl_blk.pi_bus.umax = rating_params.grid_current_max * 1.4142135f * 1.1f;
     grid_ictl_blk.pi_bus.umin = -rating_params.grid_current_max * 1.4142135f * 1.1f;
-    var_C00D = 0;
-    var_C004 = 0;
-    var_C005 = 0;
+    inv_duty = 0;
+    inv_cmp_b = 0;
+    inv_cmp_a = 0;
     grid_ictl_blk.amp_cmd = 0.0f;
     grid_ictl_blk.i_err = 0.0f;
     grid_ictl_blk.v_cmd = 0.0f;
@@ -202,23 +204,23 @@ void grid_ctrl_init(void)
     q_loop.ki = 0.0004883f;
     q_loop.max = 51.0f;
     q_loop.min = -51.0f;
-    for (loc1 = 0; loc1 < 430; loc1++) {
-        grid_ictl_blk.res.buf[loc1] = 0.0f;
+    for (spare1 = 0; spare1 < 430; spare1++) {
+        grid_ictl_blk.res.buf[spare1] = 0.0f;
     }
 }
 
-/* 3F0473 */
+/* Takes the run request away from the bridge. */
 void inv_off(void)
 {
-    var_C01C = 0;
-    var_CF8F.bit.b13 = 0;
-    var_CF8F.bit.b12 = 0;
+    inv_on = 0;
+    state_flags.bit.b13 = 0;
+    state_flags.bit.b12 = 0;
 }
 
-/* 3F047D */
+/* PV boost 1 off and its controllers cleared. */
 void pv1_stop(void)
 {
-    var_C012 = 0;
+    pv1_boost_on = 0;
     pv_phase[0].cmp = 0;
     pv_phase[0].v_loop_out = 0.0f;
     pv_phase[0].pi_v.e1 = 0.0f;
@@ -228,14 +230,14 @@ void pv1_stop(void)
     pv_phase[0].pi_i.e1 = 0.0f;
     pv_phase[0].pi_i.i = 0.0f;
     pv_phase[0].pi_i.u = 0.0f;
-    EPwm1Regs.CMPA.half.CMPA = var_C00B + 10;
+    EPwm1Regs.CMPA.half.CMPA = pwm_period + 10;
     EPwm1Regs.AQCSFRC.bit.CSFA = 1;
 }
 
-/* 3F04A6 */
+/* PV boost 2 off and its controllers cleared. */
 void pv2_stop(void)
 {
-    var_C013 = 0;
+    pv2_boost_on = 0;
     pv_phase[1].cmp = 0;
     pv_phase[1].v_loop_out = 0.0f;
     pv_phase[1].pi_v.e1 = 0.0f;
@@ -245,15 +247,15 @@ void pv2_stop(void)
     pv_phase[1].pi_i.e1 = 0.0f;
     pv_phase[1].pi_i.i = 0.0f;
     pv_phase[1].pi_i.u = 0.0f;
-    EPwm1Regs.CMPB = var_C00B + 10;
+    EPwm1Regs.CMPB = pwm_period + 10;
     EPwm1Regs.AQCSFRC.bit.CSFB = 1;
 }
 
-/* 3F04CF */
+/* Both PV boosts off and their controllers cleared. */
 void pv_stop_all(void)
 {
-    var_C012 = 0;
-    var_C013 = 0;
+    pv1_boost_on = 0;
+    pv2_boost_on = 0;
     pv_phase[0].cmp_pending = 0;
     pv_phase[1].cmp_pending = 0;
     pv_phase[0].cmp = 0;
@@ -272,13 +274,13 @@ void pv_stop_all(void)
     pv_phase[1].pi_i.e1 = 0.0f;
     pv_phase[1].pi_i.i = 0.0f;
     pv_phase[1].pi_i.u = 0.0f;
-    EPwm1Regs.CMPA.half.CMPA = var_C00B + 10;
+    EPwm1Regs.CMPA.half.CMPA = pwm_period + 10;
     EPwm1Regs.AQCSFRC.bit.CSFA = 1;
-    EPwm1Regs.CMPB = var_C00B + 10;
+    EPwm1Regs.CMPB = pwm_period + 10;
     EPwm1Regs.AQCSFRC.bit.CSFB = 1;
 }
 
-/* 3F051D */
+/* The gains and limits of the DC/DC stage's PI blocks. */
 void dcdc_ctrl_init(void)
 {
     dcdc_ref.i_limit = 300.0f;
@@ -320,7 +322,8 @@ void dcdc_ctrl_init(void)
     dcdc_ref.wake_bus_pi.umin = 0.0f;
 }
 
-/* 3F151A */
+/* The hardware trip: forces every bridge off, stops the converter, sets grid fault b4 and re-
+   arms the trip. */
 void tz_trip_isr(void)
 {
     EPwm5Regs.AQCSFRC.bit.CSFA = 1;
@@ -331,13 +334,13 @@ void tz_trip_isr(void)
     EPwm3Regs.AQCSFRC.bit.CSFB = 2;
     EPwm1Regs.AQCSFRC.bit.CSFA = 1;
     EPwm1Regs.AQCSFRC.bit.CSFB = 1;
-    var_C002 = 0;
-    var_C001 = 0;
-    var_CF91 = 0;
+    soft_start_phase = 0;
+    conv_mode = 0;
+    soft_start_state = 0;
     inv_off();
     mppt.rescan = 1;
     fault_words.fault_grid1.bit.b4 = 1;
-    var_C00C++;
+    tz_trip_count++;
     EALLOW;
     EPwm3Regs.TZCLR.bit.INT = 1;
     EPwm1Regs.TZCLR.bit.OST = 1;
@@ -349,10 +352,10 @@ void tz_trip_isr(void)
     PieCtrlRegs.PIEACK.all = 2;
 }
 
-/* 3F22B0 */
+/* One step of the off-grid voltage controller. */
 void eps_vctl_run(void)
 {
-    if (var_D600.bit.b9 == 1) {
+    if (eps_cfg.bit.b9 == 1) {
         eps_vctl_blk.mode = 1;
     } else {
         eps_vctl_blk.mode = 0;
@@ -367,14 +370,14 @@ void eps_vctl_run(void)
     eps_vctl(&eps_vctl_blk);
 }
 
-/* 3F2308 */
+/* One step of the grid current controller. */
 void grid_ictl_run(void)
 {
     grid_ictl_blk.i_meas = meas_fast.inv_i;
     grid_ictl_blk.v_ff = meas_fast.grid_v + grid_v_hist.lead;
     grid_ictl_blk.bus_v = meas_avg.bus_v_filt;
-    grid_ictl_blk.sin_ref = var_C024;
-    grid_ictl_blk.cos_ref = var_C026;
+    grid_ictl_blk.sin_ref = pll_sin;
+    grid_ictl_blk.cos_ref = pll_cos;
     grid_ictl_blk.mode = cfg.pv_bus_mode;
     grid_ictl_blk.n = grid_pll.n;
     grid_ictl_blk.len = grid_pll.period;
@@ -383,66 +386,67 @@ void grid_ictl_run(void)
     grid_ictl(&grid_ictl_blk);
 }
 
-/* 3F2351 */
+/* The bridge duty as the two half bridges' compare values. */
 void inv_pwm_update(void)
 {
-    if (var_C00D > var_C00B) {
-        var_C00D = var_C00B;
-    } else if (-var_C00B > var_C00D) {
-        var_C00D = -var_C00B;
+    if (inv_duty > pwm_period) {
+        inv_duty = pwm_period;
+    } else if (-pwm_period > inv_duty) {
+        inv_duty = -pwm_period;
     }
-    var_C004 = var_C00D;
-    var_C005 = var_C00D + var_C00B;
-    if (var_C005 >= var_C00B) {
-        var_C005 = var_C00B;
+    inv_cmp_b = inv_duty;
+    inv_cmp_a = inv_duty + pwm_period;
+    if (inv_cmp_a >= pwm_period) {
+        inv_cmp_a = pwm_period;
         EPwm3Regs.CMPCTL.bit.LOADAMODE = 0;
         EPwm3Regs.CMPCTL.bit.LOADBMODE = 0;
-    } else if (var_C005 <= 0) {
-        var_C005 = 0;
+    } else if (inv_cmp_a <= 0) {
+        inv_cmp_a = 0;
         EPwm3Regs.CMPCTL.bit.LOADAMODE = 1;
         EPwm3Regs.CMPCTL.bit.LOADBMODE = 1;
     }
-    if (var_C004 >= var_C00B) {
-        var_C004 = var_C00B;
+    if (inv_cmp_b >= pwm_period) {
+        inv_cmp_b = pwm_period;
         EPwm4Regs.CMPCTL.bit.LOADAMODE = 0;
         EPwm4Regs.CMPCTL.bit.LOADBMODE = 0;
-    } else if (var_C004 <= 0) {
-        var_C004 = 0;
+    } else if (inv_cmp_b <= 0) {
+        inv_cmp_b = 0;
         EPwm4Regs.CMPCTL.bit.LOADAMODE = 1;
         EPwm4Regs.CMPCTL.bit.LOADBMODE = 1;
     }
-    EPwm4Regs.CMPA.half.CMPA = var_C004;
-    EPwm3Regs.CMPA.half.CMPA = var_C005;
+    EPwm4Regs.CMPA.half.CMPA = inv_cmp_b;
+    EPwm3Regs.CMPA.half.CMPA = inv_cmp_a;
 }
 
-/* 3F23F8 */
+/* One step of the PLL, with the sine and cosine for the controllers. */
 void grid_pll_run(void)
 {
     grid_pll.in = meas_fast.grid_v * 0.1f;
     pll_step(&grid_pll);
-    var_C024 = grid_pll.s;
-    var_C026 = grid_pll.c;
+    pll_sin = grid_pll.s;
+    pll_cos = grid_pll.c;
 }
 
-/* 3F2417 */
+/* One step of the reactive current loop. */
 void q_loop_run(void)
 {
     q_loop.in = grid_ictl_blk.q_cmd;
     q_loop.i_in = meas_fast.inv_i;
-    q_loop.cos_in = var_C026;
+    q_loop.cos_in = pll_cos;
     q_loop.n = grid_pll.n;
     q_loop_step(&q_loop);
 }
 
-/* 3F2434 */
+/* The isolated DC/DC stage's PWM (ePWM7 and 8) from the soft start duty; for a calibration
+   request only ePWM7 runs. */
 void iso_dcdc_pwm(void)
 {
-    if (var_C002 == 4 || (var_C002 & 50) == 50) {
+    if (soft_start_phase == 4 || (soft_start_phase & 50) == 50) {
         EPwm7Regs.CMPA.half.CMPA = dcdc_ref.soft_duty;
         EPwm7Regs.CMPB = 1666 - dcdc_ref.soft_duty;
         EPwm8Regs.CMPA.half.CMPA = 1666 - dcdc_ref.soft_duty;
         EPwm8Regs.CMPB = dcdc_ref.soft_duty;
-        if (var_D749 != 0) {
+        if (batt_cal_request != 0) {
             EPwm8Regs.AQCSFRC.bit.CSFA = 1;
             EPwm8Regs.AQCSFRC.bit.CSFB = 1;
             EPwm7Regs.AQCSFRC.bit.CSFA = 0;
@@ -460,14 +464,15 @@ void iso_dcdc_pwm(void)
     }
 }
 
-/* 3F2499 */
+/* One step of the DC/DC stage: the current controller in the running modes; with low_batt_wake
+   a voltage loop that wakes the battery at 56.0 V; else off. */
 void converter_mode(void)
 {
-    float loc0;
-    loc0 = 0.0f;
-    if (var_C001 == 5 || var_C001 == 6) {
+    float duty;
+    duty = 0.0f;
+    if (conv_mode == 5 || conv_mode == 6) {
         dcdc_cc.mode = 1;
-    } else if (var_C001 == 7 || var_C001 == 8) {
+    } else if (conv_mode == 7 || conv_mode == 8) {
         dcdc_cc.mode = 2;
     } else {
         dcdc_cc.mode = 0;
@@ -489,8 +494,8 @@ void converter_mode(void)
     dcdc_cc.batt_full = fault_words.batt_blocks.bit.b8;
     dcdc_cc.slot = grid_ictl_blk.slot;
     dcdc_cc.bms_mode = dsp_settings.battery_type;
-    var_C00F = dcdc_cc.start_ok;
-    if (dcdc_cc.mode != 0 && var_D74A == 0) {
+    dcdc_start_ok_i = dcdc_cc.start_ok;
+    if (dcdc_cc.mode != 0 && low_batt_wake == 0) {
         dcdc_ref.wake_batt_pi.e1 = 0.0f;
         dcdc_ref.wake_batt_pi.i = 0.0f;
         dcdc_ref.wake_batt_pi.u = 0.0f;
@@ -506,10 +511,10 @@ void converter_mode(void)
         } else if (dcdc_cc.duty < 700.0f) {
             dcdc_cc.duty = 700.0f;
         }
-        var_C003 = (unsigned int)(dcdc_cc.duty + 0.5f);
-        EPwm5Regs.CMPA.half.CMPA = *(volatile unsigned int *)&var_C003;
+        dcdc_duty = (unsigned int)(dcdc_cc.duty + 0.5f);
+        EPwm5Regs.CMPA.half.CMPA = *(volatile unsigned int *)&dcdc_duty;
         pwm5_release();
-    } else if (var_D74A == 1 && dcdc_ref.soft_duty == 766 && power_limits.precharge_step == 2) {
+    } else if (low_batt_wake == 1 && dcdc_ref.soft_duty == 766 && power_limits.precharge_step == 2) {
         if (dcdc_ref.wake_batt_pi.u > 2.0f) {
             EPwm5Regs.AQCSFRC.bit.CSFA = 0;
             EPwm5Regs.AQCSFRC.bit.CSFB = 2;
@@ -531,23 +536,23 @@ void converter_mode(void)
             dcdc_ref.wake_bus_pi.e = -100.0f;
         }
         pi_step(&dcdc_ref.wake_bus_pi);
-        loc0 = dcdc_ref.wake_batt_pi.u;
-        if (loc0 > 700.0f) {
-            loc0 = 700.0f;
-        } else if (loc0 < 1.0f) {
-            loc0 = 1.0f;
+        duty = dcdc_ref.wake_batt_pi.u;
+        if (duty > 700.0f) {
+            duty = 700.0f;
+        } else if (duty < 1.0f) {
+            duty = 1.0f;
         }
-        EPwm5Regs.CMPA.half.CMPA = (unsigned int)loc0;
+        EPwm5Regs.CMPA.half.CMPA = (unsigned int)duty;
     } else {
         pwm5_force_off();
-        dcdc_ctrl_run();
+        dcdc_ctrl_clear();
     }
 }
 
-/* 3F2630 */
-void dcdc_ctrl_run(void)
+/* Clears the DC/DC controller. */
+void dcdc_ctrl_clear(void)
 {
-    var_C003 = 0;
+    dcdc_duty = 0;
     dcdc_cc.start_ok = 0;
     dcdc_cc.pi_bus_sync.e1 = 0.0f;
     dcdc_cc.pi_bus_sync.i = 0.0f;
@@ -591,7 +596,8 @@ void dcdc_ctrl_run(void)
     dcdc_ref.wake_bus_pi.u = 0.0f;
 }
 
-/* 3F268E */
+/* The ADC results, less their offsets, scaled: 0.1 V, grid side current 0.1 A, DC currents 0.01
+   A; also the notch history of the grid voltage. */
 void adc_scale(void)
 {
     adc_ch.pv1_v_raw.v = adc_dma_buf[0] + adc_dma_buf[16] >> 1;
@@ -647,14 +653,14 @@ void adc_scale(void)
     }
 }
 
-/* 3F2868 */
+/* The EPS sums of squares; handed to task 1 (event 2) at the end of an EPS cycle. */
 void eps_rms_accum(void)
 {
     ac_sums_isr.eps_i_sq += meas_fast.inv_i * meas_fast.inv_i;
     ac_sums_isr.eps_v_sq += meas_fast.eps_v * meas_fast.eps_v;
     ac_sums_isr.eps_p += meas_fast.eps_v * meas_fast.inv_i;
     ac_sums_isr.n_eps++;
-    if (var_CB82 == 1) {
+    if (eps_cycle_done == 1) {
         ac_sums.eps_i_sq = ac_sums_isr.eps_i_sq;
         ac_sums.eps_v_sq = ac_sums_isr.eps_v_sq;
         ac_sums.eps_p = ac_sums_isr.eps_p;
@@ -663,15 +669,15 @@ void eps_rms_accum(void)
         ac_sums_isr.eps_v_sq = 0.0f;
         ac_sums_isr.eps_i_sq = 0.0f;
         ac_sums_isr.n_eps = 0;
-        var_CB82 = 0;
+        eps_cycle_done = 0;
         os_post_isr(1, 2);
     }
 }
 
-/* 3F28CB */
+/* The grid sums of squares; cleared while the grid is lost. */
 void grid_rms_accum(void)
 {
-    if (0 == var_CF8F.bit.b8) {
+    if (0 == state_flags.bit.b8) {
         ac_sums_isr.inv_v_sq += meas_fast.inv_v * meas_fast.inv_v;
         ac_sums_isr.grid_i_sq += meas_fast.inv_i * meas_fast.inv_i;
         ac_sums_isr.grid_p += meas_fast.grid_v * meas_fast.inv_i;
@@ -688,7 +694,7 @@ void grid_rms_accum(void)
     }
 }
 
-/* 3F2942 */
+/* The DC sums; handed to task 3 (event 1) after a grid cycle's worth of samples. */
 void dc_acc_step(void)
 {
     dc_acc_isr.batt_v += meas_fast.batt_v;
@@ -702,7 +708,7 @@ void dc_acc_step(void)
     dc_acc_isr.aux += meas_fast.leak_i_slow;
     dc_acc_isr.iso += meas_fast.iso_v;
     dc_acc_isr.n++;
-    if (dc_acc_isr.n >= var_C01B) {
+    if (dc_acc_isr.n >= grid_cycle_samples) {
         dc_acc.n = dc_acc_isr.n;
         dc_acc.batt_v = dc_acc_isr.batt_v;
         dc_acc.hv_i = dc_acc_isr.hv_i;
@@ -729,7 +735,7 @@ void dc_acc_step(void)
     }
 }
 
-/* 3F2A2A */
+/* Clears the EPS voltage controller, a part of its repetitive buffer each call. */
 void eps_vctl_clear(void)
 {
     eps_vctl_blk.pi_v.e = 0.0f;
@@ -745,7 +751,7 @@ void eps_vctl_clear(void)
     eps_vctl_blk.ramp_done = 0;
 }
 
-/* 3F2A49 */
+/* Clears the grid current controller, a part of its repetitive buffer each call. */
 void grid_ictl_clear(void)
 {
     q_loop.ref_sum = 0.0f;
@@ -764,22 +770,23 @@ void grid_ictl_clear(void)
     grid_ictl_blk.res.y = 0.0f;
     grid_ictl_blk.res.out = 0.0f;
     grid_ictl_blk.v_cmd = 0.0f;
-    var_C019++;
-    if (var_C019 >= 430) {
-        var_C019 = 0;
+    grid_buf_clear_idx++;
+    if (grid_buf_clear_idx >= 430) {
+        grid_buf_clear_idx = 0;
     }
-    grid_ictl_blk.res.buf[var_C019] = 0.0f;
+    grid_ictl_blk.res.buf[grid_buf_clear_idx] = 0.0f;
 }
 
-/* 3F2A83 */
+/* The relay outputs: A on GPIO31 (closed at a set point of the cycle, then pulsed), B on
+   GPIO21, C on GPIO53. */
 void relay_drive(void)
 {
     if (relay_ctl.relay_a == 1) {
-        if (grid_pll.n == (unsigned long)var_C015 || grid_pll.n == (unsigned long)var_C016) {
+        if (grid_pll.n == (unsigned long)relay_sync_a || grid_pll.n == (unsigned long)relay_sync_b) {
             GpioDataRegs.GPASET.bit.GPIO31 = 1;
         }
         relay_ctl.relay_a_count++;
-        if (var_C01B * 50 < relay_ctl.relay_a_count) {
+        if (grid_cycle_samples * 50 < relay_ctl.relay_a_count) {
             relay_ctl.relay_a = 2;
             relay_ctl.relay_a_count = 0;
         }
@@ -804,11 +811,12 @@ void relay_drive(void)
     }
 }
 
-/* 3F2ADB */
+/* Runs the island detector once a cycle on the PLL's frequency when grid_func b11 is set; a
+   detection stops the bridge. */
 void island_detect_run(void)
 {
     if (grid_pll.n == 100) {
-        if ((var_CF90 == 5 || var_CF90 == 6) && var_D602.bit.b11 == 1) {
+        if ((op_state == 5 || op_state == 6) && grid_func.bit.b11 == 1) {
             island_det.in = grid_pll.w * 1000.0f;
             island_detect(&island_det);
             if (island_det.flag == 1) {
@@ -827,18 +835,19 @@ void island_detect_run(void)
     }
 }
 
-/* 3F2B1E */
+/* A PI on the bus voltage that limits the PV boosts' current, and the limits of the PV voltage
+   references. */
 void pv_bus_limit(void)
 {
-    float loc0;
+    float margin;
     if (grid_ictl_blk.slot == 6) {
-        if (var_C012 == 1 || var_C013 == 1) {
-            if (var_CF90 == 7) {
-                loc0 = 100.0f;
-            } else if (var_CF90 == 5 || mppt_flags.flags.bit.b14 == 1) {
-                loc0 = 200.0f;
+        if (pv1_boost_on == 1 || pv2_boost_on == 1) {
+            if (op_state == 7) {
+                margin = 100.0f;
+            } else if (op_state == 5 || mppt_flags.flags.bit.b14 == 1) {
+                margin = 200.0f;
             }
-            pv_bus_pi.e = grid_ictl_blk.bus_v_ref + loc0 - meas_avg.bus_v;
+            pv_bus_pi.e = grid_ictl_blk.bus_v_ref + margin - meas_avg.bus_v;
             pv_bus_pi.p = pv_bus_pi.e * pv_bus_pi.kp;
             pv_bus_pi.i += pv_bus_pi.e * pv_bus_pi.ki;
             if (pv_bus_pi.i < -1350.0f) {
@@ -869,10 +878,10 @@ void pv_bus_limit(void)
     }
 }
 
-/* 3F2BF4 */
+/* PV boost 1: PV voltage loop (or bus voltage loop in pv_bus_mode) and current loop. */
 void pv1_ctrl(void)
 {
-    if (var_C012 == 1 && 0 == fault_words.fault_grid1.bit.b3) {
+    if (pv1_boost_on == 1 && 0 == fault_words.fault_grid1.bit.b3) {
         if (meas_avg.pv_ramp_tick == 0) {
             pv_phase[0].i_ceiling += 10.0f;
             if (pv_phase[0].i_ceiling > pv_phase[0].i_limit) {
@@ -920,10 +929,10 @@ void pv1_ctrl(void)
     }
 }
 
-/* 3F2CDA */
+/* PV boost 2, as pv1_ctrl. */
 void pv2_ctrl(void)
 {
-    if (var_C013 == 1 && 0 == fault_words.fault_grid1.bit.b3) {
+    if (pv2_boost_on == 1 && 0 == fault_words.fault_grid1.bit.b3) {
         if (meas_avg.pv_ramp_tick == 0) {
             pv_phase[1].i_ceiling += 10.0f;
             if (pv_phase[1].i_ceiling > pv_phase[1].i_limit) {
@@ -974,7 +983,8 @@ void pv2_ctrl(void)
     }
 }
 
-/* 3F2DCC */
+/* Means over eight samples, the notch filter on the bus voltage and the DC/DC feed-forward
+   duty. */
 void meas_avg8(void)
 {
     grid_ictl_blk.slot++;
@@ -1013,37 +1023,38 @@ void meas_avg8(void)
             meas_avg.bus_v_filt_z1 = meas_avg.bus_v_filt;
         }
         if (meas_avg.bus_v_filt > 0.0f) {
-            dcdc_ref.duty_ff = (float)(int)var_C00B * meas_avg.hv_v / meas_avg.bus_v_filt;
+            dcdc_ref.duty_ff = (float)(int)pwm_period * meas_avg.hv_v / meas_avg.bus_v_filt;
         }
     }
 }
 
-/* 3F2F12 */
+/* The checks of every sample: grid peak, output current, bus voltage, DC/DC current and
+   voltage; fast_trip_code names the last one that acted. */
 void fast_fault_check(void)
 {
     if (fabsf(meas_fast.grid_v) > 3960.0f) {
-        var_C000 = 1;
-        var_C017++;
-        if (var_C017 > 76) {
-            var_C017 = 0;
+        fast_trip_code = 1;
+        grid_vpk_count++;
+        if (grid_vpk_count > 76) {
+            grid_vpk_count = 0;
             fault_words.fault_grid1.bit.b12 = 1;
         }
     } else {
-        var_C017 = 0;
+        grid_vpk_count = 0;
     }
-    if (fabsf(meas_fast.inv_i) > 350.0f && var_CF90 >= 5) {
-        var_C000 = 2;
+    if (fabsf(meas_fast.inv_i) > 350.0f && op_state >= 5) {
+        fast_trip_code = 2;
         EPwm1Regs.AQCSFRC.bit.CSFA = 1;
         EPwm1Regs.AQCSFRC.bit.CSFB = 1;
-        var_C01C = 0;
+        inv_on = 0;
         mppt.rescan = 1;
         pv_ctrl_reset();
     }
     if (meas_avg.bus_v > dsp_settings.bus_ov_limit) {
-        var_C000 = 3;
-        var_C002 = 0;
-        var_C001 = 0;
-        var_D74A = 0;
+        fast_trip_code = 3;
+        soft_start_phase = 0;
+        conv_mode = 0;
+        low_batt_wake = 0;
         EALLOW;
         EPwm5Regs.TZFRC.bit.OST = 1;
         EDIS;
@@ -1052,29 +1063,29 @@ void fast_fault_check(void)
         os_post_isr(0, 4);
     }
     if (fabsf(meas_fast.hv_i) > 2000.0f) {
-        var_D74A = 0;
-        var_C000 = 4;
-        var_C01A++;
-        if (var_C01A >= 2) {
-            var_C01A = 0;
-            var_C002 = 0;
-            var_C001 = 0;
+        low_batt_wake = 0;
+        fast_trip_code = 4;
+        hv_oc_count++;
+        if (hv_oc_count >= 2) {
+            hv_oc_count = 0;
+            soft_start_phase = 0;
+            conv_mode = 0;
             EALLOW;
             EPwm5Regs.TZFRC.bit.OST = 1;
             EDIS;
             os_post_isr(0, 4);
         }
     } else if (fabsf(meas_fast.hv_i) < 1000.0f) {
-        var_C01A = 0;
+        hv_oc_count = 0;
     }
     if (meas_fast.hv_v > 4000.0f) {
-        var_D74A = 0;
-        var_C000 = 5;
-        var_C018++;
-        if (var_C018 >= 5) {
-            var_C018 = 0;
-            var_C002 = 0;
-            var_C001 = 0;
+        low_batt_wake = 0;
+        fast_trip_code = 5;
+        hv_ov_count++;
+        if (hv_ov_count >= 5) {
+            hv_ov_count = 0;
+            soft_start_phase = 0;
+            conv_mode = 0;
             EALLOW;
             EPwm5Regs.TZFRC.bit.OST = 1;
             EDIS;
@@ -1089,15 +1100,15 @@ void fast_fault_check(void)
         leak_fast_acc.count = 0;
         rcmu_fast_check();
     }
-    if (has_batt_fault() == 1 && var_D74A == 0) {
-        var_C000 = 6;
-        var_C002 = 0;
-        var_C001 = 0;
-        var_CF91 = 0;
+    if (has_batt_fault() == 1 && low_batt_wake == 0) {
+        fast_trip_code = 6;
+        soft_start_phase = 0;
+        conv_mode = 0;
+        soft_start_state = 0;
     }
 }
 
-/* 3F3007 */
+/* The EPS angle, its cycle flag and its sample index. */
 void grid_angle_update(void)
 {
     eps_vctl_blk.n++;
@@ -1109,20 +1120,21 @@ void grid_angle_update(void)
         eps_vctl_blk.theta = 6.2831855f + eps_vctl_blk.theta;
     } else if (eps_vctl_blk.theta > 6.2831855f) {
         eps_vctl_blk.theta = eps_vctl_blk.theta - 6.2831855f;
-        var_CB82 = 1;
+        eps_cycle_done = 1;
     }
 }
 
-/* 3F3045 */
+/* The capture of a grid zero crossing: the period, and the grid sums handed to task 1 (event
+   1). */
 void grid_period_isr(void)
 {
-    unsigned long loc0;
-    loc0 = ECap1Regs.CAP1;
-    var_C022 = loc0 - var_C01E;
+    unsigned long t;
+    t = ECap1Regs.CAP1;
+    ecap_delta = t - ecap_last;
     if (ECap1Regs.ECFLG.bit.CEVT1 == 1) {
-        var_C01E = loc0;
-        if (var_C014 < 100) {
-            var_C014++;
+        ecap_last = t;
+        if (ecap_valid_count < 100) {
+            ecap_valid_count++;
         }
         ac_sums.grid_v_sq = ac_sums_isr.grid_v_sq;
         ac_sums.leak_i_sq = ac_sums_isr.leak_i_sq;
@@ -1138,10 +1150,10 @@ void grid_period_isr(void)
         ac_sums_isr.dc_sum = 0.0f;
         ac_sums_isr.grid_p = 0.0f;
         ac_sums_isr.n_grid = 0;
-        if (var_C022 > 2250000) {
-            var_C020 = 2250000;
+        if (ecap_delta > 2250000) {
+            ecap_period = 2250000;
         } else {
-            var_C020 = var_C022;
+            ecap_period = ecap_delta;
         }
         GpioDataRegs.GPATOGGLE.bit.GPIO10 = 1;
         os_post_isr(1, 1);
@@ -1153,7 +1165,8 @@ void grid_period_isr(void)
     PieCtrlRegs.PIEACK.all = 8;
 }
 
-/* 3F30E4 */
+/* The control loop, once per ADC sequence: measurements, PLL, checks, DC/DC stage, bridge,
+   relays and PV boosts. */
 void control_isr(void)
 {
     do {
@@ -1163,32 +1176,32 @@ void control_isr(void)
     meas_avg8();
     grid_pll_run();
     island_detect_run();
-    if (var_CF8F.bit.b13 == 1 || var_CF8F.bit.b12 == 1) {
-        var_CF8F.bit.b13 = 0;
-        var_CF8F.bit.b12 = 0;
-        var_C01C = 1;
+    if (state_flags.bit.b13 == 1 || state_flags.bit.b12 == 1) {
+        state_flags.bit.b13 = 0;
+        state_flags.bit.b12 = 0;
+        inv_on = 1;
         epwm_trip_clear();
     }
     iso_dcdc_pwm();
     fast_fault_check();
     converter_mode();
     grid_angle_update();
-    if (var_C01C == 1 || var_CF8F.bit.b15 == 1) {
-        if (var_CF90 == 5 || var_CF90 == 6) {
+    if (inv_on == 1 || state_flags.bit.b15 == 1) {
+        if (op_state == 5 || op_state == 6) {
             eps_vctl_clear();
             grid_ictl_run();
-            var_C00D = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
+            inv_duty = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
             inv_pwm_update();
             pwm34_release();
-        } else if (var_CF8F.bit.b15 == 1) {
+        } else if (state_flags.bit.b15 == 1) {
             grid_ictl_blk.v_cmd = meas_fast.grid_v;
-            var_C00D = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
+            inv_duty = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
             inv_pwm_update();
             pwm34_release();
-        } else if (var_CF90 == 7 || var_CF90 == 8) {
+        } else if (op_state == 7 || op_state == 8) {
             grid_ictl_clear();
             eps_vctl_run();
-            var_C00D = (int)(eps_vctl_blk.duty * eps_vctl_blk.mod_gain);
+            inv_duty = (int)(eps_vctl_blk.duty * eps_vctl_blk.mod_gain);
             inv_pwm_update();
             pwm34_release();
         } else {
@@ -1204,11 +1217,11 @@ void control_isr(void)
     grid_rms_accum();
     relay_drive();
     q_loop_run();
-    if ((meas_avg.bus_v + 100.0f > dc_meas.bus_v_ref || power_limits.precharge_step == 2) && var_CF90 >= 5) {
+    if ((meas_avg.bus_v + 100.0f > dc_meas.bus_v_ref || power_limits.precharge_step == 2) && op_state >= 5) {
         power_limits.precharge_step = 3;
     }
-    if (power_limits.precharge_step == 2 && var_CF90 == 1 && grid_ictl_blk.slot == 2) {
-        if (var_C012 == 1) {
+    if (power_limits.precharge_step == 2 && op_state == 1 && grid_ictl_blk.slot == 2) {
+        if (pv1_boost_on == 1) {
             pv_phase[0].pi_precharge.e = grid_ictl_blk.bus_v_ref - meas_avg.bus_v_filt;
             if (pv_phase[0].pi_precharge.e >= 200.0f) {
                 pv_phase[0].pi_precharge.e = 200.0f;
@@ -1219,7 +1232,7 @@ void control_isr(void)
             pv_phase[0].cmp = (unsigned int)pv_phase[0].pi_precharge.u;
             pv_phase[0].cmp_pending = 1;
         }
-        if (var_C013 == 1) {
+        if (pv2_boost_on == 1) {
             pv_phase[1].pi_precharge.e = grid_ictl_blk.bus_v_ref - meas_avg.bus_v_filt;
             if (pv_phase[1].pi_precharge.e >= 200.0f) {
                 pv_phase[1].pi_precharge.e = 200.0f;
@@ -1231,7 +1244,7 @@ void control_isr(void)
             pv_phase[1].cmp_pending = 1;
         }
     }
-    if (power_limits.precharge_step == 3 && (var_CF90 == 5 || var_CF90 == 7 || mppt_flags.flags.bit.b14 == 1)) {
+    if (power_limits.precharge_step == 3 && (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1)) {
         meas_avg.pv1_v_ref = mppt.pv1_ref;
         meas_avg.pv2_v_ref = mppt.pv2_ref;
         meas_avg.pv_ramp_tick++;
@@ -1242,20 +1255,20 @@ void control_isr(void)
         pv1_ctrl();
         pv2_ctrl();
     }
-    if (var_C012 == 0) {
+    if (pv1_boost_on == 0) {
         pv1_stop();
     }
-    if (var_C013 == 0) {
+    if (pv2_boost_on == 0) {
         pv2_stop();
     }
     if (pv_phase[0].cmp_pending == 1) {
         EPwm1Regs.AQCSFRC.bit.CSFA = 0;
-        EPwm1Regs.CMPA.half.CMPA = var_C00B - pv_phase[0].cmp;
+        EPwm1Regs.CMPA.half.CMPA = pwm_period - pv_phase[0].cmp;
         pv_phase[0].cmp_pending = 0;
     }
     if (pv_phase[1].cmp_pending == 1) {
         EPwm1Regs.AQCSFRC.bit.CSFB = 0;
-        EPwm1Regs.CMPB = var_C00B - pv_phase[1].cmp;
+        EPwm1Regs.CMPB = pwm_period - pv_phase[1].cmp;
         pv_phase[1].cmp_pending = 0;
     }
     dc_acc_step();

@@ -3,240 +3,244 @@
 #include "app.h"
 
 /* ebss-begin */
-unsigned int var_CFDC = 0;
-unsigned int var_CFDA = 0;
-unsigned int var_CFDB = 0;
-unsigned int var_CFC7;
-unsigned int var_CFC6 = 0;
-unsigned int var_CFC8 = 0;
-unsigned int var_CFCB = 0;
-unsigned int var_CFCC = 0;
-unsigned int var_CFC9;
-unsigned int var_CFC5 = 0;
-unsigned int var_CFC1 = 0;
-unsigned int var_CFC2 = 0;
-unsigned int var_CFC0 = 0;
-unsigned int var_CFCA;
-unsigned int var_CFC3 = 0;
-unsigned int var_CFC4 = 0;
-unsigned int var_CFD5 = 0;
-unsigned int var_CFD8 = 0;
-unsigned int var_CFD3 = 0;
-unsigned int var_CFD4 = 0;
-unsigned int var_CFD9 = 0;
-unsigned int var_CFD6 = 0;
-unsigned int var_CFCF = 0;
-unsigned int var_CFD2 = 0;
-unsigned int var_CFCD = 0;
-unsigned int var_CFCE = 0;
-unsigned int var_CFD7 = 0;
-unsigned int var_CFD0 = 0;
-unsigned int var_CFD1 = 0;
-float var_CFEA = 0;
-float var_CFE4;
-float var_CFE2 = 0;
-float var_CFE6 = 0;
-float var_CFE8 = 0;
-float var_CFF6 = 0;
-float var_CFE0 = 0;
-float var_CFDE = 0;
-float var_CFF4 = 0;
-float var_CFFA = 0;
-float var_CFF8 = 0;
-float var_CFEE = 0;
-float var_CFEC;
-float var_CFF2;
-float var_CFF0;
+unsigned int charger_temp_count = 0;
+unsigned int pv1_plim_count = 0;
+unsigned int heatsink_temp_count = 0;
+unsigned int dc_unused;
+unsigned int pv_low_count = 0;
+unsigned int pv_limit_mode = 0;
+unsigned int iso_fail_count = 0;
+unsigned int pv_detect_retry = 0;
+unsigned int pv1_present;
+unsigned int pv_low_wait_count = 0;
+unsigned int pv_ov_count = 0;
+unsigned int pv_restart_count = 0;
+unsigned int pv_ov_clear_count = 0;
+unsigned int pv2_present;
+unsigned int pv_back_count = 0;
+unsigned int bus_ov_count = 0;
+unsigned int bus_low_count = 0;
+unsigned int grid1b3_clear_count = 0;
+unsigned int pv1_short_count = 0;
+unsigned int pv2_plim_count = 0;
+unsigned int iso_fault_timer = 0;
+unsigned int ntc_count = 0;
+unsigned int eps_bus_vs_hv_count = 0;
+unsigned int pv2_short_count = 0;
+unsigned int rescan_settle_count = 0;
+unsigned int eps_bus_uv_slow_count = 0;
+unsigned int iso_step = 0;
+unsigned int eps_bus_uv_fast_count = 0;
+unsigned int batt_temp_count = 0;
+float bus_v_filt = 0;
+float iso_bus_v;
+float iso_avg_b = 0;
+float iso_delta = 0;
+float iso_sample = 0;
+float iso_r_b = 0;
+float iso_r_a = 0;
+float iso_avg_a = 0;
+float iso_ratio_a = 0;
+float iso_resistance = 0;
+float iso_ratio_b = 0;
+float dc_spare_cfee = 0;
+float iso_level;
+float pv1_ref_max;
+float pv2_ref_max;
 struct mppt_flags_t mppt_flags;
 struct dc_acc_t dc_acc_isr;
 struct dc_acc_t dc_acc;
 struct mppt_t mppt;
 /* ebss-end */
 
-/* 3EBADA */
+/* Battery voltage, DC/DC current and voltage from the DMA sums, with the ARM's calibration
+   words (1024 is 1.0; values outside 870..1178 are ignored). */
 void meas_batt_dcdc(void)
 {
-    float loc2;
-    float loc0;
-    loc2 = 0.0f;
-    loc0 = 0.0f;
+    float k_v;
+    float k_i;
+    k_v = 0.0f;
+    k_i = 0.0f;
     dc_meas.batt_v = dc_acc.batt_v * dc_acc.inv_n;
     dc_meas.hv_i = dc_acc.hv_i * dc_acc.inv_n;
     dc_meas.hv_v = dc_acc.hv_v * dc_acc.inv_n;
     dc_meas.batt_power = dc_meas.batt_power * 0.7f + dc_meas.hv_i * dc_meas.hv_v * 0.003f;
     if (cfg.cal_batt_v >= 870 && cfg.cal_batt_v <= 1178) {
-        loc2 = (float)cfg.cal_batt_v * 0.0009765625f;
+        k_v = (float)cfg.cal_batt_v * 0.0009765625f;
     } else {
-        loc2 = 1.0f;
+        k_v = 1.0f;
     }
     if (cfg.cal_hv_i >= 870 && cfg.cal_hv_i <= 1178) {
-        loc0 = (float)cfg.cal_hv_i * 0.0009765625f;
+        k_i = (float)cfg.cal_hv_i * 0.0009765625f;
     } else {
-        loc0 = 1.0f;
+        k_i = 1.0f;
     }
     if (dc_meas.batt_v < 0.0f) {
         dc_meas.batt_v = 0.0f;
     }
-    dc_meas.batt_v = dc_meas.batt_v * loc2;
-    dc_meas.hv_i = dc_meas.hv_i * loc0;
+    dc_meas.batt_v = dc_meas.batt_v * k_v;
+    dc_meas.hv_i = dc_meas.hv_i * k_i;
     DINT;
-    meas_avg.x2E = loc2;
-    meas_avg.x30 = loc0;
+    meas_avg.batt_v_k = k_v;
+    meas_avg.hv_i_k = k_i;
     EINT;
 }
 
-/* 3EBB69 */
+/* The MPPT voltage ceilings: open circuit voltage plus 2 V. */
 void pv_ref_max_update(void)
 {
-    var_CFF2 = mppt.pv1_voc + 20.0f;
-    var_CFF0 = mppt.pv2_voc + 20.0f;
+    pv1_ref_max = mppt.pv1_voc + 20.0f;
+    pv2_ref_max = mppt.pv2_voc + 20.0f;
 }
 
-/* 3EBB7E */
+/* The PV insulation test in state 1: switches GPIO20, averages the sense level in both
+   positions, works out a resistance by two formulas and takes the smaller; below the grid
+   code's limit three times sets stop fault b1. After the test, run_status b5 is set. */
 void pv_iso_check(void)
 {
-    float loc2;
-    unsigned int loc1;
-    float loc0;
-    loc2 = 0.0f;
-    loc0 = 550.0f;
-    if (var_D1C8 == 10 || var_D1C8 == 14 || var_D1C8 == 3) {
+    float den;
+    unsigned int spare1;
+    float limit;
+    den = 0.0f;
+    limit = 550.0f;
+    if (grid_code == 10 || grid_code == 14 || grid_code == 3) {
         if (dsp_settings.rcmu_step_check_off == 1) {
-            loc0 = 100.0f;
+            limit = 100.0f;
         } else {
-            loc0 = 110.0f;
+            limit = 110.0f;
         }
     } else if (dsp_settings.rcmu_step_check_off == 1) {
-        loc0 = 500.0f;
+        limit = 500.0f;
     } else {
-        loc0 = 550.0f;
+        limit = 550.0f;
     }
-    var_CFE4 = dc_meas.bus_v * 0.1f;
-    var_CFE8 = var_CFEC;
-    if (0 == var_D601.bit.b5 && var_CF90 == 1) {
-        var_CFD7++;
-        if (var_CFD7 == 150) {
+    iso_bus_v = dc_meas.bus_v * 0.1f;
+    iso_sample = iso_level;
+    if (0 == run_status.bit.b5 && op_state == 1) {
+        iso_step++;
+        if (iso_step == 150) {
             GpioDataRegs.GPASET.bit.GPIO20 = 1;
             GpioDataRegs.GPACLEAR.bit.GPIO20 = 1;
-        } else if (var_CFD7 == 350) {
+        } else if (iso_step == 350) {
             GpioDataRegs.GPACLEAR.bit.GPIO20 = 1;
             GpioDataRegs.GPASET.bit.GPIO20 = 1;
         }
-        if (var_CFD7 >= 450 && var_CFD7 < 575) {
-            if (var_CFD7 == 450) {
-                var_CFE2 = var_CFEC;
+        if (iso_step >= 450 && iso_step < 575) {
+            if (iso_step == 450) {
+                iso_avg_b = iso_level;
             } else {
-                var_CFE2 = var_CFE2 * 0.5f + var_CFE8 * 0.5f;
+                iso_avg_b = iso_avg_b * 0.5f + iso_sample * 0.5f;
             }
-        } else if (var_CFD7 >= 250 && var_CFD7 < 350) {
-            if (var_CFD7 == 250) {
-                var_CFDE = var_CFE8;
+        } else if (iso_step >= 250 && iso_step < 350) {
+            if (iso_step == 250) {
+                iso_avg_a = iso_sample;
             } else {
-                var_CFDE = var_CFDE * 0.5f + var_CFE8 * 0.5f;
+                iso_avg_a = iso_avg_a * 0.5f + iso_sample * 0.5f;
             }
         }
-        if (var_CFD7 == 575) {
+        if (iso_step == 575) {
             GpioDataRegs.GPACLEAR.bit.GPIO20 = 1;
             GpioDataRegs.GPACLEAR.bit.GPIO20 = 1;
-            var_CFE6 = var_CFDE - var_CFE2;
-            loc2 = var_CFE2 * 0.25f - var_CFDE * 0.125f;
-            if (0.0f != loc2) {
-                var_CFF4 = var_CFE6 / loc2;
+            iso_delta = iso_avg_a - iso_avg_b;
+            den = iso_avg_b * 0.25f - iso_avg_a * 0.125f;
+            if (0.0f != den) {
+                iso_ratio_a = iso_delta / den;
             } else {
-                var_CFF4 = 1.0f;
+                iso_ratio_a = 1.0f;
             }
-            var_CFE0 = fabsf(var_CFF4) * 1000.0f;
-            if (0 == var_CF8F.bit.b6) {
-                loc2 = var_CFE2 * 1000.0f - 1389.0f * var_CFDE + 389.0f * var_CFE4;
-                if (0.0f != loc2) {
-                    var_CFF8 = 3112.0f * var_CFE6 / loc2;
+            iso_r_a = fabsf(iso_ratio_a) * 1000.0f;
+            if (0 == state_flags.bit.b6) {
+                den = iso_avg_b * 1000.0f - 1389.0f * iso_avg_a + 389.0f * iso_bus_v;
+                if (0.0f != den) {
+                    iso_ratio_b = 3112.0f * iso_delta / den;
                 } else {
-                    var_CFF8 = 1.0f;
+                    iso_ratio_b = 1.0f;
                 }
             } else {
-                loc2 = var_CFE2 * 800.0f - 927.0f * var_CFDE + var_CFE4 * 127.0f;
-                if (0.0f != loc2) {
-                    var_CFF8 = var_CFE6 * 1016.0f / loc2;
+                den = iso_avg_b * 800.0f - 927.0f * iso_avg_a + iso_bus_v * 127.0f;
+                if (0.0f != den) {
+                    iso_ratio_b = iso_delta * 1016.0f / den;
                 } else {
-                    var_CFF8 = 1.0f;
+                    iso_ratio_b = 1.0f;
                 }
             }
-            var_CFF6 = fabsf(var_CFF8) * 1000.0f;
-            var_CFFA = var_CFE0 > var_CFF6 ? var_CFF6 : var_CFE0;
-            var_CFD7 = 0;
-            if (var_CFFA < loc0) {
-                if (var_CFCB < 3) {
-                    var_CFCB++;
-                    var_CFD7 = 0;
+            iso_r_b = fabsf(iso_ratio_b) * 1000.0f;
+            iso_resistance = iso_r_a > iso_r_b ? iso_r_b : iso_r_a;
+            iso_step = 0;
+            if (iso_resistance < limit) {
+                if (iso_fail_count < 3) {
+                    iso_fail_count++;
+                    iso_step = 0;
                 } else {
                     fault_words.fault_stop1.bit.b1 = 1;
-                    var_D601.bit.b5 = 1;
+                    run_status.bit.b5 = 1;
                 }
             } else {
                 fault_words.fault_stop1.bit.b1 = 0;
-                var_D601.bit.b5 = 1;
+                run_status.bit.b5 = 1;
             }
         }
     } else {
-        var_CFD7 = 0;
-        var_CFE8 = 0.0f;
+        iso_step = 0;
+        iso_sample = 0.0f;
     }
 }
 
-/* 3EBCFB */
+/* Which PV inputs are live (off below 90 V, on above 120 V): mode 1 PV1 only, 2 PV2 only, 0
+   none, 4 both in parallel (pv_mode_cfg), 5 both separate. */
 void pv_input_detect(void)
 {
     if (dc_meas.pv1_v <= 900.0f) {
-        var_CFC9 = 0;
+        pv1_present = 0;
     } else if (dc_meas.pv1_v > 1200.0f) {
-        var_CFC9 = 1;
+        pv1_present = 1;
     }
     if (dc_meas.pv2_v <= 900.0f) {
-        var_CFCA = 0;
+        pv2_present = 0;
     } else if (dc_meas.pv2_v > 1200.0f) {
-        var_CFCA = 1;
+        pv2_present = 1;
     }
-    if (var_CFC9 == 1 && var_CFCA == 0) {
+    if (pv1_present == 1 && pv2_present == 0) {
         if (dsp_settings.pv_input_mode >= 3) {
             mppt.rescan = 1;
         }
         dsp_settings.pv_input_mode = 1;
-        var_CFC8 = 1;
-        var_CFCC = 0;
-    } else if (var_CFC9 == 0 && var_CFCA == 1) {
+        pv_limit_mode = 1;
+        pv_detect_retry = 0;
+    } else if (pv1_present == 0 && pv2_present == 1) {
         if (dsp_settings.pv_input_mode >= 3) {
             mppt.rescan = 1;
         }
         dsp_settings.pv_input_mode = 2;
-        var_CFC8 = 1;
-        var_CFCC = 0;
-    } else if (var_CFC9 == 0 && var_CFCA == 0) {
+        pv_limit_mode = 1;
+        pv_detect_retry = 0;
+    } else if (pv1_present == 0 && pv2_present == 0) {
         mppt.rescan = 1;
         dsp_settings.pv_input_mode = 0;
-        var_CFC8 = 1;
-        var_CFCC = 0;
+        pv_limit_mode = 1;
+        pv_detect_retry = 0;
     } else {
         if (dsp_settings.pv_input_mode < 3) {
-            if (var_CF90 == 5 || var_CF90 == 7 || mppt_flags.flags.bit.b14 == 1) {
+            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
                 mppt.rescan = 1;
             }
-            var_CFCC++;
-            if (var_CFCC < 3) {
+            pv_detect_retry++;
+            if (pv_detect_retry < 3) {
                 return;
             }
-            var_CFCC = 0;
+            pv_detect_retry = 0;
         }
         if (cfg.pv_mode_cfg == 1) {
             dsp_settings.pv_input_mode = 4;
-            var_CFC8 = 1;
+            pv_limit_mode = 1;
         } else {
             dsp_settings.pv_input_mode = 5;
-            var_CFC8 = 1;
+            pv_limit_mode = 1;
         }
     }
 }
 
-/* 3EBD9D */
+/* Runs the PV input detection in the PV run modes. */
 void pv_input_detect_run(void)
 {
     if (dsp_settings.run_mode_req == 5 || dsp_settings.run_mode_req == 7 || mppt_flags.flags.bit.b14 == 1) {
@@ -244,456 +248,463 @@ void pv_input_detect_run(void)
     }
 }
 
-/* 3EBDAE */
+/* Per PV input, boost on or off, and the bus voltage reference: the boost is left off while the
+   MPPT reference is within 20 V of the bus reference or above it. */
 void pv_boost_select(void)
 {
-    float loc2;
-    unsigned int loc1;
-    unsigned int loc0;
-    loc2 = 0.0f;
-    loc1 = 0;
-    loc0 = 0;
-    loc2 = dc_meas.bus_v_ref;
-    if (var_CF90 == 5 || var_CF90 == 7 || mppt_flags.flags.bit.b14 == 1) {
+    float v_ref;
+    unsigned int boost1;
+    unsigned int boost2;
+    v_ref = 0.0f;
+    boost1 = 0;
+    boost2 = 0;
+    v_ref = dc_meas.bus_v_ref;
+    if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
         if (dsp_settings.pv_input_mode == 1) {
-            if (var_C012 == 0) {
+            if (pv1_boost_on == 0) {
                 if (mppt.pv1_ref >= dc_meas.bus_v_ref - 200.0f) {
-                    loc2 = mppt.pv1_ref;
-                    loc1 = 0;
+                    v_ref = mppt.pv1_ref;
+                    boost1 = 0;
                 } else {
-                    loc1 = 1;
+                    boost1 = 1;
                 }
             } else if (mppt.pv1_ref < dc_meas.bus_v_ref) {
-                if (loc2 < mppt.pv1_ref + 300.0f) {
-                    loc2 = mppt.pv1_ref + 300.0f;
+                if (v_ref < mppt.pv1_ref + 300.0f) {
+                    v_ref = mppt.pv1_ref + 300.0f;
                 }
-                loc1 = 1;
+                boost1 = 1;
             } else {
-                loc2 = mppt.pv1_ref;
-                loc1 = 0;
+                v_ref = mppt.pv1_ref;
+                boost1 = 0;
             }
-            loc0 = 0;
+            boost2 = 0;
         } else if (dsp_settings.pv_input_mode == 2) {
-            if (var_C013 == 0) {
+            if (pv2_boost_on == 0) {
                 if (mppt.pv2_ref >= dc_meas.bus_v_ref - 200.0f) {
-                    loc0 = 0;
-                    loc2 = mppt.pv2_ref;
+                    boost2 = 0;
+                    v_ref = mppt.pv2_ref;
                 } else {
-                    loc0 = 1;
+                    boost2 = 1;
                 }
             } else if (mppt.pv2_ref < dc_meas.bus_v_ref) {
-                if (loc2 < mppt.pv2_ref + 300.0f) {
-                    loc2 = mppt.pv2_ref + 300.0f;
+                if (v_ref < mppt.pv2_ref + 300.0f) {
+                    v_ref = mppt.pv2_ref + 300.0f;
                 }
-                loc0 = 1;
+                boost2 = 1;
             } else {
-                loc2 = mppt.pv2_ref;
-                loc0 = 0;
+                v_ref = mppt.pv2_ref;
+                boost2 = 0;
             }
-            loc1 = 0;
+            boost1 = 0;
         } else if (dsp_settings.pv_input_mode == 4) {
-            if (var_C012 == 0 && var_C013 == 0) {
+            if (pv1_boost_on == 0 && pv2_boost_on == 0) {
                 if (mppt.pv1_ref >= dc_meas.bus_v_ref - 200.0f) {
-                    loc2 = mppt.pv1_ref;
-                    loc1 = 0;
-                    loc0 = 0;
+                    v_ref = mppt.pv1_ref;
+                    boost1 = 0;
+                    boost2 = 0;
                 } else {
-                    loc1 = 1;
-                    loc0 = 1;
+                    boost1 = 1;
+                    boost2 = 1;
                 }
             } else if (mppt.pv1_ref < dc_meas.bus_v_ref) {
-                if (loc2 < mppt.pv1_ref + 300.0f) {
-                    loc2 = mppt.pv1_ref + 300.0f;
+                if (v_ref < mppt.pv1_ref + 300.0f) {
+                    v_ref = mppt.pv1_ref + 300.0f;
                 }
-                loc1 = 1;
-                loc0 = 1;
+                boost1 = 1;
+                boost2 = 1;
             } else {
-                loc2 = mppt.pv1_ref;
-                loc1 = 0;
-                loc0 = 0;
+                v_ref = mppt.pv1_ref;
+                boost1 = 0;
+                boost2 = 0;
             }
-        } else if (dsp_settings.pv_input_mode == 5 && (var_CFC8 == 1 || var_CFC8 == 2)) {
-            if (var_C012 == 0 && var_C013 == 0) {
+        } else if (dsp_settings.pv_input_mode == 5 && (pv_limit_mode == 1 || pv_limit_mode == 2)) {
+            if (pv1_boost_on == 0 && pv2_boost_on == 0) {
                 if (mppt.pv1_ref >= mppt.pv2_ref) {
                     if (mppt.pv1_ref < dc_meas.bus_v_ref - 200.0f) {
-                        loc1 = 1;
+                        boost1 = 1;
                     } else {
-                        loc2 = mppt.pv1_ref;
-                        loc1 = 0;
+                        v_ref = mppt.pv1_ref;
+                        boost1 = 0;
                     }
-                    loc0 = 1;
+                    boost2 = 1;
                 } else {
                     if (mppt.pv2_ref < dc_meas.bus_v_ref - 200.0f) {
-                        loc0 = 1;
+                        boost2 = 1;
                     } else {
-                        loc2 = mppt.pv2_ref;
-                        loc0 = 0;
+                        v_ref = mppt.pv2_ref;
+                        boost2 = 0;
                     }
-                    loc1 = 1;
+                    boost1 = 1;
                 }
             } else if (mppt.pv1_ref >= mppt.pv2_ref) {
                 if (mppt.pv1_ref < dc_meas.bus_v_ref - 200.0f) {
-                    if (loc2 < mppt.pv1_ref + 300.0f) {
-                        loc2 = mppt.pv1_ref + 300.0f;
+                    if (v_ref < mppt.pv1_ref + 300.0f) {
+                        v_ref = mppt.pv1_ref + 300.0f;
                     }
-                    loc1 = 1;
+                    boost1 = 1;
                 } else {
-                    loc2 = mppt.pv1_ref;
-                    loc1 = 0;
+                    v_ref = mppt.pv1_ref;
+                    boost1 = 0;
                 }
-                loc0 = 1;
+                boost2 = 1;
             } else {
                 if (mppt.pv2_ref < dc_meas.bus_v_ref) {
-                    if (loc2 < mppt.pv2_ref + 300.0f) {
-                        loc2 = mppt.pv2_ref + 300.0f;
+                    if (v_ref < mppt.pv2_ref + 300.0f) {
+                        v_ref = mppt.pv2_ref + 300.0f;
                     }
-                    loc0 = 1;
+                    boost2 = 1;
                 } else {
-                    loc2 = mppt.pv2_ref;
-                    loc0 = 0;
+                    v_ref = mppt.pv2_ref;
+                    boost2 = 0;
                 }
-                loc1 = 1;
+                boost1 = 1;
             }
-            if (var_CF90 == 7 && 0.0f == ac.batt_max_charge_current) {
-                loc1 = 0;
-                loc0 = 0;
+            if (op_state == 7 && 0.0f == ac.batt_max_charge_current) {
+                boost1 = 0;
+                boost2 = 0;
             }
         }
-        var_C012 = loc1;
-        var_C013 = loc0;
+        pv1_boost_on = boost1;
+        pv2_boost_on = boost2;
     } else if (dsp_settings.pv_input_mode == 1) {
-        if (mppt.pv1_ref >= loc2) {
-            loc2 = mppt.pv1_ref;
+        if (mppt.pv1_ref >= v_ref) {
+            v_ref = mppt.pv1_ref;
         }
     } else if (dsp_settings.pv_input_mode == 2) {
-        if (mppt.pv2_ref >= loc2) {
-            loc2 = mppt.pv2_ref;
+        if (mppt.pv2_ref >= v_ref) {
+            v_ref = mppt.pv2_ref;
         }
     } else if (dsp_settings.pv_input_mode == 5) {
-        if (mppt.pv1_ref >= loc2) {
-            loc2 = mppt.pv1_ref;
+        if (mppt.pv1_ref >= v_ref) {
+            v_ref = mppt.pv1_ref;
         }
-        if (mppt.pv2_ref >= loc2) {
-            loc2 = mppt.pv2_ref;
+        if (mppt.pv2_ref >= v_ref) {
+            v_ref = mppt.pv2_ref;
         }
     } else if (dsp_settings.pv_input_mode == 4) {
-        if (mppt.pv1_ref >= loc2) {
-            loc2 = mppt.pv1_ref;
+        if (mppt.pv1_ref >= v_ref) {
+            v_ref = mppt.pv1_ref;
         }
     } else {
-        loc2 = max3f(loc2, mppt.pv1_ref, mppt.pv2_ref);
+        v_ref = max3f(v_ref, mppt.pv1_ref, mppt.pv2_ref);
     }
     DINT;
     if (dsp_settings.run_mode_req == 5 || dsp_settings.run_mode_req == 7) {
-        grid_ictl_blk.bus_v_ref = loc2;
+        grid_ictl_blk.bus_v_ref = v_ref;
     } else {
         grid_ictl_blk.bus_v_ref = dc_meas.bus_v_ref;
     }
     EINT;
 }
 
-/* 3EBFC0 */
+/* PV over-voltage (stop fault b4) and PV present or absent (fault_pv b5), with the hand-over
+   between battery and PV operation (mppt_flags b14). */
 void pv_voltage_check(void)
 {
-    unsigned int loc1;
-    loc1 = 1200;
-    loc1 = cfg.pv_start_voltage;
+    unsigned int v_start;
+    v_start = 1200;
+    v_start = cfg.pv_start_voltage;
     dc_meas.pv_v_max = dc_meas.pv1_v > dc_meas.pv2_v ? dc_meas.pv1_v : dc_meas.pv2_v;
     if (0 == fault_words.fault_stop1.bit.b4) {
         if (dc_meas.pv_v_max > rating_params.pv_ov_limit) {
-            var_CFC1++;
-            if (var_CFC1 > 5) {
-                var_CFC1 = 0;
+            pv_ov_count++;
+            if (pv_ov_count > 5) {
+                pv_ov_count = 0;
                 fault_words.fault_stop1.bit.b4 = 1;
             }
         } else {
-            var_CFC1 = 0;
+            pv_ov_count = 0;
         }
     } else if (dc_meas.pv1_v + 150.0f < rating_params.pv_ov_limit && dc_meas.pv2_v + 150.0f < rating_params.pv_ov_limit) {
-        var_CFC0++;
-        if (var_CFC0 >= 500) {
+        pv_ov_clear_count++;
+        if (pv_ov_clear_count >= 500) {
             fault_words.fault_stop1.bit.b4 = 0;
-            var_CFC0 = 0;
+            pv_ov_clear_count = 0;
         }
     } else {
-        var_CFC0 = 0;
+        pv_ov_clear_count = 0;
     }
-    if (var_D747 != 0 && dsp_settings.batt_force_mode == 2) {
-        fault_words.x04.bit.b5 = 1;
-    } else if (0 == fault_words.x04.bit.b5) {
-        if (var_CF90 == 5 || var_CF90 == 7) {
-            loc1 = 1050;
+    if (batt_cal_stage != 0 && dsp_settings.batt_force_mode == 2) {
+        fault_words.fault_pv.bit.b5 = 1;
+    } else if (0 == fault_words.fault_pv.bit.b5) {
+        if (op_state == 5 || op_state == 7) {
+            v_start = 1050;
         }
-        if (dc_meas.pv1_v < (float)loc1 && dc_meas.pv2_v < (float)loc1) {
-            var_CFC6++;
-            if (var_CFC6 > 50) {
-                fault_words.x04.bit.b5 = 1;
-                var_CFC6 = 0;
+        if (dc_meas.pv1_v < (float)v_start && dc_meas.pv2_v < (float)v_start) {
+            pv_low_count++;
+            if (pv_low_count > 50) {
+                fault_words.fault_pv.bit.b5 = 1;
+                pv_low_count = 0;
             }
         } else {
-            var_CFC6 = 0;
+            pv_low_count = 0;
         }
     } else if (dc_meas.pv1_v > dc_meas.bus_v_ref - 100.0f || dc_meas.pv2_v > dc_meas.bus_v_ref - 100.0f) {
-        var_CFC2++;
-        if (var_CFC2 > 50) {
-            var_CFC2 = 0;
+        pv_restart_count++;
+        if (pv_restart_count > 50) {
+            pv_restart_count = 0;
             mppt_flags.flags.bit.b14 = 0;
-            fault_words.x04.bit.b5 = 0;
+            fault_words.fault_pv.bit.b5 = 0;
         }
     } else {
-        var_CFC2 = 0;
+        pv_restart_count = 0;
         if (!(mppt_flags.flags.all & 0x4000)) {
             if (dc_meas.pv1_v >= (float)cfg.pv_start_voltage || dc_meas.pv2_v >= (float)cfg.pv_start_voltage) {
-                if (var_CF90 == 6) {
-                    var_CFC3++;
-                    if (var_CFC3 > 50) {
+                if (op_state == 6) {
+                    pv_back_count++;
+                    if (pv_back_count > 50) {
                         mppt_flags.flags.bit.b6 = 1;
                         mppt_flags.flags.bit.b14 = 1;
-                        var_CFC3 = 0;
+                        pv_back_count = 0;
                     }
                 } else {
-                    var_CFC6++;
-                    if (var_CFC6 > 50) {
-                        fault_words.x04.bit.b5 = 0;
-                        var_CFC6 = 0;
+                    pv_low_count++;
+                    if (pv_low_count > 50) {
+                        fault_words.fault_pv.bit.b5 = 0;
+                        pv_low_count = 0;
                     }
                 }
             }
-        } else if (var_CF90 == 6) {
+        } else if (op_state == 6) {
             if (dc_meas.pv1_v >= 1050.0f || dc_meas.pv2_v >= 1050.0f) {
-                var_CFC5++;
-                if (var_CFC5 > 3000) {
-                    var_CFC5 = 0;
+                pv_low_wait_count++;
+                if (pv_low_wait_count > 3000) {
+                    pv_low_wait_count = 0;
                     if (dc_meas.pv1_p >= 30000.0f || dc_meas.pv2_p >= 30000.0f) {
                         mppt_flags.flags.bit.b14 = 0;
-                        fault_words.x04.bit.b5 = 0;
+                        fault_words.fault_pv.bit.b5 = 0;
                     } else {
                         mppt_flags.flags.bit.b14 = 0;
                     }
                 }
             } else {
-                var_CFC5 = 0;
+                pv_low_wait_count = 0;
                 mppt_flags.flags.bit.b14 = 0;
                 DINT;
                 pv_stop_all();
                 EINT;
             }
         } else {
-            var_CFC5 = 0;
+            pv_low_wait_count = 0;
             mppt_flags.flags.bit.b14 = 0;
-            fault_words.x04.bit.b5 = 1;
+            fault_words.fault_pv.bit.b5 = 1;
         }
     }
 }
 
-/* 3EC125 */
+/* DC bus over-voltage (stop fault b3), and event 2 to the state machine when the bus stays 30 V
+   below its reference. */
 void bus_voltage_check(void)
 {
-    if (var_CF90 >= 5) {
+    if (op_state >= 5) {
         if (dc_meas.bus_v > dsp_settings.bus_ov_limit + 200.0f) {
-            var_CFC4++;
-            if (var_CFC4 >= 5) {
-                var_CFC4 = 500;
+            bus_ov_count++;
+            if (bus_ov_count >= 5) {
+                bus_ov_count = 500;
                 fault_words.fault_stop1.bit.b3 = 1;
             }
         } else {
-            var_CFC4 = 0;
+            bus_ov_count = 0;
         }
     }
     if (fault_words.fault_stop1.bit.b3 == 1 && dc_meas.bus_v < dsp_settings.bus_ov_limit - 100.0f) {
-        if (var_CFC4 != 0) {
-            var_CFC4--;
+        if (bus_ov_count != 0) {
+            bus_ov_count--;
         } else {
             fault_words.fault_stop1.bit.b3 = 0;
         }
     }
     if (fault_words.fault_grid1.bit.b3 == 1) {
-        var_CFD8++;
-        if (var_CFD8 > 500) {
-            var_CFD8 = 0;
+        grid1b3_clear_count++;
+        if (grid1b3_clear_count > 500) {
+            grid1b3_clear_count = 0;
             fault_words.fault_grid1.bit.b3 = 0;
         }
     }
-    if (var_CF90 == 5 || var_CF90 == 6) {
+    if (op_state == 5 || op_state == 6) {
         if (dc_meas.bus_v + 300.0f < dc_meas.bus_v_ref) {
-            if (var_CFD5 < 50) {
-                var_CFD5++;
+            if (bus_low_count < 50) {
+                bus_low_count++;
             } else {
-                var_CFD5 = 0;
+                bus_low_count = 0;
                 os_post(0, 4);
             }
         } else {
-            var_CFD5 = 0;
+            bus_low_count = 0;
         }
     } else {
-        var_CFD5 = 0;
+        bus_low_count = 0;
     }
 }
 
-/* 3EC1A3 */
+/* An NTC over-temperature check whose two readings are the constant 2437 here, so it never
+   trips. */
 void ntc_temp_check(void)
 {
-    unsigned int loc5;
-    float loc4;
-    unsigned int loc3;
-    float loc2;
-    float loc0;
-    loc4 = 0.0f;
-    loc2 = 0.0f;
-    loc0 = 0.0f;
-    loc4 = 2437.0f;
-    loc2 = 2437.0f;
-    loc0 = loc4 > loc2 ? loc4 : loc2;
+    unsigned int spare5;
+    float ntc1;
+    unsigned int spare3;
+    float ntc2;
+    float hottest;
+    ntc1 = 0.0f;
+    ntc2 = 0.0f;
+    hottest = 0.0f;
+    ntc1 = 2437.0f;
+    ntc2 = 2437.0f;
+    hottest = ntc1 > ntc2 ? ntc1 : ntc2;
     if (0 == fault_words.fault_stop1.bit.b2) {
-        if (loc0 > 3350.0f) {
-            var_CFD6++;
-            if (var_CFD6 > 500) {
-                var_CFD6 = 500;
+        if (hottest > 3350.0f) {
+            ntc_count++;
+            if (ntc_count > 500) {
+                ntc_count = 500;
                 fault_words.fault_stop1.bit.b2 = 1;
             }
         }
-    } else if (var_CFD6 != 0) {
-        var_CFD6--;
-        if (var_CFD6 == 0) {
+    } else if (ntc_count != 0) {
+        ntc_count--;
+        if (ntc_count == 0) {
             fault_words.fault_stop1.bit.b2 = 0;
         }
     }
-    loc4 = ntc_to_temp(loc4);
-    loc2 = ntc_to_temp(loc2);
+    ntc1 = ntc_to_temp(ntc1);
+    ntc2 = ntc_to_temp(ntc2);
 }
 
-/* 3EC1F5 */
+/* Over-temperature of the heatsink (stop fault b7) and of the charger (b6); the battery
+   temperature only counts. */
 void temp_check(void)
 {
     if (0 == fault_words.fault_stop1.bit.b7) {
         if (dc_meas.heatsink_temp > rating_params.heatsink_temp_limit) {
-            var_CFDB++;
-            if (var_CFDB >= 50) {
-                var_CFDB = 500;
+            heatsink_temp_count++;
+            if (heatsink_temp_count >= 50) {
+                heatsink_temp_count = 500;
                 fault_words.fault_stop1.bit.b7 = 1;
             }
         }
     } else if (dc_meas.heatsink_temp < rating_params.heatsink_temp_limit - 100.0f) {
-        var_CFDB--;
-        if (var_CFDB == 0) {
-            var_CFDB = 0;
+        heatsink_temp_count--;
+        if (heatsink_temp_count == 0) {
+            heatsink_temp_count = 0;
             fault_words.fault_stop1.bit.b7 = 0;
         }
     }
     if (0 == fault_words.fault_stop1.bit.b6) {
         if (dc_meas.charger_temp > rating_params.charger_temp_limit) {
-            var_CFDC++;
-            if (var_CFDC >= 50) {
-                var_CFDC = 500;
+            charger_temp_count++;
+            if (charger_temp_count >= 50) {
+                charger_temp_count = 500;
                 fault_words.fault_stop1.bit.b6 = 1;
             }
         }
     } else if (dc_meas.charger_temp < rating_params.charger_temp_limit - 100.0f) {
-        var_CFDC--;
-        if (var_CFDC == 0) {
-            var_CFDC = 0;
+        charger_temp_count--;
+        if (charger_temp_count == 0) {
+            charger_temp_count = 0;
             fault_words.fault_stop1.bit.b6 = 0;
         }
     }
     if (dc_meas.batt_temp > rating_params.batt_temp_limit) {
-        var_CFD1++;
-        if (var_CFD1 >= 50) {
-            var_CFD1 = 500;
+        batt_temp_count++;
+        if (batt_temp_count >= 50) {
+            batt_temp_count = 500;
         }
     } else if (dc_meas.batt_temp < rating_params.batt_temp_limit - 50.0f) {
-        var_CFD1--;
-        if (var_CFD1 == 0) {
-            var_CFD1 = 0;
+        batt_temp_count--;
+        if (batt_temp_count == 0) {
+            batt_temp_count = 0;
         }
     }
 }
 
-/* 3EC288 */
+/* The PV power limit: the rating, less a derating when the PV voltage is above its limit,
+   filtered. */
 void pv_power_limit_update(void)
 {
     float v[4];
-    float loc4;
-    float loc2;
-    unsigned int loc1;
-    loc1 = 0;
-    loc4 = 0.0f;
-    loc2 = 0.0f;
+    float derate;
+    float limit;
+    unsigned int i;
+    i = 0;
+    derate = 0.0f;
+    limit = 0.0f;
     v[0] = rating_params.pv_power_rated;
     v[1] = v[0];
     v[2] = v[1];
     if (dc_meas.pv_v_max > rating_params.pv_derate_voltage) {
         if (dc_meas.pv_v_max > 5700.0f) {
-            loc4 = 24.0f;
+            derate = 24.0f;
         } else if (dc_meas.pv_v_max > rating_params.pv_derate_voltage + 400.0f) {
-            loc4 = (dc_meas.pv_v_max - rating_params.pv_derate_voltage) * 0.1f * 0.2f;
+            derate = (dc_meas.pv_v_max - rating_params.pv_derate_voltage) * 0.1f * 0.2f;
         } else if (dc_meas.pv_v_max > rating_params.pv_derate_voltage) {
-            loc4 = (dc_meas.pv_v_max - rating_params.pv_derate_voltage) * 0.1f * 0.06f;
+            derate = (dc_meas.pv_v_max - rating_params.pv_derate_voltage) * 0.1f * 0.06f;
         }
-        limitf(&loc4, 70.0f, 0.0f);
-        v[3] = rating_params.pv_power_rated - loc4 * rating_params.pv_power_rated * 0.01f;
+        limitf(&derate, 70.0f, 0.0f);
+        v[3] = rating_params.pv_power_rated - derate * rating_params.pv_power_rated * 0.01f;
     } else {
         v[3] = v[2];
     }
-    loc2 = rating_params.pv_power_rated;
-    for (loc1 = 0; loc1 < 4; loc1++) {
-        if (loc2 > v[loc1]) {
-            loc2 = v[loc1];
+    limit = rating_params.pv_power_rated;
+    for (i = 0; i < 4; i++) {
+        if (limit > v[i]) {
+            limit = v[i];
         }
     }
-    rating_params.pv_power_limit = rating_params.pv_power_limit * 0.6f + loc2 * 0.4f;
+    rating_params.pv_power_limit = rating_params.pv_power_limit * 0.6f + limit * 0.4f;
     limitf(&rating_params.pv_power_limit, rating_params.pv_power_rated, rating_params.pv_power_rated * 0.1f);
 }
 
-/* 3EC354 */
+/* The filtered bus voltage (300 V to 570 V) and from it the modulation gain of the two bridge
+   controllers. */
 void bus_voltage_filter(void)
 {
-    float loc0;
-    loc0 = 0.0f;
-    var_CFEA = var_CFEA * 0.5f + dc_meas.bus_v * 0.5f;
-    limitf(&var_CFEA, 5700.0f, 3000.0f);
-    loc0 = (float)(int)var_C00B / var_CFEA;
+    float gain;
+    gain = 0.0f;
+    bus_v_filt = bus_v_filt * 0.5f + dc_meas.bus_v * 0.5f;
+    limitf(&bus_v_filt, 5700.0f, 3000.0f);
+    gain = (float)(int)pwm_period / bus_v_filt;
     DINT;
-    eps_vctl_blk.mod_gain = loc0;
+    eps_vctl_blk.mod_gain = gain;
     grid_ictl_blk.mod_gain = eps_vctl_blk.mod_gain;
     EINT;
 }
 
-/* 3EC38F */
+/* A PV input that carries current with almost no voltage: stop faults b14 and b15. */
 void pv_short_check(void)
 {
     if (dc_meas.pv1_v < 300.0f && dc_meas.pv1_i_raw > 300.0f) {
-        if (var_CFD3 < 5) {
-            var_CFD3++;
+        if (pv1_short_count < 5) {
+            pv1_short_count++;
         } else {
             fault_words.fault_stop1.bit.b14 = 1;
-            var_CFD3 = 0;
+            pv1_short_count = 0;
         }
     } else if (dc_meas.pv1_v > 1200.0f) {
         fault_words.fault_stop1.bit.b14 = 0;
-        var_CFD3 = 0;
+        pv1_short_count = 0;
     }
     if (dc_meas.pv2_v < 300.0f && dc_meas.pv2_i_raw > 300.0f) {
-        if (var_CFD2 < 5) {
-            var_CFD2++;
+        if (pv2_short_count < 5) {
+            pv2_short_count++;
         } else {
             fault_words.fault_stop1.bit.b15 = 1;
-            var_CFD2 = 0;
+            pv2_short_count = 0;
         }
     } else if (dc_meas.pv2_v > 1200.0f) {
         fault_words.fault_stop1.bit.b15 = 0;
-        var_CFD2 = 0;
+        pv2_short_count = 0;
     }
 }
 
-/* 3EC3E6 */
+/* Flags for the MPPT when the PV power is over its limit (mppt_flags b0 and b1). */
 void pv_power_limit_flags(void)
 {
-    if (var_CF90 >= 5) {
+    if (op_state >= 5) {
         if (0 == mppt_flags.flags.bit.b0) {
             if (dc_meas.pv_p > rating_params.pv_power_limit) {
-                var_CFDA++;
-                if (var_CFDA > 25) {
-                    var_CFDA = 0;
+                pv1_plim_count++;
+                if (pv1_plim_count > 25) {
+                    pv1_plim_count = 0;
                     mppt_flags.flags.bit.b0 = 1;
                 }
             }
@@ -702,9 +713,9 @@ void pv_power_limit_flags(void)
         }
         if (0 == mppt_flags.flags.bit.b1) {
             if (dc_meas.pv_p > rating_params.pv_power_limit) {
-                var_CFD4++;
-                if (var_CFD4 > 25) {
-                    var_CFD4 = 0;
+                pv2_plim_count++;
+                if (pv2_plim_count > 25) {
+                    pv2_plim_count = 0;
                     mppt_flags.flags.bit.b1 = 1;
                 }
             }
@@ -712,60 +723,61 @@ void pv_power_limit_flags(void)
             mppt_flags.flags.bit.b1 = 0;
         }
     } else {
-        var_CFDA = 0;
-        var_CFD4 = 0;
+        pv1_plim_count = 0;
+        pv2_plim_count = 0;
     }
 }
 
-/* 3EC436 */
+/* The insulation sense level, less an offset while the grid is connected. */
 void pv_iso_offset(void)
 {
-    float loc0;
-    loc0 = dc_acc.iso * dc_acc.inv_n;
+    float v;
+    v = dc_acc.iso * dc_acc.inv_n;
     if (ac.grid_v_cal > 1200.0f) {
-        var_CFEC = loc0 - 6.6226454f;
-        if (var_CFEC < 0.0f) {
-            var_CFEC = 0.0f;
+        iso_level = v - 6.6226454f;
+        if (iso_level < 0.0f) {
+            iso_level = 0.0f;
         }
-        var_CF8F.bit.b6 = 1;
+        state_flags.bit.b6 = 1;
     } else {
-        var_CFEC = loc0;
-        var_CF8F.bit.b6 = 0;
+        iso_level = v;
+        state_flags.bit.b6 = 0;
     }
 }
 
-/* 3EC46B */
+/* The mean residual current, also for the RCMU (ac.aux_f16_k). */
 void meas_aux_f16(void)
 {
     dc_meas.aux_f16 = dc_acc.aux * dc_acc.inv_n;
-    var_C00A = (int)dc_meas.aux_f16;
+    leak_mean_i = (int)dc_meas.aux_f16;
     ac.aux_f16_k = dc_meas.aux_f16 * 0.001f;
 }
 
-/* 3EC48E */
+/* PV voltages and currents from the DMA sums with their calibration words; small readings are
+   set to zero. */
 void meas_pv(void)
 {
-    float loc2;
-    float loc0;
-    loc2 = 0.0f;
-    loc0 = 0.0f;
+    float k1;
+    float k2;
+    k1 = 0.0f;
+    k2 = 0.0f;
     dc_meas.pv1_v_raw = dc_acc.pv1_v * dc_acc.inv_n;
     dc_meas.pv2_v_raw = dc_acc.pv2_v * dc_acc.inv_n;
     if (cfg.cal_pv1_v >= 870 && cfg.cal_pv1_v <= 1178) {
-        loc2 = (float)cfg.cal_pv1_v * 0.0009765625f;
+        k1 = (float)cfg.cal_pv1_v * 0.0009765625f;
     } else {
-        loc2 = 1.0f;
+        k1 = 1.0f;
     }
     if (cfg.cal_pv2_v >= 870 && cfg.cal_pv2_v <= 1178) {
-        loc0 = (float)cfg.cal_pv2_v * 0.0009765625f;
+        k2 = (float)cfg.cal_pv2_v * 0.0009765625f;
     } else {
-        loc0 = 1.0f;
+        k2 = 1.0f;
     }
-    dc_meas.pv1_v = dc_meas.pv1_v_raw * loc2;
-    dc_meas.pv2_v = dc_meas.pv2_v_raw * loc0;
+    dc_meas.pv1_v = dc_meas.pv1_v_raw * k1;
+    dc_meas.pv2_v = dc_meas.pv2_v_raw * k2;
     DINT;
-    meas_avg.pv1_v_k = loc2;
-    meas_avg.pv2_v_k = loc0;
+    meas_avg.pv1_v_k = k1;
+    meas_avg.pv2_v_k = k2;
     EINT;
     dc_meas.pv_v_max = dc_meas.pv1_v > dc_meas.pv2_v ? dc_meas.pv1_v : dc_meas.pv2_v;
     dc_meas.pv_v_min = dc_meas.pv1_v > dc_meas.pv2_v ? dc_meas.pv2_v : dc_meas.pv1_v;
@@ -801,94 +813,94 @@ void meas_pv(void)
     }
 }
 
-/* 3EC599 */
+/* Filtered PV power of each input, with its calibration word, and the sum. */
 void meas_pv_power(void)
 {
-    float loc6;
-    float loc4;
-    float loc2;
-    float loc0;
-    loc6 = 0.0f;
-    loc4 = 0.0f;
-    loc2 = 0.0f;
-    loc0 = 0.0f;
-    loc6 = dc_meas.pv1_v * dc_meas.pv1_i_raw;
-    loc4 = dc_meas.pv2_v * dc_meas.pv2_i_raw;
-    dc_meas.pv1_p_filt = dc_meas.pv1_p_filt * 0.6f + loc6 * 0.4f;
-    dc_meas.pv2_p_filt = dc_meas.pv2_p_filt * 0.6f + loc4 * 0.4f;
-    loc2 = dc_meas.pv1_p_filt * 0.0009765625f;
-    loc0 = dc_meas.pv2_p_filt * 0.0009765625f;
+    float p1_raw;
+    float p2_raw;
+    float p1;
+    float p2;
+    p1_raw = 0.0f;
+    p2_raw = 0.0f;
+    p1 = 0.0f;
+    p2 = 0.0f;
+    p1_raw = dc_meas.pv1_v * dc_meas.pv1_i_raw;
+    p2_raw = dc_meas.pv2_v * dc_meas.pv2_i_raw;
+    dc_meas.pv1_p_filt = dc_meas.pv1_p_filt * 0.6f + p1_raw * 0.4f;
+    dc_meas.pv2_p_filt = dc_meas.pv2_p_filt * 0.6f + p2_raw * 0.4f;
+    p1 = dc_meas.pv1_p_filt * 0.0009765625f;
+    p2 = dc_meas.pv2_p_filt * 0.0009765625f;
     limitu(&cfg.cal_pv1_p, 1178, 870);
-    loc2 = (float)cfg.cal_pv1_p * loc2;
+    p1 = (float)cfg.cal_pv1_p * p1;
     limitu(&cfg.cal_pv2_p, 1178, 870);
-    loc0 = (float)cfg.cal_pv2_p * loc0;
-    dc_meas.pv1_p = loc2;
-    dc_meas.pv2_p = loc0;
-    dc_meas.pv_p = loc0 + dc_meas.pv1_p;
+    p2 = (float)cfg.cal_pv2_p * p2;
+    dc_meas.pv1_p = p1;
+    dc_meas.pv2_p = p2;
+    dc_meas.pv_p = p2 + dc_meas.pv1_p;
 }
 
-/* 3EC622 */
+/* The DC bus voltage with its calibration word. */
 void meas_bus_voltage(void)
 {
-    float loc2;
-    float loc0;
-    loc2 = 0.0f;
-    loc0 = 0.0f;
-    loc2 = dc_acc.bus_v * dc_acc.inv_n;
+    float v;
+    float k;
+    v = 0.0f;
+    k = 0.0f;
+    v = dc_acc.bus_v * dc_acc.inv_n;
     if (cfg.cal_bus_v >= 870 && cfg.cal_bus_v <= 1178) {
-        loc0 = (float)cfg.cal_bus_v * 0.0009765625f;
+        k = (float)cfg.cal_bus_v * 0.0009765625f;
     } else {
-        loc0 = 1.0f;
+        k = 1.0f;
     }
-    dc_meas.bus_v = loc2 * loc0;
+    dc_meas.bus_v = v * k;
     DINT;
-    meas_avg.bus_v_k = loc0;
+    meas_avg.bus_v_k = k;
     EINT;
 }
 
-/* 3EC65B */
-float ntc_to_temp(float a1)
+/* An NTC reading to 0.1 degree units, by straight lines. */
+float ntc_to_temp(float x)
 {
-    float loc2;
-    float loc0;
-    loc2 = 0.0f;
-    loc0 = a1;
-    if (loc0 < 408.0f) {
-        loc2 = 1451.0f - loc0 * 1.1098633f;
-        return loc2;
-    } else if (loc0 < 528.0f) {
-        loc2 = 1344.0f - loc0 * 0.84375f;
-        return loc2;
-    } else if (loc0 < 685.0f) {
-        loc2 = 1242.0f - loc0 * 0.6464844f;
-        return loc2;
-    } else if (loc0 < 885.0f) {
-        loc2 = 1146.0f - loc0 * 0.5053711f;
-        return loc2;
-    } else if (loc0 < 1134.0f) {
-        loc2 = 1059.0f - loc0 * 0.40600586f;
-        return loc2;
-    } else if (loc0 < 1429.0f) {
-        loc2 = 987.0f - loc0 * 0.3413086f;
-        return loc2;
-    } else if (loc0 < 1760.0f) {
-        loc2 = 933.0f - loc0 * 0.30273438f;
-        return loc2;
-    } else if (loc0 < 2106.0f) {
-        loc2 = 909.0f - loc0 * 0.2890625f;
-        return loc2;
-    } else if (loc0 < 2437.0f) {
-        loc2 = 933.0f - loc0 * 0.3005371f;
-        return loc2;
-    } else if (loc0 < 2959.0f) {
-        loc2 = 1133.0f - loc0 * 0.3828125f;
-        return loc2;
+    float t;
+    float adc;
+    t = 0.0f;
+    adc = x;
+    if (adc < 408.0f) {
+        t = 1451.0f - adc * 1.1098633f;
+        return t;
+    } else if (adc < 528.0f) {
+        t = 1344.0f - adc * 0.84375f;
+        return t;
+    } else if (adc < 685.0f) {
+        t = 1242.0f - adc * 0.6464844f;
+        return t;
+    } else if (adc < 885.0f) {
+        t = 1146.0f - adc * 0.5053711f;
+        return t;
+    } else if (adc < 1134.0f) {
+        t = 1059.0f - adc * 0.40600586f;
+        return t;
+    } else if (adc < 1429.0f) {
+        t = 987.0f - adc * 0.3413086f;
+        return t;
+    } else if (adc < 1760.0f) {
+        t = 933.0f - adc * 0.30273438f;
+        return t;
+    } else if (adc < 2106.0f) {
+        t = 909.0f - adc * 0.2890625f;
+        return t;
+    } else if (adc < 2437.0f) {
+        t = 933.0f - adc * 0.3005371f;
+        return t;
+    } else if (adc < 2959.0f) {
+        t = 1133.0f - adc * 0.3828125f;
+        return t;
     } else {
         return 0.0f;
     }
 }
 
-/* 3EC74D */
+/* Clears the DC sums and the MPPT state and sets the MPPT step and thresholds. */
 void meas_init(void)
 {
     memset(&dc_acc_isr, 0, sizeof(dc_acc_isr));
@@ -906,55 +918,56 @@ void meas_init(void)
     dc_acc_isr.n = 384;
 }
 
-/* 3EC77C */
+/* In EPS operation, the bus against the peak of the nominal voltage and against the battery
+   side: EPS fault b11. */
 void eps_bus_voltage_check(void)
 {
-    float loc0;
-    loc0 = 0.0f;
-    if (var_CF90 == 7 || var_CF90 == 8) {
-        loc0 = 1.4142135f * rating_params.grid_v_nominal;
-        if (dc_meas.bus_v < loc0 * 0.79f) {
-            var_CFCE++;
-            if (var_CFCE >= 150) {
-                var_CFCE = 0;
-                fault_words.x02.bit.b11 = 1;
+    float v_peak;
+    v_peak = 0.0f;
+    if (op_state == 7 || op_state == 8) {
+        v_peak = 1.4142135f * rating_params.grid_v_nominal;
+        if (dc_meas.bus_v < v_peak * 0.79f) {
+            eps_bus_uv_slow_count++;
+            if (eps_bus_uv_slow_count >= 150) {
+                eps_bus_uv_slow_count = 0;
+                fault_words.fault_eps.bit.b11 = 1;
             }
         } else {
-            var_CFCE = 0;
+            eps_bus_uv_slow_count = 0;
         }
-        if (dc_meas.bus_v < loc0 * 0.75f) {
-            var_CFD0++;
-            if (var_CFD0 >= 5) {
-                var_CFD0 = 0;
-                fault_words.x02.bit.b11 = 1;
+        if (dc_meas.bus_v < v_peak * 0.75f) {
+            eps_bus_uv_fast_count++;
+            if (eps_bus_uv_fast_count >= 5) {
+                eps_bus_uv_fast_count = 0;
+                fault_words.fault_eps.bit.b11 = 1;
             }
         } else {
-            var_CFD0 = 0;
+            eps_bus_uv_fast_count = 0;
         }
         if (dc_meas.bus_v < dc_meas.hv_v + 200.0f) {
-            var_CFCF++;
-            if (var_CFCF >= 50) {
-                var_CFCF = 0;
-                fault_words.x02.bit.b11 = 1;
+            eps_bus_vs_hv_count++;
+            if (eps_bus_vs_hv_count >= 50) {
+                eps_bus_vs_hv_count = 0;
+                fault_words.fault_eps.bit.b11 = 1;
             }
         } else {
-            var_CFCF = 0;
+            eps_bus_vs_hv_count = 0;
         }
     } else {
-        var_CFD0 = 0;
-        var_CFCE = 0;
-        var_CFCF = 0;
+        eps_bus_uv_fast_count = 0;
+        eps_bus_uv_slow_count = 0;
+        eps_bus_vs_hv_count = 0;
     }
 }
 
-/* 3EC7F0 */
+/* Lets the insulation test run again 3000 passes after its fault. */
 void iso_fault_clear(void)
 {
     if (fault_words.fault_stop1.bit.b1 == 1) {
-        var_CFD9++;
-        if (var_CFD9 > 3000) {
-            var_CFD9 = 0;
-            var_D601.bit.b5 = 0;
+        iso_fault_timer++;
+        if (iso_fault_timer > 3000) {
+            iso_fault_timer = 0;
+            run_status.bit.b5 = 0;
             fault_words.fault_stop1.bit.b1 = 0;
         }
     }

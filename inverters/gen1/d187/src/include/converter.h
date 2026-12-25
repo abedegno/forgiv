@@ -104,8 +104,8 @@ struct meas_avg_t {
     float pv2_i;
     float pv1_v_k;
     float pv2_v_k;
-    float x2E;
-    float x30;
+    float batt_v_k;
+    float hv_i_k;
     float bus_v_k;
     unsigned int pv_ramp_tick;
     unsigned int x35[11];
@@ -124,7 +124,7 @@ struct adc_ch_t {
     adc_ch_t batt_v_raw;
     adc_ch_t hv_i_raw;
     adc_ch_t inv_v_raw;
-    adc_ch_t c11;
+    adc_ch_t unused1;
     adc_ch_t leak_i_raw;
     adc_ch_t dci_i_raw;
     adc_ch_t grid_v_raw;
@@ -132,7 +132,7 @@ struct adc_ch_t {
     adc_ch_t eps_v_raw;
     adc_ch_t aux17_raw;
     adc_ch_t aux18_raw;
-    adc_ch_t c19;
+    adc_ch_t unused2;
 }; /* 0xC1C0, 60 words */
 extern struct adc_ch_t adc_ch;
 
@@ -177,37 +177,37 @@ extern dcdc_cc_t dcdc_cc; /* 0xC240, 168 words */
 extern grid_ictl_t grid_ictl_blk; /* 0xC300, 1084 words */
 extern eps_vctl_t eps_vctl_blk; /* 0xC740, 1090 words */
 
-extern unsigned int var_C000;
-extern unsigned int var_C001;
-extern unsigned int var_C002;
-extern unsigned int var_C003;
-extern int var_C004;
-extern int var_C005;
-extern unsigned int var_C009;
-extern unsigned int var_C00A;
-extern int var_C00B;
-extern unsigned int var_C00C;
-extern int var_C00D;
-extern unsigned int var_C00E;
-extern unsigned int var_C00F;
-extern unsigned int var_C010;
-extern unsigned int var_C011;
-extern unsigned int var_C012;
-extern unsigned int var_C013;
-extern unsigned int var_C014;
-extern unsigned int var_C015;
-extern unsigned int var_C016;
-extern unsigned int var_C017;
-extern unsigned int var_C018;
-extern unsigned int var_C019;
-extern unsigned int var_C01A;
-extern unsigned int var_C01B;
-extern unsigned int var_C01C;
-extern unsigned long var_C01E;
-extern unsigned long var_C020;
-extern unsigned long var_C022;
-extern float var_C024;
-extern float var_C026;
+extern unsigned int fast_trip_code;
+extern unsigned int conv_mode;
+extern unsigned int soft_start_phase;
+extern unsigned int dcdc_duty;
+extern int inv_cmp_b;
+extern int inv_cmp_a;
+extern unsigned int leak_current_i;
+extern unsigned int leak_mean_i;
+extern int pwm_period;
+extern unsigned int tz_trip_count;
+extern int inv_duty;
+extern unsigned int state_trace;
+extern unsigned int dcdc_start_ok_i;
+extern unsigned int bms_hr15_i;
+extern unsigned int hr4000_value;
+extern unsigned int pv1_boost_on;
+extern unsigned int pv2_boost_on;
+extern unsigned int ecap_valid_count;
+extern unsigned int relay_sync_a;
+extern unsigned int relay_sync_b;
+extern unsigned int grid_vpk_count;
+extern unsigned int hv_ov_count;
+extern unsigned int grid_buf_clear_idx;
+extern unsigned int hv_oc_count;
+extern unsigned int grid_cycle_samples;
+extern unsigned int inv_on;
+extern unsigned long ecap_last;
+extern unsigned long ecap_period;
+extern unsigned long ecap_delta;
+extern float pll_sin;
+extern float pll_cos;
 
 /* converter_ctrl.c */
 void grid_freq_setup(unsigned int a1);
@@ -227,7 +227,7 @@ void grid_pll_run(void);
 void q_loop_run(void);
 void iso_dcdc_pwm(void);
 void converter_mode(void);
-void dcdc_ctrl_run(void);
+void dcdc_ctrl_clear(void);
 void adc_scale(void);
 void eps_rms_accum(void);
 void grid_rms_accum(void);

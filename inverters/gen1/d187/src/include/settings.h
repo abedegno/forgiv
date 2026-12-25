@@ -85,8 +85,8 @@ struct dsp_settings_t {
     unsigned int arm_page_no;
     unsigned int grid_60hz;
     unsigned int relay_test_pass;
-    unsigned int aging_test_enable;
-    unsigned int aging_test_mode;
+    unsigned int unused1;
+    unsigned int unused2;
     unsigned int preset_index;
     Uint16 x32[14];
 }; /* 0xD700, 64 words */
@@ -154,9 +154,9 @@ struct cfg_t {
     unsigned int ofr_recover_delay;
     unsigned int ofr_delay;
     unsigned int ofr_recover_freq;
-    unsigned int ufr_start_freq;
-    unsigned int ufr_droop;
-    unsigned int ufr_delay;
+    unsigned int unused1;
+    unsigned int unused2;
+    unsigned int unused3;
 }; /* 0xD640, 64 words */
 extern struct cfg_t cfg;
 
@@ -194,9 +194,9 @@ struct cfg2_t {
 }; /* 0xD680, 30 words */
 extern struct cfg2_t cfg2;
 
-extern union bits16_u var_D600;
-extern union bits16_u var_D601;
-extern union bits16_u var_D602;
+extern union bits16_u eps_cfg;
+extern union bits16_u run_status;
+extern union bits16_u grid_func;
 
 /* rating_presets.c */
 void preset_5kw(void);

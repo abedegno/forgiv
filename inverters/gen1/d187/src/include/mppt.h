@@ -6,24 +6,24 @@
 #include "util.h"
 #include "control.h"
 
-extern unsigned int var_CDAC;
-extern unsigned int var_CDAD;
-extern unsigned int var_CDAE;
-extern unsigned int var_CDAF;
-extern unsigned int var_CDB0;
-extern unsigned int var_CDB1;
-extern unsigned int var_CDB2;
-extern unsigned int var_CDB3;
-extern unsigned int var_CDB4;
-extern unsigned int var_CDB5;
-extern unsigned int var_CDB6;
-extern unsigned int var_CDB7;
-extern unsigned int var_CDB8;
-extern unsigned int var_CDB9;
-extern unsigned int var_CDBA;
-extern unsigned int var_CDBB;
-extern unsigned int var_CDBC;
-extern unsigned int var_CDBD;
+extern unsigned int pv1_limited_count;
+extern unsigned int pv2_po_flat_count;
+extern unsigned int pv1_ref_high_count;
+extern unsigned int pv1_low_power_count;
+extern unsigned int pv2_po_state;
+extern unsigned int pv1_po_state_prev;
+extern unsigned int pv1_po_flat_count;
+extern unsigned int pv2_ref_low_count;
+extern unsigned int pv2_ref_high_count;
+extern unsigned int mppt_start_delay;
+extern unsigned int pv_low_v_count;
+extern unsigned int pv1_ref_low_count;
+extern unsigned int pv2_po_state_prev;
+extern unsigned int pv2_low_power_count;
+extern unsigned int pv1_start_count;
+extern unsigned int pv1_po_state;
+extern unsigned int pv2_limited_count;
+extern unsigned int pv2_start_count;
 
 /* mppt.c */
 void mppt_po_pv1(void);

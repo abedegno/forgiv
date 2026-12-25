@@ -7,8 +7,216 @@ addr	name	evidence
 006A00	ECap1Regs	TI F2806x register frame
 006F80	GpioCtrlRegs	TI F2806x register frame
 006FC0	GpioDataRegs	TI F2806x register frame
+00C000	fast_trip_code	role read from its use in fast_fault_check
+00C001	conv_mode	role read from its use in fast_fault_check, converter_mode, state5_grid_pv, start_grid_pv and 9 more
+00C002	soft_start_phase	role read from its use in soft_start, fast_fault_check, iso_dcdc_pwm, tz_trip_isr and 1 more
+00C003	dcdc_duty	role read from its use in converter_mode, dcdc_ctrl_clear
+00C004	inv_cmp_b	role read from its use in inv_pwm_update, grid_ctrl_init
+00C005	inv_cmp_a	role read from its use in inv_pwm_update, grid_ctrl_init
+00C006	ctl_unused1	no reference in the image; the name says only that
+00C007	ctl_unused2	no reference in the image; the name says only that
+00C008	ctl_unused3	no reference in the image; the name says only that
+00C009	leak_current_i	role read from its use in current2_rms
+00C00A	leak_mean_i	role read from its use in meas_aux_f16
+00C00B	pwm_period	role read from its use in inv_pwm_update, pv_stop_all, control_isr, pv_ctrl_init and 4 more
+00C00C	tz_trip_count	role read from its use in tz_trip_isr
+00C00D	inv_duty	role read from its use in inv_pwm_update, control_isr, grid_ctrl_init
+00C00E	state_trace	role read from its use in start_eps_pv, state7_eps_pv, state5_grid_pv, start_grid_pv and 4 more
+00C00F	dcdc_start_ok_i	role read from its use in converter_mode
+00C010	bms_hr15_i	role read from its use in bms_parse_hr
+00C011	hr4000_value	role read from its use in arm_page7
+00C012	pv1_boost_on	role read from its use in pv_boost_precharge, pv_boost_select, control_isr, pv_stop_all and 6 more
+00C013	pv2_boost_on	role read from its use in pv_boost_precharge, pv_boost_select, control_isr, pv_stop_all and 6 more
+00C014	ecap_valid_count	role read from its use in grid_period_isr, grid_loss_watchdog, grid_freq_protect, app_vars_init
+00C015	relay_sync_a	role read from its use in grid_freq_setup, relay_drive
+00C016	relay_sync_b	role read from its use in grid_freq_setup, relay_drive
+00C017	grid_vpk_count	role read from its use in fast_fault_check
+00C018	hv_ov_count	role read from its use in fast_fault_check
+00C019	grid_buf_clear_idx	role read from its use in grid_ictl_clear
+00C01A	hv_oc_count	role read from its use in fast_fault_check
+00C01B	grid_cycle_samples	role read from its use in grid_freq_setup, relay_drive, dc_acc_step
+00C01C	inv_on	role read from its use in control_isr, inv_off, fast_fault_check, eps_voltage_control
+00C01E	ecap_last	role read from its use in grid_period_isr
+00C020	ecap_period	role read from its use in grid_freq_measure, grid_period_isr, grid_loss_watchdog
+00C022	ecap_delta	role read from its use in grid_period_isr
+00C024	pll_sin	role read from its use in grid_pll_run, grid_ictl_run
+00C026	pll_cos	role read from its use in q_loop_run, grid_pll_run, grid_ictl_run
+00C028	leak_fast_acc	role read from its use in fast_fault_check
+00C02A	leak_fast_acc.sum	role read from its use in fast_fault_check
+00C02C	relay_ctl	role read from its use in relay_drive, relay_test_step, arm_power_check, state_init and 4 more
+00C030	relay_ctl.relay_a	role read from its use in relay_drive, relay_test_step, relay_test_abort
+00C031	relay_ctl.relay_b	role read from its use in relay_drive, start_eps_pv, start_eps_batt, relay_test_step and 1 more
+00C032	relay_ctl.relay_c	role read from its use in arm_power_check, relay_drive, start_eps_pv, start_eps_batt and 2 more
+00C040	pv_bus_pi	role read from its use in pv_bus_limit, pv_ctrl_init, pv_ctrl_reset, pv2_ctrl and 1 more
+00C042	pv_bus_pi.kp	role read from its use in pv_ctrl_init, pv_bus_limit
+00C044	pv_bus_pi.p	role read from its use in pv_bus_limit, pv_ctrl_reset, pv_ctrl_init
+00C046	pv_bus_pi.ki	role read from its use in pv_ctrl_init, pv_bus_limit
+00C048	pv_bus_pi.i	role read from its use in pv_bus_limit, pv_ctrl_reset, pv_ctrl_init
+00C04A	pv_bus_pi.u	role read from its use in pv_bus_limit, pv2_ctrl, pv1_ctrl, pv_ctrl_reset and 1 more
+00C04E	island_det	role read from its use in island_detect_run, grid_ctrl_init, grid_ictl_run
+00C050	island_det.max	role read from its use in grid_ctrl_init
+00C052	island_det.min	role read from its use in grid_ctrl_init
+00C054	island_det.thr	role read from its use in grid_ctrl_init
+00C056	island_det.gain	role read from its use in grid_ctrl_init
+00C058	island_det.limit	role read from its use in grid_ctrl_init
+00C05A	island_det.hist1	role read from its use in island_detect_run
+00C05C	island_det.hist2	role read from its use in island_detect_run
+00C05E	island_det.hist3	role read from its use in island_detect_run
+00C060	island_det.out	role read from its use in island_detect_run, grid_ictl_run
+00C062	island_det.cnt	role read from its use in island_detect_run
+00C063	island_det.flag	role read from its use in island_detect_run
+00C080	grid_v_hist	role read from its use in adc_scale, grid_ictl_run
+00C086	grid_v_hist.v1	role read from its use in adc_scale
+00C08C	grid_v_hist.v2	role read from its use in adc_scale
+00C092	grid_v_hist.lead_prev	role read from its use in adc_scale
+00C098	grid_v_hist.lead	role read from its use in adc_scale, grid_ictl_run
 00C0C0	meas_fast	InitAdc clears 44 words
+00C0C2	meas_fast.pv2_v	role read from its use in meas_avg8, dc_acc_step, adc_scale
+00C0C4	meas_fast.iso_v	role read from its use in dc_acc_step, adc_scale
+00C0C6	meas_fast.bus_v	role read from its use in meas_avg8, dc_acc_step, converter_mode, adc_scale
+00C0C8	meas_fast.hv_v	role read from its use in meas_avg8, fast_fault_check, dc_acc_step, converter_mode and 1 more
+00C0CA	meas_fast.batt_v	role read from its use in converter_mode, meas_avg8, dc_acc_step, adc_scale
+00C0CC	meas_fast.pv1_i	role read from its use in pv1_ctrl, adc_scale, meas_avg8, dc_acc_step
+00C0CE	meas_fast.pv2_i	role read from its use in pv2_ctrl, adc_scale, meas_avg8, dc_acc_step
+00C0D0	meas_fast.hv_i	role read from its use in fast_fault_check, dc_acc_step, converter_mode, adc_scale
+00C0D2	meas_fast.leak_i_slow	role read from its use in dc_acc_step, adc_scale
+00C0D4	meas_fast.dci_i	role read from its use in grid_rms_accum, adc_scale
+00C0D8	meas_fast.leak_i	role read from its use in grid_rms_accum, adc_scale, fast_fault_check
+00C0DA	meas_fast.aux17	role read from its use in adc_scale
+00C0DC	meas_fast.aux18	role read from its use in adc_scale
+00C0E0	meas_fast.inv_v	role read from its use in grid_rms_accum, eps_vctl_run, adc_scale
+00C0E6	meas_fast.eps_v	role read from its use in eps_rms_accum, adc_scale
+00C0E8	meas_fast.grid_v	role read from its use in grid_rms_accum, adc_scale, grid_pll_run, grid_ictl_run and 2 more
+00C0EA	meas_fast.inv_i	role read from its use in grid_rms_accum, eps_rms_accum, eps_vctl_run, q_loop_run and 3 more
+00C100	grid_pll	role read from its use in grid_ctrl_init, grid_pll_run, island_detect_run, relay_drive and 5 more
+00C102	grid_pll.k	role read from its use in grid_ctrl_init
+00C104	grid_pll.shift	role read from its use in grid_ctrl_init
+00C110	grid_pll.w	role read from its use in island_detect_run
+00C112	grid_pll.s	role read from its use in grid_pll_run
+00C114	grid_pll.c	role read from its use in grid_pll_run
+00C118	grid_pll.n	role read from its use in relay_drive, q_loop_run, island_detect_run, grid_ictl_run
+00C119	grid_pll.period	role read from its use in grid_ictl_run
+00C11C	grid_pll.locked	role read from its use in task3_measure, start_grid_pv, start_grid_batt
+00C140	meas_avg	role read from its use in meas_avg8, pv_bus_limit, control_isr, pv2_ctrl and 9 more
+00C142	meas_avg.pv2_v_ref	role read from its use in pv_bus_limit, pv2_ctrl, control_isr
+00C144	meas_avg.pv1_v_acc	role read from its use in meas_avg8
+00C146	meas_avg.pv2_v_acc	role read from its use in meas_avg8
+00C148	meas_avg.bus_v_acc	role read from its use in meas_avg8
+00C14A	meas_avg.hv_v_acc	role read from its use in meas_avg8
+00C14C	meas_avg.batt_v_acc	role read from its use in meas_avg8
+00C14E	meas_avg.pv1_v	role read from its use in meas_avg8, pv1_ctrl
+00C150	meas_avg.pv2_v	role read from its use in meas_avg8, pv2_ctrl
+00C152	meas_avg.bus_v	role read from its use in meas_avg8, control_isr, pv_bus_limit, fast_fault_check
+00C154	meas_avg.bus_v_z1	role read from its use in meas_avg8
+00C156	meas_avg.bus_v_z2	role read from its use in meas_avg8
+00C158	meas_avg.hv_v	role read from its use in meas_avg8
+00C15A	meas_avg.batt_v	role read from its use in meas_avg8
+00C15C	meas_avg.bus_v_filt	role read from its use in meas_avg8, converter_mode, control_isr, pv2_ctrl and 2 more
+00C15E	meas_avg.bus_v_filt_z1	role read from its use in meas_avg8
+00C160	meas_avg.bus_v_filt_z2	role read from its use in meas_avg8
+00C162	meas_avg.pv1_i_acc	role read from its use in meas_avg8
+00C164	meas_avg.pv2_i_acc	role read from its use in meas_avg8
+00C166	meas_avg.pv1_i	role read from its use in meas_avg8
+00C168	meas_avg.pv2_i	role read from its use in meas_avg8
+00C16A	meas_avg.pv1_v_k	role read from its use in meas_pv, meas_avg8
+00C16C	meas_avg.pv2_v_k	role read from its use in meas_pv, meas_avg8
+00C16E	meas_avg.batt_v_k	role read from its use in meas_batt_dcdc
+00C170	meas_avg.hv_i_k	role read from its use in meas_batt_dcdc
+00C172	meas_avg.bus_v_k	role read from its use in meas_bus_voltage, meas_avg8
+00C174	meas_avg.pv_ramp_tick	role read from its use in control_isr, pv_ctrl_reset, pv_ctrl_init, pv2_ctrl and 1 more
+00C180	q_loop	role read from its use in q_loop_run, grid_ictl_clear, grid_ctrl_init, grid_ictl_run
+00C186	q_loop.i_in	role read from its use in q_loop_run
+00C18C	q_loop.cos_in	role read from its use in q_loop_run
+00C192	q_loop.kp	role read from its use in grid_ctrl_init
+00C194	q_loop.ki	role read from its use in grid_ctrl_init
+00C196	q_loop.max	role read from its use in grid_ctrl_init
+00C198	q_loop.min	role read from its use in grid_ctrl_init
+00C19A	q_loop.n	role read from its use in q_loop_run
+00C19C	q_loop.ref_sum	role read from its use in grid_ictl_clear
+00C1A2	q_loop.meas_sum	role read from its use in grid_ictl_clear
+00C1A8	q_loop.e	role read from its use in grid_ictl_clear
+00C1B4	q_loop.u	role read from its use in grid_ictl_run, grid_ictl_clear
 00C1C0	adc_ch	InitAdc clears 60 words
+00C200	dcdc_ref	role read from its use in converter_mode, dcdc_ctrl_init, iso_dcdc_pwm, dcdc_ctrl_clear and 8 more
+00C204	dcdc_ref.i_limit	role read from its use in dcdc_ctrl_init, converter_mode
+00C206	dcdc_ref.i_offset	role read from its use in full_current_trim, converter_mode
+00C208	dcdc_ref.batt_v_max	role read from its use in ctl_voltage_limits_set, converter_mode
+00C20A	dcdc_ref.batt_v_min	role read from its use in ctl_voltage_limits_set, converter_mode
+00C20E	dcdc_ref.i_cmd_max	role read from its use in dcdc_ctrl_init, current_limit_tapers, batt_power_setpoint, hv_current_max_set and 1 more
+00C210	dcdc_ref.duty_ff	role read from its use in meas_avg8, converter_mode
+00C212	dcdc_ref.chg_bound	role read from its use in current_limit_tapers, converter_mode
+00C214	dcdc_ref.dis_bound	role read from its use in current_limit_tapers, converter_mode
+00C216	dcdc_ref.i_cmd	role read from its use in batt_power_setpoint, converter_mode
+00C23C	dcdc_ref.soft_duty	role read from its use in iso_dcdc_pwm, soft_start, converter_mode, app_vars_init
+00C240	dcdc_cc	role read from its use in dcdc_ctrl_clear, converter_mode, dcdc_ctrl_init, state5_grid_pv and 3 more
+00C242	dcdc_cc.bus_v	role read from its use in converter_mode
+00C244	dcdc_cc.hv_i	role read from its use in converter_mode
+00C246	dcdc_cc.bus_v_ref	role read from its use in converter_mode
+00C248	dcdc_cc.i_cmd	role read from its use in dcdc_ctrl_clear, converter_mode
+00C24A	dcdc_cc.i_limit	role read from its use in converter_mode
+00C24C	dcdc_cc.i_offset	role read from its use in converter_mode, dcdc_ctrl_clear
+00C24E	dcdc_cc.batt_v_max	role read from its use in converter_mode
+00C250	dcdc_cc.batt_v_min	role read from its use in converter_mode
+00C252	dcdc_cc.i_cmd_max	role read from its use in converter_mode
+00C254	dcdc_cc.duty_ff	role read from its use in converter_mode
+00C256	dcdc_cc.chg_bound	role read from its use in converter_mode
+00C258	dcdc_cc.dis_bound	role read from its use in converter_mode
+00C25A	dcdc_cc.spare	role read from its use in dcdc_ctrl_clear
+00C25C	dcdc_cc.bus_band	role read from its use in converter_mode
+00C25E	dcdc_cc.mode	role read from its use in converter_mode
+00C25F	dcdc_cc.slot	role read from its use in converter_mode
+00C260	dcdc_cc.bms_mode	role read from its use in converter_mode
+00C261	dcdc_cc.batt_full	role read from its use in converter_mode
+00C262	dcdc_cc.i_cmd_prev	role read from its use in dcdc_ctrl_clear
+00C264	dcdc_cc.i_ref	role read from its use in dcdc_ctrl_clear, arm_charge_status
+00C266	dcdc_cc.duty	role read from its use in converter_mode, dcdc_ctrl_clear
+00C269	dcdc_cc.start_ok	role read from its use in state5_grid_pv, start_eps_pv, start_eps_batt, dcdc_ctrl_clear and 1 more
+00C300	grid_ictl_blk	role read from its use in grid_ctrl_init, grid_ictl_clear, grid_ictl_run, control_isr and 12 more
+00C302	grid_ictl_blk.i_meas	role read from its use in grid_ictl_run
+00C304	grid_ictl_blk.i_ref_p	role read from its use in grid_ictl_clear, grid_ctrl_init
+00C306	grid_ictl_blk.i_ref_q	role read from its use in grid_ictl_clear, grid_ctrl_init
+00C308	grid_ictl_blk.q_cmd	role read from its use in reactive_power_update, grid_power_pf_calc, q_loop_run, grid_ctrl_init
+00C30A	grid_ictl_blk.bus_v	role read from its use in grid_ictl_run
+00C30C	grid_ictl_blk.bus_v_ref	role read from its use in pv_boost_select, control_isr, pv_bus_limit, pv2_ctrl and 2 more
+00C30E	grid_ictl_blk.mod_gain	role read from its use in control_isr, bus_voltage_filter
+00C310	grid_ictl_blk.amp_ramp	role read from its use in grid_ctrl_init
+00C312	grid_ictl_blk.amp_max	role read from its use in power_limits_update
+00C314	grid_ictl_blk.amp_min	role read from its use in power_limits_update
+00C316	grid_ictl_blk.sin_ref	role read from its use in grid_ictl_run
+00C318	grid_ictl_blk.cos_ref	role read from its use in grid_ictl_run
+00C31A	grid_ictl_blk.kp_i	role read from its use in grid_ctrl_init
+00C31C	grid_ictl_blk.mode	role read from its use in grid_ictl_run
+00C31D	grid_ictl_blk.rep_lead	role read from its use in grid_ctrl_init
+00C31E	grid_ictl_blk.n	role read from its use in grid_ictl_run
+00C31F	grid_ictl_blk.len	role read from its use in grid_ictl_run
+00C320	grid_ictl_blk.i_ref	role read from its use in grid_ictl_clear, grid_ctrl_init
+00C322	grid_ictl_blk.i_err	role read from its use in grid_ictl_clear, grid_ctrl_init
+00C324	grid_ictl_blk.v_cmd	role read from its use in control_isr, grid_ictl_clear, grid_ctrl_init
+00C326	grid_ictl_blk.island_inj	role read from its use in grid_ictl_run
+00C328	grid_ictl_blk.q_corr	role read from its use in grid_ictl_run
+00C32A	grid_ictl_blk.v_ff2	role read from its use in dci_control
+00C32C	grid_ictl_blk.amp_cmd	role read from its use in grid_ictl_clear, grid_ctrl_init
+00C73A	grid_ictl_blk.slot	role read from its use in meas_avg8, pv_bus_limit, pv2_ctrl, pv1_ctrl and 2 more
+00C740	eps_vctl_blk	role read from its use in eps_vctl_init, eps_vctl_run, grid_angle_update, eps_vctl_clear and 5 more
+00C742	eps_vctl_blk.v_meas	role read from its use in eps_vctl_run
+00C744	eps_vctl_blk.i_meas	role read from its use in eps_vctl_run
+00C746	eps_vctl_blk.v_ff	role read from its use in eps_vctl_run
+00C748	eps_vctl_blk.i_filt	role read from its use in eps_vctl_run
+00C74A	eps_vctl_blk.sin_ref	role read from its use in eps_vctl_run
+00C74C	eps_vctl_blk.i_limit	role read from its use in eps_vctl_init
+00C74E	eps_vctl_blk.mode	role read from its use in eps_vctl_run
+00C74F	eps_vctl_blk.rep_lead	role read from its use in eps_vctl_run
+00C750	eps_vctl_blk.v_peak	role read from its use in eps_vctl_init, eps_vctl_clear
+00C754	eps_vctl_blk.ramp_done	role read from its use in eps_voltage_control, eps_vctl_init, eps_vctl_clear
+00CB74	eps_vctl_blk.dc_trim	role read from its use in eps_dc_offset_trim
+00CB76	eps_vctl_blk.amp_trim	role read from its use in eps_voltage_control
+00CB78	eps_vctl_blk.i_ref	role read from its use in eps_vctl_init, eps_vctl_clear
+00CB7A	eps_vctl_blk.mod_gain	role read from its use in bus_voltage_filter, eps_vctl_init, control_isr
+00CB7C	eps_vctl_blk.duty	role read from its use in eps_vctl_init, eps_vctl_clear, control_isr
+00CB7E	eps_vctl_blk.theta	role read from its use in grid_angle_update, eps_vctl_run, eps_vctl_init
+00CB80	eps_vctl_blk.len	role read from its use in eps_vctl_init, arm_page2, grid_angle_update, control_isr
+00CB81	eps_vctl_blk.n	role read from its use in grid_angle_update, eps_vctl_init
+00CB82	eps_cycle_done	role read from its use in eps_rms_accum, grid_angle_update
 00CB8C	CpuTimer2	TI's struct CPUTIMER_VARS filled by timer2_init
 00CB9C	adc_offsets	5 pairs of (offset, sum) filled by adc_offset_measure
 00CBB2	iq_flag	.cinit record 0; no user
@@ -19,18 +227,700 @@ addr	name	evidence
 00CBC2	sci_end_tag	sci_rx keeps relay frame bytes 4..6 here
 00CBC6	sci_tx_state	2 blocks of 6 words, sci_send and sci_tx
 00CBD2	sci_rx_ring	2 blocks of 8 words, sci_rx and ring_read
+00CC00	arm_tx_buf	role read from its use in task5_arm_link
+00CC40	arm_rx_frame	role read from its use in arm_page2, arm_page1, arm_page6, arm_page0 and 6 more
 00CC80	sci_rx_buf	2 x 150 words, ring_reset
+00CDAC	pv1_limited_count	role read from its use in mppt_pv1
+00CDAD	pv2_po_flat_count	role read from its use in mppt_po_pv2
+00CDAE	pv1_ref_high_count	role read from its use in mppt_pv1
+00CDAF	pv1_low_power_count	role read from its use in mppt_pv1
+00CDB0	pv2_po_state	role read from its use in mppt_po_pv2
+00CDB1	pv1_po_state_prev	role read from its use in mppt_po_pv1
+00CDB2	pv1_po_flat_count	role read from its use in mppt_po_pv1
+00CDB3	pv2_ref_low_count	role read from its use in mppt_pv2
+00CDB4	pv2_ref_high_count	role read from its use in mppt_pv2
+00CDB5	mppt_start_delay	role read from its use in pv_mppt_step
+00CDB6	pv_low_v_count	role read from its use in pv_mppt_step
+00CDB7	pv1_ref_low_count	role read from its use in mppt_pv1
+00CDB8	pv2_po_state_prev	role read from its use in mppt_po_pv2
+00CDB9	pv2_low_power_count	role read from its use in mppt_pv2
+00CDBA	pv1_start_count	role read from its use in mppt_pv1
+00CDBB	pv1_po_state	role read from its use in mppt_po_pv1
+00CDBC	pv2_limited_count	role read from its use in mppt_pv2
+00CDBD	pv2_start_count	role read from its use in mppt_pv2
+00CDC0	ofr_it_delay_ms	role read from its use in ctl_timers_tick
+00CDC1	autotest_wait_count	role read from its use in autotest_run
+00CDC2	pf_curve_locked_in	role read from its use in q_pf_curve
+00CDC3	task4_pass_count	role read from its use in ctl_timers_tick, task4, rcmu_zero_step, rcmu_watch_step and 1 more
+00CDC4	autotest_time_limit	role read from its use in autotest_run
+00CDC5	v10min_slots	role read from its use in grid_v_10min_update
+00CDC6	autotest_time_margin	role read from its use in autotest_run
+00CDC7	autotest_step	role read from its use in grid_volt_protect, grid_freq_protect, autotest_run, autotest_ramp and 1 more
+00CDC8	dci_start_count	role read from its use in dci_control
+00CDC9	dci_trim_count	role read from its use in dci_control
+00CDCA	grid_v_10min	role read from its use in grid_volt_protect, grid_v_10min_update, grid_volt_trip_std
+00CDCB	prot_in_low	role read from its use in grid_freq_protect, grid_volt_protect
+00CDCC	v10min_slot	role read from its use in grid_v_10min_update
+00CDCD	v10min_samples	role read from its use in grid_v_10min_update
+00CDCE	prot_out_high	role read from its use in grid_volt_protect, grid_freq_protect
+00CDCF	grid_unused	no reference in the image; the name says only that
+00CDD0	prot_in_high	role read from its use in grid_freq_protect, grid_volt_protect
+00CDD1	prot_out_low	role read from its use in grid_volt_protect, grid_freq_protect
+00CDD2	of_recover_count	role read from its use in freq_response_it
+00CDD3	ov_step_count	role read from its use in freq_response_it
+00CDD4	of_start_count	role read from its use in freq_response_it
+00CDD5	pf_code_lag_min	role read from its use in q_fixed_pf
+00CDD6	pf_code_lag_max	role read from its use in q_fixed_pf
+00CDD7	pf_code_lead_max	role read from its use in q_fixed_pf
+00CDD8	volt_watt_active	role read from its use in volt_watt_limit
+00CDD9	volt_watt_count	role read from its use in volt_watt_limit
+00CDDA	volt_watt_old_count	role read from its use in volt_watt_limit_old
+00CDDB	start_ramp_count	role read from its use in soft_start_ramp
+00CDDC	volt_watt_old_active	role read from its use in volt_watt_limit_old
+00CDDD	ov_step_period	role read from its use in freq_response_it
+00CDDE	ofr_it_reset_count	role read from its use in ofr_power_limit
+00CDDF	ofr_start_count	role read from its use in ofr_power_limit
+00CDE0	ofr_it_zone_prev	role read from its use in ofr_power_limit
+00CDE1	ofr_reduced	role read from its use in ofr_power_limit
+00CDE2	ofr_it_zone	role read from its use in ofr_power_limit
+00CDE3	ofr_active	role read from its use in ofr_power_limit
+00CDE4	uf_start_count	role read from its use in freq_response_it
+00CDE5	uf_recover_count	role read from its use in freq_response_it
+00CDE6	pf_code_lead_min	role read from its use in q_fixed_pf
+00CDE7	ov_force_mode_prev	role read from its use in freq_response_it
+00CDE8	cosphi_p_locked_in	role read from its use in q_cosphi_p
+00CDE9	ofr_recover_count	role read from its use in ofr_power_limit
+00CDEA	uv_in_count	role read from its use in grid_volt_trip_std
+00CDEB	uv_out_count	role read from its use in grid_volt_trip_std
+00CDEC	ov_out_count	role read from its use in grid_volt_trip_std
+00CDED	qu_lock_out_count	role read from its use in q_of_u_lockin
+00CDEE	of_out_count	role read from its use in grid_freq_protect
+00CDEF	uf_in_count	role read from its use in grid_freq_protect
+00CDF0	of_in_count	role read from its use in grid_freq_protect
+00CDF1	prot_freq	role read from its use in grid_freq_protect
+00CDF2	freq_ok_count	role read from its use in grid_freq_protect
+00CDF3	grid_present_count	role read from its use in grid_volt_protect
+00CDF4	v10min_it_count	role read from its use in grid_volt_protect
+00CDF5	prot_volt	role read from its use in grid_volt_protect
+00CDF6	fast_trip_active	role read from its use in grid_v_fast_trip
+00CDF7	ov_290v_count	role read from its use in grid_volt_protect
+00CDF8	v10min_ov_count	role read from its use in grid_volt_trip_std
+00CDF9	ov_in_count	role read from its use in grid_volt_trip_std
+00CDFA	it_volt_out_count	role read from its use in grid_volt_protect
+00CDFB	it_volt_in_count	role read from its use in grid_volt_protect
+00CDFC	volt_ok_count	role read from its use in grid_volt_protect
+00CDFD	rocof_samples	role read from its use in rocof_detect
+00CDFE	dci_over_count	role read from its use in dci_control
+00CDFF	dci_over_it_count	role read from its use in dci_control
+00CE00	qu_locked_in	role read from its use in q_of_u_lockin
+00CE01	uf_out_count	role read from its use in grid_freq_protect
+00CE02	fast_trip_release_count	role read from its use in grid_v_fast_trip
+00CE04	qu_lockin_out	role read from its use in q_of_u_lockin
+00CE06	import_power_limit	role read from its use in grid_import_current_limit
+00CE08	amps_per_watt	role read from its use in grid_import_current_limit
+00CE0A	import_power_filt	role read from its use in grid_import_current_limit
+00CE0C	import_power_room	role read from its use in grid_import_current_limit
+00CE0E	qu_v_filt	role read from its use in q_of_u_curve
+00CE10	export_limit_off	role read from its use in export_power_limit
+00CE12	start_ramp_power	role read from its use in soft_start_ramp
+00CE14	export_limit_out	role read from its use in export_power_limit
+00CE16	qu_curve_out	role read from its use in q_of_u_curve
+00CE18	q_mode_out	role read from its use in reactive_power_update
+00CE1A	rocof_sum	role read from its use in rocof_detect
+00CE1C	qu_fixed_v_filt	role read from its use in q_of_u_fixed
+00CE1E	pf_curve_pf	role read from its use in q_pf_curve
+00CE20	q_percent_out	role read from its use in q_fixed_percent
+00CE22	dci_trim	role read from its use in dci_control
+00CE24	dci_filt	role read from its use in dci_control
+00CE26	rocof_x_prev	role read from its use in rocof_detect
+00CE28	fixed_pf	role read from its use in q_fixed_pf
+00CE2A	cosphi_p_pf	role read from its use in q_cosphi_p
+00CE2C	q_cmd_prev	role read from its use in reactive_power_update
+00CE2E	q_fixed_pf_out	role read from its use in q_fixed_pf
+00CE30	q_pf_curve_out	role read from its use in q_pf_curve
+00CE32	rocof_x	role read from its use in rocof_detect
+00CE34	cosphi_p_q	role read from its use in q_cosphi_p
+00CE36	cosphi_p_load	role read from its use in q_cosphi_p
+00CE38	v10min_sum	role read from its use in grid_v_10min_update
+00CE3A	ov_power	role read from its use in freq_response_it
+00CE3C	of_f_stop	role read from its use in freq_response_it
+00CE3E	ov_power_min	role read from its use in freq_response_it
+00CE40	of_power_prev	role read from its use in freq_response_it
+00CE42	of_power	role read from its use in freq_response_it
+00CE44	ov_power_step	role read from its use in freq_response_it
+00CE46	volt_watt_out	role read from its use in volt_watt_limit
+00CE48	volt_watt_old_out	role read from its use in volt_watt_limit_old
+00CE4A	volt_watt_v2_filt	role read from its use in volt_watt_limit
+00CE4C	pv_over_limit	role read from its use in dc_side_power_limit
+00CE4E	of_f_start	role read from its use in freq_response_it
+00CE50	volt_watt_v_filt	role read from its use in volt_watt_limit
+00CE52	ofr_target	role read from its use in ofr_power_limit
+00CE54	ofr_lowest	role read from its use in ofr_power_limit
+00CE56	ofr_limit	role read from its use in ofr_power_limit
+00CE58	rate_limit_out	role read from its use in active_power_rate_limit
+00CE5A	ofr_power_at_start	role read from its use in ofr_power_limit
+00CE5C	uf_f_start	role read from its use in freq_response_it
+00CE5E	uf_power_prev	role read from its use in freq_response_it
+00CE60	pv_over_limit_prev	role read from its use in dc_side_power_limit
+00CE62	resp_power_at_start	role read from its use in freq_response_it
+00CE66	uf_f_stop	role read from its use in freq_response_it
+00CE68	uf_power	role read from its use in freq_response_it
+00CE6A	fast_trip	role read from its use in grid_v_fast_trip, rcmu_watch, rcmu_fast_check
+00CE6C	fast_trip.v_high	role read from its use in grid_v_fast_trip
+00CE6E	fast_trip.hold	role read from its use in grid_v_fast_trip
+00CE70	rocof_det	role read from its use in grid_freq_protect
+00CE72	rocof_det.n	role read from its use in grid_freq_protect
+00CE74	rocof_det.en	role read from its use in grid_freq_protect
+00CE75	rocof_det.thr	role read from its use in grid_freq_protect
+00CE76	rocof_det.flag	role read from its use in grid_freq_protect
+00CE80	autotest	role read from its use in autotest_run, grid_volt_protect, grid_freq_protect, arm_link_frame and 5 more
+00CE81	autotest.count	role read from its use in autotest_run, arm_link_frame
+00CE82	autotest.trip_time	role read from its use in grid_volt_protect, grid_freq_protect, autotest_run, arm_link_frame
+00CE83	autotest.time_ms	role read from its use in grid_volt_protect, grid_freq_protect, autotest_run, ctl_timers_tick
+00CE84	autotest.start_delay	role read from its use in autotest_run
+00CE85	autotest.trip_value	role read from its use in grid_volt_protect, grid_freq_protect, arm_link_frame, autotest_run
+00CE86	autotest.test_value	role read from its use in autotest_run, autotest_ramp, grid_volt_protect, grid_freq_protect and 1 more
+00CE87	autotest.time_limit	role read from its use in autotest_run, arm_link_frame
+00CE88	autotest.limit_value	role read from its use in autotest_run, arm_link_frame
+00CE89	autotest.trip_value_kept	role read from its use in grid_volt_protect, grid_freq_protect, arm_link_frame
+00CE8A	autotest.result	role read from its use in autotest_run, arm_link_frame
+00CE8B	autotest.hold_ramp	role read from its use in grid_volt_protect, autotest_run, autotest_ramp
+00CE8C	freq_resp	role read from its use in freq_response_it, freq_resp_run, batt_power_setpoint
+00CE8D	freq_resp.uf_delay	role read from its use in freq_response_it
+00CE92	freq_resp.uf_stop	role read from its use in freq_response_it
+00CE93	freq_resp.uf_active	role read from its use in freq_response_it, freq_resp_run, batt_power_setpoint
+00CE94	freq_resp.uf_recover_step	role read from its use in freq_response_it
+00CE96	freq_resp.of_start	role read from its use in freq_response_it
+00CE97	freq_resp.of_delay	role read from its use in freq_response_it
+00CE9C	freq_resp.of_stop	role read from its use in freq_response_it
+00CE9D	freq_resp.of_active	role read from its use in freq_response_it, freq_resp_run, batt_power_setpoint
+00CE9E	freq_resp.of_recover_step	role read from its use in freq_response_it
+00CEA0	freq_resp.ov_active	role read from its use in freq_response_it, freq_resp_run, batt_power_setpoint
+00CEA2	freq_resp.resp_power	role read from its use in freq_response_it, freq_resp_run, batt_power_setpoint
+00CEC0	v10min_buf	role read from its use in grid_v_10min_update
+00CF88	soft_start_step	role read from its use in soft_start
+00CF89	soft_start_duty	role read from its use in soft_start
+00CF8A	idle_wait_count	role read from its use in state0_idle
+00CF8B	hw_version_pins	role read from its use in state0_idle
+00CF8C	precharge_cmp	role read from its use in pv_boost_precharge
+00CF8D	idle_cal_wait_count	role read from its use in state0_idle
+00CF8E	soft_start_timeout	role read from its use in soft_start
+00CF8F	state_flags	role read from its use in relay_test_step, control_isr, start_grid_batt, start_eps_batt and 20 more
+00CF90	op_state	role read from its use in arm_link_frame, control_isr, state7_eps_pv, state0_idle and 51 more
+00CF91	soft_start_state	role read from its use in soft_start, tz_trip_isr, fast_fault_check, converters_stop
+00CF92	fault_words	role read from its use in select_state, soc_floor, arm_link_frame, eps_output_check and 51 more
+00CF93	fault_words.fault_grid2	role read from its use in select_state, arm_link_frame, has_grid_fault, grid_volt_protect and 1 more
+00CF94	fault_words.fault_eps	role read from its use in eps_output_check, select_state, eps_bus_voltage_check, arm_link_frame and 2 more
+00CF95	fault_words.fault_batt	role read from its use in batt_voltage_monitor, soc_floor, select_state, batt_warning_update and 11 more
+00CF96	fault_words.fault_pv	role read from its use in select_state, pv_voltage_check, has_pv_fault, arm_link_frame and 2 more
+00CF97	fault_words.fault_stop1	role read from its use in temp_check, arm_fault_word_build, relay_test_check, pv_short_check and 13 more
+00CF98	fault_words.fault_stop2	role read from its use in task5_arm_link, arm_frame_parse, select_state, arm_link_frame and 7 more
+00CF99	fault_words.batt_blocks	role read from its use in soc_floor, eps_output_check, batt_power_blocks, arm_link_frame and 7 more
+00CF9A	power_limits	role read from its use in power_limits_update, active_power_rate_limit, pv_boost_precharge, control_isr and 11 more
+00CF9B	power_limits.grid_start_done	role read from its use in soft_start_ramp, start_grid_pv, start_grid_batt
+00CF9C	power_limits.lim_soft_start	role read from its use in batt_power_setpoint, power_limits_update
+00CF9E	power_limits.lim_over_freq	role read from its use in power_limits_update
+00CFA0	power_limits.lim_volt_watt	role read from its use in power_limits_update
+00CFA2	power_limits.lim_spare	role read from its use in power_limits_update
+00CFA4	power_limits.lim_temp	role read from its use in power_limits_update
+00CFA6	power_limits.lim_dc_side	role read from its use in power_limits_update
+00CFA8	power_limits.lim_export	role read from its use in power_limits_update
+00CFAC	power_limits.out_power_limit	role read from its use in power_limits_update, ofr_power_limit, volt_watt_limit_old, volt_watt_limit and 1 more
+00CFAE	power_limits.lim_by_q	role read from its use in power_limits_update
+00CFB0	power_limits.lim_active_rate	role read from its use in power_limits_update
+00CFB2	power_limits.rate_limit_prev	role read from its use in active_power_rate_limit
+00CFC0	pv_ov_clear_count	role read from its use in pv_voltage_check
+00CFC1	pv_ov_count	role read from its use in pv_voltage_check
+00CFC2	pv_restart_count	role read from its use in pv_voltage_check
+00CFC3	pv_back_count	role read from its use in pv_voltage_check
+00CFC4	bus_ov_count	role read from its use in bus_voltage_check
+00CFC5	pv_low_wait_count	role read from its use in pv_voltage_check
+00CFC6	pv_low_count	role read from its use in pv_voltage_check
+00CFC7	dc_unused	no reference in the image; the name says only that
+00CFC8	pv_limit_mode	role read from its use in pv_input_detect, soft_start_ramp, pv_mppt_step, pv_boost_select and 2 more
+00CFC9	pv1_present	role read from its use in pv_input_detect
+00CFCA	pv2_present	role read from its use in pv_input_detect
+00CFCB	iso_fail_count	role read from its use in pv_iso_check
+00CFCC	pv_detect_retry	role read from its use in pv_input_detect
+00CFCD	rescan_settle_count	role read from its use in task3_measure
+00CFCE	eps_bus_uv_slow_count	role read from its use in eps_bus_voltage_check
+00CFCF	eps_bus_vs_hv_count	role read from its use in eps_bus_voltage_check
+00CFD0	eps_bus_uv_fast_count	role read from its use in eps_bus_voltage_check
+00CFD1	batt_temp_count	role read from its use in temp_check
+00CFD2	pv2_short_count	role read from its use in pv_short_check
+00CFD3	pv1_short_count	role read from its use in pv_short_check
+00CFD4	pv2_plim_count	role read from its use in pv_power_limit_flags
+00CFD5	bus_low_count	role read from its use in bus_voltage_check
+00CFD6	ntc_count	role read from its use in ntc_temp_check
+00CFD7	iso_step	role read from its use in pv_iso_check
+00CFD8	grid1b3_clear_count	role read from its use in bus_voltage_check
+00CFD9	iso_fault_timer	role read from its use in iso_fault_clear
+00CFDA	pv1_plim_count	role read from its use in pv_power_limit_flags
+00CFDB	heatsink_temp_count	role read from its use in temp_check
+00CFDC	charger_temp_count	role read from its use in temp_check
+00CFDE	iso_avg_a	role read from its use in pv_iso_check
+00CFE0	iso_r_a	role read from its use in pv_iso_check
+00CFE2	iso_avg_b	role read from its use in pv_iso_check
+00CFE4	iso_bus_v	role read from its use in pv_iso_check
+00CFE6	iso_delta	role read from its use in pv_iso_check
+00CFE8	iso_sample	role read from its use in pv_iso_check
+00CFEA	bus_v_filt	role read from its use in meas_avg8, bus_voltage_filter, converter_mode, control_isr and 3 more
+00CFEC	iso_level	role read from its use in pv_iso_offset, pv_iso_check
+00CFF0	pv2_ref_max	role read from its use in mppt_po_pv2, pv_ref_max_update, mppt_pv2
+00CFF2	pv1_ref_max	role read from its use in mppt_po_pv1, pv_ref_max_update, mppt_pv1
+00CFF4	iso_ratio_a	role read from its use in pv_iso_check
+00CFF6	iso_r_b	role read from its use in pv_iso_check
+00CFF8	iso_ratio_b	role read from its use in pv_iso_check
+00CFFA	iso_resistance	role read from its use in pv_iso_check
+00CFFC	mppt_flags	role read from its use in mppt_pv2, mppt_pv1, pv_voltage_check, pv_power_limit_flags and 11 more
+00CFFE	mppt_flags.flags	role read from its use in mppt_pv2, mppt_pv1, pv_voltage_check, pv_power_limit_flags and 11 more
+00D000	dc_acc_isr	role read from its use in dc_acc_step, meas_init
+00D004	dc_acc_isr.batt_v	role read from its use in dc_acc_step
+00D006	dc_acc_isr.hv_i	role read from its use in dc_acc_step
+00D008	dc_acc_isr.hv_v	role read from its use in dc_acc_step
+00D00A	dc_acc_isr.pv1_v	role read from its use in dc_acc_step
+00D00C	dc_acc_isr.pv2_v	role read from its use in dc_acc_step
+00D00E	dc_acc_isr.pv1_i	role read from its use in dc_acc_step
+00D010	dc_acc_isr.pv2_i	role read from its use in dc_acc_step
+00D012	dc_acc_isr.bus_v	role read from its use in dc_acc_step
+00D014	dc_acc_isr.iso	role read from its use in dc_acc_step
+00D016	dc_acc_isr.aux	role read from its use in dc_acc_step
+00D01C	dc_acc	role read from its use in dc_acc_step, meas_pv, meas_init, meas_batt_dcdc and 5 more
+00D01E	dc_acc.inv_n	role read from its use in meas_pv, meas_batt_dcdc, task3_measure, pv_iso_offset and 3 more
+00D020	dc_acc.batt_v	role read from its use in meas_batt_dcdc, dc_acc_step
+00D022	dc_acc.hv_i	role read from its use in meas_batt_dcdc, dc_acc_step
+00D024	dc_acc.hv_v	role read from its use in meas_batt_dcdc, dc_acc_step
+00D026	dc_acc.pv1_v	role read from its use in meas_pv, dc_acc_step
+00D028	dc_acc.pv2_v	role read from its use in meas_pv, dc_acc_step
+00D02A	dc_acc.pv1_i	role read from its use in meas_pv, dc_acc_step
+00D02C	dc_acc.pv2_i	role read from its use in meas_pv, dc_acc_step
+00D02E	dc_acc.bus_v	role read from its use in meas_bus_voltage, dc_acc_step
+00D030	dc_acc.iso	role read from its use in pv_iso_offset, dc_acc_step
+00D032	dc_acc.aux	role read from its use in meas_aux_f16, dc_acc_step
+00D040	mppt	role read from its use in mppt_po_pv2, mppt_po_pv1, mppt_pv2, mppt_pv1 and 10 more
+00D042	mppt.pv1_ref	role read from its use in mppt_po_pv1, pv_boost_select, mppt_pv1, pv_mppt_step and 2 more
+00D044	mppt.pv2_ref	role read from its use in mppt_po_pv2, mppt_pv2, pv_boost_select, pv_mppt_step and 1 more
+00D046	mppt.pv1_voc	role read from its use in pv_mppt_step, pv_ref_max_update
+00D048	mppt.pv2_voc	role read from its use in pv_mppt_step, pv_ref_max_update
+00D04A	mppt.pv1_sweep_min	role read from its use in pv_mppt_step, mppt_pv1
+00D04C	mppt.pv2_sweep_min	role read from its use in pv_mppt_step, mppt_pv2
+00D04E	mppt.pv1_ref_prev	role read from its use in mppt_po_pv1, mppt_pv1
+00D050	mppt.pv2_ref_prev	role read from its use in mppt_po_pv2, mppt_pv2
+00D052	mppt.pv1_p_sum	role read from its use in mppt_po_pv1, mppt_pv1
+00D054	mppt.pv1_p_prev	role read from its use in mppt_po_pv1, mppt_pv1
+00D056	mppt.pv2_p_sum	role read from its use in mppt_po_pv2, mppt_pv2
+00D058	mppt.pv2_p_prev	role read from its use in mppt_po_pv2, mppt_pv2
+00D05C	mppt.v_step	role read from its use in mppt_po_pv2, mppt_po_pv1, meas_init
+00D05E	mppt.pv1_sweep_steps	role read from its use in mppt_pv1, meas_init
+00D05F	mppt.pv2_sweep_steps	role read from its use in mppt_pv2, meas_init
+00D060	mppt.pv1_p_count	role read from its use in mppt_pv1
+00D061	mppt.pv2_p_count	role read from its use in mppt_pv2
+00D080	dc_meas	role read from its use in meas_pv, arm_link_frame, pv_voltage_check, pv_mppt_step and 34 more
+00D082	dc_meas.pv2_v_raw	role read from its use in meas_pv
+00D084	dc_meas.pv1_v	role read from its use in meas_pv, pv_voltage_check, pv_mppt_step, mppt_pv1 and 6 more
+00D086	dc_meas.pv2_v	role read from its use in meas_pv, pv_voltage_check, pv_mppt_step, mppt_pv2 and 5 more
+00D088	dc_meas.pv_v_max	role read from its use in pv_power_limit_update, dc_side_power_limit, pv_voltage_check, meas_pv and 1 more
+00D08A	dc_meas.pv_v_min	role read from its use in meas_pv
+00D08C	dc_meas.bus_v_ref	role read from its use in pv_boost_select, bus_voltage_ref_update, pv_boost_precharge, pv_voltage_check and 6 more
+00D08E	dc_meas.bus_v_ref_prev	role read from its use in bus_voltage_ref_update, app_vars_init
+00D090	dc_meas.bus_v	role read from its use in pv_boost_precharge, bus_voltage_check, eps_bus_voltage_check, current_limit_tapers and 9 more
+00D092	dc_meas.batt_v	role read from its use in batt_voltage_monitor, meas_batt_dcdc, current_limit_tapers, arm_page4 and 3 more
+00D094	dc_meas.hv_v	role read from its use in soft_start, meas_batt_dcdc, batt_voltage_monitor, start_eps_pv and 4 more
+00D096	dc_meas.hv_i	role read from its use in meas_batt_dcdc
+00D098	dc_meas.batt_power	role read from its use in arm_link_frame, meas_batt_dcdc, batt_power_setpoint
+00D09A	dc_meas.pv1_i_raw	role read from its use in meas_pv, pv_short_check, meas_pv_power
+00D09C	dc_meas.pv1_i	role read from its use in meas_pv, arm_link_frame
+00D09E	dc_meas.pv2_i_raw	role read from its use in meas_pv, pv_short_check, meas_pv_power
+00D0A0	dc_meas.pv2_i	role read from its use in meas_pv, arm_link_frame
+00D0A2	dc_meas.pv1_p_filt	role read from its use in meas_pv_power
+00D0A4	dc_meas.pv2_p_filt	role read from its use in meas_pv_power
+00D0A6	dc_meas.pv_p	role read from its use in pv_power_limit_flags, mppt_pv1, meas_pv_power, dc_side_power_limit and 1 more
+00D0A8	dc_meas.pv1_p	role read from its use in meas_pv_power, arm_link_frame, pv_voltage_check, mppt_pv1
+00D0AA	dc_meas.pv2_p	role read from its use in meas_pv_power, arm_link_frame, pv_voltage_check, mppt_pv2
+00D0AC	dc_meas.heatsink_temp	role read from its use in temp_derate_limit, temp_check, arm_page0
+00D0AE	dc_meas.charger_temp	role read from its use in temp_derate_limit, temp_check, current_limit_tapers, arm_page0
+00D0B0	dc_meas.batt_temp	role read from its use in temp_check, arm_page0
+00D0B2	dc_meas.aux_f16	role read from its use in meas_aux_f16
+00D0C0	pv_phase	role read from its use in pv2_ctrl, pv1_ctrl, pv_ctrl_reset, control_isr and 14 more
 00D16C	os_unmap_tbl	16 word table read by os_highest
+00D180	eps_ov_fast_count	role read from its use in eps_output_check
+00D181	eps_uv_count	role read from its use in eps_output_check
+00D182	epsb12_clear_count	role read from its use in eps_output_check
+00D183	eps_overload_count	role read from its use in eps_output_check
+00D184	eps_uv2_count	role read from its use in eps_output_check
+00D185	battb7_clear_count	role read from its use in eps_output_check
+00D186	eps_ov_count	role read from its use in eps_output_check
+00D187	arm_power_slow_count	role read from its use in arm_power_check
+00D188	arm_power_fast_count	role read from its use in arm_power_check
+00D189	freq_hist_idx	role read from its use in grid_freq_measure
+00D18A	eps_fault_clear_count	role read from its use in eps_output_check
+00D18B	eps_ov_clear_count	role read from its use in eps_output_check
+00D18C	grid_freq_detected	role read from its use in grid_freq_detect, start_grid_pv, start_grid_batt, task3_measure and 2 more
+00D18D	watchdog_kick_count	role read from its use in grid_loss_watchdog_kick
+00D18E	relay_fail_count	role read from its use in relay_test_check
+00D18F	grid_pi_delay	role read from its use in grid_power_limit_pi
+00D190	relay_b5_count	role read from its use in relay_test_check
+00D191	relay_b4_count	role read from its use in relay_test_check
+00D192	eps_vctl_delay	role read from its use in eps_voltage_control
+00D193	relay_lockouts	role read from its use in relay_test_check
+00D194	eps_short_count	role read from its use in eps_output_check
+00D195	eps_trip_count	role read from its use in eps_output_check
+00D196	arm_power_trips	role read from its use in arm_power_check
+00D197	freq50_count	role read from its use in grid_freq_detect
+00D198	freq60_count	role read from its use in grid_freq_detect
+00D199	eps_overload_fast_count	role read from its use in eps_output_check
+00D19A	eps_dc_trim_delay	role read from its use in eps_dc_offset_trim
+00D19B	grid_freq	role read from its use in ofr_power_limit, grid_freq_measure, grid_freq_protect, autotest_run and 4 more
+00D19C	active_power	role read from its use in grid_power_pf_calc
+00D19E	pf_denom	role read from its use in grid_power_pf_calc
+00D1A0	eps_dc_filt	role read from its use in eps_dc_offset_trim
+00D1A2	eps_lockout_timer	role read from its use in eps_output_check
+00D1A4	relay_v_diff	role read from its use in relay_test_check
+00D1A6	relay_lockout_timer	role read from its use in relay_test_check
+00D1A8	apparent_power_est	role read from its use in grid_power_pf_calc
+00D1AA	eps_dc_trim	role read from its use in eps_dc_offset_trim
+00D1AC	ecap_period_med	role read from its use in grid_freq_measure
+00D1AE	arm_power_trip_timer	role read from its use in arm_power_check
+00D1B0	eps_v_ramp	role read from its use in eps_voltage_control
+00D1B2	ecap_period_hist	role read from its use in grid_freq_measure
+00D1C0	q_ref	role read from its use in reactive_power_update, p_limit_by_q, grid_power_pf_calc
+00D1C2	q_ref.q_cap_comp	role read from its use in reactive_power_update
+00D1C4	q_rated_power	role read from its use in q_of_u_fixed, q_cosphi_p, q_fixed_percent, reactive_power_update
+00D1C6	pf_curve_code	role read from its use in q_pf_curve
+00D1C8	grid_code	role read from its use in ofr_power_limit, grid_freq_protect, q_cosphi_p, active_power_rate_limit and 15 more
+00D1C9	ofr_it	role read from its use in ofr_power_limit, ctl_timers_tick
+00D1CB	ofr_it.delay_done	role read from its use in ctl_timers_tick, ofr_power_limit
+00D1CE	ac_sums_isr	role read from its use in grid_period_isr, grid_rms_accum, eps_rms_accum, init_ac_meas
+00D1D2	ac_sums_isr.inv_v_sq	role read from its use in grid_rms_accum, grid_period_isr
+00D1D4	ac_sums_isr.grid_i_sq	role read from its use in grid_period_isr, grid_rms_accum
+00D1D6	ac_sums_isr.leak_i_sq	role read from its use in grid_rms_accum, grid_period_isr
+00D1D8	ac_sums_isr.grid_v_sq	role read from its use in grid_rms_accum, grid_period_isr
+00D1DE	ac_sums_isr.eps_v_sq	role read from its use in eps_rms_accum
+00D1E0	ac_sums_isr.eps_i_sq	role read from its use in eps_rms_accum
+00D1E4	ac_sums_isr.eps_p	role read from its use in eps_rms_accum
+00D1E8	ac_sums_isr.grid_p	role read from its use in grid_rms_accum, grid_period_isr
+00D1EC	ac_sums_isr.dc_sum	role read from its use in grid_period_isr, grid_rms_accum
+00D1EE	ac_sums_isr.n_eps	role read from its use in eps_rms_accum, init_ac_meas
+00D1EF	ac_sums_isr.n_grid	role read from its use in grid_rms_accum, grid_period_isr
+00D200	ac_sums	role read from its use in grid_period_isr, eps_rms_accum, task1_ac_measure, init_ac_meas and 9 more
+00D202	ac_sums.inv_n_eps	role read from its use in task1_ac_measure, eps_voltage_rms, eps_power_calc, eps_current_rms
+00D204	ac_sums.inv_v_sq	role read from its use in inv_voltage_rms, grid_period_isr
+00D206	ac_sums.grid_i_sq	role read from its use in grid_period_isr, grid_current_rms
+00D208	ac_sums.leak_i_sq	role read from its use in grid_period_isr, current2_rms
+00D20A	ac_sums.grid_v_sq	role read from its use in grid_voltage_rms, grid_period_isr
+00D210	ac_sums.eps_v_sq	role read from its use in eps_voltage_rms, eps_rms_accum
+00D212	ac_sums.eps_i_sq	role read from its use in eps_rms_accum, eps_current_rms
+00D216	ac_sums.eps_p	role read from its use in eps_rms_accum, eps_power_calc
+00D21A	ac_sums.grid_p	role read from its use in grid_power_pf_calc, grid_period_isr
+00D21E	ac_sums.dc_sum	role read from its use in grid_period_isr, dc_component_calc
+00D220	ac_sums.n_eps	role read from its use in task1_ac_measure, init_ac_meas, eps_rms_accum
+00D221	ac_sums.n_grid	role read from its use in task1_ac_measure, grid_power_pf_calc, grid_period_isr
+00D240	ac	role read from its use in ofr_power_limit, grid_power_pf_calc, grid_power_filter, freq_response_it and 56 more
+00D244	ac.volt_watt_v	role read from its use in volt_watt_limit_old, volt_watt_limit
+00D246	ac.volt_watt_v2	role read from its use in volt_watt_limit, volt_watt_limit_old
+00D248	ac.grid_v_raw	role read from its use in grid_voltage_rms, grid_loss_watchdog
+00D24A	ac.grid_v_cal	role read from its use in grid_volt_trip_std, grid_voltage_rms, grid_volt_protect, grid_v_fast_trip and 2 more
+00D24C	ac.grid_v	role read from its use in reactive_power_update, grid_voltage_rms, power_limits_update, grid_freq_protect and 13 more
+00D24E	ac.inv_v	role read from its use in relay_test_check, inv_voltage_rms
+00D250	ac.grid_i	role read from its use in grid_loss_watchdog, grid_current_rms, arm_link_frame
+00D252	ac.i2	role read from its use in current2_rms, arm_link_frame
+00D264	ac.zeroed_24	role read from its use in clear_d264
+00D266	ac.zeroed_26	role read from its use in clear_d266
+00D268	ac.eps_v	role read from its use in eps_output_check, eps_voltage_rms, relay_test_check, eps_power_calc and 1 more
+00D26A	ac.eps_v_filt	role read from its use in eps_voltage_rms, eps_voltage_control
+00D26C	ac.eps_i	role read from its use in eps_power_calc, eps_output_check, eps_current_rms, arm_link_frame
+00D26E	ac.eps_s	role read from its use in eps_power_calc, eps_output_check, arm_link_frame
+00D270	ac.eps_p	role read from its use in eps_power_calc
+00D272	ac.eps_dc	role read from its use in grid_loss_watchdog, eps_dc_offset_trim, clear_d272
+00D274	ac.eps_v_ref	role read from its use in eps_voltage_control, eps_vctl_run
+00D276	ac.grid_pi_out	role read from its use in power_limits_update, grid_power_limit_pi
+00D27A	ac.dc_component	role read from its use in dci_control, dc_component_calc, arm_link_frame
+00D27C	ac.apparent_p	role read from its use in grid_power_filter, grid_power_pf_calc, grid_loss_watchdog
+00D27E	ac.apparent_p_filt	role read from its use in grid_power_filter, arm_link_frame, q_cosphi_p, grid_loss_watchdog
+00D280	ac.batt_max_charge_current	role read from its use in current_limit_tapers, arm_page7, pv_boost_select, init_ac_meas
+00D282	ac.batt_max_discharge_current	role read from its use in current_limit_tapers
+00D286	ac.grid_freq_f	role read from its use in ofr_power_limit, freq_resp_run
+00D28A	ac.active_p_raw	role read from its use in grid_power_pf_calc, grid_loss_watchdog
+00D28C	ac.active_p	role read from its use in grid_power_filter, grid_power_pf_calc, grid_loss_watchdog, grid_power_limit_pi
+00D28E	ac.active_p_filt	role read from its use in grid_power_filter, freq_response_it, q_fixed_pf, q_cosphi_p and 6 more
+00D290	ac.reactive_p	role read from its use in arm_link_frame, grid_power_filter, grid_loss_watchdog
+00D292	ac.rcmu_zero	role read from its use in rcmu_zero_step
+00D294	ac.arm_power	role read from its use in arm_power_check, arm_page1
+00D2DE	ac.pf_x1000	role read from its use in grid_power_pf_calc, converters_stop, arm_link_frame
+00D2DF	ac.pf_code	role read from its use in grid_power_pf_calc, converters_stop
+00D2E0	ac.load_percent	role read from its use in q_pf_curve, grid_power_filter, q_of_u_lockin, q_fixed_pf and 2 more
+00D2E2	ac.grid_loss_count	role read from its use in grid_loss_watchdog, grid_loss_watchdog_kick
+00D2E4	ac.i2_k	role read from its use in rcmu_init, rcmu_zero_step, rcmu_watch_step, rcmu_selftest_step and 1 more
+00D2E6	ac.aux_f16_k	role read from its use in meas_aux_f16
+00D2E8	ac.leak_fast_k	role read from its use in fast_fault_check
+00D300	start_hold_count	role read from its use in soft_start_permit
+00D301	ov_clear_count	role read from its use in batt_voltage_monitor
+00D302	floor_latched	role read from its use in soc_floor
+00D303	floor_latched_soc	role read from its use in soc_floor
+00D304	vmis_set_count	role read from its use in batt_voltage_monitor
+00D305	force_chg_count	role read from its use in soc_floor
+00D306	vmis_clear_count	role read from its use in batt_voltage_monitor
+00D307	soc_flags	role read from its use in soc_floor, arm_page7
+00D308	uv_clear_count	role read from its use in batt_voltage_monitor
+00D309	ov_slow_count	role read from its use in batt_voltage_monitor
+00D30A	uv_set_count	role read from its use in batt_voltage_monitor
+00D30B	full_trim_div	role read from its use in full_current_trim
+00D30C	uv_clear_limit	role read from its use in batt_voltage_monitor
+00D30D	full_dis_count	role read from its use in full_current_trim
+00D30E	floor_soc	role read from its use in soc_floor
+00D30F	floor_latch_clear_count	role read from its use in soc_floor
+00D310	full_clear_count	role read from its use in soc_floor
+00D311	full_set_count	role read from its use in soc_floor
+00D312	ov_fast_count	role read from its use in batt_voltage_monitor
+00D313	cfg_reset_count	role read from its use in status_led_and_reset
+00D314	led_count	role read from its use in status_led_and_reset
+00D315	upgrade_end_count	role read from its use in status_led_and_reset
+00D316	stop2b2_reset_count	role read from its use in status_led_and_reset
+00D317	battb3_clear_count	role read from its use in batt_voltage_monitor
+00D318	dcdc_ratio_count	role read from its use in batt_voltage_monitor
+00D319	start_permit_count	role read from its use in batt_voltage_monitor
+00D31A	dcdc_ratio_clear_count	role read from its use in batt_voltage_monitor
+00D31C	full_trim_integ	role read from its use in full_current_trim
+00D31E	full_trim_out	role read from its use in full_current_trim
+00D320	pack_current_filt	role read from its use in full_current_trim
+00D322	chg_plim_pv	role read from its use in current_limit_tapers
+00D324	chg_plim_pv_prev	role read from its use in current_limit_tapers
+00D326	bus_ov_derate	role read from its use in current_limit_tapers
+00D328	chg_lowv_taper	role read from its use in current_limit_tapers
+00D32A	dis_highv_taper	role read from its use in current_limit_tapers
+00D32C	hr19b5_chg_ramp	role read from its use in current_limit_tapers
+00D32E	force_chg_cap	role read from its use in batt_power_setpoint
+00D330	force_dis_cap	role read from its use in batt_power_setpoint
+00D332	batt_current_cmd	role read from its use in batt_power_setpoint
+00D334	batt_power_cmd	role read from its use in batt_power_setpoint
+00D336	arm_setpoint_prev	role read from its use in batt_power_setpoint
+00D340	bms	role read from its use in bms_parse_hr, current_limit_tapers, arm_link_frame, soc_floor and 18 more
+00D342	bms.charge_voltage_copy	role read from its use in soc_floor
+00D344	bms.chg_current_cap	role read from its use in current_limit_tapers
+00D345	bms.dis_current_cap	role read from its use in current_limit_tapers
+00D346	bms.chg_current_limit	role read from its use in current_limit_tapers
+00D347	bms.dis_current_limit	role read from its use in current_limit_tapers
+00D349	bms.bms_charge_limit_copy	role read from its use in soc_floor
+00D34A	bms.max_charge_current_copy	role read from its use in current_limit_tapers
+00D34B	bms.start_permit	role read from its use in batt_voltage_monitor, soft_start
+00D34C	bms.soft_start_enable	role read from its use in soft_start_permit, start_eps_batt, state6_grid_batt, state5_grid_pv and 3 more
+00D34D	bms.alarm_flags	role read from its use in soc_floor, bms_parse_hr, soc_power_limits
+00D34E	bms.hr19_status	role read from its use in soc_floor, batt_voltage_monitor, current_limit_tapers, batt_power_blocks and 2 more
+00D34F	bms.status2	role read from its use in current_limit_tapers, soc_floor, has_batt_fault
+00D350	bms.charge_voltage	role read from its use in soc_floor
+00D351	bms.bms_charge_limit	role read from its use in soc_floor, bms_parse_hr, current_limit_tapers, bms_lost and 1 more
+00D352	bms.bms_discharge_limit	role read from its use in bms_parse_hr, current_limit_tapers, bms_lost, arm_link_frame
+00D353	bms.soc	role read from its use in soc_floor, bms_parse_hr, soc_power_limits, batt_power_setpoint and 3 more
+00D355	bms.pack_voltage	role read from its use in batt_voltage_monitor, soc_floor, current_limit_tapers, bms_parse_hr and 1 more
+00D356	bms.pack_current	role read from its use in full_current_trim, bms_parse_hr, bms_lost, batt_voltage_monitor
+00D357	bms.pack_temp_x10	role read from its use in bms_parse_hr, bms_lost, arm_link_frame
+00D359	bms.limit_scale	role read from its use in current_limit_tapers
+00D35C	bms.chg_plim_temp	role read from its use in current_limit_tapers
+00D35E	bms.dis_plim_temp	role read from its use in current_limit_tapers
+00D360	bms.chg_plim_current	role read from its use in current_limit_tapers
+00D362	bms.dis_plim_current	role read from its use in current_limit_tapers
+00D364	bms.chg_plim_bus	role read from its use in current_limit_tapers
+00D366	bms.dis_plim_bus	role read from its use in current_limit_tapers
+00D368	bms.chg_plim_soc	role read from its use in soc_power_limits, current_limit_tapers
+00D36A	bms.dis_plim_soc	role read from its use in soc_power_limits, current_limit_tapers
+00D382	bms_fc4_buf	role read from its use in bms_fc4_reply, arm_link_frame
+00D44A	bms_req_addr	role read from its use in task6_bms_link, arm_page6
+00D44B	bms_req_function	role read from its use in task6_bms_link, arm_page6
+00D44C	bms_req_reg_hi	role read from its use in task6_bms_link, arm_page6
+00D44D	bms_req_reg_lo	role read from its use in task6_bms_link, arm_page6
+00D44E	bms_request	role read from its use in task6_bms_link, arm_page6
+00D44F	bms_request.count_lo	role read from its use in task6_bms_link, arm_page6
+00D45E	bms_request.pending	role read from its use in task6_bms_link, arm_page6
+00D45F	bms_fc4_ready	role read from its use in arm_link_frame, bms_fc4_reply
 00D480	boot_rx_active	set when a byte arrives, boot_flash_loader
 00D482	FlashStatus	last argument of Flash_Erase and Flash_Program
 00D486	boot_reply	the reply frame boot_flash_loader sends
 00D4C0	boot_prog_buf	the 64 words given to Flash_Program
 00D540	boot_rx_frame	the frame boot_flash_loader receives
+00D600	eps_cfg	role read from its use in state_init, power_limits_update, arm_page7, select_state and 5 more
+00D601	run_status	role read from its use in eps_output_check, pv_iso_check, task3_measure, state_init and 14 more
+00D602	grid_func	role read from its use in arm_page0, arm_page4, ofr_power_limit, grid_v_fast_trip and 7 more
+00D640	cfg	role read from its use in settings_defaults, ofr_power_limit, q_of_u_curve, arm_page2 and 35 more
+00D643	cfg.pv_start_voltage	role read from its use in pv_voltage_check, arm_page0, settings_defaults
+00D644	cfg.pv_mode_cfg	role read from its use in settings_defaults, pv_input_detect, arm_page6
+00D645	cfg.pv_bus_mode	role read from its use in task3_measure, state_init, rating_apply, pv2_ctrl and 4 more
+00D646	cfg.qu_q_max	role read from its use in q_of_u_curve, settings_defaults, arm_frame_parse
+00D647	cfg.q_mode	role read from its use in q_of_u_fixed, active_power_rate_limit, reactive_power_update, q_fixed_percent and 2 more
+00D648	cfg.cal_batt_v	role read from its use in meas_batt_dcdc, settings_defaults, arm_page6
+00D649	cfg.cal_hv_i	role read from its use in meas_batt_dcdc, settings_defaults
+00D64A	cfg.cal_pv1_v	role read from its use in meas_pv, arm_page5, settings_defaults
+00D64B	cfg.cal_pv1_i	role read from its use in meas_pv, arm_page5, settings_defaults
+00D64C	cfg.cal_pv2_v	role read from its use in meas_pv, settings_defaults, arm_page5
+00D64D	cfg.cal_pv2_i	role read from its use in meas_pv, arm_page5, settings_defaults
+00D64E	cfg.cal_pv1_p	role read from its use in meas_pv_power, settings_defaults, arm_page5
+00D64F	cfg.cal_pv2_p	role read from its use in meas_pv_power, settings_defaults, arm_page5
+00D650	cfg.cal_grid_v	role read from its use in arm_page5, settings_defaults, grid_voltage_rms
+00D653	cfg.cal_power	role read from its use in arm_page6, settings_defaults, grid_power_pf_calc
+00D658	cfg.cal_bus_v	role read from its use in meas_bus_voltage, arm_page5, settings_defaults
+00D659	cfg.cal_d819	role read from its use in arm_page6, settings_defaults
+00D65A	cfg.inverter_start_time	role read from its use in rating_apply, arm_page0
+00D65B	cfg.inverter_restart_delay	role read from its use in rating_apply, arm_page0
+00D65C	cfg.v_ac_high_out	role read from its use in arm_page1, volt_watt_limit_old, settings_defaults, grid_volt_trip_std and 2 more
+00D65D	cfg.v_ac_low_out	role read from its use in arm_page1, settings_defaults, grid_volt_trip_std, grid_volt_protect and 1 more
+00D65E	cfg.v_ac_high_in	role read from its use in grid_volt_protect, settings_defaults, grid_volt_trip_std, autotest_run and 1 more
+00D65F	cfg.v_ac_low_in	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
+00D660	cfg.f_ac_high_out	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page1 and 1 more
+00D661	cfg.f_ac_low_out	role read from its use in settings_defaults, grid_freq_protect, autotest_run, ofr_power_limit and 1 more
+00D662	cfg.f_ac_high_in	role read from its use in settings_defaults, grid_freq_protect, autotest_run, ofr_power_limit and 1 more
+00D663	cfg.f_ac_low_in	role read from its use in settings_defaults, grid_freq_protect, autotest_run, ofr_power_limit and 1 more
+00D664	cfg.v_ac_high_c	role read from its use in grid_in_range, arm_page1
+00D665	cfg.v_ac_low_c	role read from its use in grid_in_range, arm_page1
+00D666	cfg.f_ac_high_c	role read from its use in grid_in_range, arm_page2
+00D667	cfg.f_ac_low_c	role read from its use in grid_in_range, arm_page2
+00D668	cfg.v_10_min_protection	role read from its use in grid_volt_protect, arm_page2, settings_defaults, grid_volt_trip_std
+00D669	cfg.dci_limit	role read from its use in arm_page4, settings_defaults, dci_control
+00D66A	cfg.dci_limit_b	role read from its use in arm_page4
+00D66B	cfg.v_ac_high_out_time	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
+00D66C	cfg.v_ac_low_out_time	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
+00D66D	cfg.v_ac_high_in_time	role read from its use in grid_volt_protect, settings_defaults, grid_volt_trip_std, autotest_run and 1 more
+00D66E	cfg.v_ac_low_in_time	role read from its use in settings_defaults, grid_volt_trip_std, grid_volt_protect, autotest_run and 1 more
+00D66F	cfg.f_ac_high_out_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page1
+00D670	cfg.f_ac_low_out_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page2
+00D671	cfg.f_ac_high_in_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page2
+00D672	cfg.f_ac_low_in_time	role read from its use in settings_defaults, grid_freq_protect, autotest_run, arm_page2
+00D675	cfg.dci_trip_time	role read from its use in dci_control, settings_defaults, arm_page2
+00D676	cfg.dci_trip_time_it	role read from its use in dci_control, arm_page3
+00D677	cfg.ofr_start_freq	role read from its use in ofr_power_limit, freq_response_it, arm_page3
+00D679	cfg.ofr_droop	role read from its use in ofr_power_limit, arm_page2
+00D67A	cfg.ofr_recover_delay	role read from its use in ofr_power_limit, settings_defaults, arm_page6
+00D67B	cfg.ofr_delay	role read from its use in settings_defaults, ofr_power_limit, ctl_timers_tick, arm_page6
+00D67C	cfg.ofr_recover_freq	role read from its use in settings_defaults, ofr_power_limit, arm_page2
+00D680	cfg2	role read from its use in q_pf_curve, settings_defaults, q_of_u_curve, arm_page3 and 18 more
+00D681	cfg2.freq_stage_sel	role read from its use in grid_freq_protect, arm_page2
+00D682	cfg2.qu_lock_in_p	role read from its use in q_of_u_lockin, arm_page2
+00D683	cfg2.qu_lock_out_p	role read from its use in q_of_u_lockin, arm_page2
+00D684	cfg2.q_pt1_tau	role read from its use in settings_defaults, arm_page6
+00D685	cfg2.pf_curve_p1	role read from its use in q_pf_curve, settings_defaults
+00D686	cfg2.pf_curve_p2	role read from its use in q_pf_curve, settings_defaults
+00D687	cfg2.pf_curve_p3	role read from its use in q_pf_curve, settings_defaults
+00D688	cfg2.pf_curve_p4	role read from its use in q_pf_curve, settings_defaults
+00D689	cfg2.pf_curve_pf1	role read from its use in q_pf_curve, settings_defaults, arm_page3
+00D68A	cfg2.pf_curve_pf2	role read from its use in q_pf_curve, settings_defaults, arm_page3
+00D68B	cfg2.pf_curve_pf3	role read from its use in q_pf_curve, settings_defaults, arm_page3
+00D68C	cfg2.pf_curve_pf4	role read from its use in q_pf_curve, settings_defaults, arm_page3
+00D68D	cfg2.pfp_lock_in_v	role read from its use in q_pf_curve, q_cosphi_p, arm_page2
+00D68E	cfg2.pfp_lock_out_v	role read from its use in q_pf_curve, q_cosphi_p, arm_page2
+00D690	cfg2.reactive_power_rate	role read from its use in q_fixed_percent, settings_defaults, arm_page0
+00D691	cfg2.active_power_rate	role read from its use in active_power_rate_limit, settings_defaults, q_cosphi_p, arm_frame_parse
+00D692	cfg2.power_factor_set	role read from its use in q_fixed_pf, arm_page0
+00D693	cfg2.ofr_it_param	role read from its use in ofr_power_limit, settings_defaults
+00D694	cfg2.power_ramp_rate	role read from its use in soft_start_ramp, settings_defaults, arm_page6
+00D695	cfg2.fast_trip_v_low_set	role read from its use in settings_defaults, grid_v_fast_trip, arm_page7
+00D696	cfg2.fast_trip_v_high_set	role read from its use in settings_defaults, grid_v_fast_trip, arm_page7
+00D697	cfg2.qu_v_low1	role read from its use in q_of_u_curve, settings_defaults, arm_page3
+00D698	cfg2.qu_v_low2	role read from its use in q_of_u_curve, settings_defaults, arm_page3
+00D699	cfg2.qu_v_high1	role read from its use in q_of_u_curve, settings_defaults, arm_page3
+00D69A	cfg2.qu_v_high2	role read from its use in q_of_u_curve, settings_defaults, arm_page3
+00D69B	cfg2.sched_window	role read from its use in current_limit_tapers, soc_floor, arm_page7
+00D69C	cfg2.enable_charge_target	role read from its use in power_limits_update, batt_power_setpoint, arm_page7
+00D69D	cfg2.charge_target_soc	role read from its use in power_limits_update, batt_power_setpoint, arm_page7
+00D6C0	rating_params	role read from its use in init_defaults, ofr_power_limit, current_limit_tapers, preset_5kw and 38 more
+00D6C2	rating_params.grid_v_nominal	role read from its use in init_defaults, eps_output_check, eps_voltage_control, eps_bus_voltage_check and 1 more
+00D6C4	rating_params.grid_f_nominal	role read from its use in arm_page2, init_defaults, eps_vctl_init, arm_link_frame
+00D6C6	rating_params.grid_omega_step	role read from its use in init_defaults, grid_angle_update, arm_page2
+00D6C8	rating_params.rated_current	role read from its use in preset_5kw, preset_4k6w, preset_3kw, preset_3k6w and 2 more
+00D6CA	rating_params.rated_ac_power	role read from its use in ofr_power_limit, volt_watt_limit_old, volt_watt_limit, soft_start_ramp and 18 more
+00D6CC	rating_params.grid_power_max_pv	role read from its use in arm_link_frame, start_grid_pv, preset_5kw, preset_4k6w and 4 more
+00D6CE	rating_params.grid_v_ref	role read from its use in volt_watt_limit_old, volt_watt_limit, preset_5kw, preset_4k6w and 4 more
+00D6D0	rating_params.grid_current_max	role read from its use in reactive_power_update, grid_ctrl_init, preset_5kw, preset_4k6w and 4 more
+00D6D2	rating_params.batt_chg_power_max	role read from its use in freq_response_it, current_limit_tapers, batt_power_setpoint, soc_power_limits and 4 more
+00D6D4	rating_params.batt_dis_power_max	role read from its use in current_limit_tapers, soc_power_limits, init_defaults, batt_power_setpoint and 1 more
+00D6D6	rating_params.force_charge_pct	role read from its use in batt_power_setpoint, arm_page7
+00D6D8	rating_params.force_discharge_pct	role read from its use in batt_power_setpoint, arm_page7
+00D6DA	rating_params.force_chg_soc_f	role read from its use in soc_floor
+00D6DC	rating_params.pv_power_rated	role read from its use in pv_power_limit_update, preset_5kw, preset_4k6w, preset_3kw and 5 more
+00D6DE	rating_params.pv_power_limit	role read from its use in pv_power_limit_flags, pv_power_limit_update, preset_5kw, preset_4k6w and 4 more
+00D6E2	rating_params.pv_derate_voltage	role read from its use in pv_power_limit_update, dc_side_power_limit, preset_5kw, preset_4k6w and 4 more
+00D6E4	rating_params.grid_voltage_87_percent	role read from its use in init_defaults
+00D6E8	rating_params.pv_ov_limit	role read from its use in pv_voltage_check, preset_5kw, preset_4k6w, preset_3kw and 3 more
+00D6EA	rating_params.batt_temp_limit	role read from its use in temp_check, preset_5kw, preset_4k6w, preset_3kw and 3 more
+00D6EC	rating_params.batt_temp_clear	role read from its use in preset_5kw, preset_4k6w, preset_3kw, preset_3k6w and 2 more
+00D6EE	rating_params.charger_temp_limit	role read from its use in temp_check, preset_5kw, preset_4k6w, preset_3kw and 3 more
+00D6F0	rating_params.charger_temp_derate	role read from its use in temp_derate_limit, current_limit_tapers, preset_5kw, preset_4k6w and 4 more
+00D6F2	rating_params.heatsink_temp_limit	role read from its use in temp_check, preset_5kw, preset_4k6w, preset_3kw and 3 more
+00D6F4	rating_params.heatsink_temp_clear	role read from its use in temp_derate_limit, preset_5kw, preset_4k6w, preset_3kw and 3 more
+00D6F6	rating_params.grid_low_voltage_derate_threshold	role read from its use in volt_watt_limit_old, volt_watt_limit, preset_5kw, preset_4k6w and 4 more
+00D6F8	rating_params.arm_batt_setpoint	role read from its use in batt_power_setpoint, grid_import_current_limit, export_power_limit, arm_frame_parse
+00D6FA	rating_params.grid_port_max_power	role read from its use in export_power_limit, arm_page2
+00D6FC	rating_params.export_target_unfiltered	role read from its use in export_power_limit
+00D6FE	rating_params.export_target_filtered	role read from its use in export_power_limit
+00D700	dsp_settings	role read from its use in arm_page0, start_grid_pv, select_state, batt_power_setpoint and 65 more
+00D702	dsp_settings.bus_ov_limit	role read from its use in bus_voltage_check, preset_5kw, preset_4k6w, preset_3kw and 4 more
+00D705	dsp_settings.batt_charge_limit_pct	role read from its use in arm_page4, init_defaults, current_limit_tapers, batt_power_setpoint
+00D706	dsp_settings.batt_discharge_limit_pct	role read from its use in arm_page4, init_defaults, current_limit_tapers, batt_power_setpoint
+00D707	dsp_settings.charge_target_soc_now	role read from its use in arm_page7, init_defaults, batt_power_setpoint
+00D708	dsp_settings.soc_reserve	role read from its use in soc_floor, arm_page0
+00D709	dsp_settings.discharge_min_soc	role read from its use in soc_floor, bms_parse_hr, arm_page4, init_defaults and 1 more
+00D70A	dsp_settings.grid_import_amps	role read from its use in grid_import_current_limit, arm_page7
+00D70B	dsp_settings.connect_countdown	role read from its use in start_grid_pv, start_eps_pv, start_grid_batt, start_eps_batt and 2 more
+00D70C	dsp_settings.cfg_changed_flags	role read from its use in status_led_and_reset, select_state, arm_page2
+00D70D	dsp_settings.inverter_enable	role read from its use in select_state, arm_page0
+00D70E	dsp_settings.batt_force_mode	role read from its use in batt_power_setpoint, freq_response_it, export_power_limit, current_limit_tapers and 5 more
+00D70F	dsp_settings.start_fault_now	role read from its use in start_grid_pv
+00D710	dsp_settings.start_fault_entry	role read from its use in start_grid_pv
+00D713	dsp_settings.batt_power_mode	role read from its use in batt_power_setpoint, arm_page0
+00D715	dsp_settings.iso_check_enable	role read from its use in start_grid_pv, task3_measure, arm_page0
+00D716	dsp_settings.rcmu_enable	role read from its use in state0_idle, rcmu_zero_step, rcmu_watch_step, rcmu_selftest_step and 1 more
+00D718	dsp_settings.module_bit2	role read from its use in dci_control, arm_page0
+00D719	dsp_settings.relay_test_enable	role read from its use in relay_test_step, arm_page0
+00D71A	dsp_settings.rcmu_step_check_off	role read from its use in pv_iso_check, arm_page4, rcmu_watch_step, arm_page0
+00D71E	dsp_settings.batt_max_voltage	role read from its use in arm_page1, init_defaults, batt_voltage_monitor
+00D71F	dsp_settings.batt_min_voltage	role read from its use in arm_page1, batt_voltage_monitor, init_defaults
+00D720	dsp_settings.batt_capacity_ah	role read from its use in current_limit_tapers, batt_power_setpoint, arm_page0, init_defaults
+00D721	dsp_settings.battery_type	role read from its use in batt_voltage_monitor, current_limit_tapers, batt_power_setpoint, arm_page0 and 8 more
+00D722	dsp_settings.bms_full_poll	role read from its use in task6_bms_link, bms_parse_hr, arm_page4, arm_page0 and 1 more
+00D723	dsp_settings.bms_hr0	role read from its use in bms_parse_hr, arm_link_frame
+00D724	dsp_settings.bms_fw_version	role read from its use in bms_parse_hr, arm_link_frame
+00D725	dsp_settings.bms_hr14	role read from its use in arm_link_frame, bms_parse_hr
+00D727	dsp_settings.bms_capacity	role read from its use in bms_parse_hr, arm_link_frame, arm_page0
+00D728	dsp_settings.bms_soc_raw	role read from its use in bms_parse_hr, bms_lost, arm_link_frame
+00D729	dsp_settings.pv_input_mode	role read from its use in pv_input_detect, pv_boost_select, pv_mppt_step, pv_boost_precharge and 5 more
+00D72A	dsp_settings.run_mode_req	role read from its use in select_state, state0_idle, state_init, state8_eps_batt and 15 more
+00D72B	dsp_settings.arm_run_mode	role read from its use in select_state, arm_run_mode_set
+00D72C	dsp_settings.arm_page_no	role read from its use in arm_frame_parse
+00D72D	dsp_settings.grid_60hz	role read from its use in grid_freq_detect, ofr_power_limit, init_defaults, meas_avg8 and 2 more
+00D72E	dsp_settings.relay_test_pass	role read from its use in relay_test_step, start_grid_pv, start_grid_batt
+00D731	dsp_settings.preset_index	role read from its use in rating_apply, arm_page0
 00D740	bms_relay_idle	cleared by sci_rx(1) while the relay runs
 00D741	bms_relay_active	sci_rx joins the two ports while it is 1
+00D742	bms_present	role read from its use in task6_bms_link, bms_lost, arm_link_frame
+00D743	batt_warning	role read from its use in batt_warning_update, task5_arm_link, arm_charge_status
+00D744	bms_hr2_request	role read from its use in task6_bms_link, select_state, arm_page4
+00D745	bms_hr3_request	role read from its use in task6_bms_link, arm_page4
 00D746	bms_tx_state	sci_tx(1) sets 1 after the last byte
+00D747	batt_cal_stage	role read from its use in soc_power_limits, soc_floor, bms_parse_hr, batt_power_setpoint and 7 more
+00D748	bms_alarm	role read from its use in bms_parse_hr, bms_lost, task5_arm_link
+00D749	batt_cal_request	role read from its use in task6_bms_link, arm_page4, state0_idle, iso_dcdc_pwm and 4 more
+00D74A	low_batt_wake	role read from its use in arm_page4, start_eps_pv, fast_fault_check, soft_start and 3 more
+00D74B	bms_wake_on	role read from its use in task6_bms_link
+00D74C	bms_wake_count	role read from its use in task6_bms_link
+00D74D	bms_wake_off	role read from its use in task6_bms_link
+00D74E	bms_hr2_count	role read from its use in task6_bms_link
+00D74F	bms_wake_off_count	role read from its use in task6_bms_link
+00D750	bms_hr3_count	role read from its use in task6_bms_link
+00D751	bms_hr4_request	role read from its use in task6_bms_link, arm_page5
+00D752	batt_cal_request_prev	role read from its use in task6_bms_link
+00D753	bms_hr15	role read from its use in bms_parse_hr, soc_power_limits, soc_floor, batt_power_setpoint
+00D754	bms_crc	role read from its use in task6_bms_link
+00D755	bms_lost_count	role read from its use in task6_bms_link
+00D756	bms_poll_div	role read from its use in task6_bms_link
+00D757	bms_poll_count	role read from its use in task6_bms_link
+00D758	bms_poll_start	role read from its use in task6_bms_link
+00D759	bms_rx_len	role read from its use in task6_bms_link
+00D75A	bms_fc4_count	role read from its use in task6_bms_link
+00D75B	bms_rx_expect	role read from its use in task6_bms_link
+00D75C	bms_reply_count	role read from its use in bms_parse_hr, bms_lost, batt_voltage_monitor, arm_page0
 00D75D	bms_tx_len	sci_tx(1) compares bms_tx_pos with it
+00D75E	bms_hr17	role read from its use in bms_parse_hr, bms_lost
+00D75F	bms_alarm_masked	role read from its use in bms_parse_hr, bms_lost
+00D760	bms_hr18	role read from its use in bms_parse_hr, bms_lost
 00D761	bms_tx_pos	sci_tx(1)'s index into bms_tx_buf
+00D780	bms_rx_buf	role read from its use in bms_parse_hr, task6_bms_link, bms_fc4_reply
 00D800	bms_tx_buf	sci_tx(1) sends from it
 00D880	os_cur	os_sched, os_start
 00D881	os_next	os_highest's result
@@ -39,8 +929,420 @@ addr	name	evidence
 00D886	os_cur_tcb	os_cpu_a.asm
 00D888	os_next_tcb	os_cpu_a.asm
 00D8C0	os_tcb	8 blocks of 8 words, os_init_tcbs
+00D900	arm_tx_stop	role read from its use in task5_arm_link
+00D901	arm_rx_ok_cnt	role read from its use in task5_arm_link
+00D902	arm_rx_idle_cnt	role read from its use in task5_arm_link
+00D903	arm_crc_err_cnt	role read from its use in task5_arm_link
+00D904	arm_rx_fail_cnt	role read from its use in task5_arm_link
+00D905	arm_tx_halted	role read from its use in task5_arm_link
+00D906	cal_highv_cnt	role read from its use in arm_page4
+00D907	cal_lowv_cnt	role read from its use in arm_page4
+00D908	run_cmd4_cnt	role read from its use in arm_run_command
+00D909	bms_fc4_subpage	role read from its use in arm_link_frame
+00D90A	bms_fc4_idx	role read from its use in arm_link_frame
+00D90B	arm_tx_tick	role read from its use in task5_arm_link
+00D90C	autotest_done_cnt	role read from its use in arm_link_frame
+00D90D	peek_addr	role read from its use in arm_page3, task5_arm_link
+00D90E	arm_fault_word	role read from its use in task5_arm_link, arm_power_check, arm_fault_word_build
+00D910	bms_serial	role read from its use in arm_link_frame, bms_parse_hr
+00D940	arm_tx_frame	role read from its use in arm_link_frame, task5_arm_link
+00D980	rcmu	role read from its use in rcmu_watch_step, rcmu_zero_step, rcmu_selftest_step, rcmu_fast_check and 1 more
 00D9C6	adc_dma_buf	InitDmaAdc's destination
 00DA00	os_stack	os_init_stack
+3E8004	app_entry	body read; the code matches the D922 function of this name at 100 %
+3E8008	task4	body read; the code matches the D922 function of this name at 89 %
+3E8029	ctl_timers_tick	body read; the code matches the D922 function of this name at 100 %
+3E8053	active_power_rate_limit	body read; the code matches the D922 function of this name at 66 %
+3E8170	p_limit_by_q	body read; the code matches the D922 function of this name at 79 %
+3E81A9	ofr_power_limit	body read; the code matches the D922 function of this name at 77 %
+3E857E	freq_response_it	body read; the code matches the D922 function of this name at 89 %
+3E888F	freq_resp_run	body read; named here from what it does
+3E88B4	dc_side_power_limit	body read; the code matches the D922 function of this name at 81 %
+3E89CB	temp_derate_limit	body read; the code matches the D922 function of this name at 84 %
+3E8A34	volt_watt_limit_old	body read; named here from what it does
+3E8B6A	volt_watt_limit	body read; the code matches the D922 function of this name at 65 %
+3E8CA1	export_power_limit	body read; the code matches the D922 function of this name at 77 %
+3E8D3D	grid_import_current_limit	body read; the code matches the D922 function of this name at 77 %
+3E8DF2	soft_start_ramp	body read; the code matches the D922 function of this name at 88 %
+3E8EDD	power_limits_update	body read; the code matches the D922 function of this name at 82 %
+3E9006	reactive_power_update	body read; the code matches the D922 function of this name at 82 %
+3E9104	q_fixed_pf	body read; the code matches the D922 function of this name at 88 %
+3E91A9	q_cosphi_p	body read; the code matches the D922 function of this name at 73 %
+3E92EF	pf_curve_interp	body read; the code matches the D922 function of this name at 96 %
+3E948C	q_pf_curve	body read; the code matches the D922 function of this name at 98 %
+3E9613	q_fixed_percent	body read; the code matches the D922 function of this name at 90 %
+3E9650	q_of_u_fixed	body read; the code matches the D922 function of this name at 90 %
+3E9727	autotest_ramp	body read; the code matches the D922 function of this name at 100 %
+3E9766	autotest_run	body read; the code matches the D922 function of this name at 95 %
+3E991E	grid_v_10min_update	body read; the code matches the D922 function of this name at 69 %
+3E9981	dci_control	body read; the code matches the D922 function of this name at 98 %
+3E9A57	rocof_detect	body read; the code matches the D922 function of this name at 72 %
+3E9AAD	grid_freq_protect	body read; the code matches the D922 function of this name at 87 %
+3E9C6B	grid_volt_trip_std	body read; the code matches the D922 function of this name at 80 %
+3E9D12	grid_volt_protect	body read; the code matches the D922 function of this name at 83 %
+3E9EDA	grid_v_fast_trip	body read; the code matches the D922 function of this name at 65 %
+3E9F5B	q_of_u_lockin	body read; the code matches the D922 function of this name at 74 %
+3E9FB8	q_of_u_curve	body read; the code matches the D922 function of this name at 73 %
+3EA0B5	task5_arm_link	body read; the code matches the D922 function of this name at 88 %
+3EA216	arm_fault_word_build	body read; the code matches the D922 function of this name at 60 %
+3EA272	arm_run_mode	body read; the code matches the D922 function of this name at 48 %
+3EA28A	arm_charge_status	body read; the code matches the D922 function of this name at 49 %
+3EA2E6	arm_link_frame	body read; the code matches the D922 function of this name at 69 %
+3EAA81	arm_frame_parse	body read; the code matches the D922 function of this name at 83 %
+3EAB13	arm_run_command	body read; the code matches the D922 function of this name at 71 %
+3EAB37	arm_page0	body read; the code matches the D922 function of this name at 75 %
+3EAD48	arm_page1	body read; the code matches the D922 function of this name at 86 %
+3EAF9B	arm_page2	body read; the code matches the D922 function of this name at 82 %
+3EB1A1	arm_page3	body read; the code matches the D922 function of this name at 77 %
+3EB333	arm_page4	body read; the code matches the D922 function of this name at 78 %
+3EB4CF	arm_page5	body read; the code matches the D922 function of this name at 83 %
+3EB673	arm_page6	body read; the code matches the D922 function of this name at 73 %
+3EB80F	arm_page7	body read; the code matches the D922 function of this name at 82 %
+3EB9DF	task3_measure	body read; the code matches the D922 function of this name at 92 %
+3EBADA	meas_batt_dcdc	body read; the code matches the D922 function of this name at 92 %
+3EBB69	pv_ref_max_update	body read; the code matches the D922 function of this name at 100 %
+3EBB7E	pv_iso_check	body read; the code matches the D922 function of this name at 44 %
+3EBCFB	pv_input_detect	body read; the code matches the D922 function of this name at 86 %
+3EBD9D	pv_input_detect_run	body read; the code matches the D922 function of this name at 64 %
+3EBDAE	pv_boost_select	body read; the code matches the D922 function of this name at 77 %
+3EBFC0	pv_voltage_check	body read; the code matches the D922 function of this name at 87 %
+3EC125	bus_voltage_check	body read; the code matches the D922 function of this name at 86 %
+3EC1A3	ntc_temp_check	body read; the code matches the D922 function of this name at 71 %
+3EC1F5	temp_check	body read; the code matches the D922 function of this name at 90 %
+3EC288	pv_power_limit_update	body read; the code matches the D922 function of this name at 86 %
+3EC354	bus_voltage_filter	body read; the code matches the D922 function of this name at 75 %
+3EC38F	pv_short_check	body read; the code matches the D922 function of this name at 100 %
+3EC3E6	pv_power_limit_flags	body read; the code matches the D922 function of this name at 92 %
+3EC436	pv_iso_offset	body read; named here from what it does
+3EC46B	meas_aux_f16	body read; the code matches the D922 function of this name at 89 %
+3EC48E	meas_pv	body read; the code matches the D922 function of this name at 91 %
+3EC599	meas_pv_power	body read; the code matches the D922 function of this name at 94 %
+3EC622	meas_bus_voltage	body read; the code matches the D922 function of this name at 84 %
+3EC65B	ntc_to_temp	body read; the code matches the D922 function of this name at 95 %
+3EC74D	meas_init	body read; the code matches the D922 function of this name at 73 %
+3EC77C	eps_bus_voltage_check	body read; the code matches the D922 function of this name at 93 %
+3EC7F0	iso_fault_clear	body read; the code matches the D922 function of this name at 60 %
+3EC807	task2_control	body read; the code matches the D922 function of this name at 90 %
+3EC81F	soft_start_permit	body read; the code matches the D922 function of this name at 97 %
+3EC84E	batt_power_blocks	body read; the code matches the D922 function of this name at 45 %
+3EC8A9	soc_power_limits	body read; the code matches the D922 function of this name at 93 %
+3EC955	current_limit_tapers	body read; the code matches the D922 function of this name at 78 %
+3ECDB4	batt_power_setpoint	body read; the code matches the D922 function of this name at 93 %
+3ECF97	soc_floor	body read; the code matches the D922 function of this name at 69 %
+3ED116	full_current_trim	body read; the code matches the D922 function of this name at 89 %
+3ED1A9	batt_voltage_monitor	body read; the code matches the D922 function of this name at 91 %
+3ED357	ctl_voltage_limits_set	body read; the code matches the D922 function of this name at 43 %
+3ED362	hv_current_max_set	body read; the code matches the D922 function of this name at 100 %
+3ED369	status_led_and_reset	body read; the code matches the D922 function of this name at 91 %
+3ED3DE	init_system	body read; the code matches the D922 function of this name at 92 %
+3ED449	InitSysCtrl	body read; the code matches the D922 function of this name at 100 %
+3ED465	XtalOscSel	body read; the code matches the D922 function of this name at 100 %
+3ED479	InitPll	body read; the code matches the D922 function of this name at 90 %
+3ED4CE	InitPeripheralClocks	body read; the code matches the D922 function of this name at 91 %
+3ED4FC	InitPieCtrl	body read; the code matches the D922 function of this name at 100 %
+3ED51D	InitPieVectTable	body read; the code matches the D922 function of this name at 50 %
+3ED543	AdcOffsetSelfCal	body read; the code matches the D922 function of this name at 91 %
+3ED56A	AdcChanSelect	body read; the code matches the D922 function of this name at 69 %
+3ED5DF	AdcConversion	body read; the code matches the D922 function of this name at 57 %
+3ED730	InitAdc	body read; the code matches the D922 function of this name at 78 %
+3ED87A	InitGpio	body read; the code matches the D922 function of this name at 87 %
+3ED9B4	sci_init	body read; the code matches the D922 function of this name at 94 %
+3ED9D9	timer2_init	body read; the code matches the D922 function of this name at 95 %
+3ED9FA	ConfigCpuTimer	body read; the code matches the D922 function of this name at 85 %
+3EDA35	InitECap	body read; the code matches the D922 function of this name at 95 %
+3EDA63	InitEPwm	body read; the code matches the D922 function of this name at 75 %
+3EDC27	epwm_trip_force	body read; the code matches the D922 function of this name at 67 %
+3EDC9B	epwm_trip_clear	body read; the code matches the D922 function of this name at 69 %
+3EDCF7	InitDmaAdc	body read; the code matches the D922 function of this name at 81 %
+3EDD18	adc_offset_measure	body read; the code matches the D922 function of this name at 74 %
+3EDD9D	task1_ac_measure	body read; the code matches the D922 function of this name at 94 %
+3EDDFD	arm_power_check	body read; the code matches the D922 function of this name at 91 %
+3EDEB8	select_state	body read; the code matches the D922 function of this name at 74 %
+3EDF8F	eps_voltage_rms	body read; the code matches the D922 function of this name at 100 %
+3EDFB2	eps_current_rms	body read; the code matches the D922 function of this name at 100 %
+3EDFC1	clear_d272	body read; named here from what it does
+3EDFC7	eps_power_calc	body read; the code matches the D922 function of this name at 100 %
+3EDFF9	grid_voltage_rms	body read; the code matches the D922 function of this name at 98 %
+3EE02A	grid_freq_measure	body read; the code matches the D922 function of this name at 75 %
+3EE065	clear_d266	body read; named here from what it does
+3EE06B	clear_d264	body read; named here from what it does
+3EE071	inv_voltage_rms	body read; the code matches the D922 function of this name at 100 %
+3EE080	grid_current_rms	body read; the code matches the D922 function of this name at 100 %
+3EE08F	dc_component_calc	body read; the code matches the D922 function of this name at 100 %
+3EE09E	current2_rms	body read; the code matches the D922 function of this name at 86 %
+3EE0C3	grid_power_filter	body read; the code matches the D922 function of this name at 98 %
+3EE15B	eps_output_check	body read; the code matches the D922 function of this name at 81 %
+3EE30F	eps_dc_offset_trim	body read; the code matches the D922 function of this name at 97 %
+3EE371	bus_voltage_ref_update	body read; the code matches the D922 function of this name at 99 %
+3EE3C6	grid_freq_detect	body read; the code matches the D922 function of this name at 94 %
+3EE401	relay_test_check	body read; the code matches the D922 function of this name at 83 %
+3EE487	grid_loss_watchdog	body read; the code matches the D922 function of this name at 63 %
+3EE4C9	grid_loss_watchdog_kick	body read; the code matches the D922 function of this name at 94 %
+3EE4D8	grid_power_pf_calc	body read; the code matches the D922 function of this name at 96 %
+3EE5B5	eps_voltage_control	body read; the code matches the D922 function of this name at 98 %
+3EE67F	grid_power_limit_pi	body read; the code matches the D922 function of this name at 96 %
+3EE6F0	init_ac_meas	body read; the code matches the D922 function of this name at 88 %
+3EE70D	task0_state_machine	body read; the code matches the D922 function of this name at 96 %
+3EE742	state0_idle	body read; the code matches the D922 function of this name at 88 %
+3EE7CB	state1_start	body read; the code matches the D922 function of this name at 87 %
+3EE823	state5_grid_pv	body read; the code matches the D922 function of this name at 96 %
+3EE89B	state6_grid_batt	body read; the code matches the D922 function of this name at 95 %
+3EE8EC	state7_eps_pv	body read; the code matches the D922 function of this name at 91 %
+3EE942	state8_eps_batt	body read; the code matches the D922 function of this name at 89 %
+3EE98D	state3_fault	body read; the code matches the D922 function of this name at 92 %
+3EE9BC	state4_update	body read; the code matches the D922 function of this name at 94 %
+3EE9ED	converters_stop	body read; the code matches the D922 function of this name at 86 %
+3EEA1A	start_grid_pv	body read; the code matches the D922 function of this name at 82 %
+3EEB0A	start_grid_batt	body read; the code matches the D922 function of this name at 87 %
+3EEBA8	start_eps_pv	body read; the code matches the D922 function of this name at 95 %
+3EEC7D	start_eps_batt	body read; the code matches the D922 function of this name at 92 %
+3EED1D	state_init	body read; the code matches the D922 function of this name at 88 %
+3EED56	relay_test_step	body read; the code matches the D922 function of this name at 89 %
+3EEDDC	pv_boost_precharge	body read; the code matches the D922 function of this name at 83 %
+3EEE7B	grid_in_range	body read; the code matches the D922 function of this name at 75 %
+3EEEBF	has_pv_fault	body read; the code matches the D922 function of this name at 62 %
+3EEECC	has_grid_fault	body read; the code matches the D922 function of this name at 62 %
+3EEEE0	has_stop_fault	body read; the code matches the D922 function of this name at 70 %
+3EEEF0	has_fast_fault	body read; named here from what it does
+3EEEF9	has_eps_fault	body read; the code matches the D922 function of this name at 80 %
+3EEF03	has_batt_fault	body read; the code matches the D922 function of this name at 75 %
+3EEF16	set_grid_fault_flag	body read; the code matches the D922 function of this name at 62 %
+3EEF21	set_pv_fault_flag	body read; the code matches the D922 function of this name at 62 %
+3EEF2D	soft_start	body read; the code matches the D922 function of this name at 78 %
+3EEFDE	relay_test_abort	body read; the code matches the D922 function of this name at 42 %
+3EEFF2	mppt_po_pv1	body read; the code matches the D922 function of this name at 94 %
+3EF16B	mppt_po_pv2	body read; the code matches the D922 function of this name at 94 %
+3EF2E4	mppt_pv1	body read; the code matches the D922 function of this name at 84 %
+3EF464	mppt_pv2	body read; the code matches the D922 function of this name at 87 %
+3EF5CA	pv_mppt_step	body read; the code matches the D922 function of this name at 87 %
+3EF735	rcmu_init	body read; named here from what it does
+3EF747	rcmu_step	body read; named here from what it does
+3EF74E	rcmu_zero_step	body read; named here from what it does
+3EF781	rcmu_selftest_step	body read; named here from what it does
+3EF7B6	rcmu_watch_step	body read; named here from what it does
+3EF7F9	rcmu_zero_cal	body read; named here from what it does
+3EF85D	rcmu_selftest	body read; named here from what it does
+3EF9F4	rcmu_watch	body read; named here from what it does
+3EFCBC	app_vars_init	body read; the code matches the D922 function of this name at 94 %
+3EFCE2	settings_defaults	body read; the code matches the D922 function of this name at 98 %
+3EFD75	app_init	body read; the code matches the D922 function of this name at 100 %
+3EFD82	rating_apply	body read; the code matches the D922 function of this name at 88 %
+3EFDC9	preset_5kw	body read; the code matches the D922 function of this name at 78 %
+3EFE52	preset_4k6w	body read; the code matches the D922 function of this name at 78 %
+3EFEDD	preset_3k6w	body read; the code matches the D922 function of this name at 78 %
+3EFF68	preset_3kw	body read; the code matches the D922 function of this name at 78 %
+3EFFF3	preset_2kw	body read; the code matches the D922 function of this name at 80 %
+3F007E	preset_none	body read; named here from what it does
+3F007F	init_defaults	body read; the code matches the D922 function of this name at 82 %
+3F016B	arm_run_mode_set	body read; named here from what it does
+3F0172	run_mode_req_get	body read; named here from what it does
+3F0176	grid_freq_setup	body read; the code matches the D922 function of this name at 46 %
+3F0199	eps_vctl_init	body read; the code matches the D922 function of this name at 88 %
+3F0230	pv_ctrl_init	body read; the code matches the D922 function of this name at 58 %
+3F031F	pv_ctrl_reset	body read; named here from what it does
+3F0380	grid_ctrl_init	body read; the code matches the D922 function of this name at 85 %
+3F0473	inv_off	body read; the code matches the D922 function of this name at 36 %
+3F047D	pv1_stop	body read; the code matches the D922 function of this name at 91 %
+3F04A6	pv2_stop	body read; the code matches the D922 function of this name at 45 %
+3F04CF	pv_stop_all	body read; the code matches the D922 function of this name at 45 %
+3F051D	dcdc_ctrl_init	body read; the code matches the D922 function of this name at 89 %
+3F05F8	bms_parse_hr	body read; the code matches the D922 function of this name at 61 %
+3F0728	bms_fc4_reply	body read; the code matches the D922 function of this name at 53 %
+3F0744	task6_bms_link	body read; the code matches the D922 function of this name at 92 %
+3F0973	bms_lost	body read; the code matches the D922 function of this name at 80 %
+3F0998	batt_warning_update	body read; the code matches the D922 function of this name at 64 %
+3F09E9	DMAInitialize	body read; the code matches the D922 function of this name at 100 %
+3F09F4	DMACH1AddrConfig	body read; named here from what it does
+3F0A04	DMACH1BurstConfig	body read; named here from what it does
+3F0A14	DMACH1TransferConfig	body read; named here from what it does
+3F0A24	DMACH1WrapConfig	body read; named here from what it does
+3F0A37	DMACH1ModeConfig	body read; the code matches the D922 function of this name at 91 %
+3F0A5B	StartDMACH1	body read; the code matches the D922 function of this name at 100 %
+3F0A63	DMACH2AddrConfig	body read; named here from what it does
+3F0A73	DMACH2BurstConfig	body read; named here from what it does
+3F0A83	DMACH2TransferConfig	body read; named here from what it does
+3F0A93	DMACH2WrapConfig	body read; named here from what it does
+3F0AA6	DMACH2ModeConfig	body read; the code matches the D922 function of this name at 89 %
+3F0AFE	StartDMACH2	body read; the code matches the D922 function of this name at 100 %
+3F0B06	DMACH3AddrConfig	body read; named here from what it does
+3F0B16	DMACH3BurstConfig	body read; named here from what it does
+3F0B26	DMACH3TransferConfig	body read; named here from what it does
+3F0B36	DMACH3WrapConfig	body read; named here from what it does
+3F0B49	DMACH3ModeConfig	body read; the code matches the D922 function of this name at 89 %
+3F0BA1	StartDMACH3	body read; the code matches the D922 function of this name at 100 %
+3F0BA9	DMACH4AddrConfig	body read; named here from what it does
+3F0BB9	DMACH4BurstConfig	body read; named here from what it does
+3F0BC9	DMACH4TransferConfig	body read; named here from what it does
+3F0BD9	DMACH4WrapConfig	body read; named here from what it does
+3F0BEC	DMACH4ModeConfig	body read; the code matches the D922 function of this name at 89 %
+3F0C44	StartDMACH4	body read; the code matches the D922 function of this name at 100 %
+3F0C4C	DMACH5AddrConfig	body read; named here from what it does
+3F0C5C	DMACH5BurstConfig	body read; named here from what it does
+3F0C6C	DMACH5TransferConfig	body read; named here from what it does
+3F0C7C	DMACH5WrapConfig	body read; named here from what it does
+3F0C8F	DMACH5ModeConfig	body read; the code matches the D922 function of this name at 89 %
+3F0CE7	StartDMACH5	body read; the code matches the D922 function of this name at 100 %
+3F0CEF	DMACH6AddrConfig	body read; named here from what it does
+3F0CFF	DMACH6BurstConfig	body read; named here from what it does
+3F0D0F	DMACH6TransferConfig	body read; named here from what it does
+3F0D1F	DMACH6WrapConfig	body read; named here from what it does
+3F0D32	DMACH6ModeConfig	body read; the code matches the D922 function of this name at 89 %
+3F0D8A	StartDMACH6	body read; the code matches the D922 function of this name at 100 %
+3F0D92	INT13_ISR	body read; named here from what it does
+3F0D9C	INT14_ISR	body read; named here from what it does
+3F0DA6	DATALOG_ISR	body read; named here from what it does
+3F0DB0	RTOSINT_ISR	body read; named here from what it does
+3F0DBA	EMUINT_ISR	body read; named here from what it does
+3F0DC4	NMI_ISR	body read; named here from what it does
+3F0DCE	ILLEGAL_ISR	body read; named here from what it does
+3F0DD8	USER1_ISR	body read; named here from what it does
+3F0DE2	USER2_ISR	body read; named here from what it does
+3F0DEC	USER3_ISR	body read; named here from what it does
+3F0DF6	USER4_ISR	body read; named here from what it does
+3F0E00	USER5_ISR	body read; named here from what it does
+3F0E0A	USER6_ISR	body read; named here from what it does
+3F0E14	USER7_ISR	body read; named here from what it does
+3F0E1E	USER8_ISR	body read; named here from what it does
+3F0E28	USER9_ISR	body read; named here from what it does
+3F0E32	USER10_ISR	body read; named here from what it does
+3F0E3C	USER11_ISR	body read; named here from what it does
+3F0E46	USER12_ISR	body read; named here from what it does
+3F0E50	ADCINT1_ISR	body read; named here from what it does
+3F0E5A	ADCINT2_ISR	body read; named here from what it does
+3F0E64	XINT1_ISR	body read; named here from what it does
+3F0E6E	XINT2_ISR	body read; named here from what it does
+3F0E78	ADCINT9_ISR	body read; named here from what it does
+3F0E82	TINT0_ISR	body read; named here from what it does
+3F0E8C	WAKEINT_ISR	body read; named here from what it does
+3F0E96	EPWM1_TZINT_ISR	body read; named here from what it does
+3F0EA0	EPWM2_TZINT_ISR	body read; named here from what it does
+3F0EAA	EPWM3_TZINT_ISR	body read; named here from what it does
+3F0EB4	EPWM4_TZINT_ISR	body read; named here from what it does
+3F0EBE	EPWM5_TZINT_ISR	body read; named here from what it does
+3F0EC8	EPWM6_TZINT_ISR	body read; named here from what it does
+3F0ED2	EPWM7_TZINT_ISR	body read; named here from what it does
+3F0EDC	EPWM8_TZINT_ISR	body read; named here from what it does
+3F0EE6	EPWM1_INT_ISR	body read; named here from what it does
+3F0EF0	EPWM2_INT_ISR	body read; named here from what it does
+3F0EFA	EPWM3_INT_ISR	body read; named here from what it does
+3F0F04	EPWM4_INT_ISR	body read; named here from what it does
+3F0F0E	EPWM5_INT_ISR	body read; named here from what it does
+3F0F18	EPWM6_INT_ISR	body read; named here from what it does
+3F0F22	EPWM7_INT_ISR	body read; named here from what it does
+3F0F2C	EPWM8_INT_ISR	body read; named here from what it does
+3F0F36	ECAP1_INT_ISR	body read; named here from what it does
+3F0F40	ECAP2_INT_ISR	body read; named here from what it does
+3F0F4A	ECAP3_INT_ISR	body read; named here from what it does
+3F0F54	HRCAP1_INT_ISR	body read; named here from what it does
+3F0F5E	HRCAP2_INT_ISR	body read; named here from what it does
+3F0F68	EQEP1_INT_ISR	body read; named here from what it does
+3F0F72	EQEP2_INT_ISR	body read; named here from what it does
+3F0F7C	HRCAP3_INT_ISR	body read; named here from what it does
+3F0F86	HRCAP4_INT_ISR	body read; named here from what it does
+3F0F90	USB0_INT_ISR	body read; named here from what it does
+3F0F9A	SPIRXINTA_ISR	body read; named here from what it does
+3F0FA4	SPITXINTA_ISR	body read; named here from what it does
+3F0FAE	SPIRXINTB_ISR	body read; named here from what it does
+3F0FB8	SPITXINTB_ISR	body read; named here from what it does
+3F0FC2	MRINTA_ISR	body read; named here from what it does
+3F0FCC	MXINTA_ISR	body read; named here from what it does
+3F0FD6	DINTCH1_ISR	body read; named here from what it does
+3F0FE0	DINTCH2_ISR	body read; named here from what it does
+3F0FEA	DINTCH3_ISR	body read; named here from what it does
+3F0FF4	DINTCH4_ISR	body read; named here from what it does
+3F0FFE	DINTCH5_ISR	body read; named here from what it does
+3F1008	DINTCH6_ISR	body read; named here from what it does
+3F1012	I2CINT1A_ISR	body read; named here from what it does
+3F101C	I2CINT2A_ISR	body read; named here from what it does
+3F1026	SCIRXINTA_ISR	body read; named here from what it does
+3F1030	SCITXINTA_ISR	body read; named here from what it does
+3F103A	SCIRXINTB_ISR	body read; named here from what it does
+3F1044	SCITXINTB_ISR	body read; named here from what it does
+3F104E	ECAN0INTA_ISR	body read; named here from what it does
+3F1058	ECAN1INTA_ISR	body read; named here from what it does
+3F1062	ADCINT3_ISR	body read; named here from what it does
+3F106C	ADCINT4_ISR	body read; named here from what it does
+3F1076	ADCINT5_ISR	body read; named here from what it does
+3F1080	ADCINT6_ISR	body read; named here from what it does
+3F108A	ADCINT7_ISR	body read; named here from what it does
+3F1094	ADCINT8_ISR	body read; named here from what it does
+3F109E	CLA1_INT1_ISR	body read; named here from what it does
+3F10A8	CLA1_INT2_ISR	body read; named here from what it does
+3F10B2	CLA1_INT3_ISR	body read; named here from what it does
+3F10BC	CLA1_INT4_ISR	body read; named here from what it does
+3F10C6	CLA1_INT5_ISR	body read; named here from what it does
+3F10D0	CLA1_INT6_ISR	body read; named here from what it does
+3F10DA	CLA1_INT7_ISR	body read; named here from what it does
+3F10E4	CLA1_INT8_ISR	body read; named here from what it does
+3F10EE	XINT3_ISR	body read; named here from what it does
+3F10F8	LVF_ISR	body read; named here from what it does
+3F1102	LUF_ISR	body read; named here from what it does
+3F110C	EMPTY_ISR	body read; named here from what it does
+3F1119	PIE_RESERVED	body read; named here from what it does
+3F1123	rsvd_ISR	body read; named here from what it does
+3F1326	ring_reset	body read; named here from what it does
+3F135F	sci_rx	body read; named here from what it does
+3F145F	sci_tx	body read; named here from what it does
+3F14B0	ring_read	body read; named here from what it does
+3F14E9	sci_send	body read; named here from what it does
+3F151A	tz_trip_isr	body read; the code matches the D922 function of this name at 78 %
+3F159F	timer2_isr	body read; the code matches the D922 function of this name at 100 %
+3F15CC	scib_rx_isr	body read; the code matches the D922 function of this name at 71 %
+3F1612	scib_tx_isr	body read; the code matches the D922 function of this name at 100 %
+3F1644	scia_rx_isr	body read; the code matches the D922 function of this name at 73 %
+3F1694	scia_tx_isr	body read; the code matches the D922 function of this name at 100 %
 3F17CD	os_stack_init	called by os_task_create with the task entry and the stack; builds the first frame
+3F1888	os_wait	body read; the code matches the D922 function of this name at 76 %
+3F18BF	os_take_events	body read; named here from what it does
+3F18CD	os_post	body read; the code matches the D922 function of this name at 76 %
+3F18F1	os_post_flag	body read; the code matches the D922 function of this name at 67 %
+3F1908	os_post_isr	body read; the code matches the D922 function of this name at 76 %
+3F19B1	os_highest	body read; the code matches the D922 function of this name at 93 %
+3F19E3	os_sched	body read; the code matches the D922 function of this name at 100 %
+3F19FD	os_init_stack	body read; named here from what it does
+3F1A03	os_init_vars	body read; the code matches the D922 function of this name at 67 %
+3F1A14	os_init_tcbs	body read; the code matches the D922 function of this name at 48 %
+3F1A31	main	body read; the code matches the D922 function of this name at 86 %
+3F1A92	start	body read; the code matches the D922 function of this name at 100 %
+3F1AFD	os_init	body read; the code matches the D922 function of this name at 100 %
+3F1B04	os_start	body read; the code matches the D922 function of this name at 100 %
+3F1B17	os_task_create	body read; the code matches the D922 function of this name at 56 %
+3F1B3F	os_sched_isr	body read; the code matches the D922 function of this name at 100 %
 3F1C03	os_tick	called by timer2_isr; counts the ticks of the 8 TCBs
 3F1C25	os_sleep	sets a TCB's period, waits, sets it again (no caller)
+3F22B0	eps_vctl_run	body read; the code matches the D922 function of this name at 93 %
+3F2308	grid_ictl_run	body read; the code matches the D922 function of this name at 52 %
+3F2351	inv_pwm_update	body read; the code matches the D922 function of this name at 87 %
+3F23A2	pwm34_release	body read; the code matches the D922 function of this name at 100 %
+3F23AF	pwm34_force_off	body read; the code matches the D922 function of this name at 78 %
+3F23C4	pwm78_force_low	body read; the code matches the D922 function of this name at 78 %
+3F23D9	pwm78_release	body read; the code matches the D922 function of this name at 100 %
+3F23E6	pwm5_force_off	body read; the code matches the D922 function of this name at 78 %
+3F23F1	pwm5_release	body read; the code matches the D922 function of this name at 100 %
+3F23F8	grid_pll_run	body read; the code matches the D922 function of this name at 100 %
+3F2417	q_loop_run	body read; the code matches the D922 function of this name at 86 %
+3F2434	iso_dcdc_pwm	body read; the code matches the D922 function of this name at 70 %
+3F2499	converter_mode	body read; the code matches the D922 function of this name at 80 %
+3F2630	dcdc_ctrl_clear	body read; named here from what it does
+3F268E	adc_scale	body read; the code matches the D922 function of this name at 75 %
+3F2868	eps_rms_accum	body read; the code matches the D922 function of this name at 93 %
+3F28CB	grid_rms_accum	body read; the code matches the D922 function of this name at 80 %
+3F2942	dc_acc_step	body read; the code matches the D922 function of this name at 95 %
+3F2A2A	eps_vctl_clear	body read; the code matches the D922 function of this name at 75 %
+3F2A49	grid_ictl_clear	body read; the code matches the D922 function of this name at 85 %
+3F2A83	relay_drive	body read; the code matches the D922 function of this name at 88 %
+3F2ADB	island_detect_run	body read; the code matches the D922 function of this name at 87 %
+3F2B1E	pv_bus_limit	body read; the code matches the D922 function of this name at 45 %
+3F2BF4	pv1_ctrl	body read; the code matches the D922 function of this name at 90 %
+3F2CDA	pv2_ctrl	body read; the code matches the D922 function of this name at 71 %
+3F2DCC	meas_avg8	body read; the code matches the D922 function of this name at 99 %
+3F2F12	fast_fault_check	body read; the code matches the D922 function of this name at 85 %
+3F3007	grid_angle_update	body read; the code matches the D922 function of this name at 87 %
+3F3045	grid_period_isr	body read; the code matches the D922 function of this name at 85 %
+3F30E4	control_isr	body read; the code matches the D922 function of this name at 83 %
+3F3461	rcmu_fast_check	body read; the code matches the D922 function of this name at 85 %
+3F34C6	InitFlash	body read; the code matches the D922 function of this name at 93 %
+3F5000	boot_update	body read; the code matches the D922 function of this name at 100 %
+3F5004	boot_flash_loader	body read; the code matches the D922 function of this name at 87 %
+3F5312	MemCopy	body read; named here from what it does
+3F5325	boot_copy_run	body read; the code matches the D922 function of this name at 100 %

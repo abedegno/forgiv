@@ -1,29 +1,29 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* 3EF5CA */
+/* One MPPT pass: start, current limits, open circuit voltages, then the inputs in use. */
 void pv_mppt_step(void)
 {
-    if (var_CF90 == 5 || var_CF90 == 7 || mppt_flags.flags.bit.b14 == 1) {
+    if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
         if (mppt_flags.flags.bit.b6 == 1) {
             mppt_flags.flags.bit.b4 = 0;
             mppt_flags.flags.bit.b5 = 0;
-            if (var_CDB5 < 25) {
-                var_CDB5++;
+            if (mppt_start_delay < 25) {
+                mppt_start_delay++;
             } else {
-                var_CDB5 = 0;
+                mppt_start_delay = 0;
                 mppt.pv1_ref = dc_meas.pv1_v;
                 mppt.pv2_ref = dc_meas.pv2_v;
                 mppt.pv1_sweep_min = dc_meas.pv1_v * 0.83f;
                 mppt.pv2_sweep_min = dc_meas.pv2_v * 0.83f;
-                if (var_CF90 == 5) {
+                if (op_state == 5) {
                     DINT;
-                    var_CF8F.bit.b13 = 1;
+                    state_flags.bit.b13 = 1;
                     EINT;
                 }
-                if (var_CF90 == 7) {
+                if (op_state == 7) {
                     DINT;
-                    var_CF8F.bit.b12 = 1;
+                    state_flags.bit.b12 = 1;
                     EINT;
                 }
                 mppt_flags.flags.bit.b6 = 0;
@@ -32,7 +32,7 @@ void pv_mppt_step(void)
             if (dc_meas.pv1_v < 1100.0f) {
                 pv_phase[0].i_limit = 0.0f;
             } else {
-                if (var_CFC8 != 1) {
+                if (pv_limit_mode != 1) {
                     pv_phase[0].i_limit += 5.0f;
                 } else {
                     pv_phase[0].i_limit += 50.0f;
@@ -46,7 +46,7 @@ void pv_mppt_step(void)
             if (dc_meas.pv2_v < 1100.0f) {
                 pv_phase[1].i_limit = 0.0f;
             } else {
-                if (var_CFC8 != 1) {
+                if (pv_limit_mode != 1) {
                     pv_phase[1].i_limit += 5.0f;
                 } else {
                     pv_phase[1].i_limit += 50.0f;
@@ -73,15 +73,15 @@ void pv_mppt_step(void)
             mppt_pv2();
         }
         if (dc_meas.pv1_v < 1200.0f && dc_meas.pv2_v < 1200.0f) {
-            var_CDB6++;
-            if (var_CDB6 > 50) {
+            pv_low_v_count++;
+            if (pv_low_v_count > 50) {
                 mppt.rescan = 1;
-                var_CDB6 = 0;
+                pv_low_v_count = 0;
             }
         } else {
-            var_CDB6 = 0;
+            pv_low_v_count = 0;
         }
-    } else if (var_CF90 == 0 || var_CF90 == 3 || var_CF90 == 8) {
+    } else if (op_state == 0 || op_state == 3 || op_state == 8) {
         mppt.pv1_voc = dc_meas.pv1_v;
         mppt.pv2_voc = dc_meas.pv2_v;
         mppt.pv1_ref = mppt.pv1_voc;

@@ -1,98 +1,99 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* 3EF85D */
-void rcmu_selftest(struct rcmu_selftest_t *a1)
+/* The self test: a test current through GPIO52 must show as 20 to 150 mA; two failures set
+   failed. */
+void rcmu_selftest(struct rcmu_selftest_t *t)
 {
-    float *loc0;
-    loc0 = a1->src;
-    if (a1->en == 1) {
-        if (a1->arm == 1) {
-            if (a1->done == 0) {
-                a1->passed = 0;
-                if (a1->step > 250) {
-                    a1->step = 0;
+    float *src;
+    src = t->src;
+    if (t->en == 1) {
+        if (t->arm == 1) {
+            if (t->done == 0) {
+                t->passed = 0;
+                if (t->step > 250) {
+                    t->step = 0;
                 } else {
-                    a1->step++;
+                    t->step++;
                 }
-                if (a1->step < 251) {
-                    if (a1->step < 15) {
+                if (t->step < 251) {
+                    if (t->step < 15) {
                         GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
-                        a1->n = 0;
-                        a1->sum1 = 0.0f;
-                        a1->sum0 = 0.0f;
-                        a1->open_avg = 0.0f;
-                        a1->avg0 = 0.0f;
-                        a1->avg1 = 0.0f;
-                    } else if (a1->step > 15 && a1->step < 35) {
-                        a1->sum1 += loc0[1];
-                        a1->n++;
-                    } else if (a1->step == 36) {
-                        if (a1->n != 0) {
-                            a1->open_avg = a1->sum1 / (float)a1->n;
-                            a1->sum1 = 0.0f;
-                            a1->n = 0;
+                        t->n = 0;
+                        t->sum1 = 0.0f;
+                        t->sum0 = 0.0f;
+                        t->open_avg = 0.0f;
+                        t->avg0 = 0.0f;
+                        t->avg1 = 0.0f;
+                    } else if (t->step > 15 && t->step < 35) {
+                        t->sum1 += src[1];
+                        t->n++;
+                    } else if (t->step == 36) {
+                        if (t->n != 0) {
+                            t->open_avg = t->sum1 / (float)t->n;
+                            t->sum1 = 0.0f;
+                            t->n = 0;
                         }
-                    } else if (a1->step == 40) {
+                    } else if (t->step == 40) {
                         GpioDataRegs.GPBSET.bit.GPIO52 = 1;
-                        a1->n = 0;
-                        a1->sum1 = 0.0f;
-                        a1->sum0 = 0.0f;
-                        a1->err = 0;
-                    } else if (a1->step > 45 && a1->step < 90) {
-                        if (fabsf(loc0[1] - a1->open_avg) > 0.15f || fabsf(loc0[1] - a1->open_avg) < 0.02f) {
-                            if (a1->err < 5) {
-                                a1->err++;
+                        t->n = 0;
+                        t->sum1 = 0.0f;
+                        t->sum0 = 0.0f;
+                        t->err = 0;
+                    } else if (t->step > 45 && t->step < 90) {
+                        if (fabsf(src[1] - t->open_avg) > 0.15f || fabsf(src[1] - t->open_avg) < 0.02f) {
+                            if (t->err < 5) {
+                                t->err++;
                             } else {
-                                a1->step = 0;
-                                a1->retries++;
-                                if (a1->retries >= 2) {
-                                    a1->fail_value = loc0[1];
-                                    a1->failed = 1;
+                                t->step = 0;
+                                t->retries++;
+                                if (t->retries >= 2) {
+                                    t->fail_value = src[1];
+                                    t->failed = 1;
                                 }
                             }
                         } else {
-                            a1->err = 0;
+                            t->err = 0;
                         }
-                    } else if (a1->step == 115) {
+                    } else if (t->step == 115) {
                         GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
-                        a1->n = 0;
-                        a1->sum0 = 0.0f;
-                        a1->sum1 = 0.0f;
-                    } else if (a1->step > 150 && a1->step < 250) {
-                        a1->sum0 += loc0[0];
-                        a1->sum1 += loc0[1];
-                        a1->n++;
-                    } else if (a1->step == 250) {
-                        if (a1->n != 0) {
-                            a1->avg0 = a1->sum0 / (float)a1->n;
-                            a1->avg1 = a1->sum1 / (float)a1->n;
+                        t->n = 0;
+                        t->sum0 = 0.0f;
+                        t->sum1 = 0.0f;
+                    } else if (t->step > 150 && t->step < 250) {
+                        t->sum0 += src[0];
+                        t->sum1 += src[1];
+                        t->n++;
+                    } else if (t->step == 250) {
+                        if (t->n != 0) {
+                            t->avg0 = t->sum0 / (float)t->n;
+                            t->avg1 = t->sum1 / (float)t->n;
                         }
-                        a1->n = 0;
-                        a1->sum0 = 0.0f;
-                        a1->sum1 = 0.0f;
-                        a1->err = 0;
-                        a1->done = 1;
+                        t->n = 0;
+                        t->sum0 = 0.0f;
+                        t->sum1 = 0.0f;
+                        t->err = 0;
+                        t->done = 1;
                     }
                 }
             } else {
                 GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
-                a1->err = 0;
-                if (a1->step < 250) {
-                    a1->step = 0;
+                t->err = 0;
+                if (t->step < 250) {
+                    t->step = 0;
                 } else {
-                    a1->passed = 1;
+                    t->passed = 1;
                 }
             }
         } else {
             GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
-            a1->passed = 0;
-            a1->step = 0;
+            t->passed = 0;
+            t->step = 0;
         }
     } else {
         GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
-        a1->passed = 0;
-        a1->step = 0;
-        a1->done = 0;
+        t->passed = 0;
+        t->step = 0;
+        t->done = 0;
     }
 }

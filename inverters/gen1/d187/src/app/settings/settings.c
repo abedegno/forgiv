@@ -1,7 +1,7 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* 3EFCE2 */
+/* The settings before the ARM has sent any. */
 void settings_defaults(void)
 {
     cfg.pv_start_voltage = 1200;
@@ -76,7 +76,8 @@ void (*const rating_preset_tbl[9])(void) = {
     preset_5kw, preset_none, preset_none, preset_none,
 };
 
-/* 3EFD82 */
+/* The preset of the rating code, and the countdown of the next start: the restart delay after a
+   grid fault, else the start time. */
 void rating_apply(void)
 {
     if (dsp_settings.preset_index != 0) {
@@ -85,9 +86,9 @@ void rating_apply(void)
         fault_words.fault_stop1.bit.b10 = 1;
     }
     limitu(&dsp_settings.preset_index, 6, 1);
-    if (var_D601.bit.b2 == 1 && cfg.pv_bus_mode == 0) {
+    if (run_status.bit.b2 == 1 && cfg.pv_bus_mode == 0) {
         dsp_settings.connect_countdown = cfg.inverter_restart_delay * 50;
-        if (autotest.x00 != 0) {
+        if (autotest.state != 0) {
             dsp_settings.connect_countdown = 1500;
         }
     } else {

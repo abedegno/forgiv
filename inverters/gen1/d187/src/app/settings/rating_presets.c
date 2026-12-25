@@ -1,7 +1,7 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* 3EFDC9 */
+/* Rating code 5. */
 void preset_5kw(void)
 {
     rating_params.rated_ac_power = 50000.0f;
@@ -27,7 +27,7 @@ void preset_5kw(void)
     rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
-/* 3EFE52 */
+/* Rating code 4. */
 void preset_4k6w(void)
 {
     rating_params.rated_ac_power = 46000.0f;
@@ -53,7 +53,7 @@ void preset_4k6w(void)
     rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
-/* 3EFEDD */
+/* Rating code 3. */
 void preset_3k6w(void)
 {
     rating_params.rated_ac_power = 36000.0f;
@@ -79,7 +79,7 @@ void preset_3k6w(void)
     rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
-/* 3EFF68 */
+/* Rating code 2. */
 void preset_3kw(void)
 {
     rating_params.rated_ac_power = 30000.0f;
@@ -105,7 +105,7 @@ void preset_3kw(void)
     rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
-/* 3EFFF3 */
+/* Rating code 1. */
 void preset_2kw(void)
 {
     rating_params.rated_ac_power = 20000.0f;
@@ -131,13 +131,13 @@ void preset_2kw(void)
     rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
-/* 3F007E */
+/* A code with no rating. */
 void preset_none(void)
 {
 
 }
 
-/* 3F007F */
+/* The ratings and battery limits before the ARM has sent any. */
 void init_defaults(void)
 {
     rating_params.rated_ac_power = 50000.0f;
@@ -165,7 +165,7 @@ void init_defaults(void)
     rating_params.charger_temp_derate = 750.0f;
     rating_params.batt_temp_limit = 1000.0f;
     rating_params.batt_temp_clear = 950.0f;
-    var_D600.bit.b9 = 1;
+    eps_cfg.bit.b9 = 1;
     dsp_settings.grid_60hz = 0;
     rating_params.grid_low_voltage_derate_threshold = 2200.0f;
     dsp_settings.charge_target_soc_now = 100;

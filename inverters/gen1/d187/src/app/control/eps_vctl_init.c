@@ -1,10 +1,10 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* 3F0199 */
+/* The off-grid voltage controller's gains and limits, and its buffer cleared. */
 void eps_vctl_init(void)
 {
-    unsigned int loc1;
+    unsigned int i;
     eps_vctl_blk.pi_v.e = 0.0f;
     eps_vctl_blk.pi_v.u = 0.0f;
     eps_vctl_blk.pi_v.i = 0.0f;
@@ -40,7 +40,7 @@ void eps_vctl_init(void)
         eps_vctl_blk.len = 384;
     }
     eps_vctl_blk.n = 0;
-    for (loc1 = 0; loc1 < 500; loc1++) {
-        eps_vctl_blk.res.buf[loc1] = 0.0f;
+    for (i = 0; i < 500; i++) {
+        eps_vctl_blk.res.buf[i] = 0.0f;
     }
 }

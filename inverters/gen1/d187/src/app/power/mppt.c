@@ -2,73 +2,74 @@
 #include "app.h"
 
 /* ebss-begin */
-unsigned int var_CDBA = 0;
-unsigned int var_CDBC = 0;
-unsigned int var_CDBB = 0;
-unsigned int var_CDBD = 0;
-unsigned int var_CDB0 = 0;
-unsigned int var_CDAF = 0;
-unsigned int var_CDB2 = 0;
-unsigned int var_CDAD = 0;
-unsigned int var_CDAC = 0;
-unsigned int var_CDB1 = 0;
-unsigned int var_CDAE = 0;
-unsigned int var_CDB7 = 0;
-unsigned int var_CDB6 = 0;
-unsigned int var_CDB9 = 0;
-unsigned int var_CDB4 = 0;
-unsigned int var_CDB3 = 0;
-unsigned int var_CDB8 = 0;
-unsigned int var_CDB5 = 0;
+unsigned int pv1_start_count = 0;
+unsigned int pv2_limited_count = 0;
+unsigned int pv1_po_state = 0;
+unsigned int pv2_start_count = 0;
+unsigned int pv2_po_state = 0;
+unsigned int pv1_low_power_count = 0;
+unsigned int pv1_po_flat_count = 0;
+unsigned int pv2_po_flat_count = 0;
+unsigned int pv1_limited_count = 0;
+unsigned int pv1_po_state_prev = 0;
+unsigned int pv1_ref_high_count = 0;
+unsigned int pv1_ref_low_count = 0;
+unsigned int pv_low_v_count = 0;
+unsigned int pv2_low_power_count = 0;
+unsigned int pv2_ref_high_count = 0;
+unsigned int pv2_ref_low_count = 0;
+unsigned int pv2_po_state_prev = 0;
+unsigned int mppt_start_delay = 0;
 /* ebss-end */
 
-/* 3EEFF2 */
+/* Perturb and observe for PV1: pv1_po_state 0 more power, 1 more power after less, 2 less
+   power, 3 less power again (turn round). */
 void mppt_po_pv1(void)
 {
     if (mppt.pv1_p_sum > mppt.pv1_p_prev + mppt.p_hyst) {
-        if (var_CDBB == 3 || var_CDBB == 2) {
-            var_CDB1 = var_CDBB;
-            var_CDBB = 1;
+        if (pv1_po_state == 3 || pv1_po_state == 2) {
+            pv1_po_state_prev = pv1_po_state;
+            pv1_po_state = 1;
         } else {
-            var_CDB1 = var_CDBB;
-            var_CDBB = 0;
+            pv1_po_state_prev = pv1_po_state;
+            pv1_po_state = 0;
         }
-        if (var_CDBB == 0) {
+        if (pv1_po_state == 0) {
             mppt.pv1_p_prev = mppt.pv1_p_sum;
         }
-        var_CDB2 = 0;
+        pv1_po_flat_count = 0;
     } else if (mppt.pv1_p_sum + mppt.p_hyst < mppt.pv1_p_prev) {
-        if (mppt.pv1_p_sum + 90000.0f < mppt.pv1_p_prev || var_CDBB == 3 || var_CDBB == 2) {
-            var_CDB1 = var_CDBB;
-            var_CDBB = 3;
-        } else if (var_CDBB == 0 || var_CDBB == 1) {
-            var_CDB1 = var_CDBB;
-            var_CDBB = 2;
+        if (mppt.pv1_p_sum + 90000.0f < mppt.pv1_p_prev || pv1_po_state == 3 || pv1_po_state == 2) {
+            pv1_po_state_prev = pv1_po_state;
+            pv1_po_state = 3;
+        } else if (pv1_po_state == 0 || pv1_po_state == 1) {
+            pv1_po_state_prev = pv1_po_state;
+            pv1_po_state = 2;
         }
-        if (var_CDBB == 3) {
+        if (pv1_po_state == 3) {
             mppt.pv1_p_prev = mppt.pv1_p_sum;
         }
-        var_CDB2 = 0;
+        pv1_po_flat_count = 0;
     } else {
-        var_CDB2++;
-        if (var_CDB2 == 5) {
-            var_CDB1 = var_CDBB;
-            var_CDBB = 0;
+        pv1_po_flat_count++;
+        if (pv1_po_flat_count == 5) {
+            pv1_po_state_prev = pv1_po_state;
+            pv1_po_state = 0;
             mppt.pv1_p_prev = mppt.pv1_p_sum;
-        } else if (var_CDB2 > 50) {
-            var_CDB2 = 0;
-            var_CDB1 = var_CDBB;
-            var_CDBB = 3;
+        } else if (pv1_po_flat_count > 50) {
+            pv1_po_flat_count = 0;
+            pv1_po_state_prev = pv1_po_state;
+            pv1_po_state = 3;
             mppt.pv1_p_prev = mppt.pv1_p_sum;
         }
     }
-    if (var_CDBB == 3) {
+    if (pv1_po_state == 3) {
         if (mppt.pv1_ref <= mppt.pv1_ref_prev) {
             mppt.pv1_ref_prev = mppt.pv1_ref;
-            if (mppt.pv1_ref < var_CFF2 - mppt.v_step) {
+            if (mppt.pv1_ref < pv1_ref_max - mppt.v_step) {
                 mppt.pv1_ref += mppt.v_step;
             } else {
-                mppt.pv1_ref = var_CFF2;
+                mppt.pv1_ref = pv1_ref_max;
             }
         } else {
             mppt.pv1_ref_prev = mppt.pv1_ref;
@@ -78,14 +79,14 @@ void mppt_po_pv1(void)
                 mppt.pv1_ref += mppt.v_step * 0.5f;
             }
         }
-    } else if (var_CDBB == 0) {
-        if (var_CDBB == (unsigned long)var_CDB1) {
+    } else if (pv1_po_state == 0) {
+        if (pv1_po_state == (unsigned long)pv1_po_state_prev) {
             if (mppt.pv1_ref < mppt.pv1_ref_prev) {
                 mppt.pv1_ref_prev = mppt.pv1_ref;
-                if (mppt.pv1_ref < var_CFF2 - mppt.v_step * 0.5f) {
+                if (mppt.pv1_ref < pv1_ref_max - mppt.v_step * 0.5f) {
                     mppt.pv1_ref += mppt.v_step * 0.5f;
                 } else {
-                    mppt.pv1_ref = var_CFF2;
+                    mppt.pv1_ref = pv1_ref_max;
                 }
             } else {
                 mppt.pv1_ref_prev = mppt.pv1_ref;
@@ -104,62 +105,62 @@ void mppt_po_pv1(void)
             }
         } else {
             mppt.pv1_ref_prev = mppt.pv1_ref;
-            if (mppt.pv1_ref < var_CFF2 - mppt.v_step) {
+            if (mppt.pv1_ref < pv1_ref_max - mppt.v_step) {
                 mppt.pv1_ref += mppt.v_step;
             } else {
-                mppt.pv1_ref = var_CFF2;
+                mppt.pv1_ref = pv1_ref_max;
             }
         }
     }
 }
 
-/* 3EF16B */
+/* Perturb and observe for PV2, as mppt_po_pv1. */
 void mppt_po_pv2(void)
 {
     if (mppt.pv2_p_sum > mppt.pv2_p_prev + mppt.p_hyst) {
-        if (var_CDB0 == 3 || var_CDB0 == 2) {
-            var_CDB8 = var_CDB0;
-            var_CDB0 = 1;
+        if (pv2_po_state == 3 || pv2_po_state == 2) {
+            pv2_po_state_prev = pv2_po_state;
+            pv2_po_state = 1;
         } else {
-            var_CDB8 = var_CDB0;
-            var_CDB0 = 0;
+            pv2_po_state_prev = pv2_po_state;
+            pv2_po_state = 0;
         }
-        if (var_CDB0 == 0) {
+        if (pv2_po_state == 0) {
             mppt.pv2_p_prev = mppt.pv2_p_sum;
         }
-        var_CDAD = 0;
+        pv2_po_flat_count = 0;
     } else if (mppt.pv2_p_sum + mppt.p_hyst < mppt.pv2_p_prev) {
-        if (mppt.pv2_p_sum + 90000.0f < mppt.pv2_p_prev || var_CDB0 == 3 || var_CDB0 == 2) {
-            var_CDB8 = var_CDB0;
-            var_CDB0 = 3;
-        } else if (var_CDB0 == 0 || var_CDB0 == 1) {
-            var_CDB8 = var_CDB0;
-            var_CDB0 = 2;
+        if (mppt.pv2_p_sum + 90000.0f < mppt.pv2_p_prev || pv2_po_state == 3 || pv2_po_state == 2) {
+            pv2_po_state_prev = pv2_po_state;
+            pv2_po_state = 3;
+        } else if (pv2_po_state == 0 || pv2_po_state == 1) {
+            pv2_po_state_prev = pv2_po_state;
+            pv2_po_state = 2;
         }
-        if (var_CDB0 == 3) {
+        if (pv2_po_state == 3) {
             mppt.pv2_p_prev = mppt.pv2_p_sum;
         }
-        var_CDAD = 0;
+        pv2_po_flat_count = 0;
     } else {
-        var_CDAD++;
-        if (var_CDAD == 5) {
-            var_CDB8 = var_CDB0;
-            var_CDB0 = 0;
+        pv2_po_flat_count++;
+        if (pv2_po_flat_count == 5) {
+            pv2_po_state_prev = pv2_po_state;
+            pv2_po_state = 0;
             mppt.pv2_p_prev = mppt.pv2_p_sum;
-        } else if (var_CDAD > 50) {
-            var_CDAD = 0;
-            var_CDB8 = var_CDB0;
-            var_CDB0 = 3;
+        } else if (pv2_po_flat_count > 50) {
+            pv2_po_flat_count = 0;
+            pv2_po_state_prev = pv2_po_state;
+            pv2_po_state = 3;
             mppt.pv2_p_prev = mppt.pv2_p_sum;
         }
     }
-    if (var_CDB0 == 3) {
+    if (pv2_po_state == 3) {
         if (mppt.pv2_ref <= mppt.pv2_ref_prev) {
             mppt.pv2_ref_prev = mppt.pv2_ref;
-            if (mppt.pv2_ref < var_CFF0 - mppt.v_step) {
+            if (mppt.pv2_ref < pv2_ref_max - mppt.v_step) {
                 mppt.pv2_ref += mppt.v_step;
             } else {
-                mppt.pv2_ref = var_CFF0;
+                mppt.pv2_ref = pv2_ref_max;
             }
         } else {
             mppt.pv2_ref_prev = mppt.pv2_ref;
@@ -169,14 +170,14 @@ void mppt_po_pv2(void)
                 mppt.pv2_ref += mppt.v_step * 0.5f;
             }
         }
-    } else if (var_CDB0 == 0) {
-        if (var_CDB0 == (unsigned long)var_CDB8) {
+    } else if (pv2_po_state == 0) {
+        if (pv2_po_state == (unsigned long)pv2_po_state_prev) {
             if (mppt.pv2_ref < mppt.pv2_ref_prev) {
                 mppt.pv2_ref_prev = mppt.pv2_ref;
-                if (mppt.pv2_ref < var_CFF0 - mppt.v_step * 0.5f) {
+                if (mppt.pv2_ref < pv2_ref_max - mppt.v_step * 0.5f) {
                     mppt.pv2_ref += mppt.v_step * 0.5f;
                 } else {
-                    mppt.pv2_ref = var_CFF0;
+                    mppt.pv2_ref = pv2_ref_max;
                 }
             } else {
                 mppt.pv2_ref_prev = mppt.pv2_ref;
@@ -195,29 +196,30 @@ void mppt_po_pv2(void)
             }
         } else {
             mppt.pv2_ref_prev = mppt.pv2_ref;
-            if (mppt.pv2_ref < var_CFF0 - mppt.v_step) {
+            if (mppt.pv2_ref < pv2_ref_max - mppt.v_step) {
                 mppt.pv2_ref += mppt.v_step;
             } else {
-                mppt.pv2_ref = var_CFF0;
+                mppt.pv2_ref = pv2_ref_max;
             }
         }
     }
 }
 
-/* 3EF2E4 */
+/* The MPPT of PV1: a sweep down from the open circuit voltage, then perturb and observe on 50
+   sample sums; the reference follows when it is more than 20 V off. */
 void mppt_pv1(void)
 {
-    float loc2;
-    unsigned int loc1;
-    float loc0;
-    loc2 = 0.0f;
-    loc0 = 0.0f;
-    if (var_CFC8 == 1 || var_CFC8 == 2) {
+    float p_mean;
+    unsigned int spare1;
+    float p_low;
+    p_mean = 0.0f;
+    p_low = 0.0f;
+    if (pv_limit_mode == 1 || pv_limit_mode == 2) {
         if (!(mppt_flags.flags.all & 0x10)) {
-            if (var_CF90 == 5 || var_CF90 == 7 || mppt_flags.flags.bit.b14 == 1) {
-if (var_CDBA++ > 30) {
+            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
+if (pv1_start_count++ > 30) {
                     mppt_flags.flags.bit.b4 = 1;
-                    var_CDBA = 0;
+                    pv1_start_count = 0;
                     mppt.pv1_p_prev = 0.0f;
                     mppt.pv1_p_sum = 0.0f;
                     pv_phase[0].i_ceiling = 0.0f;
@@ -231,13 +233,13 @@ if (var_CDBA++ > 30) {
         } else {
             if (mppt_flags.flags.bit.b0 == 1) {
                 mppt.pv1_ref_prev = mppt.pv1_ref;
-                var_CDAC++;
-                if (var_CDAC > 5) {
+                pv1_limited_count++;
+                if (pv1_limited_count > 5) {
                     mppt.pv1_ref = mppt.pv1_ref_prev + 1.0f;
-                    var_CDAC = 0;
+                    pv1_limited_count = 0;
                 }
             } else {
-                var_CDAC = 0;
+                pv1_limited_count = 0;
                 if (mppt.pv1_p_count < 100) {
                     mppt.pv1_p_count++;
                     if (mppt.pv1_p_count > 50) {
@@ -248,20 +250,20 @@ if (var_CDBA++ > 30) {
                         }
                     }
                 } else {
-                    loc2 = mppt.pv1_p_sum * 0.02f;
+                    p_mean = mppt.pv1_p_sum * 0.02f;
                     if (dsp_settings.pv_input_mode == 4) {
-                        loc0 = 60000.0f;
+                        p_low = 60000.0f;
                     } else {
-                        loc0 = 20000.0f;
+                        p_low = 20000.0f;
                     }
-                    if (loc2 < loc0) {
-                        var_CDAF++;
+                    if (p_mean < p_low) {
+                        pv1_low_power_count++;
                     } else {
-                        var_CDAF = 0;
+                        pv1_low_power_count = 0;
                     }
-                    if (var_CDAF > 160) {
+                    if (pv1_low_power_count > 160) {
                         mppt.rescan = 1;
-                        var_CDAF = 0;
+                        pv1_low_power_count = 0;
                     }
                     if (mppt_flags.flags.bit.b8 == 1) {
                         mppt.pv1_ref_prev = mppt.pv1_ref;
@@ -280,22 +282,22 @@ if (var_CDBA++ > 30) {
                 }
             }
             if (mppt.pv1_ref > dc_meas.pv1_v + 200.0f) {
-                var_CDAE++;
-                if (var_CDAE > 250) {
+                pv1_ref_high_count++;
+                if (pv1_ref_high_count > 250) {
                     mppt_flags.flags.bit.b3 = 1;
-                    var_CDAE = 250;
+                    pv1_ref_high_count = 250;
                 }
             } else {
-                var_CDAE = 0;
+                pv1_ref_high_count = 0;
             }
             if (mppt.pv1_ref < dc_meas.pv1_v - 200.0f) {
-                var_CDB7++;
-                if (var_CDB7 > 250) {
+                pv1_ref_low_count++;
+                if (pv1_ref_low_count > 250) {
                     mppt_flags.flags.bit.b3 = 1;
-                    var_CDB7 = 250;
+                    pv1_ref_low_count = 250;
                 }
             } else {
-                var_CDB7 = 0;
+                pv1_ref_low_count = 0;
             }
             if (mppt_flags.flags.bit.b3 == 1) {
                 mppt.pv1_ref = dc_meas.pv1_v - 25.0f;
@@ -307,22 +309,22 @@ if (var_CDBA++ > 30) {
             }
         }
     }
-    limitf(&mppt.pv1_ref, var_CFF2, 1200.0f);
+    limitf(&mppt.pv1_ref, pv1_ref_max, 1200.0f);
 }
 
-/* 3EF464 */
+/* The MPPT of PV2; in the parallel input mode it takes PV1's reference. */
 void mppt_pv2(void)
 {
-    float loc2;
-    unsigned int loc1;
-    float loc0;
-    if (var_CFC8 == 1 || var_CFC8 == 2) {
+    float p_mean;
+    unsigned int spare1;
+    float p_low;
+    if (pv_limit_mode == 1 || pv_limit_mode == 2) {
         if (!(mppt_flags.flags.all & 0x20)) {
-            if (var_CF90 == 5 || var_CF90 == 7 || mppt_flags.flags.bit.b14 == 1) {
-                var_CDBD++;
-                if (var_CDBD > 30) {
+            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
+                pv2_start_count++;
+                if (pv2_start_count > 30) {
                     mppt_flags.flags.bit.b5 = 1;
-                    var_CDBD = 0;
+                    pv2_start_count = 0;
                     mppt.pv2_p_prev = 0.0f;
                     mppt.pv2_p_sum = 0.0f;
                     pv_phase[1].i_ceiling = 0.0f;
@@ -337,29 +339,29 @@ void mppt_pv2(void)
             if (dsp_settings.pv_input_mode != 4) {
                 if (mppt_flags.flags.bit.b1 == 1) {
                     mppt.pv2_ref_prev = mppt.pv2_ref;
-                    var_CDBC++;
-                    if (var_CDBC > 5) {
+                    pv2_limited_count++;
+                    if (pv2_limited_count > 5) {
                         mppt.pv2_ref = mppt.pv2_ref_prev + 1.0f;
-                        var_CDBC = 0;
+                        pv2_limited_count = 0;
                     }
                 } else {
-                    var_CDBC = 0;
+                    pv2_limited_count = 0;
                     if (mppt.pv2_p_count < 100) {
                         mppt.pv2_p_count++;
                         if (mppt.pv2_p_count > 50) {
                             mppt.pv2_p_sum += dc_meas.pv2_p;
                         }
                     } else {
-                        loc2 = mppt.pv2_p_sum * 0.02f;
-                        loc0 = 20000.0f;
-                        if (loc2 < loc0) {
-                            var_CDB9++;
-                            if (var_CDB9 > 160) {
+                        p_mean = mppt.pv2_p_sum * 0.02f;
+                        p_low = 20000.0f;
+                        if (p_mean < p_low) {
+                            pv2_low_power_count++;
+                            if (pv2_low_power_count > 160) {
                                 mppt.rescan = 1;
-                                var_CDB9 = 0;
+                                pv2_low_power_count = 0;
                             }
                         } else {
-                            var_CDB9 = 0;
+                            pv2_low_power_count = 0;
                         }
                         if (mppt_flags.flags.bit.b9 == 1) {
                             mppt.pv2_ref_prev = mppt.pv2_ref;
@@ -382,22 +384,22 @@ void mppt_pv2(void)
                 mppt.pv2_ref = mppt.pv1_ref;
             }
             if (mppt.pv2_ref > dc_meas.pv2_v + 200.0f) {
-                var_CDB4++;
-                if (var_CDB4 > 250) {
-                    var_CDB4 = 250;
+                pv2_ref_high_count++;
+                if (pv2_ref_high_count > 250) {
+                    pv2_ref_high_count = 250;
                     mppt_flags.flags.bit.b7 = 1;
                 }
             } else {
-                var_CDB4 = 0;
+                pv2_ref_high_count = 0;
             }
             if (mppt.pv2_ref < dc_meas.pv2_v - 200.0f) {
-                var_CDB3++;
-                if (var_CDB3 > 250) {
-                    var_CDB3 = 250;
+                pv2_ref_low_count++;
+                if (pv2_ref_low_count > 250) {
+                    pv2_ref_low_count = 250;
                     mppt_flags.flags.bit.b7 = 1;
                 }
             } else {
-                var_CDB3 = 0;
+                pv2_ref_low_count = 0;
             }
             if (mppt_flags.flags.bit.b7 == 1) {
                 mppt.pv2_ref = dc_meas.pv2_v - 25.0f;
@@ -409,5 +411,5 @@ void mppt_pv2(void)
             }
         }
     }
-    limitf(&mppt.pv2_ref, var_CFF0, 1200.0f);
+    limitf(&mppt.pv2_ref, pv2_ref_max, 1200.0f);
 }

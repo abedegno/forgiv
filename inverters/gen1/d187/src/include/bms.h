@@ -7,12 +7,12 @@
 
 struct bms_data_t {
     unsigned int x00[2];
-    unsigned int x02;
+    unsigned int charge_voltage_copy;
     unsigned int x03;
-    int x04;
-    int x05;
-    int x06;
-    int x07;
+    int chg_current_cap;
+    int dis_current_cap;
+    int chg_current_limit;
+    int dis_current_limit;
     unsigned int x08;
     unsigned int bms_charge_limit_copy;
     unsigned int max_charge_current_copy;
@@ -44,49 +44,49 @@ struct bms_data_t {
 extern struct bms_data_t bms;
 
 struct bms_request_t {
-    unsigned int x00;
-    unsigned int x01;
+    unsigned int count_hi;
+    unsigned int count_lo;
     unsigned int x02[14];
     unsigned int pending;
 }; /* 0xD44E, 17 words */
 extern struct bms_request_t bms_request;
 
-extern unsigned int var_D382[];
-extern unsigned int var_D44A;
-extern unsigned int var_D44B;
-extern unsigned int var_D44C;
-extern unsigned int var_D44D;
-extern unsigned int var_D45F;
-extern unsigned int var_D742;
-extern union bits16_u var_D743;
-extern unsigned int var_D744;
-extern unsigned int var_D745;
-extern unsigned int var_D747;
-extern unsigned int var_D748;
-extern unsigned int var_D749;
-extern unsigned int var_D74A;
-extern unsigned int var_D74B;
-extern unsigned int var_D74C;
-extern unsigned int var_D74D;
-extern unsigned int var_D74E;
-extern unsigned int var_D74F;
-extern unsigned int var_D750;
-extern unsigned int var_D751;
-extern unsigned int var_D752;
-extern union bits16_u var_D753;
-extern unsigned int var_D754;
-extern unsigned int var_D755;
-extern unsigned int var_D756;
-extern unsigned int var_D757;
-extern unsigned int var_D758;
-extern unsigned int var_D759;
-extern unsigned int var_D75A;
-extern unsigned int var_D75B;
-extern unsigned int var_D75C;
-extern unsigned int var_D75E;
-extern unsigned int var_D75F;
-extern unsigned int var_D760;
-extern unsigned int var_D780[100];
+extern unsigned int bms_fc4_buf[];
+extern unsigned int bms_req_addr;
+extern unsigned int bms_req_function;
+extern unsigned int bms_req_reg_hi;
+extern unsigned int bms_req_reg_lo;
+extern unsigned int bms_fc4_ready;
+extern unsigned int bms_present;
+extern union bits16_u batt_warning;
+extern unsigned int bms_hr2_request;
+extern unsigned int bms_hr3_request;
+extern unsigned int batt_cal_stage;
+extern unsigned int bms_alarm;
+extern unsigned int batt_cal_request;
+extern unsigned int low_batt_wake;
+extern unsigned int bms_wake_on;
+extern unsigned int bms_wake_count;
+extern unsigned int bms_wake_off;
+extern unsigned int bms_hr2_count;
+extern unsigned int bms_wake_off_count;
+extern unsigned int bms_hr3_count;
+extern unsigned int bms_hr4_request;
+extern unsigned int batt_cal_request_prev;
+extern union bits16_u bms_hr15;
+extern unsigned int bms_crc;
+extern unsigned int bms_lost_count;
+extern unsigned int bms_poll_div;
+extern unsigned int bms_poll_count;
+extern unsigned int bms_poll_start;
+extern unsigned int bms_rx_len;
+extern unsigned int bms_fc4_count;
+extern unsigned int bms_rx_expect;
+extern unsigned int bms_reply_count;
+extern unsigned int bms_hr17;
+extern unsigned int bms_alarm_masked;
+extern unsigned int bms_hr18;
+extern unsigned int bms_rx_buf[100];
 
 /* bms_link.c */
 void bms_parse_hr(void * a3, unsigned int a2, unsigned int a1);

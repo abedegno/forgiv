@@ -1,12 +1,12 @@
 // cflags: -Ooff
 #include "app.h"
 
-/* 3EE70D */
+/* Task 0, the state machine: each state's function returns when op_state has changed. */
 void task0_state_machine(void)
 {
     state_init();
     for (;;) {
-        switch (var_CF90) {
+        switch (op_state) {
         case 0:
             state0_idle();
             break;

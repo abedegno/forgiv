@@ -5,26 +5,26 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
-extern unsigned int var_CB82;
-extern unsigned int var_CC00[45];
-extern unsigned int var_CC40[45];
-extern unsigned int var_D900;
-extern unsigned int var_D901;
-extern unsigned int var_D902;
-extern unsigned int var_D903;
-extern unsigned int var_D904;
-extern unsigned int var_D905;
-extern unsigned int var_D906;
-extern unsigned int var_D907;
-extern unsigned int var_D908;
-extern unsigned int var_D909;
-extern unsigned int var_D90A;
-extern unsigned int var_D90B;
-extern unsigned int var_D90C;
-extern unsigned int var_D90D;
-extern union bits32_u var_D90E;
-extern unsigned int var_D910[10];
-extern unsigned int var_D940[45];
+extern unsigned int eps_cycle_done;
+extern unsigned int arm_tx_buf[45];
+extern unsigned int arm_rx_frame[45];
+extern unsigned int arm_tx_stop;
+extern unsigned int arm_rx_ok_cnt;
+extern unsigned int arm_rx_idle_cnt;
+extern unsigned int arm_crc_err_cnt;
+extern unsigned int arm_rx_fail_cnt;
+extern unsigned int arm_tx_halted;
+extern unsigned int cal_highv_cnt;
+extern unsigned int cal_lowv_cnt;
+extern unsigned int run_cmd4_cnt;
+extern unsigned int bms_fc4_subpage;
+extern unsigned int bms_fc4_idx;
+extern unsigned int arm_tx_tick;
+extern unsigned int autotest_done_cnt;
+extern unsigned int peek_addr;
+extern union bits32_u arm_fault_word;
+extern unsigned int bms_serial[10];
+extern unsigned int arm_tx_frame[45];
 
 /* arm_link.c */
 void task5_arm_link(void);
