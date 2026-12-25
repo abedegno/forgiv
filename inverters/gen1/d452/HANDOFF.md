@@ -23,8 +23,8 @@
 - Cleared and tested, never raised: `var_AC62` (`leak_check`).
 - Written with values and never read: `var_A726` (`converter_isr.c`: 0 from the start of a change-over, 1
   otherwise) and `var_A7E4` (`model_limits_set`: 0, or 1 in the other modulation mode).
-- 47 variables `unused_XXXX` have no reference in the image. They only hold their place, and have no row in
-  `map/data.tsv`; the tools take the address from the name.
+- 47 variables `unused_XXXX` have no reference in the image. They only hold their place. 18 of
+  them have no row in `map/data.tsv`; the tools take the address from the name.
 - Names that say what the code does and not what it is for: `BMS_STATUS_LOW2`, the `PV_BUS_RAMP` modes,
   `restart_pin_set` (GPIO27) and the settings called `hrNNN`.
 
