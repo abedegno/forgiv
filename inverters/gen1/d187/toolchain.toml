@@ -42,15 +42,15 @@ linker = "cgt"
 # file by file in this order (each file's in its .ebss order); "rts:" names a library member and
 # "blob:N" stands for N original words whose file is not proved yet. File stems, found under src/.
 cinit_order = [
-    "blob:702",   # 0x3F34E5 grid_support: 0xCDC0.., 0xCEC0
-    "blob:174",   # 0x3F37A3 power_limits: 0xD300..
-    "blob:159",   # 0x3F3851 ac_measure: 0xD180..
-    "blob:159",   # 0x3F38F0 dc_measure: 0xCFC0..
-    "blob:140",   # 0x3F398F bms_link: 0xD740.., 0xD780, 0xD800
-    "blob:88",    # 0x3F3A1B converter_ctrl: 0xC000..
-    "blob:72",    # 0x3F3A73 mppt: 0xCDAC..
-    "blob:61",    # 0x3F3ABB arm_link: 0xD900..
-    "blob:32",    # 0x3F3AF8 op_states: 0xCF88..
+    "grid_support",
+    "power_limits",
+    "ac_measure",
+    "dc_measure",
+    "bms_link",
+    "converter_ctrl",
+    "mppt",
+    "arm_link",
+    "op_states",
     "os_main",
     "boot_flash_loader",
     "rts:exit.obj",

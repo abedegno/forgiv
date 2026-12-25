@@ -73,6 +73,7 @@ double fabs(double x);
 double sin(double x);
 float sinf(float x);
 float sqrtf(float x);
+double sqrt(double x);
 /* ---- end of declarations ---- */
 
 #endif

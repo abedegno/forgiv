@@ -2030,7 +2030,8 @@ addr	size	name	kind	notes
 3F3B66	256	PieVectTableInit	pievect	128 vectors, copied into the PIE vector table by main's init
 3F3C66	256	auchCRCHi	const	Modbus CRC table, one byte per word
 3F3D66	256	auchCRCLo	const	Modbus CRC table, one byte per word
-3F3E66	34	fptrs_3F3E66	fptrs	17 code addresses
+3F3E66	18	rating_preset_tbl	fptrs	9 code addresses, indexed by the rating code in rating_apply
+3F3E78	16	arm_page_tbl	fptrs	8 code addresses, indexed by the page number in task5_arm_link
 3F3E88	68	sw_arm_page0	switch	34 entries; dispatch at 0x3EAD3F
 3F3ECC	60	sw_arm_page2	switch	30 entries; dispatch at 0x3EB197
 3F3F08	42	sw_arm_page4	switch	21 entries; dispatch at 0x3EB4C6
