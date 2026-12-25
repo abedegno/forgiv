@@ -50,7 +50,7 @@ uint *OSTaskStkInit(void (*task)(void *p_arg), void *p_arg, uint *ptos)
   return (stk);
 }
 
-/* match: an empty function after OSTaskStkInit (bx lr at 0x0802B992); nothing calls it */
+/* match: an empty function after OSTaskStkInit (bx lr at 0x0802816A); nothing calls it */
 void OSTaskSwHook(void)
 {
 }

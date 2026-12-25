@@ -5,7 +5,7 @@
 // clang-format on
 /* stm32f10x_it.c: the interrupt handlers. ST's template order first (NMI, HardFault, MemManage,
    BusFault, UsageFault, SVC, DebugMon; PendSV is in rtos/os_cpu_a.s), then the application's:
-   the timers, the four UARTs, the ADC, EXTI1, SysTick and USB OTG.
+   the timers, the UARTs, the ADC, EXTI1, SysTick and USB OTG.
 
    Entry points: the handlers, through the vector table in startup/startup_stm32f10x_cl.s;
    aux_uart_rx_byte from USART1_IRQHandler.
@@ -119,8 +119,9 @@ void TIM4_IRQHandler() {
     return;
 }
 
-/* USART2 (meter RS485 in A922; only receive queue 1 here): transmit-complete feeds the next byte
-   and receive goes to queue 1. Unlike the other ports it does not look at the error flags. */
+/* USART2: nothing in this image sets the port up or enables its interrupt, so this does not run.
+   Transmit-complete feeds the next byte and receive goes to queue 1. Unlike the other ports it
+   does not look at the error flags. */
 void USART2_IRQHandler() {
 
     if (USART_GetITStatus(USART2_BASE, 0x626) != 0) {
@@ -142,7 +143,7 @@ void USART2_IRQHandler() {
 
    Bytes are only taken while the ARM's own capture is complete (adc_wave_idx >= 1000). A good
    page is answered with "1".."4" (page + 0x31). The DRM inputs come only in the last word of the
-   capture (task_monitor); A316 also takes them from byte 1. After page 3 with all four seen,
+   capture (task_monitor). After page 3 with all four seen,
    aux_rx_state = 2 hands the capture to task_monitor. Inference: the aux MCU samples the CT clamp
    and the DRM RJ45 inputs. */
 void aux_uart_rx_byte() {
@@ -226,7 +227,7 @@ void USART1_IRQHandler() {
     }
 }
 
-/* USART3 (Modbus RS485): the same, receive goes to queue 2. */
+/* USART3 (RS485, Modbus slave and meters): the same, receive goes to queue 2. */
 void USART3_IRQHandler() {
     uchar status;
 
@@ -270,13 +271,14 @@ void UART4_IRQHandler() {
 
 /* End of an ADC scan (about 9.6 kHz). Takes channel 0, 5 and 7 samples (channel 1 is zeroed; the
    "/ 1" averaging is a leftover that does nothing), stores the heatsink and charger NTC readings
-   (channels at buffer 1 and 6) for monitor.c, debounces PD2 over 5 scans and closes a
-   measurement window on each level change. On the low edge it also counts 50 windows and then
-   restarts the aux link with "0" (0x30) and a new waveform capture. Per window it accumulates
-   ch0^2, ch5^2, ch7^2 and ch0 x ch7 (offset removed, scaled by 0x90A, 0x198 and 0x93B in Q10;
-   ch5 clamped to +-2000), and at the window end copies them to adc_cycle_* and posts flag 2 to
-   task 0 (task_measure). A window over 250 scans is thrown away. The first 191 ch0 samples after
-   a restart go to adc_wave_buf for the CT comparison in task_monitor. */
+   (scan positions 3 and 6) for monitor.c, debounces PD2 over 5 scans and closes a
+   measurement window on each level change. On the low edge it also counts windows: at 13 it sends
+   0 (0xAB while the dongle watchdog restarts USB) to the aux MCU, and at 15 it restarts the aux
+   link with "0" (0x30) and a new waveform capture and calls power_flow_update. Per window it
+   accumulates ch0^2, ch5^2, ch7^2 and ch0 x ch7 (offset removed, scaled by 0x9B3, 0x198 and 0x38D
+   in Q10; ch5 clamped to +-2000), and at the window end copies them to adc_cycle_* and posts flag 2
+   to task 0 (task_measure). A window over 250 scans is thrown away. After a restart ch0 samples 13
+   to 203 (191 of them) go to adc_wave_buf for the CT comparison in task_monitor. */
 void ADC1_2_IRQHandler() {
     int unused_value;
 

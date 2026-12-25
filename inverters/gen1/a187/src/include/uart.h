@@ -1,6 +1,6 @@
 /* uart.h: the four UARTs (drivers/uart.c): transmit and receive queues, RS485 driver enables,
    the aux link on USART1 and the interrupt handlers (stm32f10x_it.c). Ports: 0 USART1 aux MCU, 1
-   USART2 meters, 2 USART3 Modbus, 3 UART4 DSP.
+   not used, 2 USART3 RS485 (Modbus slave and meters), 3 UART4 DSP.
    name: descriptive (readability step 1). */
 #ifndef UART_H
 #define UART_H

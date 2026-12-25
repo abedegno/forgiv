@@ -1,5 +1,5 @@
 /* rtos_types.h: the application's small task scheduler (names mine, from their use): eleven task
-   control blocks of 20 bytes at 0x200078D0, a 16-bit ready mask, the current and highest ready
+   control blocks of 20 bytes at 0x2000649C, a 16-bit ready mask, the current and highest ready
    task. Used by tasks.h and src/rtos.
    name: descriptive. */
 #ifndef RTOS_TYPES_H

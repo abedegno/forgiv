@@ -24,7 +24,7 @@
    usb_otg_types.h) are what make armcc order the register writes as the image does; the
    functions still written with offsets from pdev compile the same (a316/docs/matching.md, round 4).
    name: original (map/filenames.tsv). The end of this file is where usb_hcd.c starts,
-   0x0802E6C2 in A922 (2 mod 4, so there is no literal pool between them). */
+   0x0802AE9A in A187 (2 mod 4, so there is no literal pool between them). */
 #include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
 #include "../../include/usb.h"

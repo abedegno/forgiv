@@ -2,7 +2,7 @@
 /* opts: --cpu Cortex-M3 -O0 -DSTM32F10X_CL -DUSE_STDPERIPH_DRIVER -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Project/STM32F10x_StdPeriph_Template */
 /* ST STM32F10x Standard Peripheral Library V3.5.0, stm32f10x_gpio.c: the GPIO driver.
    The file includes ST's source from lib/stdperiph35 and compiles it whole.
-   Job in this firmware: every pin set-up and most pin writes: board.c, panel_led.c, i2c.c, eeprom.c and
+   Job in this firmware: every pin set-up and most pin writes: board.c, i2c.c, eeprom.c and
    stm32f10x_it.c.
    Changes: none. The included file is V3.5.0 as shipped, built with STM32F10X_CL and
    USE_STDPERIPH_DRIVER.

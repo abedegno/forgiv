@@ -294,8 +294,7 @@ int eeprom_write_block(int block, uchar *data, int len, int invert, int offset) 
 /* Writes every block whose bit is set in eeprom_dirty and clears the bit of each block written
    and verified. The header copy (0x10) is written after block 1. Block 2 holds two images (gains
    and fault log) and its bit is cleared only when both were written. Returns what is still dirty
-   (0 when all went well); a bit with no block here, such as task_monitor's 0x20, stays set. Its
-   argument is not used. */
+   (0 when all went well). Its argument is not used. */
 int eeprom_save_dirty(int unused_arg) {
     int block_len;
     int fault_len;

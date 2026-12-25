@@ -4,7 +4,7 @@
 /* Starting the scheduler, creating a task, interrupt exit and a stack check.
    Library: none. Vendor code with uC/OS-II names (OSStart, OSTaskCreate, OSIntExit,
    OSTaskStkChk); the bodies are much smaller than Micrium's.
-   Job in this firmware: main creates eight tasks with OSTaskCreate(task, arg, stack words,
+   Job in this firmware: main creates seven tasks with OSTaskCreate(task, arg, stack words,
    priority) and then calls OSStart, which does not return. a316/docs/subsystems/rtos.md lists them.
    A TCB keeps the task's stack top at offset 4 and its size in words at offset 8 (the
    Reserved_ bytes of OS_TCB); only OSTaskCreate and OSTaskStkChk use them.

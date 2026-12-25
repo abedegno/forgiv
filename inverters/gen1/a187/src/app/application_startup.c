@@ -9,7 +9,7 @@
 
    Entry points: main (called by Keil's __rt_entry), sys_irq_disable, sys_irq_enable (also called
    by nvic_init), sys_startup_delay.
-   Data: none of its own; main fills the task table task_tbl (0x200078D0, OS_TCB[11]) through
+   Data: none of its own; main fills the task table task_tbl (0x2000649C, OS_TCB[11]) through
    OSTaskCreate and sets task 4's first period.
    Neighbours: the Keil C library start-up before it; delay.c and then stm32f10x_it.c after it.
    main calls board.c (board_init), the scheduler in src/rtos (OSInit, OSTaskCreate,

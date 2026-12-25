@@ -6,8 +6,8 @@
 /* uart.c: interrupt-driven transmit and receive queues for the four ports.
 
      ch 0  USART1  aux MCU link (receive bytes go to aux_uart_rx_byte instead of a queue)
-     ch 1  USART2  meter RS485 (Modbus master, task_meter)
-     ch 2  USART3  Modbus slave RS485 (task_modbus_rs485)
+     ch 1  USART2  not used in this image (board.c does not set the port up)
+     ch 2  USART3  RS485: the Modbus slave and the energy meters (task_modbus_rs485)
      ch 3  UART4   DSP link (task_dsp_rx, task_dsp_tx, firmware updates)
 
    Entry points: uart_tx_start, uart_rx_getc, uart_rx_reset (tasks); uart_tx_isr_* and
@@ -62,8 +62,7 @@ void uart_tx_isr_usart1() {
     p->busy = 1;
 }
 
-/* The same for USART2; at the end it starts the release count of the meter RS485 driver enable
-   (SysTick_Handler drops PA4 two ticks later). */
+/* The same for USART2, which this image does not use. */
 void uart_tx_isr_usart2() {
     uart_tx *p = uart_tx_q;
 
@@ -78,7 +77,8 @@ void uart_tx_isr_usart2() {
     p->busy = 1;
 }
 
-/* The same for USART3; at the end it starts the release count of the Modbus driver enable (PB4). */
+/* The same for USART3; at the end it starts the release count of the RS485 driver enable (PB2;
+   SysTick_Handler drops it two ticks later). */
 void uart_tx_isr_usart3() {
     int unused_value = 0;
     uart_tx *p = uart_tx_q;

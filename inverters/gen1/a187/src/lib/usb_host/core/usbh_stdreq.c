@@ -24,7 +24,7 @@
    returning uchar (OWN_ define): it was compiled against that.
    name: original (map/filenames.tsv). Six old files were one object: only USBH_ParseCfgDesc has
    a literal pool, which gives the whole .text the 4-byte alignment the image shows at
-   0x08030380. */
+   0x0802CB58. */
 #include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_types.h"

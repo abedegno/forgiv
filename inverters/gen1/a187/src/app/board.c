@@ -7,7 +7,7 @@
 /* at: gpio_pe2_init 0x08020B6C, gpio_pe2_set 0x08020B92, panel_led_pc7_set 0x08020BAC, panel_led_pc6_set 0x08020BC6, panel_led_pv_set 0x08020BE0, panel_led_batt_discharge_set 0x08020C1C, panel_led_batt_charge_set 0x08020C3A */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
-/* board.c: board bring-up and the settings defaults. It sets up the GPIO, the four UARTs, the
+/* board.c: board bring-up and the settings defaults. It sets up the GPIO, the three UARTs, the
    ADC with DMA, TIM3 (the ADC trigger), the LEDs and the buzzer; it loads every EEPROM block at
    boot, falling back to defaults block by block; and it holds the per-country grid limit tables.
 
@@ -16,8 +16,8 @@
    calib_table_defaults lives in monitor.c. The NVIC set-up, the panel LED driver and the
    empty stubs are in this file too: they share its literal pools. Small drivers used from
    everywhere: led_set,
-   led_fault_set, buzzer_pin_set, gpio_pc3_set, gpio_pc9_set, rs485_modbus_de_set,
-   rs485_meter_de_set. Dead: hex_nibble_to_ascii, tim4_init.
+   led_fault_set, led_meter_set, buzzer_pin_set, gpio_pc9_set, rs485_modbus_de_set.
+   Dead: hex_nibble_to_ascii, tim4_init.
    Data: the four grid tables grid_limits_tbl..tbl4 (const, flash); it defines most of the RAM
    blocks the settings live in (cfg_settings, cal_gains, energy_totals,
    fault_log; see settings.h, energy.h) and a set of run-time bytes zeroed by
@@ -26,14 +26,15 @@
    (calib_table_defaults, buzzer_off), the Modbus slave (the HR handlers that call back in here).
 
    Pins, as the code drives them (what each pin does on the board is inference from the names):
-     PA9/PA10  USART1 aux MCU link          PA2/PA3   USART2 meter RS485, DE on PA4
-     PB10/PB11 USART3 Modbus RS485, DE PB4  PC10/PC11 UART4 DSP link
+     PA9/PA10  USART1 aux MCU link          PC10/PC11 UART4 DSP link
+     PB10/PB11 USART3 RS485: the Modbus slave and the energy meters, DE on PB2
      PB0, PB1  status LEDs (led_set 2, 1)   PB9       fault LED
-     PB5       buzzer                       PB6/PB7   I2C SCL/SDA (EEPROM), PB8 EEPROM WP
-     PB14/PB15 battery charge/discharge     PC6, PC7, PC9, PA8 panel indicators
-     PC3, PC9  outputs set by gpio_pc3_set, gpio_pc9_set (purpose not known)
+     PA4       meter LED                    PB5       buzzer
+     PB6/PB7   I2C SCL/SDA (EEPROM), PB8 EEPROM WP
+     PB12-PB15, PC6, PC7  panel indicators: load, PV, battery charge/discharge, charge status
+     PC9       output set by gpio_pc9_set (purpose not known)
      PD2       input, sampled in the ADC interrupt (a mains-cycle sync, inference)
-     ADC: PA0, PA1, PA6, PC0, PC1, PC4, PC5: 8 conversions a scan by DMA
+     ADC: PA0-PA3, PC0, PC1, PC4, PC5: 8 conversions a scan by DMA
 
    name: descriptive (map/filenames.tsv). The original file is not known. */
 #include "../include/firmware_types.h"
@@ -71,8 +72,8 @@ const ushort grid_limits_tbl[2][16][12] = {
      {1970, 2510, 4753, 5047, 4, 4, 3, 3, 30, 60, 2000, 50},
      {1940, 2420, 4950, 5050, 100, 50, 8, 8, 30, 120, 2000, 50},
      {1980, 2420, 4800, 5100, 86, 40, 3, 3, 30, 401, 2000, 50}}};
-/* Second grid table, one row of 10 per country: limits copied to the "_in" set of settings
-   (HR71-78) and two more words (byte 0x12 is grid_country_byte_b, sent to the DSP on page 3). */
+/* Second grid table, one row of 10 per country: limits copied to the "_out" set of settings
+   (HR63-70) and two more words (byte 0x12 is grid_country_byte_b, sent to the DSP on page 3). */
 const ushort grid_limits_tbl2[16][10] = {
     {1860, 2630, 4753, 5147, 8, 8, 6, 6, 2000, 50},
     {1860, 2630, 4753, 5147, 8, 8, 6, 6, 9000, 50},
@@ -137,10 +138,10 @@ void sys_runtime_vars_init() {
     meter_poll_restart();
 }
 
-/* Sets up the four ports at 9600 baud with receive and transmit-complete interrupts, and resets
-   their receive queues to 150 bytes. USART1 (aux MCU) and USART3 (Modbus slave) and UART4 (DSP)
-   are 8N1. USART2 (meters) is 8N1 when HR47 meter_type is 1 and 9 bits with even parity (8E1)
-   otherwise. The RS485 driver-enable pins PA4 and PB4 are push-pull outputs. */
+/* Sets up the three ports at 9600 baud with receive and transmit-complete interrupts, and resets
+   their receive queues to 150 bytes. USART1 (aux MCU) and UART4 (DSP) are 8N1. USART3 (the RS485
+   port the Modbus slave and the meters share) is 8N1 when HR47 meter_type is 1 and 9 bits with
+   even parity (8E1) otherwise. The RS485 driver-enable pin PB2 is a push-pull output. */
 void uart_init_all() {
     GPIO_InitTypeDef gpio_config;
     USART_InitTypeDef uart_config;
@@ -227,9 +228,8 @@ void uart_init_all() {
     uart_rx_reset(3, 0x96);
 }
 
-/* Drives PC9. panel_led_pc9_set (panel_led.c) drives the same pin; scheduler_periodic_update
-   sets it to 1
-   every pass after the first 3 s and status_outputs_update then sets it from the load power. */
+/* Drives PC9: scheduler_periodic_update sets it to 1 on every pass after the first 3 s, and nothing
+   sets it back. */
 void gpio_pc9_set(int level) {
 
     if (level == 0) {
@@ -255,7 +255,7 @@ void gpio_pc9_init() {
 
 /* ADC1 scans 8 channels into adc_dma_buf by DMA1 channel 1 (circular, 16-bit), started by
    software (TIM3_IRQHandler), with the end-of-conversion interrupt on, then calibrates. ADC
-   clock PCLK2/6. Scan order: ch0, ch1, (rank 3 unset), ch6, ch10, ch11, ch14, ch15; the
+   clock PCLK2/6. Scan order: ch0, ch1, ch2, ch3, ch10, ch11, ch14, ch15; the
    temperature sensor is enabled but is not in the scan. ADC1_2_IRQHandler reads the buffer. */
 void adc_dma_init() {
     ADC_InitTypeDef ADC_InitStructure;
@@ -344,7 +344,7 @@ uint cal_gain_validate(ushort *gain) {
     }
 }
 
-/* Runs cal_gain_validate over the 12 gains of block 2 and the four unnamed words at +0x24,
+/* Runs cal_gain_validate over the 9 gains of block 2 and the four unnamed words at +0x24,
    +0x28, +0x2C and +0x30. Called once from cfg_load_all. */
 void cal_gains_validate_all() {
 
@@ -372,33 +372,33 @@ void grid_load_country_bytes() {
     grid_country_byte_b = (uchar)grid_limits_tbl2[grid_country][9];
 }
 
-/* Copies the grid code's trip limits into the settings: HR63-70 and HR62/HR61 from
-   grid_limits_tbl, HR71-78 from tbl2, HR79-82 from tbl3, HR83 from tbl4, and two more words to
+/* Copies the grid code's trip limits into the settings: HR71-78 and HR62/HR61 from
+   grid_limits_tbl, HR63-70 from tbl2, HR79-82 from tbl3, HR83 from tbl4, and two more words to
    +0x69/+0x6B. The frequency limits get HR28 enable_60hz_freq_mode x 1000 added, so a 60 Hz grid
    uses the 50 Hz rows shifted by 10.00 Hz (inference from the units, 0.01 Hz). */
 void grid_load_country_limits() {
     cfg_settings.inverter_start_time = grid_limits_tbl[grid_table_set][grid_country][8];
     cfg_settings.inverter_restart_delay = grid_limits_tbl[grid_table_set][grid_country][9];
-    cfg_settings.v_ac_low_out = grid_limits_tbl[grid_table_set][grid_country][0];
-    cfg_settings.v_ac_high_out = grid_limits_tbl[grid_table_set][grid_country][1];
-    cfg_settings.f_ac_low_out = grid_limits_tbl[grid_table_set][grid_country][2] +
+    cfg_settings.v_ac_low_in = grid_limits_tbl[grid_table_set][grid_country][0];
+    cfg_settings.v_ac_high_in = grid_limits_tbl[grid_table_set][grid_country][1];
+    cfg_settings.f_ac_low_in = grid_limits_tbl[grid_table_set][grid_country][2] +
                                 cfg_settings.enable_60hz_freq_mode * 1000;
-    cfg_settings.f_ac_high_out = grid_limits_tbl[grid_table_set][grid_country][3] +
+    cfg_settings.f_ac_high_in = grid_limits_tbl[grid_table_set][grid_country][3] +
                                  cfg_settings.enable_60hz_freq_mode * 1000;
-    cfg_settings.v_ac_low_out_time = grid_limits_tbl[grid_table_set][grid_country][4];
-    cfg_settings.v_ac_high_out_time = grid_limits_tbl[grid_table_set][grid_country][5];
-    cfg_settings.f_ac_low_out_time = grid_limits_tbl[grid_table_set][grid_country][6];
-    cfg_settings.f_ac_high_out_time = grid_limits_tbl[grid_table_set][grid_country][7];
-    cfg_settings.v_ac_low_in = grid_limits_tbl2[grid_country][0];
-    cfg_settings.v_ac_high_in = grid_limits_tbl2[grid_country][1];
-    cfg_settings.f_ac_low_in =
+    cfg_settings.v_ac_low_in_time = grid_limits_tbl[grid_table_set][grid_country][4];
+    cfg_settings.v_ac_high_in_time = grid_limits_tbl[grid_table_set][grid_country][5];
+    cfg_settings.f_ac_low_in_time = grid_limits_tbl[grid_table_set][grid_country][6];
+    cfg_settings.f_ac_high_in_time = grid_limits_tbl[grid_table_set][grid_country][7];
+    cfg_settings.v_ac_low_out = grid_limits_tbl2[grid_country][0];
+    cfg_settings.v_ac_high_out = grid_limits_tbl2[grid_country][1];
+    cfg_settings.f_ac_low_out =
         grid_limits_tbl2[grid_country][2] + cfg_settings.enable_60hz_freq_mode * 1000;
-    cfg_settings.f_ac_high_in =
+    cfg_settings.f_ac_high_out =
         grid_limits_tbl2[grid_country][3] + cfg_settings.enable_60hz_freq_mode * 1000;
-    cfg_settings.v_ac_low_in_time = grid_limits_tbl2[grid_country][4];
-    cfg_settings.v_ac_high_in_time = grid_limits_tbl2[grid_country][5];
-    cfg_settings.f_ac_low_in_time = grid_limits_tbl2[grid_country][6];
-    cfg_settings.f_ac_high_in_time = grid_limits_tbl2[grid_country][7];
+    cfg_settings.v_ac_low_out_time = grid_limits_tbl2[grid_country][4];
+    cfg_settings.v_ac_high_out_time = grid_limits_tbl2[grid_country][5];
+    cfg_settings.f_ac_low_out_time = grid_limits_tbl2[grid_country][6];
+    cfg_settings.f_ac_high_out_time = grid_limits_tbl2[grid_country][7];
     cfg_settings.v_ac_low_c = grid_limits_tbl3[grid_country][0];
     cfg_settings.v_ac_high_c = grid_limits_tbl3[grid_country][1];
     cfg_settings.f_ac_low_c =
@@ -410,9 +410,9 @@ void grid_load_country_limits() {
     cfg_settings.dci_limit_b = grid_limits_tbl2[grid_country][8];
 }
 
-/* Takes the grid code from HR2: grid_country is the high byte when it is below 29 and the low
+/* Takes the grid code from HR2: grid_country is the high byte when it is below 16 and the low
    byte (the model) is at most 0x32. Otherwise grid_country becomes 0 and it returns 1. It also
-   sets HR308 = 3600 and HR309 = 65 whatever the model byte is (the three branches are the same). */
+   sets HR308 = 2500 and HR309 = 60 whatever the model byte is (the three branches are the same). */
 int grid_country_from_setting() {
     uchar module_code = 0;
 
@@ -439,9 +439,8 @@ int grid_country_from_setting() {
     return 1;
 }
 
-/* Defaults of the grid-code and power-quality settings that depend on the country: HR123 (50 for
-   countries 17 and 28, 28 for 24, else 24), HR321 (5040 for 8 and 12, 5050 for 18 and 28, else
-   5020), the power rates (active 100 %, reactive 0, PF 0), HR130-145 and others. */
+/* Defaults of the grid-code and power-quality settings, the same for every country: HR123 24,
+   settings +0x75 5020, the power rates (active 100 %, reactive 0, PF 0), HR130-145 and others. */
 void cfg_defaults_grid() {
 
     cfg_settings.hr128 = 1;
@@ -486,11 +485,11 @@ typedef __packed struct {
    and schedule defaults:
 
      HR54 battery type 1 (lithium)   HR55 capacity 100 Ah    HR27 battery power mode 1
-     HR26 6000 W                     HR97 43.20 V            HR98 57.20 V
-     HR110 4 %   HR111/112 50 %      HR114 4 %               HR108 6, HR109 1, HR176 7
+     HR26 6000 W                     HR97 43.20 V            HR98 58.50 V
+     HR110 4 %   HR111/112 50 %      HR114 4 %               HR108 6, HR109 1, HR176 0
      HR58 auto judge 1               HR47 meter type 1       HR42 CT reverse mode 2 (auto)
      slots and their enables 0       HR310 100 %             HR116 4 %
-     HR351, HR352 0                  HR353 12000
+     HR302/306: 100/100 for grid code 4, else 5000/6000
 
    It does not mark anything dirty; the callers do. */
 void cfg_load_defaults(int block) {
@@ -585,11 +584,11 @@ void cfg_load_defaults(int block) {
    - the gains are range checked (cal_gains_validate_all);
    - HR53 inverter_state is forced to 1: f09 is cleared just before it is tested, so the "0"
      branch is dead;
-   - version byte +0xA7 (settings_layout_version): below 0x13 sets HR47 = 1, HR109 = 1; at or
+   - version byte +0xA6 (settings_layout_version): below 0x13 sets HR47 = 1, HR109 = 1; at or
      below 0x14 sets HR97 = 43.20 V, HR98 = 58.50 V and marks block 1 dirty. Nothing in the image
      ever sets settings_layout_version above 0x14, so this runs on every boot and HR97/HR98
      written over Modbus last only until the next restart (a316/docs/findings.md);
-   - HR101 outside 1..255 becomes 100 with bit 6 of HR102 cleared. */
+   - HR101 outside 40..200 becomes 100 with bit 6 of HR102 cleared. */
 void cfg_load_all() {
     int i;
     int load_result;
@@ -806,7 +805,7 @@ void led_gpio_init() {
     return;
 }
 
-/* The panel indicator pins PB14, PB15, PC6, PC7, PC9 and PA8 as push-pull outputs. */
+/* The panel indicator pins PB12-PB15, PC6 and PC7 as push-pull outputs. */
 void panel_gpio_init() {
     GPIO_InitTypeDef gpio_config;
 
@@ -823,10 +822,9 @@ void panel_gpio_init() {
     return;
 }
 
-/* Board bring-up, in order: panel, LED, fault LED, PD2, I2C and buzzer pins, PC3, then
+/* Board bring-up, in order: panel, LED, fault LED, PD2, I2C, buzzer and meter LED pins, then
    cfg_load_all (settings from the EEPROM), TIM3, ADC with DMA, PC9, the UARTs and the run-time
-   variables. Sets meter_link_state = 1; the meter code reuses that byte as its "no meter answer"
-   flag (meter_poll, meter_rx_frame), so it is not only an init flag. */
+   variables. */
 void board_init() {
 
     panel_gpio_init();
@@ -861,7 +859,7 @@ uchar hex_nibble_to_ascii(int nibble) {
    known. */
 uint cfg_limit_check(uint value, int lower_limit, int upper_limit) { return 1; }
 
-/* Drives PB4, the Modbus RS485 driver enable, and clears the release counter; SysTick_Handler
+/* Drives PB2, the RS485 driver enable, and clears the release counter; SysTick_Handler
    releases it two ticks after the last byte has gone (uart_tx_isr_usart3 starts the count). */
 void rs485_modbus_de_set(int level) {
 
@@ -914,9 +912,9 @@ void tim4_init() {
 
 /* Moves the vector table to 0x08014000 (the application starts there; a bootloader sits below,
    inference), selects priority group 0 (no preemption between these IRQs, 4 bits of
-   sub-priority) and enables, in sub-priority order: TIM3 (0), ADC1_2 (1), USART1 (4), USART2
-   (5), USART3 (6), UART4 (7). Then turns interrupts on. The USB code later changes the priority
-   grouping again (usb_bsp.c, finally group 1); these six keep priority bytes below 0x80, so they
+   sub-priority) and enables, in sub-priority order: TIM3 (0), ADC1_2 (1), USART1 (5), USART3
+   (6), UART4 (7). Then turns interrupts on. The USB code later changes the priority
+   grouping again (usb_bsp.c, finally group 1); these five keep priority bytes below 0x80, so they
    still all have preemption level 0. */
 void nvic_init() {
     NVIC_InitTypeDef irq_config;

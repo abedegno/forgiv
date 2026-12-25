@@ -21,7 +21,7 @@
    changes the call. USBH_GetFreeChannel is static, as in ST: a global callee defined earlier
    would let armcc save fewer registers in USBH_Alloc_Channel.
    name: original (map/filenames.tsv). The end of this file is where usbh_ioreq.c
-   starts, 0x0802FFD6 in A922 (2 mod 4, so there is no literal pool between them). */
+   starts, 0x0802C7AE in A187 (2 mod 4, so there is no literal pool between them). */
 #define OWN_USB_OTG_HC_Init   /* match: declared below as int(): this file compiled against that, not the header's int(USB_OTG_CORE_HANDLE *,uchar) */
 #include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"

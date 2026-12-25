@@ -16,7 +16,6 @@
 #define DSP_FRAME_RX 0x44
 
 /* data */
-extern uchar bms_request_flags; /* DSP page 6 byte 24; bit 2 clears bms_hr1_request_pending */
 extern uchar arm_update_state; /* 0 none, 1 ARM image found, 2 version word cleared */
 extern short charger_temp;
 extern uchar dsp_bms_page_valid;
@@ -68,7 +67,6 @@ extern uchar dsp_output_permitted; /* frame byte 9: 0 keeps the inverter output 
 extern short pf_dsp;
 extern uchar dsp_pv_bus_mode_byte;
 extern ushort dsp_p0_w17;
-extern short hr4000_value;
 extern uchar dsp_p2_b01;
 extern uchar g_20000244;
 extern ushort dsp_fault_data1;
@@ -92,10 +90,8 @@ extern ushort dsp_p4_w19;
 extern uint dsp_p2_d17;
 extern uchar dsp_p1_b21;
 extern int p_eps_sample;
-extern uchar ct_cycle_count;
 extern ushort batt_capacity_bms;
 extern short peek_value;
-extern uchar sched_window_out[];
 extern uchar dsp_p3_b19[];
 extern uchar dsp_p4_b16; /* the DSP asks for the battery firmware relay */
 extern uchar hr200_request;

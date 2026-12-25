@@ -20,7 +20,7 @@
    usb_class_code and task_usb starts the host again with the MSC class.
    Changes from ST: none found.
    name: original (map/filenames.tsv). HCD_Init, HCD_GetCurrentSpeed and HCD_ResetPort are the
-   second half of one piece of A316's first extraction (in A922 this file starts at 0x0802E6C2,
+   second half of one piece of A316's first extraction (in A187 this file starts at 0x0802AE9A,
    where usb_core.c ends); six pieces joined, and the joined file compiles to the same bytes. */
 #define OWN_USB_OTG_HC_Init   /* match: declared below as void(int,uint): this file compiled against that, not the header's int(USB_OTG_CORE_HANDLE *,uchar) */
 #define OWN_USB_OTG_HC_StartXfer   /* match: declared below as int(int,int): this file compiled against that, not the header's int(USB_OTG_CORE_HANDLE *,uchar) */

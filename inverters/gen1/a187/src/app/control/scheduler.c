@@ -1,6 +1,6 @@
 // clang-format off
 /* at: crc32_table_init 0x08022F64, crc32_update 0x08022FA2, fault_lowest_bit 0x08022FCA, energy_accumulate 0x08022FF0, max3_u32 0x0802352E, sched_charge_slots_eval 0x0802354C, sched_discharge_slots_eval 0x080235F6, batt_night_recovery_charge 0x08023926, status_outputs_update 0x08023A3C, scheduler_periodic_update 0x08023AF0, sched_charge_discharge_eval 0x08023D18, batt_auto_judge_type 0x08023DF0, task_schedule 0x08023F32 */
-/* at: energy_day_changed 0x2000010C, rtc_ready 0x2000010D, energy_save_ticks 0x20000114, sched_charge_hhmm 0x20000118, sched_discharge_hhmm 0x2000011A, discharge_slot_1_active 0x2000011C, discharge_slot_2_active 0x2000011D, sched_export_hhmm 0x2000011E, export_slot_1_active 0x20000120, export_slot_2_active 0x20000121, night_charge_active 0x20000122, night_charge_qual 0x20000126, fault_recovery_ticks 0x2000012A, dsp_command_hold_ticks 0x2000012B, periodic_save_ticks 0x2000012C, rtc_write_wait_ticks 0x2000012E, usb_reset_wait_ticks 0x2000012F, rtc_poll_phase 0x20000130, status_output_start_ticks 0x20000131, rtc_init_retries 0x20000135, bms_update_start_ticks 0x20000136, hr200_request_ticks 0x20000138, forced_state_low_soc_ticks 0x2000013A, eeprom_load_ok 0x200001C9, save_req_pending 0x200001CA, rtc_init_finished 0x200001CC, inv_run_mode 0x200001D0, dsp_ignored_mode_byte 0x200001D2, p_apparent_dsp 0x200001E0, pv1_voltage 0x20000200, pv2_voltage 0x20000202, pv1_power 0x2000020C, pv2_power 0x20000210, fault_code 0x2000025E, eeprom_dirty 0x20000280, p_inverter_dsp 0x2000028C, dsp_p2_d17 0x2000029C, fault_recover_window 0x200002A8, eeprom_busy 0x200002AC, eeprom_busy_2 0x200002AD, load_power_estimate 0x200002D8, usb_reset_state 0x200002DC, batt_power_calc 0x200002E8, sys_mode 0x200002EE, charge_status 0x200002F1, charge_active 0x200002F4, discharge_active 0x200002F5, batt_voltage 0x200002F8, p_battery_dsp 0x200002FC, batt_soc 0x200002FE, batt_soc_dsp 0x200002FF, usb_device_inserted 0x2000030A, usb_start_delay 0x20000322, usb_class_code 0x20000326, rtc_set_pending 0x20000328, usb_cdc_timer 0x2000032C, dsp_p3_b19 0x200003F4, dsp_flash_mode 0x200003FE, dsp_p4_b16 0x20000403, hr200_request 0x20000405, bms_present 0x20000408, battery_power_mode_now 0x2000040F, discharge_min_soc_now 0x2000040C, force_state_hr329 0x2000041C, crc32_table 0x200009F0, cfg_settings 0x200019E6, energy_totals 0x20001AE7, task_tbl 0x2000649C */
+/* at: energy_day_changed 0x2000010C, rtc_ready 0x2000010D, energy_save_ticks 0x20000114, sched_charge_hhmm 0x20000118, sched_discharge_hhmm 0x2000011A, discharge_slot_1_active 0x2000011C, discharge_slot_2_active 0x2000011D, sched_export_hhmm 0x2000011E, export_slot_1_active 0x20000120, export_slot_2_active 0x20000121, night_charge_active 0x20000122, night_charge_qual 0x20000126, fault_recovery_ticks 0x2000012A, dsp_command_hold_ticks 0x2000012B, periodic_save_ticks 0x2000012C, rtc_write_wait_ticks 0x2000012E, usb_reset_wait_ticks 0x2000012F, rtc_poll_phase 0x20000130, status_output_start_ticks 0x20000131, rtc_init_retries 0x20000135, bms_update_start_ticks 0x20000136, hr200_request_ticks 0x20000138, forced_state_low_soc_ticks 0x2000013A, eeprom_load_ok 0x200001C9, save_req_pending 0x200001CA, rtc_init_finished 0x200001CC, inv_run_mode 0x200001D0, dsp_ignored_mode_byte 0x200001D2, p_apparent_dsp 0x200001E0, pv1_voltage 0x20000200, pv2_voltage 0x20000202, pv1_power 0x2000020C, pv2_power 0x20000210, fault_code 0x2000025E, eeprom_dirty 0x20000280, p_inverter_dsp 0x2000028C, dsp_p2_d17 0x2000029C, fault_recover_window 0x200002A8, eeprom_busy 0x200002AC, eeprom_busy_2 0x200002AD, load_power_estimate 0x200002D8, usb_reset_state 0x200002DC, sys_mode 0x200002EE, charge_status 0x200002F1, charge_active 0x200002F4, discharge_active 0x200002F5, batt_voltage 0x200002F8, p_battery_dsp 0x200002FC, batt_soc 0x200002FE, batt_soc_dsp 0x200002FF, usb_device_inserted 0x2000030A, usb_start_delay 0x20000322, usb_class_code 0x20000326, rtc_set_pending 0x20000328, usb_cdc_timer 0x2000032C, dsp_p3_b19 0x200003F4, dsp_flash_mode 0x200003FE, dsp_p4_b16 0x20000403, hr200_request 0x20000405, bms_present 0x20000408, battery_power_mode_now 0x2000040F, discharge_min_soc_now 0x2000040C, force_state_hr329 0x2000041C, crc32_table 0x200009F0, cfg_settings 0x200019E6, energy_totals 0x20001AE7, task_tbl 0x2000649C */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* scheduler.c: task_schedule, the 500 ms task: the clock, the charge and discharge decisions
@@ -8,9 +8,9 @@
    recovery charge), the battery mode, the energy counters and the panel indicators. Also the rest
    of the CRC-32 code and the integer helpers.
 
-   Entry points: task_schedule (task 6); crc32_update (bms_fw_update_process); fault_lowest_bit
+   Entry points: task_schedule (task 5); crc32_update (bms_fw_update_process); fault_lowest_bit
    (fault_code_update). Dead: crc32_table_init (so crc32_table stays all zero), max3_u32,
-   batt_auto_judge_type.
+   batt_line_resistance_check.
    Data: its .data holds many of the shared application globals; the scheduler state
    night_charge_*, the times and flags of the slot code (sched_*_hhmm, *_slot_*_active) and the
    pass counters (*_ticks).
@@ -21,7 +21,7 @@
    Rules of the slot code: times are HHMM (hour x 100 + minute) compared with the RTC; a slot is
    active from its start to its end minute inclusive; start > end wraps past midnight. A slot with
    start == end is active for that one minute, so one left at 00:00 to 00:00 is active at 00:00
-   while its enable (HR96 or HR59) is set; A319 leaves such a slot out. There is one charge slot
+   while its enable (HR96 or HR59) is set. There is one charge slot
    (HR94/95) and there are two discharge slots (HR56/57, HR44/45), none with an SOC of its own. A
    charge always wins over a discharge.
 
@@ -102,12 +102,12 @@ int fault_lowest_bit(int flags) {
    power / 2 per call and every 3,600,000 in it moves one unit into the day and total counters
    (0.1 kWh with powers in 0.1 W, inference). At a new RTC date the day counters are cleared and
    each meter's readings become the day's start values.
-   - grid import and export from batt_power_calc (the CT or meter power) at all times;
+   - grid import and export from ct_power (the CT power, or meter 1's while it answers) at all times;
    - in run mode 1 (or with dsp_p3_b19 = 1): PV1 and PV2 at 96 % of the DSP's PV power, the
      inverter in and out, battery charge and discharge (from the DSP's battery power x 10,
      positive = discharge), dsp_p2_d17 and load_power_estimate, and the work time;
-   - block 4 is saved every 2400 calls (20 min) while running, at a new day, and when the
-     inverter stops after running more than 60 s.
+   - block 4 is saved every 43200 calls (6 h) while running and when the inverter stops after
+     running more than 60 s; a new day only marks it dirty, so the next periodic save writes it.
    Day counters stop at 32700 (PV at 65530). */
 void energy_accumulate() {
 
@@ -446,8 +446,8 @@ void batt_night_recovery_charge() {
     }
 }
 
-/* The panel indicators: PC9 load above 50 W, PA8 PV voltage above 100.0 V, PB14/PB15 battery
-   charging or discharging by the sign of batt_power_calc (both off when off grid), PC6/PC7 the
+/* The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14/PB15 battery
+   charging or discharging by the sign of ct_power (both off when off grid), PC6/PC7 the
    charge status (1-4 or not; both off at 7). */
 void status_outputs_update() {
 
@@ -488,7 +488,7 @@ void status_outputs_update() {
 }
 
 /* The housekeeping of each 500 ms pass of task_schedule:
-   - PC9 to 1 after the first 3 s (status_outputs_update then sets it again);
+   - PC9 to 1 after the first 3 s;
    - the clock: RTC_Get every second pass, unless a clock write is pending or an update runs; a
      pending clock write is given up after 60 s;
    - the dongle watchdog (USB CDC, not a stick): usb_cdc_timer counts passes since the last
@@ -496,7 +496,7 @@ void status_outputs_update() {
      at 1440 (12 min) it switches the OTG FS clock off and restarts USB (usb_reset_state);
    - a save request every 360 passes (3 min);
    - fault codes 25, 30, 31 held for 6 passes open fault_recover_window;
-   - dsp_ignored_mode_byte goes from 100 to 1 after 3 passes (D922 ignores the byte);
+   - dsp_ignored_mode_byte goes from 100 to 1 after 3 passes;
    - the energy counters once the RTC runs. */
 void scheduler_periodic_update() {
     uchar cdc_data[304];
@@ -583,7 +583,10 @@ void scheduler_periodic_update() {
 
 /* The normal mode: the charge and discharge slots, then the calibration (HR29 non-zero, on
    grid): bit 1 clear means discharge, bit 1 set and bit 2 clear means charge (task_dsp_rx moves
-   the bits on); without a calibration the night recovery charge. A charge cancels a discharge. */
+   the bits on). While HR29 is 3 and there is no discharge, batt_voltage from 35000 to 42000 sets
+   HR175 (batt_cal_request), and 33000 or less or 44000 or more clears it. In batt_voltage's
+   0.01 V those are 330 to 440 V, far above a 48 V pack, so with such a pack HR175 is not set here.
+   Without a calibration the night recovery charge. A charge cancels a discharge. */
 void sched_charge_discharge_eval() {
 
     sched_charge_slots_eval();
@@ -615,10 +618,9 @@ void sched_charge_discharge_eval() {
     return;
 }
 
-/* Dead: no caller and no pointer in the image. With HR58 = 1 it would switch to lead acid (HR54
-   = 0, 125 Ah, HR111 = 20, HR29 = 0) when the DSP reports no BMS, and back to lithium (HR111 =
-   50) when it reports one. So HR58 does nothing in A922, and the battery type only changes by
-   HR54 or HR332 writes. */
+/* Called on every pass of task_schedule. With HR58 = 1 it switches to lead acid (HR54 = 0, 125 Ah,
+   HR111 = 20, HR29 = 0) when the DSP reports no BMS, and back to lithium (HR111 = 50) when it
+   reports one. Each change marks the settings for saving. */
 void batt_auto_judge_type() {
 
     if (cfg_settings.enable_auto_judge_battery_type == '\x01') {
@@ -667,14 +669,14 @@ int batt_line_resistance_check() {
     }
 }
 
-/* Task 6 (priority 6), every 500 ticks:
+/* Task 5 (priority 5), every 500 ticks:
    - DSP page 4 byte 16 set for 5 passes starts the battery firmware relay (dsp_flash_mode = 1);
    - HR200 is cleared after 240 passes;
    - HR329 forcing is cleared after 14400 passes (2 h) with the DSP SOC below 10;
    - the RTC is started once the settings are loaded;
    - the charge and discharge decision: the slots and calibration, nothing at charge
      status 7;
-   - scheduler_periodic_update, the panel indicators, sched_window_value. */
+   - scheduler_periodic_update, the panel indicators, batt_auto_judge_type. */
 void task_schedule() {
 
     while (1) {

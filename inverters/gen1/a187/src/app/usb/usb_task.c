@@ -6,8 +6,8 @@
 /* usb_task.c: task_usb, which runs ST's USB host stack, either as a mass storage host (a USB
    stick with firmware or a serial number file) or as a CDC host (the WiFi/LAN dongle).
 
-   Entry points: task_usb (task 7, every tick). Data: usb_class_prev.
-   Neighbours: rtc.c before, meter.c after; usbh_usr.c (the application callbacks), the host
+   Entry points: task_usb (task 6, every tick). Data: usb_class_prev.
+   Neighbours: rtc.c before, uart.c after; usbh_usr.c (the application callbacks), the host
    library in src/lib/usb_host, scheduler_periodic_update (the dongle watchdog that sets
    usb_reset_state).
 
@@ -34,7 +34,7 @@ void usb_cdc_line_coding_init() {
     return;
 }
 
-/* Task 7 (priority 7), every tick, 10 s after start (usb_start_delay counts 500 ms passes to 20)
+/* Task 6 (priority 6), every tick, 10 s after start (usb_start_delay counts 500 ms passes to 20)
    and once the settings are loaded: on a class change starts USBH_Init with the CDC or MSC class
    driver; otherwise runs USBH_Process. The dongle watchdog's restart: usb_reset_state 0x11 puts
    the host state machine back to 3 (inference: a re-enumeration); 0x14 ends the restart. */

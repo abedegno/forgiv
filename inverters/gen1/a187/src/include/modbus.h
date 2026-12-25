@@ -1,6 +1,5 @@
 /* modbus.h: the Modbus RTU slave (comm/modbus_slave.c, on USART3 and USB CDC): function codes,
-   holding register numbers, the request and reply buffers and the HR0-59 and IR0-59 images
-   (built by comm/meter.c). The register map is in the header of comm/modbus_slave.c.
+   holding register numbers, the request and reply buffers. The register map is in the header of comm/modbus_slave.c.
    name: descriptive (readability step 1). */
 #ifndef MODBUS_H
 #define MODBUS_H
@@ -12,7 +11,6 @@
 #define MB_READ_INPUT 4
 #define MB_WRITE_SINGLE 6
 #define MB_WRITE_MULTIPLE 16
-#define MB_READ_METER 22 /* A922's own: modbus_fc22_read_meter */
 
 /* holding register numbers with a public name (the GivEnergy register list); the fields of
    settings_t say where each is kept */
@@ -28,7 +26,7 @@
 #define HR_USER_CODE 33
 #define HR_ENABLE_DRM_RJ45 41
 #define HR_ENABLE_REVERSE_CT_CLAMP 42
-#define HR_CHARGE_SOC 43 /* served from settings +0xA2 (3 after an HR48/49 change) */
+#define HR_CHARGE_SOC 43 /* served from settings +0xA2: the meter direction flags */
 #define HR_DISCHARGE_SLOT_2_START 44
 #define HR_DISCHARGE_SLOT_2_END 45
 #define HR_METER_TYPE 47
@@ -82,7 +80,6 @@
 #define HR_CHARGE_TARGET_SOC 116
 
 /* data */
-extern uchar hr84_86_bytes[];
 extern ushort adc_rms_ch0;
 extern ushort modbus_ir243_value;
 extern uchar hr31_value;
@@ -90,9 +87,6 @@ extern ushort i_rms_ch5;
 extern ushort fault_ac_readback;
 extern uchar rtc_set_pending;
 extern uchar modbus_unused_records[];
-extern uchar meter_in_day_start;
-extern ushort hr_regs[60]; /* HR0-59 as served (modbus_hr_update fills it) */
-extern ushort ir_regs[60]; /* IR0-59 as served (modbus_ir_update fills it) */
 extern ushort modbus_batt_index;
 extern ushort modbus_crc;
 extern uchar modbus_err_reply;
@@ -121,8 +115,6 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
 void modbus_fill_battery_regs(uchar n);
 void modbus_fill_bcu_regs();
 void modbus_fill_slave30_regs();
-void modbus_hr_update();
-void modbus_ir_update();
 void modbus_slave_process(uchar *req);
 void systick_disable();
 void systick_int_disable();

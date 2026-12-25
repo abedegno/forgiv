@@ -25,7 +25,7 @@ typedef __packed struct {
     ushort num_cycles;   /* +0x2D IR96 */
     int v_out;           /* +0x2F IR82/83 */
     ushort v_cells_sum;  /* +0x33 IR80 */
-    int pack_current_raw;             /* +0x35 signed; IR95 divides it by 10 */
+    int pack_current_raw; /* +0x35 signed; served nowhere (IR95 reads zero) */
     uint cap_calibrated; /* +0x39 IR84/85 */
     uint cap_design;     /* +0x3D IR86/87, IR101/102 */
     uint cap_remaining;  /* +0x41 IR88/89 */
@@ -33,21 +33,19 @@ typedef __packed struct {
     uchar status[9];     /* +0x46 IR90-94: status 1-7, warning 1-2 */
     /* highest cell; only 0..699 is accepted, so a reading in millivolts is not */
     ushort maximum_cell_voltage;
-    ushort minimum_cell_voltage;          /* lowest cell; the same check */
+    ushort minimum_cell_voltage; /* lowest cell; the same check */
     ushort v_cell[16];   /* +0x53 IR60-75 */
     short temp_max;     /* +0x73 IR103 */
     short temp_min;     /* +0x75 IR104 */
     ushort fw_version;   /* +0x77 IR98 */
     short temp[5];      /* +0x79 IR76-79 cell temperatures, IR81 the MOS temperature */
-    uchar f83;           /* +0x83 the low byte of block 1 data 34-35 */
+    uchar f83;           /* +0x83 the low byte of block 1 data 34-35 (IR115) */
 } bms_t;
 
 /* data */
 extern uchar batt_cal_request;   /* HR175: while 1 the DSP gets "charge" and PV start 155.0 V */
 extern short batt_current;       /* DSP page 0, 0.01 A (IR51) */
 extern uchar batt_full_flag;     /* DSP page 2: forces SOC 100 in lead-acid mode */
-extern int batt_power_calc;      /* grid power from the CT or meters; the default DSP setpoint is
-                                -this / 10 */
 extern uchar batt_soc;           /* IR59 */
 extern uchar batt_soc_dsp;       /* DSP page 0 (the BMS SOC as the DSP reports it) */
 extern uchar batt_state_dsp;     /* DSP page 3: 3 or more forces SOC 0 in lead-acid mode */
@@ -62,8 +60,7 @@ extern ushort batt_line_res_high;
 extern uchar batt_charge_limit_now;
 extern uchar batt_discharge_limit_now;
 extern ushort batt_voltage;      /* DSP page 0, 0.01 V (IR50) */
-extern ushort bms_chip_version;  /* DSP page 2 (HR46); a battery image is relayed only when non-
-                                    zero */
+extern ushort bms_chip_version;  /* DSP page 2, served as HR46 */
 extern ushort bms_fw_version;    /* DSP page 2 (HR18) */
 extern uchar dsp_fault_words[];  /* DSP pages 4 and 6, 16 bytes (IR217-224) */
 extern uchar bms_charge_limit_a;
@@ -75,7 +72,8 @@ extern ushort bms_poll_count;
 extern ushort bms_poll_reg;
 extern ushort bms_poll_step;
 extern ushort bms_poll_timer;
-extern ushort bms_present; /* DSP page 4; read only by the dead batt_auto_judge_type */
+extern ushort bms_present; /* DSP page 4; read by bms_poll, batt_auto_judge_type and the dead
+                              batt_line_resistance_check */
 extern uchar bms_rx_pack;
 extern int bms_update_base;
 extern int bms_update_block;

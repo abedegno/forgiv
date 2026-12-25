@@ -8,7 +8,7 @@
 
 #include "firmware_types.h"
 
-/* EEPROM block 1 (0xD7 bytes at 0x20001AEE): the holding registers the inverter keeps. Each
+/* EEPROM block 1 (0xC9 bytes at 0x200019E6): the holding registers the inverter keeps. Each
    field's comment gives the HR that modbus_fc06_write_reg stores there; the names of HR0-116
    follow the public GivEnergy register list, the rest are named by register number */
 typedef __packed struct {
@@ -20,10 +20,10 @@ typedef __packed struct {
     ushort inverter_start_time; /* +0x07 HR61 */
     uchar f09;                  /* +0x09 HR53 high byte; cfg_load_all clears it at boot */
     uchar hr129;                /* +0x0A HR129 */
-    uchar active_power_rate;    /* +0x0B HR50 (also HR489) */
+    uchar active_power_rate;    /* +0x0B HR50 */
     uchar reactive_power_rate;  /* +0x0C HR51 */
     ushort power_factor;        /* +0x0D HR52 */
-    uchar inverter_state;       /* +0x0F HR53 (also HR490) */
+    uchar inverter_state;       /* +0x0F HR53 */
     uchar hr128;                /* +0x10 HR128 */
     uchar hr123;                /* +0x11 HR123 */
     uchar hr31;                 /* +0x12 HR31 */
@@ -46,24 +46,24 @@ typedef __packed struct {
     ushort hr144; /* +0x37 HR144 */
     ushort hr145; /* +0x39 HR145 */
     ushort v_pv_input_start;                   /* +0x3B HR60 */
-    ushort v_ac_high_out;                      /* +0x3D HR64 */
-    ushort v_ac_low_out;                       /* +0x3F HR63 */
-    ushort f_ac_high_out;                      /* +0x41 HR66 */
-    ushort f_ac_low_out;                       /* +0x43 HR65 */
-    ushort v_ac_high_in;                       /* +0x45 HR72 */
-    ushort v_ac_low_in;                        /* +0x47 HR71 */
-    ushort f_ac_high_in;                       /* +0x49 HR74 */
-    ushort f_ac_low_in;                        /* +0x4B HR73 */
+    ushort v_ac_high_in;                      /* +0x3D HR64 */
+    ushort v_ac_low_in;                       /* +0x3F HR63 */
+    ushort f_ac_high_in;                      /* +0x41 HR66 */
+    ushort f_ac_low_in;                       /* +0x43 HR65 */
+    ushort v_ac_high_out;                       /* +0x45 HR72 */
+    ushort v_ac_low_out;                        /* +0x47 HR71 */
+    ushort f_ac_high_out;                       /* +0x49 HR74 */
+    ushort f_ac_low_out;                        /* +0x4B HR73 */
     ushort v_ac_high_c;                        /* +0x4D HR80 */
     ushort v_ac_low_c;                         /* +0x4F HR79 */
-    ushort v_ac_high_out_time;                 /* +0x51 HR68 */
-    ushort v_ac_low_out_time;                  /* +0x53 HR67 */
-    ushort f_ac_high_out_time;                 /* +0x55 HR70 */
-    ushort f_ac_low_out_time;                  /* +0x57 HR69 */
-    ushort v_ac_high_in_time;                  /* +0x59 HR76 */
-    ushort v_ac_low_in_time;                   /* +0x5B HR75 */
-    ushort f_ac_high_in_time;                  /* +0x5D HR78 */
-    ushort f_ac_low_in_time;                   /* +0x5F HR77 */
+    ushort v_ac_high_in_time;                 /* +0x51 HR68 */
+    ushort v_ac_low_in_time;                  /* +0x53 HR67 */
+    ushort f_ac_high_in_time;                 /* +0x55 HR70 */
+    ushort f_ac_low_in_time;                  /* +0x57 HR69 */
+    ushort v_ac_high_out_time;                  /* +0x59 HR76 */
+    ushort v_ac_low_out_time;                   /* +0x5B HR75 */
+    ushort f_ac_high_out_time;                  /* +0x5D HR78 */
+    ushort f_ac_low_out_time;                   /* +0x5F HR77 */
     ushort f_ac_high_c;                        /* +0x61 HR82 */
     ushort f_ac_low_c;                         /* +0x63 HR81 */
     ushort v_10_min_protection;                /* +0x65 HR83 */
@@ -76,26 +76,26 @@ typedef __packed struct {
     uchar hr125;                               /* +0x6F HR125 */
     ushort inverter_restart_delay;             /* +0x70 HR62 */
     uchar hr166;                               /* +0x72 HR166: 1 keeps many writes in RAM only */
-    uchar hr167;                                 /* +0x73 HR167 (FC16 only, 0..4) */
+    uchar hr167;                                 /* +0x73 HR167 (FC6 only, 0..4) */
     uchar f74;                                 /* +0x74 DSP page 0 */
-    ushort hr321;                              /* +0x75 HR321 */
+    ushort hr321;                              /* +0x75 no register here; DSP page 4 */
     uchar hr113;                               /* +0x77 HR113 */
     uchar battery_type;                        /* +0x78 HR54 */
-    ushort battery_capacity;                   /* +0x79 HR55 (also HR512) */
+    ushort battery_capacity;                   /* +0x79 HR55 */
     ushort grid_port_max_power;                /* +0x7B HR26 */
-    uchar battery_power_mode;                  /* +0x7D HR27 (also HR481) */
+    uchar battery_power_mode;                  /* +0x7D HR27 */
     ushort battery_low_voltage_limit;          /* +0x7E HR97 */
     ushort battery_high_voltage_limit;         /* +0x80 HR98 */
-    uchar enable_discharge;                    /* +0x82 HR59 (also HR485) */
-    ushort discharge_slot_1_start;             /* +0x83 HR56 (also HR483) */
-    ushort discharge_slot_1_end;               /* +0x85 HR57 (also HR484) */
+    uchar enable_discharge;                    /* +0x82 HR59 */
+    ushort discharge_slot_1_start;             /* +0x83 HR56 */
+    ushort discharge_slot_1_end;               /* +0x85 HR57 */
     ushort discharge_slot_2_start;             /* +0x87 HR44 */
     ushort discharge_slot_2_end;               /* +0x89 HR45 */
-    uchar enable_charge;                       /* +0x8B HR96 (also HR488) */
-    ushort charge_slot_1_start;                /* +0x8C HR94 (also HR486) */
-    ushort charge_slot_1_end;                  /* +0x8E HR95 (also HR487) */
+    uchar enable_charge;                       /* +0x8B HR96 */
+    ushort charge_slot_1_start;                /* +0x8C HR94 */
+    ushort charge_slot_1_end;                  /* +0x8E HR95 */
     uchar enable_60hz_freq_mode;               /* +0x90 HR28 */
-    uchar soc_force_adjust;                    /* +0x91 HR29 (also HR482) */
+    uchar soc_force_adjust;                    /* +0x91 HR29 */
     uchar enable_drm_rj45;                     /* +0x92 HR41 */
     uchar enable_ammeter;                      /* +0x93 HR7 */
     uchar enable_reverse_ct_clamp;             /* +0x94 HR42 */
@@ -112,7 +112,8 @@ typedef __packed struct {
     uchar meter_type;                          /* +0x9F HR47 */
     uchar reverse_115_meter_dir;               /* +0xA0 HR48 */
     uchar reverse_418_meter_dir;               /* +0xA1 HR49 */
-    uchar hr43;                                /* +0xA2 served as HR43; 3 after an HR48/49 change */
+    uchar hr43;                                /* +0xA2 HR43: bits 0 and 1 mark meter 1's and meter 2's
+                                                  direction as settled (meter_dir_judge_*) */
     uchar enable_auto_judge_battery_type;      /* +0xA3 HR58 */
     uchar enable_charge_target;                /* +0xA4 HR20 */
     uchar charge_target_soc;                   /* +0xA5 HR116 */
@@ -140,8 +141,8 @@ typedef __packed struct {
     uchar hr318;                               /* +0xC8 HR318 */
 } settings_t;
 
-/* EEPROM block 2 (0x44 bytes at 0x20001BC5): calibration, a gain (around 0x400) and an offset
-   per channel, written by HR4097-4385; byte +0x34 is the stored "BMS update failed" flag */
+/* EEPROM block 2 (0x38 bytes at 0x20001AAF): calibration, a gain (around 0x400) and an offset
+   per channel, written by HR4097-4378; byte +0x34 is the stored "BMS update failed" flag */
 typedef __packed struct {
     ushort gain0;  /* +0x00 HR4097 */
     short offset0; /* +0x02 HR4354 */
@@ -178,8 +179,6 @@ typedef __packed struct {
 /* data */
 extern cal_gains_t cal_gains;
 extern uchar cfg_changed_flags;
-extern uchar cfg_reset_mode;
-extern uchar cfg_serial_and_settings[];
 extern settings_t cfg_settings;
 extern uchar hr124_value; /* HR124: not saved */
 extern uchar grid_country; /* HR2 high byte, 0-28 */

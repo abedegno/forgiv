@@ -6,12 +6,12 @@
    uC/OS-II (Micrium) and using its names, not Micrium's code. Eleven task control blocks
    (task_tbl, OS_TCB in src/include/rtos_types.h), one per priority 0..10; a task's priority is its
    index, and 0 is the most urgent. OSRdyGrp has one ready bit per task.
-   Job in this firmware: runs the eight tasks main creates (a316/docs/subsystems/rtos.md has the table).
+   Job in this firmware: runs the seven tasks main creates (application_startup.c lists them).
    A task runs until it calls os_flags_pend; no interrupt switches tasks (OSIntExit has no caller),
    so the tick only marks tasks ready.
    Differences from uC/OS-II: no OSRdyTbl, no event control blocks, no OSRunning, no idle task:
-   when nothing is ready OS_SchedNew returns 7, so task 7 (task_usb) is the fall-back.
-   OSPrioCur is the map's os_task_dly_idx (0x200004DC): the tasks pass it to os_task_delay as their
+   when nothing is ready OS_SchedNew returns 6, so task 6 (task_usb) is the fall-back.
+   OSPrioCur is the map's os_task_dly_idx (0x200004F0): the tasks pass it to os_task_delay as their
    own index, which is how the map named it. The #define lines give it the uC/OS-II name.
    name: likely (map/filenames.tsv). OS_SchedNew, OS_Sched, OS_InitMisc and OS_InitTCBList are
    os_core.c names in uC/OS-II; OS_InitStkPool is descriptive. The object comes before os_cpu_c
@@ -25,7 +25,7 @@
 #define OSTCBTbl task_tbl
 
 /* Highest ready priority: the lowest set bit of OSRdyGrp, one nibble at a time through
-   OSUnMapTbl. Returns 7 (task_usb) when no bit is set. */
+   OSUnMapTbl. Returns 6 (task_usb) when no bit is set. */
 ushort OS_SchedNew()
 {
   if ((OSRdyGrp & 0x000F) != 0)

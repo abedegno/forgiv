@@ -1,5 +1,5 @@
 /* usbh_msc_types.h: STM32 USB host library, mass storage class (usbh_msc_bot.h,
-   usbh_msc_scsi.h): the objects A922's MSC code uses, at the addresses the image gives them
+   usbh_msc_scsi.h): the objects A187's MSC code uses, at the addresses the image gives them
    (src/lib/usb_host/msc).
    name: original (ST's type names). */
 #ifndef USBH_MSC_TYPES_H

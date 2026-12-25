@@ -11,8 +11,8 @@
 
    Entry points: calc_checksum_xor_index, min3, max3, median3, clamp, div_u16_safe (all unused).
    Data: none.
-   Neighbours: panel_led.c before it, monitor.c after it (isqrt_div at 0x08021D44 is the first
-   function of monitor.c, not of this file: fault_set at 0x08021D92 is 2 mod 4, so no file starts
+   Neighbours: board.c before it (the panel LED functions), monitor.c after it (isqrt_div at 0x08020D2C is the first
+   function of monitor.c, not of this file: fault_set at 0x08020D7A is 2 mod 4, so no file starts
    there).
 
    name: likely. A generic helper file; the original name is not known (map/filenames.tsv). Four

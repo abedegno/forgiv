@@ -8,14 +8,15 @@
    acid), the aux MCU link and the CT power it measures, DRM, the power flow figures, and the
    EEPROM save loop. Also the fault flag helpers used everywhere.
 
-   Entry points: task_monitor (task 5); fault_set, fault_clear, fault_check_mode,
+   Entry points: task_monitor (task 4); fault_set, fault_clear, fault_check_mode,
    fault_code_update, dsp_warning_test, buzzer_on/off, isqrt_div, calib_table_defaults,
-   drm_mode_eval (also from the USART1 interrupt), power_flow_update. Dead: fault_test,
+   power_flow_update (also from the ADC interrupt). Dead: fault_test,
    fault_none, counter_wrap_inc, fault_log_push, event_log_push.
    Data: fault_flags (declared int here, see the match note), the NTC accumulators, the CT
    accumulators, the aux link counters, the EEPROM save state.
    Neighbours: util.c before it, measure.c after it; drivers/eeprom.c (eeprom_save_dirty,
-   eeprom_load), stm32f10x_it.c (the ADC and aux link data), comm/meter.c (meter_data),
+   eeprom_load), stm32f10x_it.c (the ADC and aux link data), comm/modbus_slave.c (the meter
+   readings),
    comm/dsp_link.c (the DSP values), board.c (LEDs).
 
    Faults: fault_flags is a bit set; fault_code is the number of its lowest set bit (1-32);
@@ -23,7 +24,7 @@
    fault and event logs are kept in EEPROM but nothing writes them: fault_log_push and
    event_log_push have no caller (a316/docs/findings.md).
 
-   name: descriptive (map/filenames.tsv). It starts with isqrt_div; fault_set at 0x08021D92 is 2
+   name: descriptive (map/filenames.tsv). It starts with isqrt_div; fault_set at 0x08020D7A is 2
    mod 4, so no file starts there. */
 #include "../../include/firmware_types.h"
 #include "../../include/stdperiph_types.h"
@@ -684,14 +685,15 @@ void batt_soc_from_voltage() {
 /* Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand
    response (inference from the 2/40/70/100 % steps and the Australian grid codes):
 
-     grid code 3, 20, 21 with HR41: DRM0 from bits 8-9; then, while the inverter exports, the first
-         mode at 1 among DRM1/2/3/4 (bits 0-1, 2-3, 4-5, 6-7) gives 2, 40, 70 or 100 %; while it
-         imports the same with the bits at 0; DRM4 also sets HR50 to 100
-     grid code 2, 8, 12 with HR41: DRM0 always on, and the limit from bits at 0
+     DRM0 (bits 8-9): not 0 sets drm0_active; 0 clears it, except on grid code 8, where 0 sets
+         the limit to 2 % instead (the lines below then change it again);
+     while the inverter exports, the first mode at 1 among DRM1/2/3/4 (bits 0-1, 2-3, 4-5, 6-7)
+         counts; while it imports, the first at 0;
+     DRM1 gives 2 %, DRM2 48 %, DRM3 73 %; DRM4 raises the limit by 3 a call up to 100 %.
 
-   With no mode the limit steps 2, 3, 4 and then 100. The callers use other country lists
-   (stm32f10x_it.c: 2, 3, 8, 20, 21; dsp_link.c: 2, 3 for the cap), so code 12 is never evaluated
-   (a316/docs/findings.md). */
+   From a limit below 4 % DRM2, DRM3 and "no mode" first count up to 4 by ones; with no mode the
+   limit is then 100. task_monitor calls it for grid codes 3 and 8 with HR41 = 1; dsp_link.c
+   applies the cap for code 3 only, so on code 8 the limit has no effect in this image. */
 void drm_mode_eval() {
     if (((uint)((ushort)drm_bits) >> 8 & 3) == 0) {
         if (grid_country == 8) {
@@ -799,7 +801,7 @@ void power_flow_update() {
     p_eps_backup = p_eps_avg;
 }
 
-/* Task 5 (priority 5), every 20 ticks:
+/* Task 4 (priority 4), every 20 ticks:
    - LEDs, NTC temperatures;
    - the aux MCU link: a timeout of 1000 passes (10000 off-grid) sets the aux link fault; when a
      capture is complete it computes the CT power as sum(ADC ch0 x aux waveform) / 0x776 and the CT
@@ -812,14 +814,10 @@ void power_flow_update() {
    - the power flow, the fault LED (only with HR113 = 1), the fault code;
    - the EEPROM: when the boot load failed, retry the dirty blocks at pass 100 and 200, then save
      over them; otherwise, after the save delay, eeprom_save_dirty; after 6 failed saves the
-     changes are dropped. A grid code change or a factory reset (cfg_changed_flags 1) marks blocks 1
-     and 4 for saving on every pass. It also sets bit 0x20, which was block 6 in A316. A922 has
-     no block 6 and eeprom_save_dirty never clears that bit, so each save counts as failed,
-     cfg_changed_flags never moves on to 3 and the two blocks are written again on each pass,
-     until the DSP resets the board (after 15 s of cfg_changed_flags, status_led_and_reset in
-     D922). Read from the source, not seen on an inverter;
+     changes are dropped. A grid code change or a factory reset (cfg_changed_flags 1) marks block 4
+     for saving; when that save is done cfg_changed_flags becomes 3, which stops further saves;
    - once the settings are loaded it gives the other tasks their periods (task 0 1000, 1 150,
-     2 20, 3 1500, 4 1500, 6 500, 7 500 ticks for the first wake-up). */
+     2 20, 3 1500, 5 500, 6 500 ticks for the first wake-up). */
 void task_monitor() {
     uchar unused_flag;
     ushort i = 0;

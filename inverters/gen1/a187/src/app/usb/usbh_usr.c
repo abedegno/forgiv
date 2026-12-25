@@ -18,13 +18,18 @@
 
    Files on the stick:
      0:DSPStore.bin  DSP image: taken when its version (first word, big-endian) differs from the
-                     DSP's and has the same hundreds (or the DSP reports 0)
+                     DSP's
      0:ARMStore.bin  header "version (little-endian), 0x5566". Version above 1000: a battery
-                     image, relayed to the BMS through the DSP when HR46 (BMS chip version) is
-                     non-zero and no relay has failed; version below 1000: an ARM image, when it
-                     differs from the word at 0x08013FFC and has the same hundreds
+                     image, relayed to the BMS through the DSP; version below 1000: an ARM image,
+                     when it differs from the word at 0x08013FFC. Neither is taken straight after
+                     a failed relay
+
+   The code checks neither the hundreds of the version nor HR46 (BMS chip version): a DSP or ARM
+   image of any other version is taken.
+
      0:SN.txt        10 characters: becomes the inverter serial number
-     0:MSN.txt       factory mode (inference): its presence deletes the image files after use
+     0:MSN.txt       factory mode (inference): its presence deletes an image file that was read
+                     and not taken
 
    name: original. ST's example usbh_usr.c with the application added (map/filenames.tsv). */
 #include "../../include/firmware_types.h"
@@ -160,8 +165,8 @@ int usb_disk_getfree(int path, int *free_kb, int *total_kb) {
 /* Looks at the update files on a newly mounted stick (rules in the file header) and starts at
    most one DSP update (dsp_flash_step = 1), one ARM update (arm_update_state = 1) or one battery
    relay (bms_update_pending, which the DSP acknowledges on page 4 byte 16). When an ARMStore.bin
-   is refused, bms_update_failed is cleared, so the next stick can try again. With MSN.txt and
-   nothing started, it deletes both image files. */
+   is refused, bms_update_failed is cleared, so the next stick can try again. An image file that
+   is not taken is deleted at once when the stick also has MSN.txt. */
 void usb_check_update_files() {
     int read_result;
     ushort expected_version;
@@ -240,9 +245,9 @@ int USBH_USR_MSC_Application() {
                     if (f_open(&fil_tmp, "0:SN.txt", 1) == 0) {
                         read_result = f_read(&fil_tmp, &usb_file_buf[0], 0xa, &bytes_read);
                         if (read_result == 0 &&
-                            strcmp(&usb_file_buf[0], &cfg_serial_and_settings[0]) != 0) {
+                            strcmp(&usb_file_buf[0], &cfg_settings.inverter_serial[0][0]) != 0) {
                             usb_sn_written = 1;
-                            strcpy(&cfg_serial_and_settings[0], &usb_file_buf[0]);
+                            strcpy(&cfg_settings.inverter_serial[0][0], &usb_file_buf[0]);
                             eeprom_dirty = eeprom_dirty | 1;
                             save_req_pending = 1;
                             fault_led_on = 1;
@@ -519,8 +524,7 @@ void arm_fw_update_arm_bootflag() {
 
    A failure sets the stored "update failed" word (block 2 +0x34). Three faults are in this code
    (a316/docs/findings.md): the CRC-32 table is never built, so the CRC sent is a constant; the
-   second
-   END frame inverts the CRC again; and a skipped 0xFF block gets no answer, which ends in a
+   second END frame inverts the CRC again; and a skipped 0xFF block gets no answer, which ends in a
    timeout. */
 void bms_fw_update_process() {
     int l = 0;

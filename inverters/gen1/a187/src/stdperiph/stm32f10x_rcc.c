@@ -2,7 +2,7 @@
 /* opts: --cpu Cortex-M3 -O0 -DSTM32F10X_CL -DUSE_STDPERIPH_DRIVER -DHSE_VALUE=8000000 -I{root}/lib/stdperiph35/Libraries/STM32F10x_StdPeriph_Driver/inc -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/CoreSupport -I{root}/lib/stdperiph35/Libraries/CMSIS/CM3/DeviceSupport/ST/STM32F10x -I{root}/lib/stdperiph35/Project/STM32F10x_StdPeriph_Template */
 /* ST STM32F10x Standard Peripheral Library V3.5.0, stm32f10x_rcc.c: the reset and clock control driver.
    The file includes ST's source from lib/stdperiph35 and compiles it whole.
-   Job in this firmware: peripheral clock enables (board.c, panel_led.c, usb_bsp.c), the LSE and RTC clock
+   Job in this firmware: peripheral clock enables (board.c, usb_bsp.c), the LSE and RTC clock
    (rtc.c), the USB OTG FS clock divider (usb_bsp.c). USART_Init gets the bus clocks from
    RCC_GetClocksFreq here.
    Changes: none in the file. HSE_VALUE is 8000000 (an 8 MHz crystal) where V3.5.0's

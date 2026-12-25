@@ -1,4 +1,4 @@
-/* ff.h: FatFs R0.12c (src/lib/fatfs, ff.c) as built into A922, used by usb/usbh_usr.c for the
+/* ff.h: FatFs R0.12c (src/lib/fatfs, ff.c) as built into A187, used by usb/usbh_usr.c for the
    update files on a USB stick.
    name: original (FatFs). */
 #ifndef FF_H

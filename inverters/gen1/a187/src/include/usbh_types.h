@@ -1,4 +1,4 @@
-/* usbh_types.h: STM32 USB host library (usbh_core.h) objects as A922 lays them out. Only the
+/* usbh_types.h: STM32 USB host library (usbh_core.h) objects as A187 lays them out. Only the
    members the hand sources use are named; offsets checked against the image.
    name: original (ST's type names). */
 #ifndef USBH_TYPES_H

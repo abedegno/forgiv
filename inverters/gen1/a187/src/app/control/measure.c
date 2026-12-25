@@ -15,7 +15,7 @@
    the reply), comm/modbus_slave.c (serves bms_modules as IR60-119 of slaves 0x32-0x36),
    stm32f10x_it.c (flag 2 and the ADC sums).
 
-   dsp_bms_raw (0x2000071A), as bms_poll and the DSP pages use it:
+   dsp_bms_raw (0x2000063E), as bms_poll and the DSP pages use it:
      +0x02..+0x83  the BMS's FC4 reply as the DSP relays it: [device][fc][start hi][start lo]
                    [data...] (GivEnergy's reply echoes the start where Modbus has a byte count)
      +0x84..+0x89  the request: device, 4, start, count (big-endian)
@@ -150,7 +150,9 @@ typedef struct {
    count 20, then start 0 again for the next device 1-5) and stages it for the DSP, unless the
    previous request has not gone yet (then that request is skipped). When the DSP has delivered a
    reply, it checks the device (1-5) and the echoed start (0, 21 or 40), stores each field into
-   bms_modules[device - 1] only when it is in range, and clears the reply area. No CRC, function
+   bms_modules[device - 1] only when it is in range, and clears the reply area. After 2000 calls without a
+   BMS (bms_present 0) all six records are cleared on every call. The pack current is stored only
+   from 0 to 79999, so a negative one leaves the old value. No CRC, function
    code or matching-device check, no timeout. Last it counts packs whose status word has bit 0
    set into bms_packs_online (records 0-5; record 5 is never filled).
    Field layout and ranges: a316/docs/battery.md, section 2. */
@@ -334,8 +336,8 @@ void bms_update_fail_flag_load() {
     }
 }
 
-/* Task 0 (priority 0), every 25 ticks or on flag 2 (end of an ADC window): output enable; sets
-   PC3; on flag 2, finishes the ADC zero offsets once (sum / 0x300) and computes the RMS of
+/* Task 0 (priority 0), every 25 ticks or on flag 2 (end of an ADC window): output enable; on
+   flag 1 flips measure_tick_toggle, which nothing reads; on flag 2, finishes the ADC zero offsets once (sum / 0x300) and computes the RMS of
    channels 0 and 5 for the window (channel 0 forced to 0 while the DSP reports no grid voltage);
    then the pack poll and the update-failed flag. */
 void task_measure() {

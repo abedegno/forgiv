@@ -1,5 +1,5 @@
 /* board.h: board I/O: LEDs, buzzer, panel indicators, GPIO and timer set-up (board.c,
-   drivers/panel_led.c, drivers/nvic.c, stubs.c, monitor.c's buzzer and LED functions).
+   monitor.c's buzzer and LED functions).
    name: descriptive (readability step 1). */
 #ifndef BOARD_H
 #define BOARD_H
@@ -7,8 +7,6 @@
 #include "firmware_types.h"
 
 /* data */
-extern uchar meter_link_state; /* set by board_init; then also the meter fault flag (1 = no meter
-                                  answer) */
 extern uchar buzzer_div;
 extern uchar settings_commit_flags;
 extern uchar g_200001C1;

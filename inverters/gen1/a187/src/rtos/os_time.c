@@ -7,7 +7,7 @@
    when count reaches period the tick posts flag 1 to the task. So a task with a period wakes
    every period ms, as long as it is waiting by then.
    Job in this firmware: SysTick_Handler (stm32f10x_it.c) calls OSTimeTick every 1 ms. main
-   sets task 5's period to 20; task_monitor sets the others once the EEPROM settings are loaded,
+   sets task 4's period to 20; task_monitor sets the others once the EEPROM settings are loaded,
    and several tasks change their own or another's period (a316/docs/subsystems/rtos.md).
    name: likely (map/filenames.tsv); os_task_delay is descriptive. */
 #include "../include/firmware_types.h"

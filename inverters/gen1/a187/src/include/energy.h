@@ -11,7 +11,7 @@
 /* EEPROM block 4 (0x7D bytes at 0x20001AE7): energy counters. energy_accumulate adds power/2
    every 0.5 s into each acc and moves whole units (3600000 = 0.1 kWh, inference) into day and
    total; the day counters are cleared when last_day differs from the RTC day. Which counter is
-   which comes from the input registers modbus_ir_update serves from them */
+   which comes from the input registers modbus_fc04_read_input serves from them */
 typedef __packed struct {
     int work_time;            /* +0x00 half seconds; IR47/48 = work_time / 7200 */
     uint pv1_acc;             /* +0x04 */
@@ -20,7 +20,7 @@ typedef __packed struct {
     uint pv2_acc;             /* +0x0E */
     ushort pv2_day;           /* +0x12 IR19 e_pv2_day */
     int pv2_total;            /* +0x14 */
-    int pv_total;             /* +0x18 IR11/12 e_pv_total, with the AC PV meters */
+    int pv_total;             /* +0x18 IR11/12 e_pv_total */
     uint p2d17_acc;           /* +0x1C from dsp_p2_d17 (meaning not known) */
     ushort p2d17_day;         /* +0x20 */
     int p2d17_total;          /* +0x22 */

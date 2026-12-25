@@ -19,7 +19,7 @@
    usb_class_code and task_usb starts the host again with the MSC class.
    Changes from ST: none found.
    name: original (map/filenames.tsv). It starts with USBH_SubmitSetupRequest at
-   0x0802FFD6 in A922, where usbh_hcs.c ends; four pieces joined, and the joined file compiles to the same bytes. */
+   0x0802C7AE in A187, where usbh_hcs.c ends; four pieces joined, and the joined file compiles to the same bytes. */
 #include "../../../include/firmware_types.h"
 #include "../../../include/stdperiph_types.h"
 #include "../../../include/usbh_types.h"

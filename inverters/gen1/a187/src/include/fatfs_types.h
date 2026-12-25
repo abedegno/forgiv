@@ -1,4 +1,4 @@
-/* fatfs_types.h: FatFs R0.12 objects as A922 lays them out (_FS_READONLY 0, _USE_LFN 0,
+/* fatfs_types.h: FatFs R0.12 objects as A187 lays them out (_FS_READONLY 0, _USE_LFN 0,
    _FS_EXFAT 0, _FS_LOCK 0, _USE_FASTSEEK 0, _FS_TINY 0, _MAX_SS 512). Field offsets checked
    against the image: FATFS.win at 0x30, DIR.fn at 0x20, FIL.buf at 0x28. Hand sources in
    build/hand use these.

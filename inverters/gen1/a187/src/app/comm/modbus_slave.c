@@ -1,6 +1,6 @@
 // clang-format off
 /* at: crc16_modbus 0x08017D0C, systick_int_disable 0x08017D3E, systick_disable 0x08017D50, modbus_fc16_write_regs 0x0801825E, modbus_fc06_write_reg 0x08019EDE, modbus_fill_battery_regs 0x0801BADE, modbus_fill_bcu_regs 0x0801C11C, modbus_fill_slave30_regs 0x0801C43C, modbus_fc04_read_input 0x0801C744, modbus_fc03_read_holding 0x0801D252, modbus_slave_process 0x0801DE6E, task_modbus_rs485 0x0801ED6C */
-/* at: modbus_no_reply 0x20000066, modbus_rx_byte 0x20000080, modbus_rx_idle 0x20000088, modbus_crc 0x20000094, modbus_ir_slave 0x20000096, modbus_batt_index 0x20000098, adc_rms_ch0 0x20000174, modbus_ir243_value 0x20000176, save_req_pending 0x200001CA, inv_run_mode 0x200001D0, i_rms_ch5 0x200001DE, bus_p_voltage 0x200001FC, dsp_p4_b02 0x20000268, dsp_p4_w03 0x2000026A, dsp_p4_w07 0x2000026C, dsp_p4_w14 0x20000270, dsp_p4_w12 0x20000272, dsp_p4_w05 0x20000274, dsp_p4_w10 0x20000276, dsp_p4_b09 0x2000027A, fault_ac_readback 0x2000027C, sys_mode 0x200002EE, charge_status 0x200002F1, dsp_warning_word 0x200002F2, batt_voltage 0x200002F8, batt_soc 0x200002FE, batt_capacity_bms 0x20000300, bus_hv_voltage 0x20000304, modbus_src 0x20000327, usb_cdc_timer 0x2000032C, p_inverter_out 0x2000033C, p_battery 0x20000340, p_load_demand 0x20000378, modbus_usb_wait 0x200003F0, meter_link_state 0x200003F2, bms_packs_online 0x20000406, modbus_rx_buf 0x20000FEA, modbus_tx_buf 0x20001117, modbus_unused_records 0x2000191C, dsp_fault_words 0x20001E6E, modbus_err_reply 0x2000006A, cfg_changed_flags 0x200001C0, grid_country 0x200001CD, hr31_value 0x200001CE, pv1_power 0x2000020C, pv2_power 0x20000210, hr4000_value 0x200019E6, modbus_rx_idx 0x2000023E, modbus_req_len 0x20000240, modbus_reply_len 0x20000242, auto_test_state 0x20000267, eeprom_dirty 0x20000280, rtc_time 0x200002AF, peek_chip 0x2000030B, peek_addr 0x2000030E, rtc_set_pending 0x20000328, batt_cal_request 0x200003F3, hr200_request 0x20000405, force_state_hr329 0x2000041C, bms_charge_limit_a 0x2000041D, bms_discharge_limit_a 0x2000041E, hr201_request 0x20000410, os_task_dly_idx 0x200004F0, modbus_reg_buf 0x200005AC, bms_modules 0x200006D8, event_log 0x20000EF0, modbus_reply 0x200011AE, fault_log 0x200018EF, cfg_settings 0x200019E6, cfg_serial_and_settings 0x200019F9, cal_gains 0x20001AAF, energy_totals 0x20001AE7, task_tbl 0x2000649C */
+/* at: modbus_no_reply 0x20000066, modbus_rx_byte 0x20000080, modbus_rx_idle 0x20000088, modbus_crc 0x20000094, modbus_ir_slave 0x20000096, modbus_batt_index 0x20000098, adc_rms_ch0 0x20000174, modbus_ir243_value 0x20000176, save_req_pending 0x200001CA, inv_run_mode 0x200001D0, i_rms_ch5 0x200001DE, bus_p_voltage 0x200001FC, dsp_p4_b02 0x20000268, dsp_p4_w03 0x2000026A, dsp_p4_w07 0x2000026C, dsp_p4_w14 0x20000270, dsp_p4_w12 0x20000272, dsp_p4_w05 0x20000274, dsp_p4_w10 0x20000276, dsp_p4_b09 0x2000027A, fault_ac_readback 0x2000027C, sys_mode 0x200002EE, charge_status 0x200002F1, dsp_warning_word 0x200002F2, batt_voltage 0x200002F8, batt_soc 0x200002FE, batt_capacity_bms 0x20000300, bus_hv_voltage 0x20000304, modbus_src 0x20000327, usb_cdc_timer 0x2000032C, p_inverter_out 0x2000033C, p_battery 0x20000340, p_load_demand 0x20000378, modbus_usb_wait 0x200003F0, meter_link_state 0x200003F2, bms_packs_online 0x20000406, modbus_rx_buf 0x20000FEA, modbus_tx_buf 0x20001117, modbus_unused_records 0x2000191C, dsp_fault_words 0x20001E6E, modbus_err_reply 0x2000006A, cfg_changed_flags 0x200001C0, grid_country 0x200001CD, hr31_value 0x200001CE, pv1_power 0x2000020C, pv2_power 0x20000210, modbus_rx_idx 0x2000023E, modbus_req_len 0x20000240, modbus_reply_len 0x20000242, auto_test_state 0x20000267, eeprom_dirty 0x20000280, rtc_time 0x200002AF, peek_chip 0x2000030B, peek_addr 0x2000030E, rtc_set_pending 0x20000328, batt_cal_request 0x200003F3, hr200_request 0x20000405, force_state_hr329 0x2000041C, bms_charge_limit_a 0x2000041D, bms_discharge_limit_a 0x2000041E, hr201_request 0x20000410, os_task_dly_idx 0x200004F0, modbus_reg_buf 0x200005AC, bms_modules 0x200006D8, event_log 0x20000EF0, modbus_reply 0x200011AE, fault_log 0x200018EF, cfg_settings 0x200019E6, cfg_serial_and_settings 0x200019F9, cal_gains 0x20001AAF, energy_totals 0x20001AE7, task_tbl 0x2000649C */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* modbus_slave.c: the Modbus RTU slave that the app, the cloud and GivTCP talk to, on two
@@ -10,34 +10,36 @@
    Entry points: task_modbus_rs485 (task 3); modbus_slave_process (both transports); crc16_modbus
    (used by the whole application: EEPROM blocks, DSP frames, meters).
    Data: the CRC tables crc16_tbl_hi/lo (flash); modbus_rx_buf, modbus_reply, modbus_tx_buf,
-   modbus_reg_buf (one 60-register window being built), and the HR and IR images hr_regs and
-   ir_regs that meter.c fills.
+   modbus_reg_buf (one 60-register window, built for each read) and the meter readings meter_data.
    Neighbours: everything whose settings it writes: board.c (defaults, grid limits),
    control/monitor.c (calib_table_defaults), drivers/rtc.c (RTC_Set), the settings blocks in
-   settings.h; comm/meter.c (modbus_hr_update, modbus_ir_update build HR0-59 and IR0-59);
-   control/measure.c (bms_modules, the pack records it serves).
+   settings.h; control/measure.c (bms_modules, the pack records it serves).
+
+   The energy meters are on the same RS485 port, and this file is their Modbus master too
+   (task_modbus_rs485 asks, meter_rx_frame takes the answers).
 
    Frames, as the code reads and writes them:
 
-     request FC3/4/6/22:  [slave][fc][start or register, 2][count or value, 2][CRC, 2]
+     request FC3/4/6:     [slave][fc][start or register, 2][count or value, 2][CRC, 2]
      request FC16:        [slave][fc][start, 2][count, 2][count x 2 data][CRC, 2]  (no byte count)
      reply:               [slave][fc][10-byte inverter serial][start, 2][count, 2][data][CRC]
      error reply:         the same 16-byte header with fc | 0x80, then the CRC
 
-   Slaves answered: the inverter's own address (HR30), 0, 1-8, 0x11, 0x30-0x37; on RS485 the task
-   only takes first bytes HR30, 1-8 and 0x30-0x36. A read may not cross a multiple of 60
-   registers. Register map (reads):
+   Slaves answered: the inverter's own address (HR30), 0, 0x30-0x37; on RS485 the task only takes
+   first bytes HR30, 0 and 0x31-0x37 as requests, and 1 and 2 as meter answers. A read may not
+   cross a multiple of 60 registers. Register map (reads):
 
-     HR0-59      hr_regs (modbus_hr_update)
-     HR60-539    settings, slots, a "remote control" view at 480-539
-     HR4080-4199, HR4340-4399   calibration gains and offsets
-     IR0-59      ir_regs (modbus_ir_update)
-     IR60-119    per slave: 1-8 meters, 0x30 system, 0x31 battery unit, 0x32-0x36 packs 1-5
+     HR0-59      identity, versions, clock, main settings
+     HR60-119    grid limits, slots and battery settings
+     HR120-179   power-quality settings; HR180-299 zeros
+     HR300-359   more settings (HR300-318) and HR329
+     IR0-59      the main measurements and energy counters
+     IR60-119    per slave: 0x30 system, 0x31 battery unit, 0x32-0x36 packs 1-5
      IR120-179   13 records from modbus_unused_records (never written: always zero)
      IR180-239   DSP fault words (IR217-224) and DSP page 4 values
-     IR240-299   RMS values, total PV power, calibration offsets
+     IR240-299   RMS values and calibration offsets
 
-   name: likely (map/filenames.tsv). The 45 KB file is above MDK-Lite's 32 KB link limit, so the
+   name: likely (map/filenames.tsv). The file is above MDK-Lite's 32 KB link limit, so the
    gate proves it by placing armcc's own object (tools/objplace.py). */
 #define OWN_fault_flags /* match: declared below as int, not the header's ushort */
 #include "../../include/firmware_types.h"
@@ -135,8 +137,8 @@ void systick_disable() {
 }
 
 /* Judges the direction of the one meter of HR7 = 1 (task_measure calls it while HR43 bit 0 is
-   clear, read from source). Not in run mode 1: 100 passes in a row with the meter below -2000 (meter1_p_active)
-   turn the reverse bit of meter 1 (HR48 or HR49, by HR47) round; a reading above 1000 is meant to
+   clear, read from source). Not in run mode 1: 100 passes in a row with the meter below -2000
+   (meter1_p_active) turn the reverse bit of meter 1 (HR48 or HR49, by HR47) round; a reading above 1000 is meant to
    accept the direction, but that arm counts one counter and tests the other, which it has just
    set to 0, so it never ends the check. HR43 bit 1 (meter 2 judged) is set on every call. */
 void meter_dir_judge_single() {
@@ -278,19 +280,15 @@ void meter_dir_judge_dual() {
     }
 }
 
-/* match: SETTINGS_SERIAL.t[i][j] is cfg_settings.inverter_serial[i][j] and METER_DAY_START the
-   meters' day-start counters
-   (energy_totals.meter_in_day_start, reached from cfg_settings' address); written as those
-   fields the bytes differ */
+/* match: SETTINGS_SERIAL.t[i][j] is cfg_settings.inverter_serial[i][j]; written as that field the
+   bytes differ */
 #define SETTINGS_SERIAL (*(struct settings_serial_view *)&cfg_settings)
-
-#define METER_DAY_START ((*(settings_energy_view_t *)&cfg_settings).a)
 #define NVIC ((nvic_t *)NVIC_ISER_ADDR)
 /* Function 16: writes count registers from start, each through the same checks as
-   modbus_fc06_write_reg (see there for the register rules). Three registers differ: HR167 can only
-   be written by FC6 (here it is accepted and nothing is stored); HR168 is not range checked here;
-   HR494 stores any value here, where FC6 turns values above 1 into 0. The values are taken from
-   bytes 6 + 2i (there is no byte count); the index stops at byte 150, so a write of more
+   modbus_fc06_write_reg (see there for the register rules). Three registers differ: HR51 takes up
+   to 50 here and up to 60 by FC6; HR317 takes any value below 0x8000 and uses bit 0; HR167 can only
+   be written by FC6 (here it is accepted and nothing is stored). The values are taken from bytes
+   6 + 2i (there is no byte count); the index stops at byte 150, so a write of more
    than 73 registers repeats byte 150 for the rest. The first refused register stops the write
    (the ones before it stay written) and the reply becomes the 0x90 error. The count is the
    request's own, not the one modbus_slave_process capped at 100. */
@@ -760,7 +758,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_LOW_OUT:
             if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-                cfg_settings.v_ac_low_in = reg_value;
+                cfg_settings.v_ac_low_out = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -768,7 +766,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_HIGH_OUT:
             if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-                cfg_settings.v_ac_high_in = reg_value;
+                cfg_settings.v_ac_high_out = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -776,7 +774,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_LOW_OUT:
             if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-                cfg_settings.f_ac_low_in = reg_value;
+                cfg_settings.f_ac_low_out = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -784,7 +782,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_HIGH_OUT:
             if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-                cfg_settings.f_ac_high_in = reg_value;
+                cfg_settings.f_ac_high_out = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -792,7 +790,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_LOW_OUT_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.v_ac_low_in_time = reg_value;
+                cfg_settings.v_ac_low_out_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -800,7 +798,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_HIGH_OUT_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.v_ac_high_in_time = reg_value;
+                cfg_settings.v_ac_high_out_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -808,7 +806,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_LOW_OUT_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.f_ac_low_in_time = reg_value;
+                cfg_settings.f_ac_low_out_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -816,7 +814,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_HIGH_OUT_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.f_ac_high_in_time = reg_value;
+                cfg_settings.f_ac_high_out_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -824,7 +822,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_LOW_IN:
             if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-                cfg_settings.v_ac_low_out = reg_value;
+                cfg_settings.v_ac_low_in = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -832,7 +830,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_HIGH_IN:
             if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-                cfg_settings.v_ac_high_out = reg_value;
+                cfg_settings.v_ac_high_in = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -840,7 +838,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_LOW_IN:
             if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-                cfg_settings.f_ac_low_out = reg_value;
+                cfg_settings.f_ac_low_in = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -848,7 +846,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_HIGH_IN:
             if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-                cfg_settings.f_ac_high_out = reg_value;
+                cfg_settings.f_ac_high_in = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -856,7 +854,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_LOW_IN_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.v_ac_low_out_time = reg_value;
+                cfg_settings.v_ac_low_in_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -864,7 +862,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_V_AC_HIGH_IN_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.v_ac_high_out_time = reg_value;
+                cfg_settings.v_ac_high_in_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -872,7 +870,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_LOW_IN_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.f_ac_low_out_time = reg_value;
+                cfg_settings.f_ac_low_in_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -880,7 +878,7 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
             break;
         case HR_F_AC_HIGH_IN_TIME:
             if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-                cfg_settings.f_ac_high_out_time = reg_value;
+                cfg_settings.f_ac_high_in_time = reg_value;
                 eeprom_dirty = eeprom_dirty | 1;
             } else {
                 write_error = 1;
@@ -1793,16 +1791,11 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
     }
 }
 #undef SETTINGS_SERIAL
-#undef METER_DAY_START
 #undef NVIC
 
-/* match: SETTINGS_SERIAL.t[i][j] is cfg_settings.inverter_serial[i][j] and METER_DAY_START the
-   meters' day-start counters
-   (energy_totals.meter_in_day_start, reached from cfg_settings' address); written as those
-   fields the bytes differ */
+/* match: SETTINGS_SERIAL.t[i][j] is cfg_settings.inverter_serial[i][j]; written as that field the
+   bytes differ */
 #define SETTINGS_SERIAL (*(struct settings_serial_view *)&cfg_settings)
-
-#define METER_DAY_START ((*(settings_energy_view_t *)&cfg_settings).a)
 #define NVIC ((nvic_t *)NVIC_ISER_ADDR)
 /* Function 6: writes one holding register. A value outside the register's range is refused with
    the 0x86 error reply (a few return code 2 instead, which also answers with the error). Writes
@@ -1810,26 +1803,24 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
    passes. Groups, by register:
 
      1, 2       model and grid code; a valid HR2 reloads the defaults of block 1
-     7          meters present (bit mask); bit 0 also sets HR176 bit 3
+     7          number of meters, 0 to 2
      13-17      the serial number, two characters each; only HR17 marks it for saving
      20, 26-33, 41-62, 94-116, 121-145   block 1 settings, each with its range
      23, 24     the peek: chip (0 DSP, 1 ARM) and address; HR25 then reads it
-     35-40      the clock: HR35 starts a set (year 0-99 or 2000+), HR40 writes the RTC
+     35-40      the clock: HR35 starts a set (year 1-99 or 2000+), HR40 writes the RTC
      63-83      grid limits: the voltage and frequency ones go through cfg_limit_check, which
                 accepts everything; the times must be 1..50000
      162        1: clear the energy counters, fault log and event log
-     163        1/2: factory reset of block 1 (2 also the gains), 3: gains only,
-                100/101/200: cfg_reset_mode
+     163        1/2: factory reset of block 1 (2 also the gains), 3: gains only, 100: only marks
+                the energy block for saving (cfg_changed_flags), 101: accepted, does nothing
      164        1: jump to the bootloader (not for slave 0); 0x100: stop the DSP link and hang
      166        1 keeps most battery and schedule writes in RAM only (no EEPROM save)
-     175, 200, 201, 329, 495, 4000   RAM only, not saved
-     104        1 asks the BMS for something through the DSP (inference), RAM only
-     300-321, 326-330, 332, 351-353   more block 1 settings; 332 switches battery type
-     481-490    RAM-only copies of HR27, 29, 56, 57, 59, 94, 95, 96, 50 and 53: the same
-                checks, no EEPROM write (inference: for frequent remote control)
-     494, 495   remote battery power mode and setpoint (RAM only)
-     512, 515   aliases of HR55 and HR314
-     4097-4385  calibration gains (0x366..0x499) and offsets (0..100), counters 4102-4144
+     175, 200, 201, 329   RAM only, not saved
+     300-318    more block 1 settings. HR300-317 do not mark the block for saving, so they last
+                only when something else saves block 1 before the next restart
+     4097-4146  calibration gains (not marked for saving either) and energy counters (saved)
+     4354-4378  calibration offsets (saved)
+     46, 168-171, 304   accepted, nothing stored
 
    The gain and offset rule: a gain may only change when it is 1.0 (0x400) now or is being set to
    1.0; an offset only when it is 0 now or is being set to 0. So a calibration must be reset
@@ -1911,7 +1902,7 @@ void modbus_fc06_write_reg(uchar *req) {
         }
         break;
     /* HR23/HR24: the peek. HR23 chooses the chip (0 DSP, 1 ARM); HR24 is the address, 0xC000-0xE000
-     for the DSP; for the ARM any value, read by modbus_hr_update at 0x20000000 + HR24. */
+     for the DSP; for the ARM any value, read by modbus_fc03_read_holding at 0x20000000 + HR24. */
     case 23:
         if ((reg_value > 0 || reg_value == 0) && reg_value <= 1) {
             peek_chip[0] = reg_value;
@@ -2124,9 +2115,8 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
-    /* HR48/HR49: reverse the direction of meters (bit per meter). For each bit that changes, the
-     meter's import and export day-start counters are swapped. The "== 0xAA" branch is never
-     reached: 0xAA already passes the "<= 0xFF" test. */
+    /* HR48/HR49: reverse the direction of meters (0x01 meter 1, 0x10 meter 2). A write also marks
+     both directions as judged (HR43 = 3); 0xAA clears HR43, so the automatic check runs again. */
     case HR_REVERSE_115_METER_DIR:
         if (reg_value <= 0x11) {
             cfg_settings.reverse_115_meter_dir = reg_value;
@@ -2303,7 +2293,7 @@ void modbus_fc06_write_reg(uchar *req) {
      anything. */
     case HR_V_AC_LOW_OUT:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-            cfg_settings.v_ac_low_in = reg_value;
+            cfg_settings.v_ac_low_out = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2311,7 +2301,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_V_AC_HIGH_OUT:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-            cfg_settings.v_ac_high_in = reg_value;
+            cfg_settings.v_ac_high_out = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2319,7 +2309,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_LOW_OUT:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-            cfg_settings.f_ac_low_in = reg_value;
+            cfg_settings.f_ac_low_out = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2327,7 +2317,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_HIGH_OUT:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-            cfg_settings.f_ac_high_in = reg_value;
+            cfg_settings.f_ac_high_out = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2335,7 +2325,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_V_AC_LOW_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.v_ac_low_in_time = reg_value;
+            cfg_settings.v_ac_low_out_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2343,7 +2333,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_V_AC_HIGH_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.v_ac_high_in_time = reg_value;
+            cfg_settings.v_ac_high_out_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2351,7 +2341,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_LOW_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.f_ac_low_in_time = reg_value;
+            cfg_settings.f_ac_low_out_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2359,7 +2349,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_HIGH_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.f_ac_high_in_time = reg_value;
+            cfg_settings.f_ac_high_out_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2367,7 +2357,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_V_AC_LOW_IN:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-            cfg_settings.v_ac_low_out = reg_value;
+            cfg_settings.v_ac_low_in = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2375,7 +2365,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_V_AC_HIGH_IN:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
-            cfg_settings.v_ac_high_out = reg_value;
+            cfg_settings.v_ac_high_in = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2383,7 +2373,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_LOW_IN:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-            cfg_settings.f_ac_low_out = reg_value;
+            cfg_settings.f_ac_low_in = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2391,7 +2381,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_HIGH_IN:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
-            cfg_settings.f_ac_high_out = reg_value;
+            cfg_settings.f_ac_high_in = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2399,7 +2389,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_V_AC_LOW_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.v_ac_low_out_time = reg_value;
+            cfg_settings.v_ac_low_in_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2407,7 +2397,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_V_AC_HIGH_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.v_ac_high_out_time = reg_value;
+            cfg_settings.v_ac_high_in_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2415,7 +2405,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_LOW_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.f_ac_low_out_time = reg_value;
+            cfg_settings.f_ac_low_in_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2423,7 +2413,7 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_F_AC_HIGH_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
-            cfg_settings.f_ac_high_out_time = reg_value;
+            cfg_settings.f_ac_high_in_time = reg_value;
             eeprom_dirty = eeprom_dirty | 1;
         } else {
             write_error = 1;
@@ -2855,8 +2845,9 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
-    /* HR163: 1 or 2 clears the counters and logs and reloads the defaults of blocks 1 and 6 (2 also
-     resets the calibration); 3 resets the calibration only; 100, 101 and 200 set cfg_reset_mode. */
+    /* HR163: 1 or 2 clears the counters and logs and reloads the defaults of block 1 (2 also
+     resets the calibration); 3 resets the calibration only; 100 sets cfg_changed_flags bit 0; 101
+     does nothing. */
     case 163:
         if (reg_value == 1 || reg_value == 2) {
             clear_len = 0x7d;
@@ -2919,7 +2910,7 @@ void modbus_fc06_write_reg(uchar *req) {
             }
         }
         break;
-    /* HR166: while 1, writes of HR20, 27, 50, 56, 57, 59, 94, 95, 96, 110-112, 116 and 318-320
+    /* HR166: while 1, writes of HR20, 27, 50, 56, 57, 59, 94, 95, 96, 110-112, 116 and 318
      change RAM but are not saved. */
     case 166:
         if (reg_value <= 1 && cfg_settings.hr166 != reg_value) {
@@ -3164,8 +3155,6 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
-    /* HR4102/4103, 4107/4108, 4140-4144: set energy counters (high word first, the low word
-     saves). */
     case 4104:
         if (reg_value == 0x400 || cal_gains.gain1 == 0x400) {
             cal_gains.gain1 = reg_value;
@@ -3187,6 +3176,9 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
+    /* HR4107-4114, 4140-4144: set energy counters. A 32-bit one takes its high word first, and only
+     the low word marks the block for saving. The battery day counters keep their high byte and take
+     the low byte only. */
     case 4107:
         energy_totals.pv_total = reg_value << 0x10;
         break;
@@ -3251,7 +3243,7 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
-    /* HR4354-4385 offsets (0..100): an offset can only be changed when it is 0 now or is being set
+    /* HR4354-4378 offsets: an offset can only be changed when it is 0 now or is being set
      to 0. */
     case 4354:
         if (reg_value == 0 || cal_gains.offset0 == 0) {
@@ -3342,7 +3334,6 @@ void modbus_fc06_write_reg(uchar *req) {
     }
 }
 #undef SETTINGS_SERIAL
-#undef METER_DAY_START
 #undef NVIC
 
 typedef __packed struct {
@@ -3372,7 +3363,7 @@ typedef __packed struct {
 
      60-75 cells (mV)  76-79 temperatures 1-4  80 pack voltage  81 temperature 5
      82/83 block 2 u32 voltage  84/85 calibrated capacity  86/87 design capacity
-     88/89 remaining capacity  90-94 status bytes  95 current / 10 (0.01 A)  96 cycles
+     88/89 remaining capacity  90-94 status bytes  95 zero  96 cycles
      97 cell count  98 BMS firmware  100 SOC  101/102 design capacity again
      103/104 highest/lowest temperature  105/106 an energy_totals word pair
      110-114 the first 10 characters of the serial
@@ -3943,31 +3934,6 @@ void modbus_fill_slave30_regs() {
     modbus_reg_buf[119] = v;
 }
 
-typedef __packed struct {
-    ushort voltage;
-    ushort current;
-    ushort frequency;
-    int p_active;
-    uint q_reactive;
-    uint s_apparent;
-    ushort pf;
-    int e_import;
-    int e_export;
-    int w1c;
-    int w20;
-    ushort h24;
-    ushort h26;
-    ushort h28;
-    ushort h2a;
-    ushort h2c;
-} meter_ir_view_t;
-
-/* match: PK is meter_data with q_reactive unsigned (q_reactive) and pf unsigned (pf); as
-   meter_data[idx]
-   the division and the load are signed and the bytes differ */
-#define PK ((meter_ir_view_t *)((uchar *)&meter_data))
-
-
 // clang-format off
   /* at: __aeabi_fmul 0x0802E6D8, __aeabi_f2uiz 0x0802E698, __aeabi_f2iz 0x0802E660 */
 // clang-format on
@@ -3987,13 +3953,13 @@ typedef __packed struct {
    error 0x84). The block is built in modbus_reg_buf and the asked part copied after the 16-byte
    header:
 
-     0-59     ir_regs
+     0-59     the measurements and counters; IR0 reads 2 (fault) while the meters are lost
      60-119   by slave (header comment); slave 0x37 and others get zeros
      120-179  13 records of modbus_unused_records, 4 words each (nothing writes them)
      180-239  IR217-224 DSP fault words bytes 0-15, IR225 auto test state, then DSP page 4 values,
               IR227 = 0x012C
-     240-299  IR240 RMS of ADC ch0, IR243 modbus_ir243_value, IR246 ch5 current, IR247/248 total PV
-              power / 10 (PV1 + PV2 + |meter 2| + |meter 3|), IR258-260 and 265-267 offsets
+     240-299  IR240 RMS of ADC ch0, IR243 modbus_ir243_value, IR246 ch5 current,
+              IR258-260 and 265-267 offsets
 
    For a start of 300 or above no branch sets j, and the uninitialised j is then used as the CRC
    length and position (a316/docs/findings.md). */
@@ -4382,20 +4348,15 @@ void modbus_fc04_read_input(uchar *req) {
 /* Function 3: reads holding registers. Count 1..60, no crossing of a 60-register boundary (else
    error 0x83). Ranges:
 
-     0-59      hr_regs
-     60-119    block 1 grid limits and battery settings; HR84-86 hr84_86_bytes
+     0-59      identity, versions, clock, main settings
+     60-119    block 1 grid limits and battery settings (HR84-93, 99, 100, 103-107, 117-119 zero)
      120-179   block 1 power-quality settings, HR127 auto test, HR175 calibration request
-     180-299   zeros (A316 has its extra slots and an external device here)
-     300-359   block 1 (HR300-321, 326-330, 332, 351-353), HR329 forcing
-     360-479   zeros (A316 has the half-hour tables here)
-     480-539   a remote-control view: run mode, HR27, 29, slot 1 times and enables, HR50, HR53,
-               SOC, battery power, load / 10, HR494, HR495, inverter power / 10, BMS info,
-               warning word (| 1 while meter_link_state), bus voltages, charge status, mode,
-               battery voltage, capacity, the SOC targets now, HR314, model, HR311
-     4080-4199, 4340-4399   calibration gains and offsets
+     180-299   zeros
+     300-359   block 1 (HR300-318) and HR329 forcing; the rest zero
 
-   For any other start (540-4079, 4200-4339, 4400 and up) no branch sets reply_idx, and the
-   uninitialised reply_idx is then used as the CRC length and position (a316/docs/findings.md).
+   For any start of 360 or above no branch sets reply_idx, and the uninitialised reply_idx is then
+   used as the CRC length and position (a316/docs/findings.md). So the calibration registers can be
+   written but not read back.
 
    match: the register numbers are doubled with * 2; with << 1 the instructions are the same but
    start_reg and i swap registers. */
@@ -4610,48 +4571,48 @@ void modbus_fc03_read_holding(uchar *req) {
             reg_value = cfg_settings.inverter_restart_delay;
             modbus_reg_buf[4] = (uint)reg_value >> 8;
             modbus_reg_buf[5] = reg_value;
-            modbus_reg_buf[6] = cfg_settings.v_ac_low_in >> 8;
-            modbus_reg_buf[7] = (uchar)cfg_settings.v_ac_low_in;
-            modbus_reg_buf[8] = cfg_settings.v_ac_high_in >> 8;
-            modbus_reg_buf[9] = (uchar)cfg_settings.v_ac_high_in;
-            modbus_reg_buf[10] = cfg_settings.f_ac_low_in >> 8;
-            modbus_reg_buf[11] = (uchar)cfg_settings.f_ac_low_in;
-            modbus_reg_buf[12] = cfg_settings.f_ac_high_in >> 8;
-            modbus_reg_buf[13] = (uchar)cfg_settings.f_ac_high_in;
-            reg_value = cfg_settings.v_ac_low_in_time;
+            modbus_reg_buf[6] = cfg_settings.v_ac_low_out >> 8;
+            modbus_reg_buf[7] = (uchar)cfg_settings.v_ac_low_out;
+            modbus_reg_buf[8] = cfg_settings.v_ac_high_out >> 8;
+            modbus_reg_buf[9] = (uchar)cfg_settings.v_ac_high_out;
+            modbus_reg_buf[10] = cfg_settings.f_ac_low_out >> 8;
+            modbus_reg_buf[11] = (uchar)cfg_settings.f_ac_low_out;
+            modbus_reg_buf[12] = cfg_settings.f_ac_high_out >> 8;
+            modbus_reg_buf[13] = (uchar)cfg_settings.f_ac_high_out;
+            reg_value = cfg_settings.v_ac_low_out_time;
             modbus_reg_buf[14] = (uint)reg_value >> 8;
             modbus_reg_buf[15] = reg_value;
-            reg_value = cfg_settings.v_ac_high_in_time;
+            reg_value = cfg_settings.v_ac_high_out_time;
             modbus_reg_buf[16] = (uint)reg_value >> 8;
             modbus_reg_buf[17] = reg_value;
-            reg_value = cfg_settings.f_ac_low_in_time;
+            reg_value = cfg_settings.f_ac_low_out_time;
             modbus_reg_buf[18] = (uint)reg_value >> 8;
             modbus_reg_buf[19] = reg_value;
-            reg_value = cfg_settings.f_ac_high_in_time;
+            reg_value = cfg_settings.f_ac_high_out_time;
             modbus_reg_buf[20] = (uint)reg_value >> 8;
             modbus_reg_buf[21] = reg_value;
-            reg_value = cfg_settings.v_ac_low_out;
+            reg_value = cfg_settings.v_ac_low_in;
             modbus_reg_buf[22] = (uint)reg_value >> 8;
             modbus_reg_buf[23] = reg_value;
-            reg_value = cfg_settings.v_ac_high_out;
+            reg_value = cfg_settings.v_ac_high_in;
             modbus_reg_buf[24] = (uint)reg_value >> 8;
             modbus_reg_buf[25] = reg_value;
-            reg_value = cfg_settings.f_ac_low_out;
+            reg_value = cfg_settings.f_ac_low_in;
             modbus_reg_buf[26] = (uint)reg_value >> 8;
             modbus_reg_buf[27] = reg_value;
-            reg_value = cfg_settings.f_ac_high_out;
+            reg_value = cfg_settings.f_ac_high_in;
             modbus_reg_buf[28] = (uint)reg_value >> 8;
             modbus_reg_buf[29] = reg_value;
-            reg_value = cfg_settings.v_ac_low_out_time;
+            reg_value = cfg_settings.v_ac_low_in_time;
             modbus_reg_buf[30] = (uint)reg_value >> 8;
             modbus_reg_buf[31] = reg_value;
-            reg_value = cfg_settings.v_ac_high_out_time;
+            reg_value = cfg_settings.v_ac_high_in_time;
             modbus_reg_buf[32] = (uint)reg_value >> 8;
             modbus_reg_buf[33] = reg_value;
-            reg_value = cfg_settings.f_ac_low_out_time;
+            reg_value = cfg_settings.f_ac_low_in_time;
             modbus_reg_buf[34] = (uint)reg_value >> 8;
             modbus_reg_buf[35] = reg_value;
-            reg_value = cfg_settings.f_ac_high_out_time;
+            reg_value = cfg_settings.f_ac_high_in_time;
             modbus_reg_buf[36] = (uint)reg_value >> 8;
             modbus_reg_buf[37] = reg_value;
             reg_value = cfg_settings.v_ac_low_c;
@@ -4968,12 +4929,11 @@ void modbus_fc03_read_holding(uchar *req) {
    request). The replies always send the CRC low byte first. So a standard Modbus master on
    RS485, which sends low byte first, is refused (a316/docs/findings.md).
 
-   A good request for an accepted slave is dispatched (3, 4, 6, 16); other function codes get
-   no answer. After a write with anything dirty the EEPROM save is requested. Writes to slave 0 that came over RS485 get no reply. The reply length is 18 bytes for
-   writes and
-   errors and 18 + 2 x count (at most 150) for reads; it goes out on CDC after waiting for
-   modbus_usb_wait (SysTick clears it at the next tick) or on USART3 with the driver enable and a
-   3-tick pause. */
+   A good request for an accepted slave is dispatched (3, 4, 6, 16); other function codes get no
+   answer. After a write with anything dirty the EEPROM save is requested. Writes to slave 0 that
+   came over RS485 get no reply. The reply length is 18 bytes for writes and errors and
+   18 + 2 x count (at most 150) for reads; it goes out on CDC after waiting for modbus_usb_wait
+   (SysTick clears it at the next tick) or on USART3 with the driver enable and a 3-tick pause. */
 void modbus_slave_process(uchar *req) {
     int reg_count;
     uchar i;

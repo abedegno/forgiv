@@ -1,4 +1,4 @@
-/* stdperiph_types.h: the ST StdPeriph V3.5.0 init structures A922's code builds on its stack,
+/* stdperiph_types.h: the ST StdPeriph V3.5.0 init structures A187's code builds on its stack,
    with the layouts armcc gives them (enums are one byte: armcc sizes an enum to its values).
    Used by drafts that pass a local to a StdPeriph *_Init function (tools/drafts.py, structify).
    name: original (StdPeriph type names). */

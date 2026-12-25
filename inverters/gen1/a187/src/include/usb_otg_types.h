@@ -1,4 +1,4 @@
-/* usb_otg_types.h: register unions of the STM32 USB OTG library (usb_regs.h) used by A922's USB
+/* usb_otg_types.h: register unions of the STM32 USB OTG library (usb_regs.h) used by A187's USB
    host code, as locals: each is kept on the stack at -O0 and a bitfield store is a read, mask,
    insert, write. Only the unions the hand sources need; bit positions checked against the image.
    name: original (ST's union names). */
