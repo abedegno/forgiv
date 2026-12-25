@@ -22,66 +22,66 @@ extern void sub_3F1E40(unsigned int bits);
 extern void sub_3F1E4F(unsigned int bits);
 
 // ebss-begin
-unsigned int var_AC47;
 unsigned int var_AC46;
-unsigned int var_AC48;
+unsigned int var_AC47;
 unsigned int var_AC4A;
-unsigned int var_AC45;
-unsigned int var_AC43;
 unsigned int var_AC44;
-int var_AC42;
-unsigned int var_AC40;
-unsigned int var_AC41;
-unsigned int var_AC4B;
+unsigned int var_AC43;
 unsigned int var_AC49;
-unsigned int var_AC6B;
-unsigned int var_AC6A;
-unsigned int var_AC6C;
+unsigned int var_AC41;
+unsigned int var_AC40;
+unsigned int var_AC45;
+unsigned int var_AC42;
+unsigned int var_AC48;
 unsigned int var_AC6E;
-unsigned int var_AC6D;
-unsigned int var_AC6F;
-unsigned int var_AC65;
-unsigned int var_AC64;
-unsigned int var_AC66;
-unsigned int var_AC68;
-unsigned int var_AC67;
-unsigned int var_AC69;
+unsigned int var_AC6A;
+unsigned int var_AC6B;
 unsigned int var_AC77;
-unsigned int var_AC76;
-unsigned int var_AC78;
+unsigned int var_AC6C;
+unsigned int var_AC66;
+unsigned int var_AC69;
+unsigned int var_AC64;
+unsigned int var_AC65;
+unsigned int var_AC6D;
+unsigned int var_AC67;
+unsigned int var_AC68;
 unsigned int var_AC7A;
-unsigned int var_AC79;
-unsigned int var_AC7B;
-unsigned int var_AC71;
-unsigned int var_AC70;
-unsigned int var_AC72;
-unsigned int var_AC74;
-unsigned int var_AC73;
 int var_AC75;
+unsigned int var_AC76;
+unsigned int var_AC7B;
+unsigned int var_AC78;
+unsigned int var_AC71;
+unsigned int var_AC74;
+unsigned int var_AC6F;
+unsigned int var_AC70;
+unsigned int var_AC79;
+unsigned int var_AC72;
+unsigned int var_AC73;
 int var_AC53;
-unsigned int var_AC52;
-unsigned int var_AC54;
 unsigned int var_AC56;
-unsigned int var_AC55;
-int var_AC57;
-int var_AC4D;
-unsigned int var_AC4C;
-unsigned int var_AC4E;
-unsigned int var_AC50;
-unsigned int var_AC4F;
 unsigned int var_AC51;
+unsigned int var_AC52;
 unsigned int var_AC5F;
-unsigned int var_AC5E;
-unsigned int var_AC60;
+unsigned int var_AC54;
+unsigned int var_AC4D;
+unsigned int var_AC50;
+unsigned int var_AC4B;
+unsigned int var_AC4C;
+unsigned int var_AC55;
+unsigned int var_AC4E;
+unsigned int var_AC4F;
 unsigned int var_AC62;
-unsigned int var_AC61;
-unsigned int var_AC63;
-unsigned int var_AC59;
-unsigned int var_AC58;
-unsigned int var_AC5A;
-unsigned int var_AC5C;
-unsigned int var_AC5B;
 unsigned int var_AC5D;
+unsigned int var_AC5E;
+unsigned int var_AC63;
+unsigned int var_AC60;
+unsigned int var_AC59;
+unsigned int var_AC5C;
+int var_AC57;
+unsigned int var_AC58;
+unsigned int var_AC61;
+unsigned int var_AC5A;
+unsigned int var_AC5B;
 unsigned long var_AC8A;
 unsigned long var_AC86;
 unsigned long var_AC84;
@@ -97,7 +97,7 @@ long var_ACA0;
 long var_AC9E;
 long var_ACA2;
 long var_AC8E;
-long var_AC8C;
+unsigned long var_AC8C;
 unsigned long var_AC90;
 long var_AC94;
 unsigned long var_AC92;
@@ -122,12 +122,12 @@ unsigned int sub_3EC056(int a1, int a2, int a3, int a4, int sa3)
         sa3 = 10000 - sa3;
     }
     if ((a3 <= 10000 && sa3 <= 10000) || (a3 >= 18000 && sa3 >= 18000)) {
-        s7 = a3 + (int)((long)(a1 - a2) * (sa3 - a3) / (long)(a4 - a2));
+        s7 = a3 + (int)((long)(sa3 - a3) * (a1 - a2) / (long)(a4 - a2));
     } else {
         if (a3 <= 10000 && sa3 >= 18000) {
-            s8 = a4 - (int)((long)(20000 - sa3) * (a4 - a2) / (long)(30000 - a3 - sa3));
+            s8 = a4 - (int)((long)(a4 - a2) * (20000 - sa3) / (long)(30000 - a3 - sa3));
         } else if (a3 >= 18000 && sa3 <= 10000) {
-            s8 = a4 - (int)((long)(10000 - sa3) * (a4 - a2) / (long)(30000 - a3 - sa3));
+            s8 = a4 - (int)((long)(a4 - a2) * (10000 - sa3) / (long)(30000 - a3 - sa3));
         }
         if (a1 >= a2 && a1 <= s8) {
             if (a3 <= 10000 && sa3 >= 18000) {
@@ -135,14 +135,14 @@ unsigned int sub_3EC056(int a1, int a2, int a3, int a4, int sa3)
             } else if (a3 >= 18000 && sa3 <= 10000) {
                 s9 = 20000;
             }
-            s7 = a3 + (int)((long)(a1 - a2) * (s9 - a3) / (long)(s8 - a2));
+            s7 = a3 + (int)((long)(s9 - a3) * (a1 - a2) / (long)(s8 - a2));
         } else if (a1 > s8 && a1 <= a4) {
             if (a3 <= 10000 && sa3 >= 18000) {
                 s9 = 20000;
             } else if (a3 >= 18000 && sa3 <= 10000) {
                 s9 = 10000;
             }
-            s7 = s9 + (int)((long)(a1 - s8) * (sa3 - s9) / (long)(a4 - s8));
+            s7 = s9 + (int)((long)(sa3 - s9) * (a1 - s8) / (long)(a4 - s8));
         }
     }
     return s7;
@@ -154,7 +154,7 @@ void sub_3EC10E(void)
     int s4;
     var_AC9C += (long)var_A795;
     var_AC78++;
-    if (var_AC78 >= 8) {
+        if (var_AC78 >= 8) {
         var_AC77 = var_AC9C >> 3;
         var_AC78 = 0;
         var_AC9C = 0;
@@ -164,7 +164,7 @@ void sub_3EC10E(void)
         s4 = s3;
         var_A872 = (long)s4 * var_A8CA + 512 >> 10;
         var_A6A6 = var_A6A7;
-        var_AC75 = ((var_A872 << 4) - var_A872 + (var_A795 >> 1)) / (long)var_A795;
+        var_AC75 = (14 * var_A872 + (var_A795 >> 1)) / (long)var_A795;
         if (var_AC75 - var_A6A6 > 5) {
             var_A6A7 = var_A6A6 + 5;
         } else if (var_AC75 - var_A6A6 < -5) {
@@ -174,14 +174,14 @@ void sub_3EC10E(void)
         }
         var_A74D = 1;
     } else if (var_AC77 >= var_A7B7 && var_AC77 <= var_A7B6) {
-        if (var_A7B6 != (long)var_A7B7) {
+        if (var_A7B6 != (unsigned long)var_A7B7) {
             if (var_AC77 >= 2504 && var_AC77 <= 2510) {
                 var_AC77 = 2507;
             }
             s4 = ((long)s3 * ((long)var_AC77 - var_A7B7) + ((var_A7B6 - var_A7B7) >> 1)) / (var_A7B6 - var_A7B7);
             var_A872 = (long)s4 * var_A8CA + 512 >> 10;
             var_A6A6 = var_A6A7;
-            var_AC75 = ((var_A872 << 4) - var_A872 + (var_A795 >> 1)) / (long)var_A795;
+            var_AC75 = (14 * var_A872 + (var_A795 >> 1)) / (long)var_A795;
             if (var_AC75 - var_A6A6 > 5) {
                 var_A6A7 = var_A6A6 + 5;
             } else if (var_AC75 - var_A6A6 < -5) {
@@ -198,14 +198,14 @@ void sub_3EC10E(void)
         var_A6A7 = 0;
         var_A6A6 = 0;
     } else if (var_AC77 >= var_A7B4 && var_AC77 <= var_A7B9) {
-        if (var_A7B4 != (long)var_A7B9) {
+        if (var_A7B4 != (unsigned long)var_A7B9) {
             if (var_AC77 >= 2090 && var_AC77 <= 2096) {
                 var_AC77 = 2093;
             }
             s4 = ((long)s3 * ((long)var_AC77 - var_A7B9) - (long)((var_A7B9 - var_A7B4) >> 1)) / (var_A7B9 - var_A7B4);
             var_A872 = (long)s4 * var_A8CA - 512 >> 10;
             var_A6A6 = var_A6A7;
-            var_AC75 = ((var_A872 << 4) - var_A872 - (var_A795 >> 1)) / (long)var_A795;
+            var_AC75 = (14 * var_A872 - (var_A795 >> 1)) / (long)var_A795;
             if (var_A6A6 - var_AC75 > 5) {
                 var_A6A7 = var_A6A6 - 5;
             } else if (var_A6A6 - var_AC75 < -5) {
@@ -219,7 +219,7 @@ void sub_3EC10E(void)
         s4 = -s3;
         var_A872 = (long)s4 * var_A8CA - 512 >> 10;
         var_A6A6 = var_A6A7;
-        var_AC75 = ((var_A872 << 4) - var_A872 - (var_A795 >> 1)) / (long)var_A795;
+        var_AC75 = (14 * var_A872 - (var_A795 >> 1)) / (long)var_A795;
         if (var_A6A6 - var_AC75 > 5) {
             var_A6A7 = var_A6A6 - 5;
         } else if (var_A6A6 - var_AC75 < -5) {
@@ -351,7 +351,7 @@ void sub_3EC32A(void)
         }
     } else if (var_A78A == 4 || var_A78A == 5) {
         if (var_A7C6 != 0 && var_A7C6 <= 50) {
-            var_A872 = (long)var_A7C6 * (unsigned long)fabs((float)var_A854) / 100;
+            var_A872 = (unsigned long)fabs((float)var_A854) * var_A7C6 / 100;
             s4 = (long)sub_3F1CF1(100 * ((long)var_A7C6 * var_A7C6) + 1000000, 1);
             var_A7D5 = 1000000 / s4;
             if (var_A78A != 4 && var_A78A == 5) {
@@ -528,13 +528,13 @@ void sub_3EC7A5(void)
                     var_A8B8 = 0;
                 }
             } else {
-                if (var_A846 / 10 - var_A744 < 4294965796) {
+                if (var_A846 / 10 - var_A744 < -1500) {
                     s3 = 4000;
-                } else if (var_A846 / 10 - var_A744 < 4294966396) {
+                } else if (var_A846 / 10 - var_A744 < -900) {
                     s3 = 2000;
-                } else if (var_A846 / 10 - var_A744 < 4294966996) {
+                } else if (var_A846 / 10 - var_A744 < -300) {
                     s3 = 1000;
-                } else if (var_A846 / 10 - var_A744 < 4294967196) {
+                } else if (var_A846 / 10 - var_A744 < -100) {
                     s3 = 500;
                 } else {
                     s3 = 150;
@@ -550,7 +550,7 @@ void sub_3EC7A5(void)
             if (var_A8B8 < (long)(var_A744 * 10)) {
                 var_A8B8 = (long)(var_A744 * 10);
             }
-        } else if (var_A846 / 10 - var_A744 < 4294966996 && var_A8B8 < (long)(var_A744 * 10)) {
+        } else if (var_A846 / 10 - var_A744 < -300 && var_A8B8 < (long)(var_A744 * 10)) {
             var_A8B8 = (long)(var_A744 * 10);
         }
     } else {
@@ -610,8 +610,7 @@ void sub_3EC93A(void)
             if (s4 == 0) {
                 s4 = 1;
             }
-            var_AC73++;
-            if (var_AC73 >= 5) {
+            if (var_AC73++ >= 5) {
                 var_AC73 = 0;
                 var_AC80 += s4;
             }
@@ -637,7 +636,7 @@ void sub_3EC9C7(void)
 
 void sub_3EC9D2(void)
 {
-    long s4;
+    unsigned long s4;
     unsigned long s6;
     unsigned int s7;
     unsigned int s8;
@@ -699,9 +698,9 @@ void sub_3EC9D2(void)
                         if (s4 == 0) {
                             s4 = 1;
                         }
-                        s4 = s4 + var_AC8C;
-                        var_AC90 += (unsigned long)s4 >> 5;
-                        var_AC8C = (long)((int)s4 & 31);
+                        s4 = var_AC8C + s4;
+                        var_AC90 += s4 >> 5;
+                        var_AC8C = s4 & 31;
                         if (var_AC90 >= var_AC86) {
                             var_AC72 = 0;
                             var_AC92 = var_AC90;
@@ -714,7 +713,7 @@ void sub_3EC9D2(void)
                     } else if (var_A794 > s7 && var_A794 < s8) {
                         var_AC72 = 3;
                         var_AC50++;
-                        if (var_AC50 >= 3000) {
+        if (var_AC50 >= 3000) {
                             var_AC72 = 4;
                             var_AC50 = 0;
                             var_AC4A = 0;
@@ -769,7 +768,7 @@ void sub_3EC9D2(void)
                     } else if (var_AC72 == 11) {
                         var_AC90 = var_A85E;
                         var_AC48 = 0;
-                        var_AC92 = (unsigned long)fabs((float)var_A89A) + ((var_A85E << 2) + var_A85E) / 10000;
+                        var_AC92 = (unsigned long)fabs((float)var_A89A) + (5 * var_A85E) / 10000;
                         if (var_AC92 > var_A85E) {
                             var_AC92 = var_A85E;
                         }
@@ -792,7 +791,7 @@ void sub_3EC9D2(void)
                     if (s6 >= var_AC86) {
                         s6 = var_AC86;
                     }
-                    var_AC84 = ACC{?:?} - s6;
+                    var_AC84 = var_AC86 - s6;
                     var_A73B = var_A794;
                     if (var_A730 == 1) {
                         if (var_A73B >= 0x1400) {
@@ -805,15 +804,15 @@ void sub_3EC9D2(void)
                     }
                     if (var_A73A == 1) {
                         if (var_AC90 > var_AC84) {
-                            var_AC90 -= ((var_A85E << 2) + var_A85E) / 10000;
+                            var_AC90 -= (6 * var_A85E) / 10000;
                         } else {
-                            var_AC90 += ((var_A85E << 2) + var_A85E) / 10000;
+                            var_AC90 += (6 * var_A85E) / 10000;
                         }
                     } else if (var_A73A == 2) {
                         if (var_AC90 > var_AC84) {
-                            var_AC90 -= (var_A85E + var_A85E) / 10000;
+                            var_AC90 -= 3 * var_A85E / 10000;
                         } else {
-                            var_AC90 += (var_A85E + var_A85E) / 10000;
+                            var_AC90 += 3 * var_A85E / 10000;
                         }
                     } else {
                         var_AC90 = var_AC84;
@@ -839,7 +838,7 @@ void sub_3EC9D2(void)
         }
         if (var_A7D4 == 1 && var_A73D == 1) {
             var_AC71++;
-            if (var_AC71 >= 5) {
+        if (var_AC71 >= 5) {
                 var_AC71 = 0;
             }
         }
@@ -848,7 +847,7 @@ void sub_3EC9D2(void)
         }
         if (var_A75C == 2) {
             var_AC74++;
-            if (var_AC74 >= 5) {
+        if (var_AC74 >= 5) {
                 if (var_A7E7 == 4) {
                     s4 = var_A85E / 3200;
                     if (s4 == 0) {
@@ -863,9 +862,9 @@ void sub_3EC9D2(void)
                     var_AC92 += s4;
                 } else if (var_A7E7 == 8) {
                     if (var_A73A == 1) {
-                        var_AC92 += ((var_A85E << 2) + var_A85E) / 10000;
+                        var_AC92 += (6 * var_A85E) / 10000;
                     } else if (var_A73A == 2) {
-                        var_AC92 += (var_A85E + var_A85E) / 10000;
+                        var_AC92 += 3 * var_A85E / 10000;
                     } else {
                         var_AC92 = var_A85E;
                     }
@@ -1136,7 +1135,7 @@ void sub_3ED054(void)
         if (sub_3F1E2B(0x40000000) != 0) {
             if (var_A783 > var_A794 + var_A7B1 && var_A780 < var_A794 - var_A7B1 && var_A789 > var_A794 + var_A7B1 && var_A788 < var_A794 - var_A7B1) {
                 var_AC4D++;
-                if (var_AC4D >= 250) {
+        if (var_AC4D >= 250) {
                     sub_3F1E1B(0x40000000);
                     var_AC4D = 0;
                     var_AC42 = 0;
@@ -1324,7 +1323,7 @@ void sub_3ED29D(void)
     if (var_A7E7 == 4) {
         if (var_AC6C >= 125) {
             var_AC6A++;
-            if (var_AC6A >= 200) {
+        if (var_AC6A >= 200) {
                 var_AC6A = 0;
             }
             var_AD00[var_AC6A] = sub_3F1D94(var_ACA2, var_AC6C);
@@ -1369,7 +1368,7 @@ void sub_3ED29D(void)
         if (sub_3F1E2B(0x20000000) != 0) {
             if (var_A783 > var_A795 + var_A7A8 && var_A795 > var_A780 + var_A7A8 && var_A789 > var_A795 + var_A7A8 && var_A795 > var_A788 + var_A7A8) {
                 var_AC41++;
-                if (var_AC41 >= 4) {
+        if (var_AC41 >= 4) {
                     sub_3F1E1B(0x20000000);
                     var_AC41 = 0;
                     var_AC46 = 0;
@@ -1383,7 +1382,7 @@ void sub_3ED29D(void)
         } else {
             if (var_A795 >= var_A783) {
                 var_AC41++;
-                if (var_AC41 >= var_A80C) {
+        if (var_AC41 >= var_A80C) {
                     if (var_A7BD == 1) {
                         sub_3F1DF8(0x20000000);
                     }
@@ -1396,7 +1395,7 @@ void sub_3ED29D(void)
                 }
             } else if (var_A795 <= var_A780) {
                 var_AC41++;
-                if (var_AC41 >= var_A80F) {
+        if (var_AC41 >= var_A80F) {
                     if (var_A7BD == 1) {
                         sub_3F1DF8(0x20000000);
                     }
@@ -1415,7 +1414,7 @@ void sub_3ED29D(void)
             }
             if (var_A795 > var_A789) {
                 var_AC46++;
-                if (var_AC46 >= var_A808) {
+        if (var_AC46 >= var_A808) {
                     if (var_A7BD == 1) {
                         sub_3F1DF8(0x20000000);
                     }
@@ -1428,7 +1427,7 @@ void sub_3ED29D(void)
                 }
             } else if (var_A795 <= var_A788) {
                 var_AC46++;
-                if (var_AC46 >= var_A80B) {
+        if (var_AC46 >= var_A80B) {
                     if (var_A7BD == 1) {
                         sub_3F1DF8(0x20000000);
                     }
@@ -1465,7 +1464,7 @@ void sub_3ED5EB(void)
             } else {
                 if ((unsigned long)fabs((float)var_A7EA) > (long)var_A7F5) {
                     var_AC5B++;
-                    if (var_AC5B >= var_A7F7) {
+        if (var_AC5B >= var_A7F7) {
                         var_AC5B = 0;
                         var_AC5C = 0;
                         sub_3F1DF8(0x8000000);
@@ -1484,7 +1483,7 @@ void sub_3ED5EB(void)
                 }
                 if ((unsigned long)fabs((float)var_A7EA) > (long)var_A7F4) {
                     var_AC5C++;
-                    if (var_AC5C >= var_A7F6) {
+        if (var_AC5C >= var_A7F6) {
                         var_AC5C = 0;
                         var_AC5B = 0;
                         sub_3F1DF8(0x8000000);
@@ -1497,7 +1496,7 @@ void sub_3ED5EB(void)
         }
     } else {
         var_AC61 = 0;
-        if ((unsigned long)fabs((float)(long)(var_A800 - 2048)) > 600 || (unsigned long)fabs((float)(long)(var_A7EC - 2048)) > 800) {
+        if ((unsigned long)fabs((float)(int)(var_A800 - 2048)) > 600 || (unsigned long)fabs((float)(int)(var_A7EC - 2048)) > 800) {
             if (var_AC5A < 100) {
                 var_AC5A++;
             } else {
@@ -1548,16 +1547,16 @@ void sub_3ED706(void)
         var_A81C = 3744;
     }
     if (s2 >= 0) {
-        var_A7F0 = sub_3F1B9D(0, var_A7F0, var_A81C);
+        var_A7F0 = sub_3F1B9D(0, (unsigned int)var_A7F0, var_A81C);
     } else {
-        var_A7F0 = -sub_3F1B9D(0, var_A7F0, var_A81C);
+        var_A7F0 = -sub_3F1B9D(0, (unsigned int)var_A7F0, var_A81C);
     }
     s2 = var_A81D - var_AC67;
     var_A7F2 = (unsigned long)fabs((float)s2);
     if (s2 >= 0) {
-        var_A7F2 = sub_3F1B9D(0, var_A7F2, var_A81C);
+        var_A7F2 = sub_3F1B9D(0, (unsigned int)var_A7F2, var_A81C);
     } else {
-        var_A7F2 = -sub_3F1B9D(0, var_A7F2, var_A81C);
+        var_A7F2 = -sub_3F1B9D(0, (unsigned int)var_A7F2, var_A81C);
     }
     if ((var_A7D1 & 2)) {
         sub_3F1E1B(0x4000000);
@@ -1625,7 +1624,7 @@ void sub_3ED706(void)
                 s1--;
             } while (s1 != 0);
         }
-        var_ACAC[s1] = (var_ACA8[2] + (var_ACA8[0] + var_ACA8[1])) / 3;
+        var_ACAC[s1] = (var_ACA8[0] + var_ACA8[1] + var_ACA8[2]) / 3;
         var_ACA4[var_AC5F] = var_A7F2;
         s1 = 19;
         if (s1 != 0) {
@@ -1634,7 +1633,7 @@ void sub_3ED706(void)
                 s1--;
             } while (s1 != 0);
         }
-        var_ACC0[s1] = (var_ACA4[2] + (var_ACA4[0] + var_ACA4[1])) / 3;
+        var_ACC0[s1] = (var_ACA4[0] + var_ACA4[1] + var_ACA4[2]) / 3;
         if (var_AC6B < 501) {
             var_AC6B = 501;
         }
@@ -1688,7 +1687,7 @@ void sub_3ED706(void)
                 var_AC62 = 0;
                 var_AC63 = 0;
                 var_AC68++;
-                if (var_AC68 >= 11) {
+        if (var_AC68 >= 11) {
                     sub_3F1DF8(0x4000000);
                     var_AC69 = 0;
                     var_A810 = s3;
@@ -1831,8 +1830,7 @@ void sub_3EDB03(void)
         if (var_AC53 < 0) {
             var_AC53 = 0;
         }
-        var_AC54++;
-        if (var_AC54 > 1) {
+        if (var_AC54++ > 1) {
             var_AC54 = 0;
             if (var_A77F > var_AC53) {
                 var_A77F--;
@@ -1853,8 +1851,7 @@ void sub_3EDBE0(void)
     } else {
         var_AC57 = 400;
     }
-    var_AC52++;
-    if (var_AC52 > 2) {
+    if (var_AC52++ > 2) {
         var_AC52 = 0;
         if (var_A757 > var_AC57) {
             var_A757--;
