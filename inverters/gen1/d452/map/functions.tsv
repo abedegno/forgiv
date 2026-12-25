@@ -1,0 +1,321 @@
+addr	size	name	kind	notes
+3E8004	3	sub_3E8004	c	ref=entry
+3E8008	564	sub_3E8008	ramfunc	run=0x8000; ref=const
+3E823C	96	sub_3E823C	ramfunc	run=0x8234; ref=const
+3E829C	2399	sub_3E829C	ramfunc	run=0x8294; ref=const
+3E8BFB	3698	sub_3E8BFB	ramfunc	run=0x8BF3; ref=const
+3E9A6D	27	sub_3E9A6D	ramfunc	run=0x9A65
+3E9A88	4	DSP28x_usDelay	ramfunc	run=0x9A80
+3EC000	86	c_int00	rts	member=boot28.obj
+3EC056	184	sub_3EC056	c	
+3EC10E	540	sub_3EC10E	c	
+3EC32A	729	sub_3EC32A	c	
+3EC603	124	sub_3EC603	c	
+3EC67F	71	sub_3EC67F	c	
+3EC6C6	223	sub_3EC6C6	c	
+3EC7A5	301	sub_3EC7A5	c	
+3EC8D2	104	sub_3EC8D2	c	
+3EC93A	141	sub_3EC93A	c	
+3EC9C7	11	sub_3EC9C7	c	
+3EC9D2	1022	sub_3EC9D2	c	
+3ECDD0	71	sub_3ECDD0	c	
+3ECE17	81	sub_3ECE17	c	
+3ECE68	56	sub_3ECE68	c	
+3ECEA0	436	sub_3ECEA0	c	
+3ED054	585	sub_3ED054	c	
+3ED29D	846	sub_3ED29D	c	
+3ED5EB	283	sub_3ED5EB	c	
+3ED706	763	sub_3ED706	c	
+3EDA01	258	sub_3EDA01	c	
+3EDB03	221	sub_3EDB03	c	
+3EDBE0	30	sub_3EDBE0	c	unreferenced
+3EDBFE	38	sub_3EDBFE	c	
+3EDC24	928	task1	c	ref=const
+3EDFC4	71	sub_3EDFC4	c	
+3EE00B	473	sub_3EE00B	c	
+3EE1E4	473	sub_3EE1E4	c	
+3EE3BD	9	sub_3EE3BD	c	
+3EE3C6	9	sub_3EE3C6	c	
+3EE3CF	464	sub_3EE3CF	c	
+3EE59F	464	sub_3EE59F	c	
+3EE76F	1109	sub_3EE76F	c	
+3EEBC4	451	sub_3EEBC4	c	
+3EED87	309	sub_3EED87	c	
+3EEEBC	162	sub_3EEEBC	c	
+3EEF5E	406	sub_3EEF5E	c	
+3EF0F4	37	sub_3EF0F4	c	
+3EF119	1216	sub_3EF119	c	
+3EF5D9	205	sub_3EF5D9	c	
+3EF6A6	1312	sub_3EF6A6	c	
+3EFBC6	166	task5	c	ref=const
+3EFC6C	316	task4	c	ref=const
+3EFDA8	6	sub_3EFDA8	c	
+3EFDAE	80	sub_3EFDAE	c	
+3EFDFE	466	sub_3EFDFE	c	
+3EFFD0	18	sub_3EFFD0	c	
+3EFFE2	46	sub_3EFFE2	c	
+3F0010	48	sub_3F0010	c	
+3F0040	104	sub_3F0040	c	
+3F00A8	35	sub_3F00A8	c	
+3F00CB	94	sub_3F00CB	c	
+3F0129	10	sub_3F0129	c	
+3F0133	360	sub_3F0133	c	
+3F029B	182	sub_3F029B	c	
+3F0351	40	sub_3F0351	c	
+3F0379	66	sub_3F0379	c	
+3F03BB	18	sub_3F03BB	c	
+3F03CD	7	sub_3F03CD	c	
+3F03D4	7	sub_3F03D4	c	
+3F03DB	48	sub_3F03DB	c	
+3F040B	35	sub_3F040B	c	
+3F042E	55	sub_3F042E	c	
+3F0465	59	sub_3F0465	c	
+3F04A0	910	task2	c	ref=const
+3F082E	4	sub_3F082E	c	
+3F0832	4	sub_3F0832	c	
+3F0836	134	sub_3F0836	c	
+3F08BC	134	sub_3F08BC	c	
+3F0942	464	sub_3F0942	c	
+3F0B12	85	sub_3F0B12	c	
+3F0B67	139	sub_3F0B67	c	
+3F0BF2	207	sub_3F0BF2	c	
+3F0CC1	678	task3	c	ref=const
+3F0F67	158	sub_3F0F67	c	
+3F1005	155	sub_3F1005	c	
+3F10A0	112	sub_3F10A0	c	
+3F1110	24	sub_3F1110	c	
+3F1128	24	sub_3F1128	c	
+3F1140	24	sub_3F1140	c	
+3F1158	24	sub_3F1158	c	
+3F1170	24	sub_3F1170	c	
+3F1188	49	sub_3F1188	c	
+3F11B9	24	sub_3F11B9	c	
+3F11D1	24	sub_3F11D1	c	
+3F11E9	33	sub_3F11E9	c	
+3F120A	15	sub_3F120A	c	
+3F1219	87	sub_3F1219	c	
+3F1270	451	sub_3F1270	c	
+3F1433	101	sub_3F1433	c	
+3F1498	85	sub_3F1498	c	
+3F14ED	64	sub_3F14ED	c	unreferenced
+3F152D	25	sub_3F152D	c	unreferenced
+3F1546	334	sub_3F1546	c	
+3F1694	28	sub_3F1694	c	
+3F16B0	1118	task6	c	ref=const
+3F1B0E	56	sub_3F1B0E	c	
+3F1B46	23	sub_3F1B46	c	unreferenced
+3F1B5D	33	sub_3F1B5D	c	
+3F1B7E	18	sub_3F1B7E	c	
+3F1B90	13	sub_3F1B90	c	unreferenced
+3F1B9D	19	sub_3F1B9D	c	
+3F1BB0	21	sub_3F1BB0	c	
+3F1BC5	77	sub_3F1BC5	c	
+3F1C12	77	sub_3F1C12	c	
+3F1C5F	146	sub_3F1C5F	c	
+3F1CF1	63	sub_3F1CF1	c	
+3F1D30	100	sub_3F1D30	c	
+3F1D94	16	sub_3F1D94	c	
+3F1DA4	14	sub_3F1DA4	c	
+3F1DB2	28	sub_3F1DB2	c	unreferenced
+3F1DCE	42	sub_3F1DCE	c	unreferenced
+3F1DF8	35	sub_3F1DF8	c	
+3F1E1B	16	sub_3F1E1B	c	
+3F1E2B	13	sub_3F1E2B	c	
+3F1E38	8	sub_3F1E38	c	
+3F1E40	15	sub_3F1E40	c	
+3F1E4F	16	sub_3F1E4F	c	
+3F1E5F	11	sub_3F1E5F	c	unreferenced
+3F1E6A	8	sub_3F1E6A	c	
+3F1E72	32	sub_3F1E72	c	
+3F1E92	14	sub_3F1E92	c	
+3F1EA0	14	sub_3F1EA0	c	
+3F1EAE	58	sub_3F1EAE	c	
+3F1EE8	7	sub_3F1EE8	c	
+3F1EEF	28	sub_3F1EEF	c	
+3F1F0B	56	sub_3F1F0B	c	
+3F1F43	116	sub_3F1F43	c	unreferenced
+3F1FB7	53	sub_3F1FB7	c	
+3F1FEC	9	sub_3F1FEC	c	
+3F1FF5	295	task0	c	ref=const
+3F211C	27	sub_3F211C	c	
+3F2137	40	sub_3F2137	c	
+3F215F	40	sub_3F215F	c	
+3F2187	16	sub_3F2187	c	
+3F2197	16	sub_3F2197	c	
+3F21A7	41	sub_3F21A7	c	
+3F21D0	22	sub_3F21D0	c	
+3F21E6	18	sub_3F21E6	c	
+3F21F8	14	sub_3F21F8	c	
+3F2206	67	sub_3F2206	c	
+3F2249	76	sub_3F2249	c	
+3F2295	11	sub_3F2295	c	
+3F22A0	30	sub_3F22A0	c	
+3F22BE	39	sub_3F22BE	c	
+3F22E5	101	sub_3F22E5	c	
+3F234A	40	sub_3F234A	c	
+3F2372	60	sub_3F2372	c	
+3F23AE	10	INT13_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23B8	10	INT14_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23C2	10	DATALOG_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23CC	10	RTOSINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23D6	10	EMUINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23E0	10	NMI_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23EA	10	ILLEGAL_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23F4	10	USER1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F23FE	10	USER2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2408	10	USER3_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2412	10	USER4_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F241C	10	USER5_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2426	10	USER6_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2430	10	USER7_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F243A	10	USER8_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2444	10	USER9_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F244E	10	USER10_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2458	10	USER11_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2462	10	USER12_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F246C	10	ADCINT1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2476	10	ADCINT2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2480	10	XINT1_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F248A	10	XINT2_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2494	10	ADCINT9_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F249E	10	TINT0_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24A8	10	WAKEINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24B2	10	EPWM1_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24BC	10	EPWM2_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24C6	10	EPWM3_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24D0	10	EPWM4_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24DA	10	EPWM5_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24E4	10	EPWM6_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24EE	10	EPWM7_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F24F8	10	EPWM8_TZINT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2502	10	EPWM1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F250C	10	EPWM2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2516	10	EPWM3_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2520	10	EPWM4_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F252A	10	EPWM5_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2534	10	EPWM6_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F253E	10	EPWM7_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2548	10	EPWM8_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2552	10	ECAP1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F255C	10	ECAP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2566	10	ECAP3_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2570	10	HRCAP1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F257A	10	HRCAP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2584	10	EQEP1_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F258E	10	EQEP2_INT_ISR	c	TI default handler (F2806x_DefaultIsr.c), PieVectTableInit slot; unreferenced
+3F2749	392	sub_3F2749	c	
+3F28D1	30	sub_3F28D1	c	
+3F28EF	48	sub_3F28EF	c	
+3F291F	23	sub_3F291F	c	
+3F2936	118	task7	c	ref=const
+3F29AC	43	sub_3F29AC	c	
+3F29D7	34	sub_3F29D7	c	
+3F29F9	39	sub_3F29F9	c	unreferenced
+3F2A20	117	sub_3F2A20	c	
+3F2A95	337	sub_3F2A95	c	
+3F2BE6	58	ring_reset	c	
+3F2C20	258	sci_rx	c	
+3F2D22	72	sci_tx	c	
+3F2D6A	46	ring_read	c	
+3F2D98	35	sci_send	c	unreferenced
+3F2DBB	30	sci_rx_ready	c	
+3F2DD9	30	sci_tx_ready	c	unreferenced
+3F2DF7	22	sci_putc	c	unreferenced
+3F2E0D	18	sci_getc	c	
+3F2E1F	465	sub_3F2E1F	c	
+3F2FF0	12	sub_3F2FF0	c	
+3F2FFC	26	sub_3F2FFC	c	
+3F3016	10	sub_3F3016	c	unreferenced
+3F3020	8	sub_3F3020	c	
+3F3028	85	sub_3F3028	c	
+3F307D	46	sub_3F307D	c	unreferenced
+3F30AB	86	sub_3F30AB	c	
+3F3101	16	sub_3F3101	c	unreferenced
+3F3111	20	sub_3F3111	c	unreferenced
+3F3125	20	sub_3F3125	c	
+3F3139	22	sub_3F3139	c	unreferenced
+3F314F	38	sub_3F314F	c	ref=const
+3F3175	53	timer2_isr	c	ref=const
+3F31AA	50	sub_3F31AA	c	ref=const
+3F31DC	50	sub_3F31DC	c	ref=const
+3F320E	50	sub_3F320E	c	ref=const
+3F3240	50	sub_3F3240	c	ref=const
+3F3272	60	LL$$DIV	rts	member=ll_div28.obj
+3F32AE	58	LL$$MOD	rts	member=ll_div28.obj
+3F32E8	47	ULL$$DIV	rts	member=ll_div28.obj
+3F3317	98	ULL$$MOD	rts	member=ll_div28.obj
+3F3379	1	sub_3F3379	c	unreferenced
+3F337A	17	sub_3F337A	c	unreferenced
+3F338B	18	sub_3F338B	c	
+3F339D	18	sub_3F339D	c	
+3F33AF	20	sub_3F33AF	c	
+3F33C3	20	sub_3F33C3	c	
+3F33D7	18	sub_3F33D7	c	
+3F33E9	18	sub_3F33E9	c	
+3F33FB	14	sub_3F33FB	c	
+3F3409	18	sub_3F3409	c	
+3F341B	17	sub_3F341B	c	unreferenced
+3F342C	16	sub_3F342C	c	
+3F343C	187	os_stack_init	c	
+3F34F7	63	sub_3F34F7	c	
+3F3536	117	sub_3F3536	c	
+3F35AB	49	os_wait	c	
+3F35DC	13	os_take_events	c	unreferenced
+3F35E9	31	os_post	c	unreferenced
+3F3608	20	os_post_flag	c	unreferenced
+3F361C	28	os_post_isr	c	
+3F3638	50	os_highest	c	
+3F366A	26	os_sched	c	
+3F3684	6	os_init_stack	c	
+3F368A	17	os_init_vars	c	
+3F369B	29	os_init_tcbs	c	
+3F36B8	18	app_init	c	
+3F36CA	11	main	c	
+3F36D5	92	create_tasks	c	
+3F3731	5	start	c	
+3F3736	59	InitCpuTimers	c	
+3F3771	59	ConfigCpuTimer	c	
+3F37AC	7	os_init	c	
+3F37B3	19	os_start	c	
+3F37C6	39	os_task_create	c	
+3F37ED	22	os_sched_isr	c	unreferenced
+3F3803	34	os_tick	c	
+3F3825	39	os_sleep	c	unreferenced
+3F384C	16	os_start_high	c	
+3F385C	35	os_ctx_sw_isr	c	ref=const
+3F387F	3	os_int_ctx_sw	c	
+3F3882	1	sub_3F3882	c	unreferenced
+3F3883	7	sub_3F3883	c	unreferenced
+3F388A	14	sub_3F388A	c	
+3F3898	14	sub_3F3898	c	
+3F38A6	12	sub_3F38A6	c	
+3F38B2	1	sub_3F38B2	c	unreferenced
+3F38B3	5	sub_3F38B3	c	unreferenced
+3F38B8	22	sub_3F38B8	c	
+3F38CE	18	sub_3F38CE	c	
+3F38E0	15	L$$DIV	rts	member=l_div28.obj
+3F38EF	14	L$$MOD	rts	member=l_div28.obj
+3F38FD	7	UL$$DIV	rts	member=l_div28.obj
+3F3904	6	UL$$MOD	rts	member=l_div28.obj
+3F390A	2	abort	rts	member=exit.obj; alias=C$$EXIT
+3F390C	39	exit	rts	member=exit.obj
+3F3933	31	InitPieCtrl	c	
+3F3952	9	EnableInterrupts	c	unreferenced
+3F395B	38	InitPieVectTable	c	
+3F3981	36	copy_in	rts	member=cpy_tbl.obj
+3F39A5	17	I$$DIV	rts	member=i_div28.obj
+3F39B6	17	I$$MOD	rts	member=i_div28.obj
+3F39C7	18	LL$$CMP	rts	member=ll_cmp28.obj
+3F39D9	12	ULL$$CMP	rts	member=ll_cmp28.obj
+3F39E5	30	memcpy	rts	member=memcpy.obj
+3F3A03	25	_args_main	rts	member=args_main.obj
+3F3A1C	20	LL$$MPY	rts	member=ll_mpy28.obj
+3F3A30	4	_register_unlock	rts	member=_lock.obj
+3F3A34	4	_register_lock	rts	member=_lock.obj
+3F3A38	1	_nop	rts	member=_lock.obj
+3F3A39	4	sub_3F3A39	c	unreferenced
+3F3A3D	3	sub_3F3A3D	c	unreferenced
+3F3A40	3	sub_3F3A40	c	unreferenced
+3F3A43	2	_system_pre_init	rts	member=pre_init.obj
+3F3A45	1	_system_post_cinit	rts	member=startup.obj
+3F7FF6	2	sub_3F7FF6	c	ref=entry

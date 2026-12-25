@@ -1,0 +1,240 @@
+// cflags: -Ooff
+#include "F2806x_Device.h"
+#include "F2806x_Sci.h"
+#include "util.h"
+#include "os.h"
+#include "globals.h"
+#include "sci.h"
+
+/* ebss-begin */
+unsigned int sci_relay_pos;
+SCI_TX sci_tx_state[SCI_PORTS];
+SCI_RX sci_rx_ring[SCI_PORTS];
+/* ebss-end */
+
+void ring_reset(unsigned int port, unsigned int size)
+{
+    SCI_RX *r;
+    unsigned int i;
+    for (i = 0; i < size; i++)
+        sci_rx_buf[port][i] = 0;
+    r = &sci_rx_ring[port];
+    r->empty = 1;
+    r->count = 0;
+    r->wr = 0;
+    r->rd = 0;
+    r->buf = sci_rx_buf[port];
+    r->size = size;
+    sci_tx_state[port].busy = 0;
+}
+
+void sci_rx(unsigned int port)
+{
+    SCI_RX *r;
+    unsigned int ev, i, c;
+    i = 0;
+    r = &sci_rx_ring[port];
+    if (port == 0) {
+        if (SciaRegs.SCIRXST.bit.RXERROR == 1) {
+            SciaRegs.SCICTL1.all = 3;
+            SciaRegs.SCICTL2.all = 3;
+            SciaRegs.SCICTL1.bit.RXERRINTENA = 1;
+            SciaRegs.SCICTL1.all = 0x23;
+        }
+    } else if (port == 1) {
+        if (ScibRegs.SCIRXST.bit.RXERROR == 1) {
+            ScibRegs.SCICTL1.all = 3;
+            ScibRegs.SCICTL2.all = 3;
+            ScibRegs.SCICTL1.bit.RXERRINTENA = 1;
+            ScibRegs.SCICTL1.all = 0x23;
+        }
+    }
+    if (sci_rx_ready(port) == 0) {
+        if (port == 0) {
+            if (var_A73C == 1) {
+                c = sci_getc(port);
+                switch (sci_relay_pos) {
+                case 0:
+                    if (c == 'B')
+                        sci_relay_pos++;
+                    else
+                        sci_relay_pos = 0;
+                    break;
+                case 1:
+                    if (c == 'M')
+                        sci_relay_pos++;
+                    else
+                        sci_relay_pos = 0;
+                    break;
+                case 2:
+                    if (c == 'S') {
+                        sci_relay_pos++;
+                        sub_3F1110(1);
+                    } else
+                        sci_relay_pos = 0;
+                    break;
+                case 3:
+                    sci_relay_pos++;
+                    break;
+                default:
+                    sci_relay_pos++;
+                    if (sci_relay_pos == 5)
+                        var_A8D0[0] = c;
+                    else if (sci_relay_pos == 6)
+                        var_A8D0[1] = c;
+                    else if (sci_relay_pos == 7)
+                        var_A8D0[2] = c;
+                    if (sci_relay_pos < 1034) {
+                        ScibRegs.SCITXBUF = c;
+                    } else {
+                        sub_3F1110(0);
+                        sci_relay_pos = 0;
+                    }
+                    break;
+                }
+            } else {
+                if ((os_tcb[4].events &= 8) == 0) {
+                    r->buf[r->wr] = sci_getc(port);
+                    if (sci_rx_buf[port][0] == 'C') {
+                        r->wr++;
+                        if (r->wr >= r->size)
+                            r->wr = 0;
+                        if (r->count < r->size)
+                            r->count++;
+                        r->empty = 0;
+                        if (r->count == 45) {
+                            os_tcb[4].events |= 8;
+                            os_ready |= 0x10;
+                        }
+                    } else {
+                        r->wr = 0;
+                        sci_rx_buf[port][0] = 0;
+                    }
+                } else {
+                    sci_getc(port);
+                }
+            }
+        } else if (port == 1) {
+            if (var_A73C == 1) {
+                var_A738 = 0;
+                SciaRegs.SCITXBUF = sci_getc(port);
+            } else {
+                r->buf[r->wr] = sci_getc(port);
+                r->wr++;
+                if (r->wr >= r->size)
+                    r->wr = 0;
+                if (r->count < r->size)
+                    r->count++;
+                r->empty = 0;
+            }
+        }
+    }
+}
+
+void sci_tx(unsigned int port)
+{
+    if (port == 0) {
+        if (var_A7A2 < 45) {
+            SciaRegs.SCICTL2.bit.TXINTENA = 1;
+            SciaRegs.SCITXBUF = var_A940[var_A7A2];
+            var_A7A2++;
+        } else {
+            var_A7A2 = 0;
+            SciaRegs.SCICTL2.bit.TXINTENA = 0;
+        }
+    } else if (port == 1) {
+        if (var_A75D < var_A760) {
+            ScibRegs.SCICTL2.bit.TXINTENA = 1;
+            ScibRegs.SCITXBUF = var_AA40[var_A75D];
+            var_A75D++;
+        } else {
+            var_A75D = 0;
+            ScibRegs.SCICTL2.bit.TXINTENA = 0;
+            if (var_A75F == 1)
+                var_A75F = 2;
+        }
+    }
+}
+
+unsigned int ring_read(unsigned int port, unsigned int *out)
+{
+    SCI_RX *r;
+    r = &sci_rx_ring[port];
+    if (r->empty == 1)
+        return 1;
+    *out = r->buf[r->rd];
+    r->rd++;
+    if (r->rd >= r->size)
+        r->rd = 0;
+    if (r->count)
+        r->count--;
+    if (r->count == 0) {
+        r->empty = 1;
+        r->wr = 0;
+        r->rd = 0;
+    }
+    return 0;
+}
+
+unsigned int sci_send(unsigned int port, unsigned int len, unsigned int *buf)
+{
+    SCI_TX *t;
+    t = &sci_tx_state[port];
+    if (t->busy == 1 || len == 0)
+        return 1;
+    t->busy = 1;
+    t->len = len;
+    t->pos = 0;
+    t->buf = buf;
+    sci_tx(0);
+    return 0;
+}
+
+unsigned int sci_rx_ready(unsigned int port)
+{
+    if (port == 0) {
+        if (SciaRegs.SCIRXST.bit.RXRDY == 1)
+            return 0;
+        else
+            return 1;
+    } else if (port == 1) {
+        if (ScibRegs.SCIRXST.bit.RXRDY == 1)
+            return 0;
+        else
+            return 1;
+    }
+}
+
+unsigned int sci_tx_ready(unsigned int port)
+{
+    if (port == 0) {
+        if (SciaRegs.SCICTL2.bit.TXRDY == 1)
+            return 0;
+        else
+            return 1;
+    } else if (port == 1) {
+        if (ScibRegs.SCICTL2.bit.TXRDY == 1)
+            return 0;
+        else
+            return 1;
+    }
+}
+
+void sci_putc(unsigned int port, unsigned int c)
+{
+    if (port == 0) {
+        SciaRegs.SCICTL2.bit.TXINTENA = 1;
+        SciaRegs.SCITXBUF = c;
+    } else if (port == 1) {
+        ScibRegs.SCICTL2.bit.TXINTENA = 1;
+        ScibRegs.SCITXBUF = c;
+    }
+}
+
+unsigned int sci_getc(unsigned int port)
+{
+    if (port == 0)
+        return SciaRegs.SCIRXBUF.all & 0xFF;
+    else if (port == 1)
+        return ScibRegs.SCIRXBUF.all & 0xFF;
+}

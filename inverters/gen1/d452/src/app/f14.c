@@ -1,0 +1,208 @@
+// cflags: -Ooff
+#define Device_cal (void (*)(void))0x3D7C80
+#include "F2806x_Device.h"
+#include "F2806x_Adc.h"
+#include "F2806x_CpuTimers.h"
+#include "F2806x_ECap.h"
+#include "F2806x_EPwm.h"
+#include "F2806x_GlobalPrototypes.h"
+#include "F2806x_Gpio.h"
+#include "F2806x_PieCtrl.h"
+#include "F2806x_PieVect.h"
+#include "F2806x_Sci.h"
+#include "F2806x_SysCtrl.h"
+#include <string.h>
+#include <math.h>
+#include "util.h"
+#include "os.h"
+#include "sci.h"
+#include "globals.h"
+
+
+void sub_3F2FF0(void)
+{
+    unsigned int s1;
+    s1 = 0;
+    s1 = 0;
+    while (s1 < 3) {
+        s1++;
+    }
+}
+
+void sub_3F2FFC(void)
+{
+    sub_3F3020();
+    EALLOW;
+    SysCtrlRegs.PCLKCR0.bit.ADCENCLK = 1;
+    (*Device_cal)();
+    SysCtrlRegs.PCLKCR0.bit.ADCENCLK = 0;
+    EDIS;
+    sub_3F3125();
+    sub_3F3028(9, 2);
+    sub_3F30AB();
+}
+
+void sub_3F3016(void)
+{
+    EALLOW;
+    SysCtrlRegs.WDKEY = 85;
+    SysCtrlRegs.WDKEY = 170;
+    EDIS;
+}
+
+void sub_3F3020(void)
+{
+    EALLOW;
+    SysCtrlRegs.WDCR = 104;
+    EDIS;
+}
+
+void sub_3F3028(unsigned int a1, unsigned int a2)
+{
+    if (SysCtrlRegs.PLLSTS.bit.MCLKSTS) {
+        EALLOW;
+        SysCtrlRegs.PLLSTS.bit.MCLKCLR = 1;
+        EDIS;
+        asm(" ESTOP0");
+    }
+    if (0 != SysCtrlRegs.PLLSTS.bit.DIVSEL) {
+        EALLOW;
+        SysCtrlRegs.PLLSTS.bit.DIVSEL = 0;
+        EDIS;
+    }
+    if ((SysCtrlRegs.PLLCR.all & 31) != (long)a1) {
+        EALLOW;
+        SysCtrlRegs.PLLSTS.bit.MCLKOFF = 1;
+        SysCtrlRegs.PLLCR.bit.DIV = a1;
+        EDIS;
+        sub_3F3020();
+        while ((SysCtrlRegs.PLLSTS.all & 1) != 1);
+        EALLOW;
+        SysCtrlRegs.PLLSTS.bit.MCLKOFF = 0;
+        EDIS;
+    }
+    if (a2 == 1 || a2 == 2) {
+        EALLOW;
+        SysCtrlRegs.PLLSTS.bit.DIVSEL = a2;
+        EDIS;
+    }
+    if (a2 == 3) {
+        EALLOW;
+        SysCtrlRegs.PLLSTS.bit.DIVSEL = 2;
+        DSP28x_usDelay(17998);
+        SysCtrlRegs.PLLSTS.bit.DIVSEL = 3;
+        EDIS;
+    }
+    /* ?? 3F307A SUBB SP, #2 */
+}
+
+void sub_3F307D(unsigned int a1, unsigned int a2, unsigned int a3)
+{
+    EALLOW;
+    if ((var_0881 & 0x4000)) {
+        var_0881 &= 0xBFFF;
+    }
+    SysCtrlRegs.PLL2CTL.bit.PLL2EN = 1;
+    SysCtrlRegs.PLL2CTL.bit.PLL2CLKSRCSEL = a1;
+    SysCtrlRegs.PLL2MULT.bit.PLL2MULT = a2;
+    sub_3F3020();
+    while ((SysCtrlRegs.PLL2STS.all & 1) != 1);
+    var_0881 = (var_0881 & 0xBFFF) | (a3 & 1) << 14;
+    EDIS;
+}
+
+void sub_3F30AB(void)
+{
+    EALLOW;
+    SysCtrlRegs.LOSPCP.all = 2;
+    SysCtrlRegs.XCLK.bit.XCLKOUTDIV = 2;
+    SysCtrlRegs.PCLKCR1.bit.EPWM1ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EPWM2ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EPWM3ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EPWM4ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EPWM5ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EPWM6ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EPWM7ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EPWM8ENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.HRPWMENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.TBCLKSYNC = 1;
+    SysCtrlRegs.PCLKCR1.bit.EQEP1ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.EQEP2ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.ECAP1ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.ECAP2ENCLK = 1;
+    SysCtrlRegs.PCLKCR1.bit.ECAP3ENCLK = 1;
+    SysCtrlRegs.PCLKCR2 |= 256;
+    SysCtrlRegs.PCLKCR2 |= 512;
+    SysCtrlRegs.PCLKCR2 |= 1024;
+    SysCtrlRegs.PCLKCR2 |= 2048;
+    SysCtrlRegs.PCLKCR0.bit.ADCENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.COMP1ENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.COMP2ENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.COMP3ENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.CPUTIMER0ENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.CPUTIMER1ENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.CPUTIMER2ENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.DMAENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.CLA1ENCLK = 1;
+    SysCtrlRegs.PCLKCR3.bit.USB0ENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.I2CAENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.SPIAENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.SPIBENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.SCIAENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.SCIBENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.MCBSPAENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.ECANAENCLK = 1;
+    SysCtrlRegs.PCLKCR0.bit.TBCLKSYNC = 1;
+    EDIS;
+}
+
+void sub_3F3101(void)
+{
+    EALLOW;
+    SysCtrlRegs.CLKCTL.bit.INTOSC1OFF = 0;
+    SysCtrlRegs.CLKCTL.bit.OSCCLKSRCSEL = 0;
+    SysCtrlRegs.CLKCTL.bit.XCLKINOFF = 1;
+    SysCtrlRegs.CLKCTL.bit.XTALOSCOFF = 1;
+    SysCtrlRegs.CLKCTL.bit.INTOSC2OFF = 1;
+    EDIS;
+}
+
+void sub_3F3111(void)
+{
+    EALLOW;
+    SysCtrlRegs.CLKCTL.bit.INTOSC2OFF = 0;
+    SysCtrlRegs.CLKCTL.bit.OSCCLKSRC2SEL = 1;
+    SysCtrlRegs.CLKCTL.bit.XCLKINOFF = 1;
+    SysCtrlRegs.CLKCTL.bit.XTALOSCOFF = 1;
+    SysCtrlRegs.CLKCTL.bit.OSCCLKSRCSEL = 1;
+    SysCtrlRegs.CLKCTL.bit.WDCLKSRCSEL = 0;
+    SysCtrlRegs.CLKCTL.bit.INTOSC1OFF = 0;
+    EDIS;
+}
+
+void sub_3F3125(void)
+{
+    EALLOW;
+    SysCtrlRegs.CLKCTL.bit.XTALOSCOFF = 0;
+    SysCtrlRegs.CLKCTL.bit.XCLKINOFF = 1;
+    SysCtrlRegs.CLKCTL.bit.OSCCLKSRC2SEL = 0;
+    SysCtrlRegs.CLKCTL.bit.OSCCLKSRCSEL = 1;
+    SysCtrlRegs.CLKCTL.bit.WDCLKSRCSEL = 0;
+    SysCtrlRegs.CLKCTL.bit.INTOSC2OFF = 1;
+    SysCtrlRegs.CLKCTL.bit.INTOSC1OFF = 0;
+    EDIS;
+}
+
+void sub_3F3139(void)
+{
+    EALLOW;
+    SysCtrlRegs.XCLK.bit.XCLKINSEL = 1;
+    SysCtrlRegs.CLKCTL.bit.XTALOSCOFF = 1;
+    SysCtrlRegs.CLKCTL.bit.XCLKINOFF = 0;
+    SysCtrlRegs.CLKCTL.bit.OSCCLKSRC2SEL = 0;
+    SysCtrlRegs.CLKCTL.bit.OSCCLKSRCSEL = 1;
+    SysCtrlRegs.CLKCTL.bit.WDCLKSRCSEL = 0;
+    SysCtrlRegs.CLKCTL.bit.INTOSC2OFF = 1;
+    SysCtrlRegs.CLKCTL.bit.INTOSC1OFF = 0;
+    EDIS;
+}

@@ -1,0 +1,599 @@
+// cflags: -Ooff
+#define Device_cal (void (*)(void))0x3D7C80
+#include "F2806x_Device.h"
+#include "F2806x_Adc.h"
+#include "F2806x_CpuTimers.h"
+#include "F2806x_ECap.h"
+#include "F2806x_EPwm.h"
+#include "F2806x_GlobalPrototypes.h"
+#include "F2806x_Gpio.h"
+#include "F2806x_PieCtrl.h"
+#include "F2806x_PieVect.h"
+#include "F2806x_Sci.h"
+#include "F2806x_SysCtrl.h"
+#include <string.h>
+#include <math.h>
+#include "util.h"
+#include "os.h"
+#include "sci.h"
+#include "globals.h"
+
+// ebss-begin
+unsigned int var_AF7D;
+int var_AF7E;
+// ebss-end
+
+
+void sub_3F0F67(void)
+{
+    long s2;
+    unsigned int s3;
+    s2 = 0;
+    s3 = 0;
+    sub_3F2FFC();
+    DINT;
+    InitPieCtrl();
+    IER = 0x0000;
+    IFR = 0x0000;
+    InitPieVectTable();
+    memcpy(0x8000, 4096008, 6788);
+    sub_3E9A6D();
+    sub_3F10A0();
+    sub_3F11E9();
+    sub_3F1219();
+    sub_3F1005();
+    sub_3F1270();
+    sub_3F120A();
+    ring_reset(0, 45);
+    ring_reset(1, 60);
+    var_A78C = 0;
+    var_A757 = 550;
+    var_A892 = 34470;
+    var_A896 = 32770;
+    var_A8AA = 100;
+    var_A8B0 = 80;
+    var_A836 = 513;
+    s3 = 0;
+    if (s3 < 10) {
+        do {
+            var_A8E2[s3] = 0;
+            s3++;
+        } while (s3 < 10);
+    }
+    EALLOW;
+    PieVectTable.TINT2 = 4141429;
+    PieVectTable.USER12 = 4143196;
+    PieVectTable.SCIRXINTA = 4141482;
+    PieVectTable.SCITXINTA = 4141532;
+    PieVectTable.SCIRXINTB = 4141582;
+    PieVectTable.SCITXINTB = 4141632;
+    PieVectTable.EPWM3_INT = 33428;
+    PieVectTable.EPWM4_INT = 35827;
+    PieVectTable.ECAP1_INT = 0x8000;
+    PieVectTable.ECAP2_INT = 33332;
+    PieVectTable.EPWM3_TZINT = 4141391;
+    EDIS;
+    IER = 8463;
+    PieCtrlRegs.PIEIER2.bit.INTx3 = 1;
+    PieCtrlRegs.PIEIER3.bit.INTx3 = 1;
+    PieCtrlRegs.PIEIER3.bit.INTx4 = 1;
+    PieCtrlRegs.PIEIER4.bit.INTx1 = 1;
+    PieCtrlRegs.PIEIER4.bit.INTx2 = 1;
+    PieCtrlRegs.PIEIER9.bit.INTx1 = 1;
+    PieCtrlRegs.PIEIER9.bit.INTx2 = 1;
+    PieCtrlRegs.PIEIER9.bit.INTx3 = 1;
+    PieCtrlRegs.PIEIER9.bit.INTx4 = 1;
+    EINT;
+    ERTM;
+}
+
+void sub_3F1005(void)
+{
+    sub_3F29AC();
+    EALLOW;
+    AdcRegs.ADCCTL2.bit.ADCNONOVERLAP = 1;
+    AdcRegs.ADCCTL1.bit.INTPULSEPOS = 1;
+    AdcRegs.INTSEL1N2.bit.INT1E = 1;
+    AdcRegs.INTSEL1N2.bit.INT1CONT = 0;
+    AdcRegs.INTSEL1N2.bit.INT1SEL = 15;
+    AdcRegs.ADCSOC0CTL.bit.CHSEL = 0;
+    AdcRegs.ADCSOC1CTL.bit.CHSEL = 1;
+    AdcRegs.ADCSOC2CTL.bit.CHSEL = 2;
+    AdcRegs.ADCSOC3CTL.bit.CHSEL = 3;
+    AdcRegs.ADCSOC4CTL.bit.CHSEL = 4;
+    AdcRegs.ADCSOC5CTL.bit.CHSEL = 5;
+    AdcRegs.ADCSOC6CTL.bit.CHSEL = 6;
+    AdcRegs.ADCSOC7CTL.bit.CHSEL = 7;
+    AdcRegs.ADCSOC8CTL.bit.CHSEL = 8;
+    AdcRegs.ADCSOC9CTL.bit.CHSEL = 9;
+    AdcRegs.ADCSOC10CTL.bit.CHSEL = 10;
+    AdcRegs.ADCSOC11CTL.bit.CHSEL = 11;
+    AdcRegs.ADCSOC12CTL.bit.CHSEL = 12;
+    AdcRegs.ADCSOC13CTL.bit.CHSEL = 13;
+    AdcRegs.ADCSOC14CTL.bit.CHSEL = 14;
+    AdcRegs.ADCSOC15CTL.bit.CHSEL = 15;
+    AdcRegs.ADCSOC0CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC1CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC2CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC3CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC4CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC5CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC6CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC7CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC8CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC9CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC10CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC11CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC12CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC13CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC14CTL.bit.ACQPS = 6;
+    AdcRegs.ADCSOC15CTL.bit.ACQPS = 6;
+    EDIS;
+}
+
+void sub_3F10A0(void)
+{
+    sub_3F38B8();
+    sub_3F38CE();
+    sub_3F388A();
+    sub_3F3898();
+    sub_3F29D7();
+    sub_3F342C();
+    EALLOW;
+    GpioCtrlRegs.GPBPUD.bit.GPIO57 = 0;
+    GpioCtrlRegs.GPBMUX2.bit.GPIO57 = 0;
+    GpioCtrlRegs.GPBDIR.bit.GPIO57 = 1;
+    GpioDataRegs.GPBCLEAR.bit.GPIO57 = 1;
+    GpioCtrlRegs.GPAPUD.bit.GPIO31 = 0;
+    GpioCtrlRegs.GPAMUX2.bit.GPIO31 = 0;
+    GpioCtrlRegs.GPADIR.bit.GPIO31 = 1;
+    GpioDataRegs.GPASET.bit.GPIO31 = 0;
+    GpioCtrlRegs.GPAPUD.bit.GPIO21 = 0;
+    GpioCtrlRegs.GPAMUX2.bit.GPIO21 = 0;
+    GpioCtrlRegs.GPADIR.bit.GPIO21 = 1;
+    GpioDataRegs.GPASET.bit.GPIO21 = 0;
+    GpioCtrlRegs.GPBPUD.bit.GPIO53 = 0;
+    GpioCtrlRegs.GPBMUX2.bit.GPIO53 = 0;
+    GpioCtrlRegs.GPBDIR.bit.GPIO53 = 1;
+    GpioDataRegs.GPBSET.bit.GPIO53 = 0;
+    GpioCtrlRegs.GPBPUD.bit.GPIO52 = 0;
+    GpioCtrlRegs.GPBMUX2.bit.GPIO52 = 0;
+    GpioCtrlRegs.GPBDIR.bit.GPIO52 = 1;
+    GpioDataRegs.GPBSET.bit.GPIO52 = 0;
+    GpioCtrlRegs.GPAPUD.bit.GPIO27 = 0;
+    GpioCtrlRegs.GPAMUX2.bit.GPIO27 = 0;
+    GpioCtrlRegs.GPADIR.bit.GPIO27 = 1;
+    GpioDataRegs.GPASET.bit.GPIO27 = 0;
+    GpioCtrlRegs.GPAPUD.bit.GPIO22 = 0;
+    GpioCtrlRegs.GPAMUX2.bit.GPIO22 = 0;
+    GpioCtrlRegs.GPADIR.bit.GPIO22 = 1;
+    GpioDataRegs.GPASET.bit.GPIO22 = 0;
+    GpioCtrlRegs.GPAPUD.bit.GPIO10 = 0;
+    GpioCtrlRegs.GPAMUX1.bit.GPIO10 = 0;
+    GpioCtrlRegs.GPADIR.bit.GPIO10 = 1;
+    GpioDataRegs.GPASET.bit.GPIO10 = 0;
+    EDIS;
+}
+
+void sub_3F1110(unsigned int a1)
+{
+    if (a1 == 0) {
+        GpioDataRegs.GPBCLEAR.bit.GPIO57 = 1;
+    } else if (a1 == 1) {
+        GpioDataRegs.GPBSET.bit.GPIO57 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPBTOGGLE.bit.GPIO57 = 1;
+    }
+}
+
+void sub_3F1128(unsigned int a1)
+{
+    if (a1 == 0) {
+        GpioDataRegs.GPACLEAR.bit.GPIO31 = 1;
+    } else if (a1 == 1) {
+        GpioDataRegs.GPASET.bit.GPIO31 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPATOGGLE.bit.GPIO31 = 1;
+    }
+}
+
+void sub_3F1140(unsigned int a1)
+{
+    if (a1 == 0) {
+        GpioDataRegs.GPACLEAR.bit.GPIO21 = 1;
+    } else if (a1 == 1) {
+        GpioDataRegs.GPASET.bit.GPIO21 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPATOGGLE.bit.GPIO21 = 1;
+    }
+}
+
+void sub_3F1158(unsigned int a1)
+{
+    if (a1 == 0) {
+        GpioDataRegs.GPBCLEAR.bit.GPIO53 = 1;
+    } else if (a1 == 1) {
+        GpioDataRegs.GPBSET.bit.GPIO53 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPBTOGGLE.bit.GPIO53 = 1;
+    }
+}
+
+void sub_3F1170(unsigned int a1)
+{
+    if (a1 == 0) {
+        GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
+    } else if (a1 == 1) {
+        GpioDataRegs.GPBSET.bit.GPIO52 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPBTOGGLE.bit.GPIO52 = 1;
+    }
+}
+
+void sub_3F1188(unsigned int a1)
+{
+    unsigned long s2;
+    s2 = 0;
+    if (a1 == 0) {
+        GpioDataRegs.GPACLEAR.bit.GPIO27 = 1;
+    } else if (a1 == 1) {
+        while (s2 < 100000) {
+            sub_3F2249(0);
+            sub_3EFDAE(0);
+            var_A731 |= 256;
+            s2 = 1 + s2;
+        }
+        GpioDataRegs.GPASET.bit.GPIO27 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPATOGGLE.bit.GPIO27 = 1;
+    }
+}
+
+void sub_3F11B9(unsigned int a1)
+{
+    if (a1 == 0) {
+        GpioDataRegs.GPACLEAR.bit.GPIO22 = 1;
+    } else if (a1 == 1) {
+        GpioDataRegs.GPASET.bit.GPIO22 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPATOGGLE.bit.GPIO22 = 1;
+    }
+}
+
+void sub_3F11D1(unsigned int a1)
+{
+    if (a1 == 0) {
+        GpioDataRegs.GPACLEAR.bit.GPIO10 = 1;
+    } else if (a1 == 1) {
+        GpioDataRegs.GPASET.bit.GPIO10 = 1;
+    } else if (a1 == 2) {
+        GpioDataRegs.GPATOGGLE.bit.GPIO10 = 1;
+    }
+}
+
+void sub_3F11E9(void)
+{
+    SciaRegs.SCICCR.all = 7;
+    SciaRegs.SCICTL1.all = 3;
+    SciaRegs.SCICTL2.bit.TXINTENA = 1;
+    SciaRegs.SCICTL2.bit.RXBKINTENA = 1;
+    SciaRegs.SCIHBAUD = 1;
+    SciaRegs.SCILBAUD = 36;
+    SciaRegs.SCICTL1.all = 35;
+    ScibRegs.SCICCR.all = 7;
+    ScibRegs.SCICTL1.all = 3;
+    ScibRegs.SCICTL2.bit.TXINTENA = 1;
+    ScibRegs.SCICTL2.bit.RXBKINTENA = 1;
+    ScibRegs.SCIHBAUD = 1;
+    ScibRegs.SCILBAUD = 36;
+    ScibRegs.SCICTL1.all = 35;
+}
+
+void sub_3F120A(void)
+{
+    InitCpuTimers();
+    /* ?? 3F120E MOVIZ R0, #0x42b4 */
+    /* ?? 3F1210 MOVIZ R1, #0x447a */
+    ConfigCpuTimer(45220, R0?, R1?);
+    CpuTimer2Regs.TCR.bit.TSS = 0;
+}
+
+void sub_3F1219(void)
+{
+    ECap1Regs.ECEINT.all = 0;
+    ECap1Regs.ECCLR.all = 0xFFFF;
+    ECap1Regs.ECCTL1.bit.CAPLDEN = 0;
+    ECap1Regs.ECCTL2.bit.TSCTRSTOP = 0;
+    ECap1Regs.ECCTL2.bit.CONT_ONESHT = 0;
+    ECap1Regs.ECCTL2.bit.STOP_WRAP = 0;
+    ECap1Regs.ECCTL1.bit.CAP1POL = 1;
+    ECap1Regs.ECCTL1.bit.CAP2POL = 1;
+    ECap1Regs.ECCTL1.bit.CAP3POL = 1;
+    ECap1Regs.ECCTL1.bit.CAP4POL = 1;
+    ECap1Regs.ECCTL1.bit.CTRRST1 = 0;
+    ECap1Regs.ECCTL1.bit.CTRRST2 = 0;
+    ECap1Regs.ECCTL1.bit.CTRRST3 = 0;
+    ECap1Regs.ECCTL1.bit.CTRRST4 = 0;
+    ECap1Regs.ECCTL2.bit.SYNCI_EN = 0;
+    ECap1Regs.ECCTL2.bit.SYNCO_SEL = 0;
+    ECap1Regs.ECCTL1.bit.CAPLDEN = 1;
+    ECap1Regs.ECCTL2.bit.TSCTRSTOP = 1;
+    ECap1Regs.ECCTL2.bit.REARM = 1;
+    ECap1Regs.ECCTL1.bit.CAPLDEN = 1;
+    ECap1Regs.ECEINT.bit.CEVT1 = 1;
+    ECap2Regs.ECEINT.all = 0;
+    ECap2Regs.ECCLR.all = 0xFFFF;
+    ECap2Regs.ECCTL1.bit.CAPLDEN = 0;
+    ECap2Regs.ECCTL2.bit.TSCTRSTOP = 0;
+    ECap2Regs.ECCTL2.bit.CONT_ONESHT = 0;
+    ECap2Regs.ECCTL2.bit.STOP_WRAP = 0;
+    ECap2Regs.ECCTL1.bit.CAP1POL = 1;
+    ECap2Regs.ECCTL1.bit.CAP2POL = 1;
+    ECap2Regs.ECCTL1.bit.CAP3POL = 1;
+    ECap2Regs.ECCTL1.bit.CAP4POL = 1;
+    ECap2Regs.ECCTL1.bit.CTRRST1 = 0;
+    ECap2Regs.ECCTL1.bit.CTRRST2 = 0;
+    ECap2Regs.ECCTL1.bit.CTRRST3 = 0;
+    ECap2Regs.ECCTL1.bit.CTRRST4 = 0;
+    ECap2Regs.ECCTL2.bit.SYNCI_EN = 0;
+    ECap2Regs.ECCTL2.bit.SYNCO_SEL = 0;
+    ECap2Regs.ECCTL1.bit.CAPLDEN = 1;
+    ECap2Regs.ECCTL2.bit.TSCTRSTOP = 1;
+    ECap2Regs.ECCTL2.bit.REARM = 1;
+    ECap2Regs.ECCTL1.bit.CAPLDEN = 1;
+    ECap2Regs.ECEINT.bit.CEVT1 = 1;
+}
+
+void sub_3F1270(void)
+{
+    EALLOW;
+    SysCtrlRegs.PCLKCR0.bit.TBCLKSYNC = 0;
+    EDIS;
+    EPwm1Regs.TBCTR = 0;
+    EPwm1Regs.TBPHS.half.TBPHS = 0;
+    EPwm1Regs.TBCTL.bit.CLKDIV = 0;
+    EPwm1Regs.TBCTL.bit.HSPCLKDIV = 0;
+    EPwm1Regs.TBCTL.bit.CTRMODE = 2;
+    EPwm1Regs.TBCTL.bit.PHSEN = 0;
+    EPwm1Regs.TBCTL.bit.PRDLD = 0;
+    EPwm1Regs.TBCTL.bit.SYNCOSEL = 1;
+    EPwm1Regs.CMPCTL.bit.LOADAMODE = 0;
+    EPwm1Regs.CMPCTL.bit.SHDWAMODE = 0;
+    EPwm1Regs.CMPCTL.bit.LOADBMODE = 0;
+    EPwm1Regs.CMPCTL.bit.SHDWBMODE = 0;
+    EPwm1Regs.AQSFRC.bit.RLDCSF = 2;
+    EPwm1Regs.AQCSFRC.bit.CSFA = 1;
+    EPwm1Regs.AQCTLA.bit.CAU = 2;
+    EPwm1Regs.AQCTLA.bit.CAD = 1;
+    EPwm1Regs.AQCSFRC.bit.CSFB = 1;
+    EPwm1Regs.AQCTLB.bit.CBU = 2;
+    EPwm1Regs.AQCTLB.bit.CBD = 1;
+    EPwm5Regs.TBCTR = 0;
+    EPwm5Regs.TBPHS.half.TBPHS = 0;
+    EPwm5Regs.TBCTL.bit.CLKDIV = 0;
+    EPwm5Regs.TBCTL.bit.HSPCLKDIV = 0;
+    EPwm5Regs.TBCTL.bit.CTRMODE = 2;
+    EPwm5Regs.TBCTL.bit.PHSEN = 0;
+    EPwm5Regs.TBCTL.bit.PRDLD = 0;
+    EPwm5Regs.TBCTL.bit.SYNCOSEL = 1;
+    EPwm5Regs.CMPCTL.bit.LOADAMODE = 0;
+    EPwm5Regs.CMPCTL.bit.SHDWAMODE = 0;
+    EPwm5Regs.CMPCTL.bit.LOADBMODE = 0;
+    EPwm5Regs.CMPCTL.bit.SHDWBMODE = 0;
+    EPwm5Regs.AQSFRC.bit.RLDCSF = 2;
+    EPwm5Regs.AQCSFRC.bit.CSFA = 1;
+    EPwm5Regs.AQCTLA.bit.CAU = 2;
+    EPwm5Regs.AQCTLA.bit.CAD = 1;
+    EPwm5Regs.AQCSFRC.bit.CSFB = 1;
+    EPwm5Regs.AQCTLB.bit.CBU = 2;
+    EPwm5Regs.AQCTLB.bit.CBD = 1;
+    EPwm3Regs.DBCTL.bit.POLSEL = 0;
+    EPwm4Regs.DBCTL.bit.POLSEL = 0;
+    EPwm3Regs.AQCSFRC.bit.CSFA = 1;
+    EPwm3Regs.AQCSFRC.bit.CSFB = 1;
+    EPwm4Regs.AQCSFRC.bit.CSFA = 1;
+    EPwm4Regs.AQCSFRC.bit.CSFB = 1;
+    EPwm3Regs.DBCTL.bit.OUT_MODE = 0;
+    EPwm4Regs.DBCTL.bit.OUT_MODE = 0;
+    EPwm3Regs.AQSFRC.bit.RLDCSF = 2;
+    EPwm3Regs.TBCTR = 0;
+    EPwm3Regs.TBPHS.half.TBPHS = 0;
+    EPwm3Regs.TBCTL.bit.HSPCLKDIV = 0;
+    EPwm3Regs.TBCTL.bit.CLKDIV = 0;
+    EPwm3Regs.TBCTL.bit.CTRMODE = 2;
+    EPwm3Regs.TBCTL.bit.PHSEN = 0;
+    EPwm3Regs.TBCTL.bit.PRDLD = 0;
+    EPwm3Regs.TBCTL.bit.SYNCOSEL = 1;
+    EPwm3Regs.CMPCTL.bit.SHDWAMODE = 0;
+    EPwm3Regs.CMPCTL.bit.SHDWBMODE = 0;
+    EPwm3Regs.CMPCTL.bit.LOADAMODE = 0;
+    EPwm3Regs.CMPCTL.bit.LOADBMODE = 0;
+    EPwm3Regs.AQCTLA.bit.CAU = 2;
+    EPwm3Regs.AQCTLA.bit.CAD = 1;
+    EPwm3Regs.DBCTL.bit.IN_MODE = 0;
+    EPwm3Regs.DBRED = 120;
+    EPwm3Regs.DBFED = 120;
+    EPwm3Regs.ETSEL.bit.INTEN = 1;
+    EPwm3Regs.ETSEL.bit.INTSEL = 2;
+    EPwm3Regs.ETPS.bit.INTPRD = 1;
+    EPwm3Regs.ETCLR.bit.INT = 1;
+    EPwm3Regs.ETSEL.bit.SOCAEN = 1;
+    EPwm3Regs.ETSEL.bit.SOCASEL = 2;
+    EPwm3Regs.ETPS.bit.SOCAPRD = 1;
+    EPwm3Regs.ETCLR.bit.SOCA = 1;
+    EPwm4Regs.AQSFRC.bit.RLDCSF = 2;
+    EPwm4Regs.TBCTR = 0;
+    EPwm4Regs.TBPHS.half.TBPHS = 0;
+    EPwm4Regs.TBCTL.bit.HSPCLKDIV = 0;
+    EPwm4Regs.TBCTL.bit.CLKDIV = 0;
+    EPwm4Regs.TBCTL.bit.CTRMODE = 2;
+    EPwm4Regs.TBCTL.bit.PHSEN = 0;
+    EPwm4Regs.TBCTL.bit.PRDLD = 0;
+    EPwm4Regs.TBCTL.bit.SYNCOSEL = 1;
+    EPwm4Regs.CMPCTL.bit.SHDWAMODE = 0;
+    EPwm4Regs.CMPCTL.bit.SHDWBMODE = 0;
+    EPwm4Regs.CMPCTL.bit.LOADAMODE = 0;
+    EPwm4Regs.CMPCTL.bit.LOADBMODE = 0;
+    EPwm4Regs.AQCTLA.bit.CAU = 2;
+    EPwm4Regs.AQCTLA.bit.CAD = 1;
+    EPwm4Regs.DBCTL.bit.IN_MODE = 0;
+    EPwm4Regs.DBRED = 120;
+    EPwm4Regs.DBFED = 120;
+    EPwm4Regs.ETSEL.bit.INTEN = 1;
+    EPwm4Regs.ETSEL.bit.INTSEL = 1;
+    EPwm4Regs.ETPS.bit.INTPRD = 1;
+    EPwm4Regs.ETCLR.bit.INT = 1;
+    EPwm7Regs.TBCTR = 0;
+    EPwm7Regs.TBPHS.half.TBPHS = 0;
+    EPwm7Regs.TBCTL.bit.CLKDIV = 0;
+    EPwm7Regs.TBCTL.bit.HSPCLKDIV = 0;
+    EPwm7Regs.TBCTL.bit.CTRMODE = 2;
+    EPwm7Regs.TBCTL.bit.PHSEN = 0;
+    EPwm7Regs.TBCTL.bit.PRDLD = 0;
+    EPwm7Regs.TBCTL.bit.SYNCOSEL = 1;
+    EPwm7Regs.CMPCTL.bit.LOADAMODE = 0;
+    EPwm7Regs.CMPCTL.bit.SHDWAMODE = 0;
+    EPwm7Regs.CMPCTL.bit.LOADBMODE = 0;
+    EPwm7Regs.CMPCTL.bit.SHDWBMODE = 0;
+    EPwm7Regs.AQSFRC.bit.RLDCSF = 2;
+    EPwm7Regs.AQCSFRC.bit.CSFA = 1;
+    EPwm7Regs.AQCTLA.bit.CAU = 2;
+    EPwm7Regs.AQCTLA.bit.CAD = 1;
+    EPwm7Regs.AQCSFRC.bit.CSFB = 1;
+    EPwm7Regs.AQCTLB.bit.CBU = 1;
+    EPwm7Regs.AQCTLB.bit.CBD = 2;
+    EPwm8Regs.TBCTR = 0;
+    EPwm8Regs.TBPHS.half.TBPHS = 0;
+    EPwm8Regs.TBCTL.bit.CLKDIV = 0;
+    EPwm8Regs.TBCTL.bit.HSPCLKDIV = 0;
+    EPwm8Regs.TBCTL.bit.CTRMODE = 2;
+    EPwm8Regs.TBCTL.bit.PHSEN = 0;
+    EPwm8Regs.TBCTL.bit.PRDLD = 0;
+    EPwm8Regs.TBCTL.bit.SYNCOSEL = 1;
+    EPwm8Regs.CMPCTL.bit.LOADAMODE = 0;
+    EPwm8Regs.CMPCTL.bit.SHDWAMODE = 0;
+    EPwm8Regs.CMPCTL.bit.LOADBMODE = 0;
+    EPwm8Regs.CMPCTL.bit.SHDWBMODE = 0;
+    EPwm8Regs.AQSFRC.bit.RLDCSF = 2;
+    EPwm8Regs.AQCSFRC.bit.CSFA = 1;
+    EPwm8Regs.AQCTLA.bit.CAU = 2;
+    EPwm8Regs.AQCTLA.bit.CAD = 1;
+    EPwm8Regs.AQCSFRC.bit.CSFB = 1;
+    EPwm8Regs.AQCTLB.bit.CBU = 1;
+    EPwm8Regs.AQCTLB.bit.CBD = 2;
+    EPwm1Regs.TBPRD = 2344;
+    EPwm3Regs.TBPRD = 2344;
+    EPwm4Regs.TBPRD = 2344;
+    EPwm5Regs.TBPRD = 2344;
+    EPwm7Regs.TBPRD = 1666;
+    EPwm8Regs.TBPRD = 1666;
+    sub_3F1498();
+    EALLOW;
+    SysCtrlRegs.PCLKCR0.bit.TBCLKSYNC = 1;
+    EDIS;
+    sub_3F338B();
+    sub_3F33AF();
+    sub_3F33C3();
+    sub_3F33D7();
+    sub_3F33FB();
+    sub_3F3409();
+}
+
+void sub_3F1433(void)
+{
+    EALLOW;
+    EPwm3Regs.TZSEL.bit.OSHT1 = 1;
+    EPwm3Regs.TZSEL.bit.CBC1 = 0;
+    EPwm3Regs.TZCTL.bit.TZA = 2;
+    EPwm3Regs.TZCTL.bit.TZB = 2;
+    EPwm3Regs.TZEINT.bit.OST = 1;
+    EPwm3Regs.TZCLR.bit.OST = 1;
+    EPwm3Regs.TZCLR.bit.INT = 1;
+    EPwm4Regs.TZSEL.bit.OSHT1 = 1;
+    EPwm4Regs.TZSEL.bit.CBC1 = 0;
+    EPwm4Regs.TZCTL.bit.TZA = 2;
+    EPwm4Regs.TZCTL.bit.TZB = 2;
+    EPwm4Regs.TZEINT.bit.OST = 0;
+    EPwm4Regs.TZCLR.bit.OST = 1;
+    EPwm1Regs.TZSEL.bit.OSHT1 = 1;
+    EPwm1Regs.TZSEL.bit.CBC1 = 0;
+    EPwm1Regs.TZCTL.bit.TZA = 2;
+    EPwm1Regs.TZCTL.bit.TZB = 2;
+    EPwm1Regs.TZEINT.bit.OST = 0;
+    EPwm1Regs.TZCLR.bit.OST = 1;
+    EPwm5Regs.TZSEL.bit.OSHT1 = 1;
+    EPwm5Regs.TZSEL.bit.CBC1 = 0;
+    EPwm5Regs.TZCTL.bit.TZA = 2;
+    EPwm5Regs.TZCTL.bit.TZB = 2;
+    EPwm5Regs.TZEINT.bit.OST = 0;
+    EPwm5Regs.TZCLR.bit.OST = 1;
+    EPwm7Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm7Regs.TZSEL.bit.CBC1 = 0;
+    EPwm7Regs.TZEINT.bit.OST = 0;
+    EPwm7Regs.TZCLR.bit.OST = 1;
+    EPwm8Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm8Regs.TZSEL.bit.CBC1 = 0;
+    EPwm8Regs.TZEINT.bit.OST = 0;
+    EPwm8Regs.TZCLR.bit.OST = 1;
+    EDIS;
+    var_A7AB = 0;
+}
+
+void sub_3F1498(void)
+{
+    var_A7AB = 0;
+    EALLOW;
+    EPwm3Regs.TZSEL.bit.CBC1 = 1;
+    EPwm3Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm3Regs.TZCTL.bit.TZA = 2;
+    EPwm3Regs.TZCTL.bit.TZB = 2;
+    EPwm3Regs.TZEINT.bit.CBC = 0;
+    EPwm3Regs.TZCLR.bit.INT = 1;
+    EPwm4Regs.TZSEL.bit.CBC1 = 1;
+    EPwm4Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm4Regs.TZCTL.bit.TZA = 2;
+    EPwm4Regs.TZCTL.bit.TZB = 2;
+    EPwm4Regs.TZEINT.bit.CBC = 0;
+    EPwm1Regs.TZSEL.bit.CBC1 = 1;
+    EPwm1Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm1Regs.TZCTL.bit.TZA = 2;
+    EPwm1Regs.TZCTL.bit.TZB = 2;
+    EPwm1Regs.TZEINT.bit.CBC = 0;
+    EPwm5Regs.TZSEL.bit.CBC1 = 1;
+    EPwm5Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm5Regs.TZCTL.bit.TZA = 2;
+    EPwm5Regs.TZEINT.bit.CBC = 0;
+    EPwm7Regs.TZSEL.bit.CBC1 = 0;
+    EPwm7Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm7Regs.TZEINT.bit.CBC = 0;
+    EPwm8Regs.TZSEL.bit.CBC1 = 0;
+    EPwm8Regs.TZSEL.bit.OSHT1 = 0;
+    EPwm8Regs.TZEINT.bit.CBC = 0;
+    EDIS;
+}
+
+void sub_3F14ED(void)
+{
+    long s4;
+    unsigned int s5;
+    int s6;
+    int s7;
+    s4 = 26067768;
+    s6 = 0;
+    s7 = 0;
+    DSP28x_usDelay(898);
+    s5 = 0;
+    while (s5 < 8) {
+        AdcRegs.ADCSOCFRC1.bit.SOC14 = 1;
+        while (AdcRegs.ADCCTL1.bit.ADCBSY == 0);
+        s7 += AdcResult.ADCRESULT14;
+        AdcRegs.ADCSOCFRC1.bit.SOC15 = 1;
+        while (AdcRegs.ADCCTL1.bit.ADCBSY == 0);
+        s6 += AdcResult.ADCRESULT15;
+        s5++;
+    }
+    s7 = s7 >> 3;
+    s6 = s6 >> 3;
+    var_AF7E = s4 / (long)(s7 - s6);
+    var_AF7D = (s6 << 1) - s7;
+}
