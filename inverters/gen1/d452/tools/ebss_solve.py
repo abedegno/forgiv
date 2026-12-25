@@ -26,7 +26,7 @@ only text now: this tool reads it and nothing else does.
 Each round compiles the real file with its own compiler and flags (under Wine, as the gate
 does), reads where each variable landed, and applies the inverse permutation: the item in the
 slot that received the k-th variable by address gets the k-th variable by address. A variable's
-address is its map/data.tsv row, or the address its name spells (var_D8E2, ram_CDC0). The file
+address is its map/data.tsv row, or the address its name spells (var_D8E2, unused_A737). The file
 is right when every variable's address minus its offset gives the same section base. When the
 plain iteration cycles (the spellings moved under it), the solver swaps pairs of misplaced items
 and keeps a swap that lowers the number of misplaced variables.

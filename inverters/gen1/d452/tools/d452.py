@@ -464,7 +464,7 @@ def run_addr(row):
     return int(r, 16) if r else row['addr']
 
 
-_HEXNAME = re.compile(r'^(?:sub|fn|d|var|tbl|DAT|FUN|sw|ram|c)_([0-9A-Fa-f]{4,6})$')
+_HEXNAME = re.compile(r'^(?:sub|unused|fn|d|var|tbl|DAT|FUN|sw|ram|c)_([0-9A-Fa-f]{4,6})$')
 
 
 @functools.cache
@@ -483,7 +483,7 @@ def symtab():
 
 def resolve(sym):
     """A COFF symbol (C names have a leading _) -> address, or None. Names in the map resolve to
-    their rows; names like sub_3EAC5D or d_D8E2 (or 0xD8E2) to that address."""
+    their rows; names like sub_3EAC5D, var_D8E2 or unused_A737 (or 0xD8E2) to that address."""
     n = sym[1:] if sym.startswith('_') else sym
     t = symtab()
     if n in t: return t[n]

@@ -3,13 +3,13 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_B0B8;
-unsigned int var_B0B7 = 0;
-unsigned int var_B0BA = 0;
-unsigned int var_B0B5 = 0;
+unsigned int unused_B0B8;
+unsigned int power_down_cnt = 0;
+unsigned int run_batt_ok_last = 0;
+unsigned int bms_present_copy = 0;
 unsigned int relay_fail_cnt = 0;
-unsigned int var_B0B9 = 10;
-unsigned int var_B0B6 = 0;
+unsigned int run_grid_last = 10;
+unsigned int run_pv_ok_last = 0;
 // ebss-end
 
 /* every pass: conditions to run, then the run_mode functions */
@@ -22,7 +22,7 @@ void task0(void)
     ups_clear();
     for (;;) {
         os_wait(0);
-        if (grid_connected != (long)var_B0B9 || trip_timer >= 4) {
+        if (grid_connected != (long)run_grid_last || trip_timer >= 4) {
             if (grid_connected == 1) {
                 trip_setup_grid();
             } else {
@@ -31,24 +31,24 @@ void task0(void)
             }
             trip_timer = 0;
         }
-        if ((((batt_ok != (long)var_B0BA || pv_ok != (long)var_B0B6) && run_mode != 1) || grid_connected != (long)var_B0B9) && ups.active == 0 && ups.active != 1) {
+        if ((((batt_ok != (long)run_batt_ok_last || pv_ok != (long)run_pv_ok_last) && run_mode != 1) || grid_connected != (long)run_grid_last) && ups.active == 0 && ups.active != 1) {
             set_run_mode(0);
             set_batt_mode(0);
             stop_trace |= 64;
-            if (grid_connected != (long)var_B0B9) {
+            if (grid_connected != (long)run_grid_last) {
                 stop_trace |= 0x1000;
             }
-            if (batt_ok != (long)var_B0BA) {
+            if (batt_ok != (long)run_batt_ok_last) {
                 stop_trace |= 0x2000;
             }
-            if (pv_ok != (long)var_B0B6) {
+            if (pv_ok != (long)run_pv_ok_last) {
                 stop_trace |= 0x4000;
             }
         }
-        var_B0BA = batt_ok;
-        var_B0B9 = grid_connected;
-        var_B0B6 = pv_ok;
-        var_B0B5 = bms_present;
+        run_batt_ok_last = batt_ok;
+        run_grid_last = grid_connected;
+        run_pv_ok_last = pv_ok;
+        bms_present_copy = bms_present;
         if (((pv_ok == 1 && run_mode <= 1 && grid_connected == 1) || (batt_ok == 1 && batt_mode != 0 && batt_mode <= 5 && run_mode <= 1) || (pv_ok == 1 && run_mode == 1 && grid_connected == 0 && batt_ok == 1) || ups.active == 1) && (unused_mode_byte == 1 || unused_mode_byte == 2) && inverter_on == 1 && adc_zero_ready == 1) {
             run_enable = 1;
         } else if (ups.active != 1) {
@@ -120,9 +120,9 @@ void pv2_loop_clear(void)
     pv2_i_ref = 0;
     pv2_i_ref_rem = 0;
     pv2_i_ref_last = 0;
-    var_A6EC = 0;
-    var_A6EB = 0;
-    var_A6EE = 0;
+    pv2_i_err = 0;
+    pv2_i_err_last = 0;
+    pv2_i_ref_use = 0;
     pv2_duty_out = 0;
     pv2_duty_rem = 0;
     pv2_duty = 0;
@@ -272,13 +272,13 @@ void enter_update(void)
 void power_down_check(void)
 {
     if (pv1_v < pv_v_off && pv2_v < pv_v_off && bus_v < pv_v_off && batt_v < 2000 && grid_present == 0) {
-        if (var_B0B7 > 2) {
+        if (power_down_cnt > 2) {
             restart_pin_set(1);
         } else {
-            var_B0B7++;
+            power_down_cnt++;
         }
     } else {
-        var_B0B7 = 0;
+        power_down_cnt = 0;
     }
 }
 

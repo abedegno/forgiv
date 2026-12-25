@@ -8,90 +8,90 @@ extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
 // ebss-begin
-unsigned int var_AC46 = 0;
-unsigned int var_AC47 = 0;
-unsigned int var_AC4A = 0;
-unsigned int var_AC44 = 0;
-unsigned int var_AC43 = 1;
-unsigned int var_AC49;
-unsigned int var_AC41 = 0;
-unsigned int var_AC40 = 1;
-unsigned int var_AC45 = 0;
-unsigned int var_AC42 = 0;
+unsigned int v_out_cnt = 0;
+unsigned int grid_loss_cnt2 = 0;
+unsigned int freq_high_cnt = 0;
+unsigned int v10min_tripped = 0;
+unsigned int f_in_side = 1;
+unsigned int unused_AC49;
+unsigned int v_in_cnt = 0;
+unsigned int f_out_side = 1;
+unsigned int grid_loss_cnt = 0;
+unsigned int f_out_cnt = 0;
 unsigned int var_AC48 = 0;
-unsigned int var_AC6E = 0;
-unsigned int var_AC6A = 0;
+unsigned int restart_ramp_on = 0;
+unsigned int grid_v_hist_idx = 0;
 unsigned int leak_test_step = 0;
 unsigned int grid_v_avg = 0;
-unsigned int var_AC6C = 0;
+unsigned int grid_v_sum_cnt = 0;
 unsigned int leak_rms_zero = 2011;
-unsigned int var_AC69 = 0;
-unsigned int var_AC64 = 0;
-unsigned int var_AC65 = 0;
-unsigned int var_AC6D = 0;
+unsigned int leak_ok_cnt = 0;
+unsigned int leak_zero_cnt = 0;
+unsigned int leak_high_cnt = 0;
+unsigned int heatsink_cnt = 0;
 unsigned int leak_mean_zero = 2011;
-unsigned int var_AC68 = 0;
-unsigned int var_AC7A = 0;
-int var_AC75 = 0;
-unsigned int var_AC76 = 0;
-unsigned int var_AC7B = 0;
-unsigned int var_AC78 = 0;
-unsigned int var_AC71 = 0;
-unsigned int var_AC74 = 0;
-unsigned int var_AC6F = 0;
-unsigned int var_AC70 = 0;
-unsigned int var_AC79 = 0;
+unsigned int leak_step250_cnt = 0;
+unsigned int grid_v_derate_pct = 0;
+int react_target = 0;
+unsigned int pf_ctrl_on = 0;
+unsigned int volt_var_on = 0;
+unsigned int volt_var_cnt = 0;
+unsigned int freq_watt_div = 0;
+unsigned int reconnect_ramp_div = 0;
+unsigned int grid_v_derate_cnt = 0;
+unsigned int grid_port_max_last = 0;
+unsigned int volt_var_off_cnt = 0;
 unsigned int freq_state = 0;
-unsigned int var_AC73 = 0;
-int var_AC53 = 0;
-unsigned int var_AC56 = 0;
-unsigned int var_AC51 = 1;
-unsigned int var_AC52 = 0;
-unsigned int var_AC5F = 0;
-unsigned int var_AC54 = 0;
-unsigned int var_AC4D = 0;
-unsigned int var_AC50 = 0;
-unsigned int var_AC4B;
-unsigned int var_AC4C = 0;
-unsigned int var_AC55 = 0;
-unsigned int var_AC4E = 0;
-unsigned int var_AC4F = 0;
+unsigned int restart_ramp_div = 0;
+int phase_lead_target = 0;
+unsigned int batt_p_cnt = 0;
+unsigned int phase_lead_first = 1;
+unsigned int ff_gain_div = 0;
+unsigned int leak_idx = 0;
+unsigned int phase_lead_div = 0;
+unsigned int f_in_cnt = 0;
+unsigned int freq_ok_cnt = 0;
+long grid_v_sum = 0;
+unsigned int unused_AC4B;
+unsigned int auto_test_expect_ms = 0;
+unsigned int grid_check_wait = 0;
+unsigned int auto_test_idle_cnt = 0;
+unsigned int auto_test_tol_ms = 0;
 unsigned int var_AC62 = 0;
-unsigned int var_AC5D = 0;
-unsigned int var_AC5E = 0;
-unsigned int var_AC63 = 0;
-unsigned int var_AC60 = 0;
-unsigned int var_AC59 = 0;
-unsigned int var_AC5C = 0;
-int var_AC57 = 0;
-unsigned int var_AC58 = 0;
-unsigned int var_AC61 = 0;
-unsigned int var_AC5A = 0;
-unsigned int var_AC5B = 0;
-unsigned long var_AC88 = 0;
-unsigned long var_AC8A = 0;
-long var_AC7E = 0;
-long var_AC7C;
+unsigned int bus_min_restored = 0;
+unsigned int bus_v_ref_idle = 0;
+unsigned int leak_step500_cnt = 0;
+unsigned int bus_floor_cnt = 0;
+unsigned int dci_clear_cnt = 0;
+unsigned int dci_cnt_b = 0;
+int ff_gain_target = 0;
+unsigned int grid_silent_cnt = 0;
+unsigned int dci_settle_cnt = 0;
+unsigned int sensor_bad_cnt = 0;
+unsigned long bus_floor_peak = 0;
+unsigned long bus_floor_rms = 0;
+long fault_word_last = 0;
+long unused_AC7C;
 unsigned long restart_p = 0;
-unsigned long var_AC84 = 0;
-long var_AC82;
+unsigned long freq_p_target = 0;
+long unused_AC82;
 unsigned long freq_p_start = 0;
-unsigned long var_AC9A = 0;
-unsigned long var_AC98 = 0;
-unsigned long var_AC9C = 0;
-long var_ACA0 = 0;
+unsigned long leak_rms_zero_sum = 0;
+long grid_v_p = 0;
+unsigned long leak_mean_zero_sum = 0;
 long derate_p = 0;
-long var_ACA2 = 0;
-long var_AC8E;
-unsigned long var_AC8C = 0;
+unsigned long volt_var_v_sum = 0;
+long batt_p_sum = 0;
+unsigned int dci_cnt = 0;
+unsigned long freq_p_rem = 0;
+long unused_AC8E;
+unsigned long ramp_p = 0;
 unsigned long freq_p = 0;
 long temp_p = 0;
-unsigned long ramp_p = 0;
-long grid_v_p = 0;
-int var_ACA8[4] = {0};
-int var_ACA4[4] = {0};
-int var_ACC0[20] = {0};
-int var_ACAC[20] = {0};
+int leak_rms_ring[4] = {0};
+int leak_mean_ring[4] = {0};
+int leak_mean_hist[20] = {0};
+int leak_rms_hist[20] = {0};
 unsigned int grid_v_hist[200] = {
     2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
     2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300,
@@ -152,25 +152,25 @@ void volt_var_ctrl(void)
 {
     int q_max;
     int q;
-    var_AC9C += (long)grid_v_rms;
-    var_AC78++;
-        if (var_AC78 >= 8) {
-        grid_v_avg = var_AC9C >> 3;
-        var_AC78 = 0;
-        var_AC9C = 0;
+    volt_var_v_sum += (long)grid_v_rms;
+    volt_var_cnt++;
+        if (volt_var_cnt >= 8) {
+        grid_v_avg = volt_var_v_sum >> 3;
+        volt_var_cnt = 0;
+        volt_var_v_sum = 0;
     }
     q_max = 492;
     if (grid_v_avg > hr139) {
         q = q_max;
         q_target = (long)q * rated_power_b + 512 >> 10;
         react_peak_last = react_peak;
-        var_AC75 = (14 * q_target + (grid_v_rms >> 1)) / (long)grid_v_rms;
-        if (var_AC75 - react_peak_last > 5) {
+        react_target = (14 * q_target + (grid_v_rms >> 1)) / (long)grid_v_rms;
+        if (react_target - react_peak_last > 5) {
             react_peak = react_peak_last + 5;
-        } else if (var_AC75 - react_peak_last < -5) {
+        } else if (react_target - react_peak_last < -5) {
             react_peak = react_peak_last - 5;
         } else {
-            react_peak = var_AC75;
+            react_peak = react_target;
         }
         reactive_on = 1;
     } else if (grid_v_avg >= hr138 && grid_v_avg <= hr139) {
@@ -181,13 +181,13 @@ void volt_var_ctrl(void)
             q = ((long)q_max * ((long)grid_v_avg - hr138) + ((hr139 - hr138) >> 1)) / (hr139 - hr138);
             q_target = (long)q * rated_power_b + 512 >> 10;
             react_peak_last = react_peak;
-            var_AC75 = (14 * q_target + (grid_v_rms >> 1)) / (long)grid_v_rms;
-            if (var_AC75 - react_peak_last > 5) {
+            react_target = (14 * q_target + (grid_v_rms >> 1)) / (long)grid_v_rms;
+            if (react_target - react_peak_last > 5) {
                 react_peak = react_peak_last + 5;
-            } else if (var_AC75 - react_peak_last < -5) {
+            } else if (react_target - react_peak_last < -5) {
                 react_peak = react_peak_last - 5;
             } else {
-                react_peak = var_AC75;
+                react_peak = react_target;
             }
             reactive_on = 1;
         }
@@ -205,13 +205,13 @@ void volt_var_ctrl(void)
             q = ((long)q_max * ((long)grid_v_avg - hr140) - (long)((hr140 - hr141) >> 1)) / (hr140 - hr141);
             q_target = (long)q * rated_power_b - 512 >> 10;
             react_peak_last = react_peak;
-            var_AC75 = (14 * q_target - (grid_v_rms >> 1)) / (long)grid_v_rms;
-            if (react_peak_last - var_AC75 > 5) {
+            react_target = (14 * q_target - (grid_v_rms >> 1)) / (long)grid_v_rms;
+            if (react_peak_last - react_target > 5) {
                 react_peak = react_peak_last - 5;
-            } else if (react_peak_last - var_AC75 < -5) {
+            } else if (react_peak_last - react_target < -5) {
                 react_peak = react_peak_last + 5;
             } else {
-                react_peak = var_AC75;
+                react_peak = react_target;
             }
             reactive_on = 1;
         }
@@ -219,13 +219,13 @@ void volt_var_ctrl(void)
         q = -q_max;
         q_target = (long)q * rated_power_b - 512 >> 10;
         react_peak_last = react_peak;
-        var_AC75 = (14 * q_target - (grid_v_rms >> 1)) / (long)grid_v_rms;
-        if (react_peak_last - var_AC75 > 5) {
+        react_target = (14 * q_target - (grid_v_rms >> 1)) / (long)grid_v_rms;
+        if (react_peak_last - react_target > 5) {
             react_peak = react_peak_last - 5;
-        } else if (react_peak_last - var_AC75 < -5) {
+        } else if (react_peak_last - react_target < -5) {
             react_peak = react_peak_last + 5;
         } else {
-            react_peak = var_AC75;
+            react_peak = react_target;
         }
         reactive_on = 1;
     }
@@ -238,7 +238,7 @@ void reactive_mode_update(void)
     if (pf_mode == 0 || grid_code == 11) {
         reactive_on = 0;
         pf_x1000 = 1000;
-        var_AC76 = 0;
+        pf_ctrl_on = 0;
     } else if (pf_mode == 1) {
         if ((grid_code == 4 && load_percent >= 8) || (grid_code == 7 && load_percent >= 8)) {
             if (pf_setting >= 0 && pf_setting <= 2500) {
@@ -255,22 +255,22 @@ void reactive_mode_update(void)
             reactive_on = 0;
             pf_x1000 = 1000;
         }
-        var_AC76 = 0;
+        pf_ctrl_on = 0;
     } else if (pf_mode == 2) {
         if (grid_code == 4) {
             if (grid_v_rms > hr144 && load_percent >= 50) {
-                var_AC76 = 1;
+                pf_ctrl_on = 1;
             } else if (grid_v_rms < hr145 || load_percent < 50) {
-                var_AC76 = 0;
+                pf_ctrl_on = 0;
             }
         } else if (grid_code == 7) {
             if (load_percent >= 50) {
-                var_AC76 = 1;
+                pf_ctrl_on = 1;
             } else {
-                var_AC76 = 0;
+                pf_ctrl_on = 0;
             }
         }
-        if (var_AC76 == 1) {
+        if (pf_ctrl_on == 1) {
             if (grid_code == 7) {
                 pf_x1000 = 1080 - (unsigned int)(((unsigned long)load_percent << 4) / 10);
                 if (pf_x1000 < 920) {
@@ -297,12 +297,12 @@ void reactive_mode_update(void)
     } else if (pf_mode == 3) {
         if (grid_code == 4) {
             if (grid_v_rms > hr144) {
-                var_AC76 = 1;
+                pf_ctrl_on = 1;
             } else if (grid_v_rms < hr145) {
-                var_AC76 = 0;
+                pf_ctrl_on = 0;
             }
         }
-        if (var_AC76 == 1 || grid_code != 4) {
+        if (pf_ctrl_on == 1 || grid_code != 4) {
             if (hr130 > 100 || hr132 > 100 || load_percent < 8) {
                 reactive_on = 0;
                 pf_x1000 = 1000;
@@ -366,19 +366,19 @@ void reactive_mode_update(void)
             react_peak = 0;
             react_peak_last = 0;
         }
-        var_AC76 = 0;
+        pf_ctrl_on = 0;
     } else if (pf_mode == 6) {
         if (grid_code == 4) {
             if (load_percent > hr142) {
-                var_AC7B = 1;
-            } else if (load_percent < hr143 && var_AC7B == 1) {
-                var_AC79++;
-                if (var_AC79 > 25) {
-                    var_AC7B = 0;
-                    var_AC79 = 0;
+                volt_var_on = 1;
+            } else if (load_percent < hr143 && volt_var_on == 1) {
+                volt_var_off_cnt++;
+                if (volt_var_off_cnt > 25) {
+                    volt_var_on = 0;
+                    volt_var_off_cnt = 0;
                 }
             }
-            if (var_AC7B == 1) {
+            if (volt_var_on == 1) {
                 volt_var_ctrl();
             } else {
                 reactive_on = 0;
@@ -391,7 +391,7 @@ void reactive_mode_update(void)
             reactive_on = 0;
             pf_x1000 = 1000;
         }
-        var_AC76 = 0;
+        pf_ctrl_on = 0;
     }
 }
 
@@ -451,18 +451,18 @@ void grid_v_derate(void)
         grid_v_derate_start = v_high_in - 10;
     }
     if (run_mode == 1 && grid_v_rms > grid_v_derate_start) {
-        var_AC7A = (unsigned long)(grid_v_rms - grid_v_derate_start) * 100 / (v_high_in - grid_v_derate_start);
-        if (var_AC7A > 50) {
-            if (var_AC7A < 80) {
-                var_AC6F = 0;
+        grid_v_derate_pct = (unsigned long)(grid_v_rms - grid_v_derate_start) * 100 / (v_high_in - grid_v_derate_start);
+        if (grid_v_derate_pct > 50) {
+            if (grid_v_derate_pct < 80) {
+                grid_v_derate_cnt = 0;
                 derate_p = (long)fabs((float)inv_p_now);
                 limit_grid_v = derate_p;
                 derate_p += 200;
                 if (derate_p > rated_power) {
                     derate_p = rated_power;
                 }
-            } else if (var_AC6F < 50) {
-                var_AC6F++;
+            } else if (grid_v_derate_cnt < 50) {
+                grid_v_derate_cnt++;
                 if (derate_p > 2200) {
                     derate_p -= 200;
                 } else {
@@ -474,7 +474,7 @@ void grid_v_derate(void)
                 derate_p = limit_grid_v;
             }
         } else {
-            var_AC6F = 0;
+            grid_v_derate_cnt = 0;
             limit_grid_v = derate_p;
             derate_p += 200;
             if (derate_p > rated_power) {
@@ -482,7 +482,7 @@ void grid_v_derate(void)
             }
         }
     } else {
-        var_AC6F = 0;
+        grid_v_derate_cnt = 0;
         limit_grid_v = rated_power;
         derate_p = limit_grid_v;
     }
@@ -512,7 +512,7 @@ void export_limit_update(void)
     } else if (ct_step_export != 0) {
         if (ct_step_export == 1) {
             ct_step_export = 2;
-            if (var_AC70 != (long)grid_port_max_power && inv_p_now > 0) {
+            if (grid_port_max_last != (long)grid_port_max_power && inv_p_now > 0) {
                 limit_export = inv_p_now;
             }
             if (ct_power / 10 > (long)grid_port_max_power) {
@@ -549,7 +549,7 @@ void export_limit_update(void)
                     limit_export = rated_power;
                 }
             }
-            var_AC70 = grid_port_max_power;
+            grid_port_max_last = grid_port_max_power;
         }
         if (ct_power / 10 - grid_port_max_power > 300) {
             if (limit_export < (long)(grid_port_max_power * 10)) {
@@ -580,17 +580,17 @@ void heatsink_protect(void)
         temp_p = rated_power;
     }
     if (heatsink_temp > 800) {
-        if (var_AC6D >= 20) {
+        if (heatsink_cnt >= 20) {
             fault_set(FAULT_HEATSINK);
             temp_at_fault = heatsink_temp;
-        } else if (var_AC6D < 20) {
-            var_AC6D++;
+        } else if (heatsink_cnt < 20) {
+            heatsink_cnt++;
         }
     } else if (heatsink_temp + 50 < 800) {
-        if (var_AC6D == 0) {
+        if (heatsink_cnt == 0) {
             fault_clear(FAULT_HEATSINK);
-        } else if (var_AC6D != 0) {
-            var_AC6D--;
+        } else if (heatsink_cnt != 0) {
+            heatsink_cnt--;
         }
     }
     limit_temp = temp_p;
@@ -601,24 +601,24 @@ void restart_ramp_update(void)
 {
     long s4;
     s4 = 0;
-    if (fault_word != 0 && var_AC7E == 0) {
+    if (fault_word != 0 && fault_word_last == 0) {
         restart_after_fault = 1;
     }
-    var_AC7E = fault_word;
+    fault_word_last = fault_word;
     if (grid_code == 2) {
         if (restart_after_fault == 1 && run_mode == 0 && grid_connected == 1) {
             restart_p = rated_power / 0x1900;
-            var_AC6E = 0;
-            var_AC73 = 0;
-        } else if ((restart_after_fault == 1 || var_AC6E == 1) && run_mode == 1 && grid_connected == 1) {
+            restart_ramp_on = 0;
+            restart_ramp_div = 0;
+        } else if ((restart_after_fault == 1 || restart_ramp_on == 1) && run_mode == 1 && grid_connected == 1) {
             restart_after_fault = 0;
-            var_AC6E = 1;
+            restart_ramp_on = 1;
             s4 = rated_power / 6000;
             if (s4 == 0) {
                 s4 = 1;
             }
-            if (var_AC73++ >= 5) {
-                var_AC73 = 0;
+            if (restart_ramp_div++ >= 5) {
+                restart_ramp_div = 0;
                 restart_p += s4;
             }
             if (restart_p >= rated_power) {
@@ -628,7 +628,7 @@ void restart_ramp_update(void)
             restart_p = rated_power;
         }
     } else {
-        var_AC6E = 0;
+        restart_ramp_on = 0;
         restart_p = rated_power;
     }
     limit_restart = restart_p;
@@ -676,14 +676,14 @@ void freq_watt_update(void)
             freq_p = rated_power;
             freq_p_start = 0;
             freq_state = 0;
-            var_AC74 = 0;
-        } else if (run_mode == 1 && grid_connected == 1 && var_AC71 == 0) {
+            reconnect_ramp_div = 0;
+        } else if (run_mode == 1 && grid_connected == 1 && freq_watt_div == 0) {
             if (grid_code == 4) {
                 if (grid_freq > 5030 && hr123 != 0) {
-                    if (var_AC4A < 5) {
-                        var_AC4A++;
+                    if (freq_high_cnt < 5) {
+                        freq_high_cnt++;
                     }
-                    if (var_AC4A >= 5) {
+                    if (freq_high_cnt >= 5) {
                         if (freq_state < 11) {
                             freq_p_start = (unsigned long)fabs((float)inverter_p);
                             if (freq_p_start > rated_power) {
@@ -700,36 +700,36 @@ void freq_watt_update(void)
                             freq_p = percent;
                         }
                     }
-                    var_AC50 = 0;
+                    freq_ok_cnt = 0;
                 } else if (freq_state != 0) {
                     if (freq_state == 4) {
                         step = (freq_p_start << 5) / 3200;
                         if (step == 0) {
                             step = 1;
                         }
-                        step = var_AC8C + step;
+                        step = freq_p_rem + step;
                         freq_p += step >> 5;
-                        var_AC8C = step & 31;
+                        freq_p_rem = step & 31;
                         if (freq_p >= freq_p_start) {
                             freq_state = 0;
                             ramp_p = freq_p;
                             freq_p = rated_power;
                             reconnect_ramp = 2;
-                            var_AC74 = 0;
-                            var_AC4A = 0;
+                            reconnect_ramp_div = 0;
+                            freq_high_cnt = 0;
                         }
-                        var_AC50 = 0;
+                        freq_ok_cnt = 0;
                     } else if (grid_freq > low && grid_freq < high) {
                         freq_state = 3;
-                        var_AC50++;
-                        if (var_AC50 >= 3000) {
+                        freq_ok_cnt++;
+                        if (freq_ok_cnt >= 3000) {
                             freq_state = 4;
-                            var_AC50 = 0;
-                            var_AC4A = 0;
+                            freq_ok_cnt = 0;
+                            freq_high_cnt = 0;
                         }
                     } else {
                         freq_state = 2;
-                        var_AC50 = 0;
+                        freq_ok_cnt = 0;
                     }
                 }
             } else if (grid_code == 7) {
@@ -746,7 +746,7 @@ void freq_watt_update(void)
                         percent = 100;
                     }
                     freq_p = (100 - percent) * freq_p_start / 100;
-                    var_AC74 = 0;
+                    reconnect_ramp_div = 0;
                 } else if (freq_state == 11) {
                     freq_p = rated_power;
                     ramp_p = (unsigned long)fabs((float)inverter_p) + rated_power / 0x1900;
@@ -754,7 +754,7 @@ void freq_watt_update(void)
                         ramp_p = rated_power;
                     }
                     reconnect_ramp = 2;
-                    var_AC74 = 0;
+                    reconnect_ramp_div = 0;
                     freq_state = 0;
                 }
             } else if (grid_code == 8) {
@@ -773,7 +773,7 @@ void freq_watt_update(void)
                             percent = 1000;
                         }
                         freq_p = (1000 - percent) * freq_p_start / 1000;
-                        var_AC74 = 0;
+                        reconnect_ramp_div = 0;
                     } else if (freq_state == 11) {
                         freq_p = rated_power;
                         var_AC48 = 0;
@@ -782,7 +782,7 @@ void freq_watt_update(void)
                             ramp_p = rated_power;
                         }
                         reconnect_ramp = 2;
-                        var_AC74 = 0;
+                        reconnect_ramp_div = 0;
                         if (grid_freq < 5020) {
                             freq_state = 0;
                         }
@@ -800,36 +800,36 @@ void freq_watt_update(void)
                     if (percent >= freq_p_start) {
                         percent = freq_p_start;
                     }
-                    var_AC84 = freq_p_start - percent;
-                    var_A73B = grid_freq;
-                    if (var_A730 == 1) {
-                        if (var_A73B >= 0x1400) {
+                    freq_p_target = freq_p_start - percent;
+                    ramp_freq = grid_freq;
+                    if (ramp_rate_enable == 1) {
+                        if (ramp_freq >= 0x1400) {
                             ramp_rate_mode = 1;
-                        } else if (var_A73B <= 5090) {
+                        } else if (ramp_freq <= 5090) {
                             ramp_rate_mode = 2;
                         }
                     } else {
                         ramp_rate_mode = 0;
                     }
                     if (ramp_rate_mode == 1) {
-                        if (freq_p > var_AC84) {
+                        if (freq_p > freq_p_target) {
                             freq_p -= (6 * rated_power) / 10000;
                         } else {
                             freq_p += (6 * rated_power) / 10000;
                         }
                     } else if (ramp_rate_mode == 2) {
-                        if (freq_p > var_AC84) {
+                        if (freq_p > freq_p_target) {
                             freq_p -= 3 * rated_power / 10000;
                         } else {
                             freq_p += 3 * rated_power / 10000;
                         }
                     } else {
-                        freq_p = var_AC84;
+                        freq_p = freq_p_target;
                     }
                     if (freq_p > rated_power) {
                         freq_p = rated_power;
                     }
-                    var_AC74 = 0;
+                    reconnect_ramp_div = 0;
                 } else if (freq_state == 11) {
                     freq_p = rated_power;
                     var_AC48 = 0;
@@ -838,7 +838,7 @@ void freq_watt_update(void)
                         ramp_p = freq_p;
                     }
                     reconnect_ramp = 2;
-                    var_AC74 = 0;
+                    reconnect_ramp_div = 0;
                     if (grid_freq < 5020) {
                         freq_state = 0;
                     }
@@ -846,17 +846,17 @@ void freq_watt_update(void)
             }
         }
         if (run_mode == 1 && grid_connected == 1) {
-            var_AC71++;
-            if (var_AC71 >= 5) {
-                var_AC71 = 0;
+            freq_watt_div++;
+            if (freq_watt_div >= 5) {
+                freq_watt_div = 0;
             }
         }
-        if (var_A730 == 0) {
+        if (ramp_rate_enable == 0) {
             ramp_rate_mode = 0;
         }
         if (reconnect_ramp == 2) {
-            var_AC74++;
-            if (var_AC74 >= 5) {
+            reconnect_ramp_div++;
+            if (reconnect_ramp_div >= 5) {
                 if (grid_code == 4) {
                     step = rated_power / 3200;
                     if (step == 0) {
@@ -887,11 +887,11 @@ void freq_watt_update(void)
                     ramp_p = rated_power;
                     reconnect_ramp = 0;
                 }
-                var_AC74 = 0;
+                reconnect_ramp_div = 0;
             }
         } else {
             ramp_p = rated_power;
-            var_AC74 = 0;
+            reconnect_ramp_div = 0;
         }
         limit_freq = freq_p;
         limit_ramp = ramp_p;
@@ -989,10 +989,10 @@ void auto_test_run(void)
         auto_test_trip_val = 0;
         auto_test_limit = 0;
         auto_test_wait = 0;
-        var_AC4E = 0;
+        auto_test_idle_cnt = 0;
     } else if (auto_test_state == 2) {
         if (run_mode == 1 && grid_connected == 1) {
-            var_AC4E = 0;
+            auto_test_idle_cnt = 0;
             if (auto_test_wait < 250) {
                 if (auto_test_wait == 0) {
                     if (auto_test_item <= 8) {
@@ -1000,54 +1000,54 @@ void auto_test_run(void)
                     }
                     auto_test_result = 0;
                     auto_test_ms = 0;
-                    var_AC4F = 27;
+                    auto_test_tol_ms = 27;
                     switch (auto_test_item) {
                     case 1:
                         auto_test_limit = v_high_in;
-                        var_AC4C = v_high_in_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = v_high_in_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_high_in;
                         break;
                     case 2:
                         auto_test_limit = v_low_in;
-                        var_AC4C = v_low_in_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = v_low_in_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_low_in;
                         break;
                     case 3:
                         auto_test_limit = f_high_in;
-                        var_AC4C = f_high_in_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = f_high_in_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_high_in;
                         break;
                     case 4:
                         auto_test_limit = f_low_in;
-                        var_AC4C = f_low_in_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = f_low_in_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_low_in;
                         break;
                     case 5:
                         auto_test_limit = v_high_out;
-                        var_AC4C = v_high_out_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = v_high_out_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_high_out;
                         break;
                     case 6:
                         auto_test_limit = v_low_out;
-                        var_AC4C = v_low_out_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = v_low_out_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_low_out;
                         break;
                     case 7:
                         auto_test_limit = f_high_out;
-                        var_AC4C = f_high_out_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = f_high_out_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_high_out;
                         break;
                     case 8:
                         auto_test_limit = f_low_out;
-                        var_AC4C = f_low_out_time * 20;
-                        auto_test_set_time = var_AC4C;
+                        auto_test_expect_ms = f_low_out_time * 20;
+                        auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_low_out;
                         break;
                     default:
@@ -1077,7 +1077,7 @@ void auto_test_run(void)
             auto_test_wait = 0;
             if ((fault_word & FAULT_GRID_V) || (fault_word & FAULT_GRID_F)) {
                 if (auto_test_time != 0) {
-                    if (var_AC4C > auto_test_trip_ms + var_AC4F || auto_test_trip_ms > var_AC4C + var_AC4F) {
+                    if (auto_test_expect_ms > auto_test_trip_ms + auto_test_tol_ms || auto_test_trip_ms > auto_test_expect_ms + auto_test_tol_ms) {
                         auto_test_result = 4;
                     } else {
                         auto_test_result = 2;
@@ -1085,13 +1085,13 @@ void auto_test_run(void)
                 } else {
                     auto_test_result = 3;
                 }
-                var_AC4E++;
-                if (var_AC4E > 500) {
+                auto_test_idle_cnt++;
+                if (auto_test_idle_cnt > 500) {
                     auto_test_result = 3;
                 }
             } else if (run_mode == 0) {
-                var_AC4E++;
-                if (var_AC4E > 5000) {
+                auto_test_idle_cnt++;
+                if (auto_test_idle_cnt > 5000) {
                     auto_test_result = 3;
                 }
             } else {
@@ -1145,101 +1145,101 @@ void grid_freq_check(void)
             hr121 = 0;
         }
         if (fault_test(FAULT_GRID_F) != 0) {
-            if (limit_high_in > grid_freq + var_A7B1 && limit_low_in < grid_freq - var_A7B1 && limit_high_out > grid_freq + var_A7B1 && limit_low_out < grid_freq - var_A7B1) {
-                var_AC4D++;
-                if (var_AC4D >= 250) {
+            if (limit_high_in > grid_freq + grid_f_hyst && limit_low_in < grid_freq - grid_f_hyst && limit_high_out > grid_freq + grid_f_hyst && limit_low_out < grid_freq - grid_f_hyst) {
+                f_in_cnt++;
+                if (f_in_cnt >= 250) {
                     fault_clear(FAULT_GRID_F);
-                    var_AC4D = 0;
-                    var_AC42 = 0;
+                    f_in_cnt = 0;
+                    f_out_cnt = 0;
                 }
             } else {
-                var_AC4D = 0;
-                var_AC42 = 0;
+                f_in_cnt = 0;
+                f_out_cnt = 0;
             }
-            var_AC43 = 1;
-            var_AC40 = 1;
+            f_in_side = 1;
+            f_out_side = 1;
             if (auto_test_item == 3 || auto_test_item == 4 || auto_test_item == 7 || auto_test_item == 8) {
                 auto_test_ms = 0;
             }
         } else {
             if (grid_freq >= limit_high_in && grid_present != 0) {
-                if (var_AC4D < 65530) {
-                    var_AC4D++;
+                if (f_in_cnt < 65530) {
+                    f_in_cnt++;
                 }
-                if (var_AC43 == 2) {
-                    var_AC4D = 0;
+                if (f_in_side == 2) {
+                    f_in_cnt = 0;
                 }
-                var_AC43 = 0;
-                if (var_AC4D >= f_high_in_time) {
-                    var_AC4D = 0;
-                    var_AC42 = 0;
+                f_in_side = 0;
+                if (f_in_cnt >= f_high_in_time) {
+                    f_in_cnt = 0;
+                    f_out_cnt = 0;
                     fault_set(FAULT_GRID_F);
-                    var_A7B1 = 2;
+                    grid_f_hyst = 2;
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_freq_at_fault = grid_freq;
                 }
             } else if (grid_freq <= limit_low_in && grid_present != 0) {
-                if (var_AC4D < 65530) {
-                    var_AC4D++;
+                if (f_in_cnt < 65530) {
+                    f_in_cnt++;
                 }
-                if (var_AC43 == 0) {
-                    var_AC4D = 0;
+                if (f_in_side == 0) {
+                    f_in_cnt = 0;
                 }
-                var_AC43 = 2;
-                if (var_AC4D >= f_low_in_time) {
-                    var_AC4D = 0;
-                    var_AC42 = 0;
+                f_in_side = 2;
+                if (f_in_cnt >= f_low_in_time) {
+                    f_in_cnt = 0;
+                    f_out_cnt = 0;
                     fault_set(FAULT_GRID_F);
-                    var_A7B1 = 2;
+                    grid_f_hyst = 2;
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_freq_at_fault = grid_freq;
                 }
             } else {
-                var_AC4D = 0;
-                var_AC43 = 1;
+                f_in_cnt = 0;
+                f_in_side = 1;
                 if (auto_test_item == 3 || auto_test_item == 4) {
                     auto_test_ms = 0;
                 }
             }
             if (grid_freq >= limit_high_out && grid_present != 0) {
-                if (var_AC42 < 65530) {
-                    var_AC42++;
+                if (f_out_cnt < 65530) {
+                    f_out_cnt++;
                 }
-                if (var_AC40 == 2) {
-                    var_AC42 = 0;
+                if (f_out_side == 2) {
+                    f_out_cnt = 0;
                 }
-                var_AC40 = 0;
-                if (var_AC42 >= f_high_out_time) {
-                    var_AC4D = 0;
-                    var_AC42 = 0;
+                f_out_side = 0;
+                if (f_out_cnt >= f_high_out_time) {
+                    f_in_cnt = 0;
+                    f_out_cnt = 0;
                     fault_set(FAULT_GRID_F);
-                    var_A7B1 = 2;
+                    grid_f_hyst = 2;
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_freq_at_fault = grid_freq;
                 }
             } else if (grid_freq <= limit_low_out && grid_present != 0) {
-                if (var_AC42 < 65530) {
-                    var_AC42++;
+                if (f_out_cnt < 65530) {
+                    f_out_cnt++;
                 }
-                if (var_AC40 == 0) {
-                    var_AC42 = 0;
+                if (f_out_side == 0) {
+                    f_out_cnt = 0;
                 }
-                var_AC40 = 2;
-                if (var_AC42 >= f_low_out_time) {
-                    var_AC4D = 0;
-                    var_AC42 = 0;
+                f_out_side = 2;
+                if (f_out_cnt >= f_low_out_time) {
+                    f_in_cnt = 0;
+                    f_out_cnt = 0;
                     fault_set(FAULT_GRID_F);
-                    var_A7B1 = 2;
+                    grid_f_hyst = 2;
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_freq_at_fault = grid_freq;
                 }
             } else {
-                var_AC42 = 0;
-                var_AC40 = 1;
+                f_out_cnt = 0;
+                f_out_side = 1;
                 if (auto_test_item == 7 || auto_test_item == 8) {
                     auto_test_ms = 0;
                 }
@@ -1255,36 +1255,36 @@ void grid_voltage_check(void)
     unsigned int s3;
     if (grid_connected == 1 || (grid_connected == 0 && grid_present == 1)) {
         if (grid_present == 0 && grid_code != 4 && grid_code != 7 && grid_code != 10) {
-            if (var_AC45 > 22) {
+            if (grid_loss_cnt > 22) {
                 grid_v_at_fault = grid_v_rms;
-                var_AC41 = 0;
-                var_AC46 = 0;
+                v_in_cnt = 0;
+                v_out_cnt = 0;
                 grid_lost = 1;
                 stop_trace |= 0x8000;
             } else {
-                var_AC45++;
+                grid_loss_cnt++;
             }
         } else if (grid_present == 0 && (grid_code == 4 || grid_code == 7 || grid_code == 10)) {
-            if (var_AC47 >= 22) {
-                var_AC41 = 0;
-                var_AC46 = 0;
+            if (grid_loss_cnt2 >= 22) {
+                v_in_cnt = 0;
+                v_out_cnt = 0;
                 grid_v_at_fault = grid_v_rms;
                 grid_lost = 1;
             } else {
-                var_AC47++;
+                grid_loss_cnt2++;
             }
         } else if (grid_lost == 1) {
             fault_clear(FAULT_GRID_LOST);
             fault_clear(FAULT_GRID_V);
             fault_clear(FAULT_GRID_F);
-            var_AC41 = 0;
-            var_AC46 = 0;
-            var_AC47 = 0;
-            var_AC45 = 0;
+            v_in_cnt = 0;
+            v_out_cnt = 0;
+            grid_loss_cnt2 = 0;
+            grid_loss_cnt = 0;
             grid_lost = 0;
         } else {
-            var_AC47 = 0;
-            var_AC45 = 0;
+            grid_loss_cnt2 = 0;
+            grid_loss_cnt = 0;
         }
         if (grid_lost == 1) {
             fault_clear(FAULT_GRID_V);
@@ -1297,10 +1297,10 @@ void grid_voltage_check(void)
         fault_clear(FAULT_GRID_LOST);
         fault_clear(FAULT_GRID_V);
         fault_clear(FAULT_GRID_F);
-        var_AC41 = 0;
-        var_AC46 = 0;
-        var_AC47 = 0;
-        var_AC45 = 0;
+        v_in_cnt = 0;
+        v_out_cnt = 0;
+        grid_loss_cnt2 = 0;
+        grid_loss_cnt = 0;
         return;
     }
     if ((auto_test_item == 1 || auto_test_item == 2 || auto_test_item == 5 || auto_test_item == 6) && run_mode == 1 && grid_connected == 1) {
@@ -1331,128 +1331,128 @@ void grid_voltage_check(void)
         limit_low_out = v_low_out;
         limit_high_out = v_high_out;
     }
-    var_ACA2 += (long)grid_v_rms;
-    var_AC6C++;
+    grid_v_sum += (long)grid_v_rms;
+    grid_v_sum_cnt++;
     if (grid_code == 4) {
-        if (var_AC6C >= 125) {
-            var_AC6A++;
-            if (var_AC6A >= 200) {
-                var_AC6A = 0;
+        if (grid_v_sum_cnt >= 125) {
+            grid_v_hist_idx++;
+            if (grid_v_hist_idx >= 200) {
+                grid_v_hist_idx = 0;
             }
-            grid_v_hist[var_AC6A] = mean_u(var_ACA2, var_AC6C);
-            var_ACA2 = 0;
-            var_AC6C = 0;
+            grid_v_hist[grid_v_hist_idx] = mean_u(grid_v_sum, grid_v_sum_cnt);
+            grid_v_sum = 0;
+            grid_v_sum_cnt = 0;
             s2 = 0;
             s3 = 0;
             while (s3 < 200) {
                 s2 = (long)grid_v_hist[s3] + s2;
                 s3++;
             }
-            var_A7BA = (unsigned long)(100 + s2) / 200;
+            grid_v_10min = (unsigned long)(100 + s2) / 200;
         }
-    } else if (var_AC6C >= 150) {
-        var_AC6A++;
-        if (var_AC6A >= 200) {
-            var_AC6A = 0;
+    } else if (grid_v_sum_cnt >= 150) {
+        grid_v_hist_idx++;
+        if (grid_v_hist_idx >= 200) {
+            grid_v_hist_idx = 0;
         }
-        grid_v_hist[var_AC6A] = mean_u(var_ACA2, var_AC6C);
-        var_ACA2 = 0;
-        var_AC6C = 0;
+        grid_v_hist[grid_v_hist_idx] = mean_u(grid_v_sum, grid_v_sum_cnt);
+        grid_v_sum = 0;
+        grid_v_sum_cnt = 0;
         s2 = 0;
         s3 = 0;
         while (s3 < 200) {
             s2 = (long)grid_v_hist[s3] + s2;
             s3++;
         }
-        var_A7BA = (unsigned long)(100 + s2) / 200;
+        grid_v_10min = (unsigned long)(100 + s2) / 200;
     }
-    if ((var_A7BA > v10min_limit && (module_h & 128) == 0) || (var_A7BA > v10min_limit + 80 && (module_h & 128))) {
+    if ((grid_v_10min > v10min_limit && (module_h & 128) == 0) || (grid_v_10min > v10min_limit + 80 && (module_h & 128))) {
         fault_set(FAULT_GRID_V);
-        var_AC44 = 1;
+        v10min_tripped = 1;
         grid_v_at_fault = grid_v_rms;
         auto_test_trip_val = auto_test_limit;
         auto_test_trip_ms = auto_test_ms;
-        var_A7A8 = 100;
-    } else if (var_AC44 == 1 && v10min_limit > var_A7BA + var_A7A8) {
-        var_AC44 = 0;
+        grid_v_hyst = 100;
+    } else if (v10min_tripped == 1 && v10min_limit > grid_v_10min + grid_v_hyst) {
+        v10min_tripped = 0;
         fault_clear(FAULT_GRID_V);
     }
-    if (var_AC44 != 1) {
+    if (v10min_tripped != 1) {
         if (fault_test(FAULT_GRID_V) != 0) {
-            if (limit_high_in > grid_v_rms + var_A7A8 && grid_v_rms > limit_low_in + var_A7A8 && limit_high_out > grid_v_rms + var_A7A8 && grid_v_rms > limit_low_out + var_A7A8) {
-                var_AC41++;
-                if (var_AC41 >= 4) {
+            if (limit_high_in > grid_v_rms + grid_v_hyst && grid_v_rms > limit_low_in + grid_v_hyst && limit_high_out > grid_v_rms + grid_v_hyst && grid_v_rms > limit_low_out + grid_v_hyst) {
+                v_in_cnt++;
+                if (v_in_cnt >= 4) {
                     fault_clear(FAULT_GRID_V);
-                    var_AC41 = 0;
-                    var_AC46 = 0;
+                    v_in_cnt = 0;
+                    v_out_cnt = 0;
                 }
             } else {
-                var_AC41 = 0;
+                v_in_cnt = 0;
             }
             if (auto_test_item == 1 || auto_test_item == 2 || auto_test_item == 5 || auto_test_item == 6) {
                 auto_test_ms = 0;
             }
         } else {
             if (grid_v_rms >= limit_high_in) {
-                var_AC41++;
-                if (var_AC41 >= v_high_in_time) {
+                v_in_cnt++;
+                if (v_in_cnt >= v_high_in_time) {
                     if (hr128 == 1) {
                         fault_set(FAULT_GRID_V);
                     }
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_v_at_fault = grid_v_rms;
-                    var_A7A8 = 20;
-                    var_AC41 = 0;
-                    var_AC46 = 0;
+                    grid_v_hyst = 20;
+                    v_in_cnt = 0;
+                    v_out_cnt = 0;
                 }
             } else if (grid_v_rms <= limit_low_in) {
-                var_AC41++;
-                if (var_AC41 >= v_low_in_time) {
+                v_in_cnt++;
+                if (v_in_cnt >= v_low_in_time) {
                     if (hr128 == 1) {
                         fault_set(FAULT_GRID_V);
                     }
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_v_at_fault = grid_v_rms;
-                    var_A7A8 = 20;
-                    var_AC41 = 0;
-                    var_AC46 = 0;
+                    grid_v_hyst = 20;
+                    v_in_cnt = 0;
+                    v_out_cnt = 0;
                 }
             } else {
-                var_AC41 = 0;
+                v_in_cnt = 0;
                 if (auto_test_item == 1 || auto_test_item == 2) {
                     auto_test_ms = 0;
                 }
             }
             if (grid_v_rms > limit_high_out) {
-                var_AC46++;
-                if (var_AC46 >= v_high_out_time) {
+                v_out_cnt++;
+                if (v_out_cnt >= v_high_out_time) {
                     if (hr128 == 1) {
                         fault_set(FAULT_GRID_V);
                     }
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_v_at_fault = grid_v_rms;
-                    var_A7A8 = 20;
-                    var_AC41 = 0;
-                    var_AC46 = 0;
+                    grid_v_hyst = 20;
+                    v_in_cnt = 0;
+                    v_out_cnt = 0;
                 }
             } else if (grid_v_rms <= limit_low_out) {
-                var_AC46++;
-                if (var_AC46 >= v_low_out_time) {
+                v_out_cnt++;
+                if (v_out_cnt >= v_low_out_time) {
                     if (hr128 == 1) {
                         fault_set(FAULT_GRID_V);
                     }
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                     grid_v_at_fault = grid_v_rms;
-                    var_A7A8 = 20;
-                    var_AC41 = 0;
-                    var_AC46 = 0;
+                    grid_v_hyst = 20;
+                    v_in_cnt = 0;
+                    v_out_cnt = 0;
                 }
             } else {
-                var_AC46 = 0;
+                v_out_cnt = 0;
                 if (auto_test_item == 5 || auto_test_item == 6) {
                     auto_test_ms = 0;
                 }
@@ -1468,19 +1468,19 @@ void dci_check(void)
         fault_clear(FAULT_DCI);
         fault_clear(FAULT_SENSOR);
     } else if (run_mode == 1) {
-        var_AC59 = 0;
-        var_AC5A = 0;
+        dci_clear_cnt = 0;
+        sensor_bad_cnt = 0;
         if ((unsigned long)fabs((float)inv_p_now) > 1500) {
-            if (var_AC61 < 1200) {
-                var_AC61++;
-                var_AC5B = 0;
-                var_AC5C = 0;
+            if (dci_settle_cnt < 1200) {
+                dci_settle_cnt++;
+                dci_cnt = 0;
+                dci_cnt_b = 0;
             } else {
                 if ((unsigned long)fabs((float)dci_mean) > (long)dci_limit) {
-                    var_AC5B++;
-                    if (var_AC5B >= grid_code_byte_a) {
-                        var_AC5B = 0;
-                        var_AC5C = 0;
+                    dci_cnt++;
+                    if (dci_cnt >= grid_code_byte_a) {
+                        dci_cnt = 0;
+                        dci_cnt_b = 0;
                         fault_set(FAULT_DCI);
                         dci_at_fault = (unsigned long)fabs((float)dci_mean);
                         if (dci_fault_cnt < 3) {
@@ -1493,41 +1493,41 @@ void dci_check(void)
                         }
                     }
                 } else {
-                    var_AC5B = 0;
+                    dci_cnt = 0;
                 }
                 if ((unsigned long)fabs((float)dci_mean) > (long)dci_limit_b) {
-                    var_AC5C++;
-                    if (var_AC5C >= grid_code_byte_b) {
-                        var_AC5C = 0;
-                        var_AC5B = 0;
+                    dci_cnt_b++;
+                    if (dci_cnt_b >= grid_code_byte_b) {
+                        dci_cnt_b = 0;
+                        dci_cnt = 0;
                         fault_set(FAULT_DCI);
                         dci_at_fault = (unsigned long)fabs((float)dci_mean);
                     }
                 } else {
-                    var_AC5C = 0;
+                    dci_cnt_b = 0;
                 }
             }
         }
     } else {
-        var_AC61 = 0;
+        dci_settle_cnt = 0;
         if ((unsigned long)fabs((float)(int)(inv_i_zero - 2048)) > 600 || (unsigned long)fabs((float)(int)(dci_zero - 2048)) > 800) {
-            if (var_AC5A < 100) {
-                var_AC5A++;
+            if (sensor_bad_cnt < 100) {
+                sensor_bad_cnt++;
             } else {
                 fault_set(FAULT_SENSOR);
-                var_AC5A = 0;
+                sensor_bad_cnt = 0;
             }
         } else {
-            var_AC5A = 0;
+            sensor_bad_cnt = 0;
         }
         if (fault_test(FAULT_DCI) != 0) {
-            var_AC59++;
-            if (var_AC59 > 100) {
-                var_AC59 = 0;
+            dci_clear_cnt++;
+            if (dci_clear_cnt > 100) {
+                dci_clear_cnt = 0;
                 fault_clear(FAULT_DCI);
             }
         } else {
-            var_AC59 = 0;
+            dci_clear_cnt = 0;
         }
     }
 }
@@ -1545,33 +1545,33 @@ void leak_check(void)
     diff = leak_rms_raw - leak_rms_zero;
     leak_rms = (unsigned long)fabs((float)diff);
     if (leak_rms < 27 && diff < 0) {
-        var_A81C = 3847;
+        leak_gain = 3847;
     } else if (leak_rms < 54 && diff < 0) {
-        var_A81C = 3803;
+        leak_gain = 3803;
     } else if (leak_rms < 82 && diff < 0) {
-        var_A81C = 3770;
+        leak_gain = 3770;
     } else if (leak_rms < 109 && diff < 0) {
-        var_A81C = 3760;
+        leak_gain = 3760;
     } else if (leak_rms < 130 && diff < 0) {
-        var_A81C = 3750;
+        leak_gain = 3750;
     } else if (diff < 0) {
-        var_A81C = 3748;
+        leak_gain = 3748;
     } else if (diff > 0) {
-        var_A81C = 3738;
+        leak_gain = 3738;
     } else {
-        var_A81C = 3744;
+        leak_gain = 3744;
     }
     if (diff >= 0) {
-        leak_rms = cal_apply(0, (unsigned int)leak_rms, var_A81C);
+        leak_rms = cal_apply(0, (unsigned int)leak_rms, leak_gain);
     } else {
-        leak_rms = -cal_apply(0, (unsigned int)leak_rms, var_A81C);
+        leak_rms = -cal_apply(0, (unsigned int)leak_rms, leak_gain);
     }
     diff = leak_mean_raw - leak_mean_zero;
     leak_mean = (unsigned long)fabs((float)diff);
     if (diff >= 0) {
-        leak_mean = cal_apply(0, (unsigned int)leak_mean, var_A81C);
+        leak_mean = cal_apply(0, (unsigned int)leak_mean, leak_gain);
     } else {
-        leak_mean = -cal_apply(0, (unsigned int)leak_mean, var_A81C);
+        leak_mean = -cal_apply(0, (unsigned int)leak_mean, leak_gain);
     }
     if ((module_h & 2)) {
         fault_clear(FAULT_LEAK);
@@ -1592,23 +1592,23 @@ void leak_check(void)
             }
         }
         if (leak_test_step == 300) {
-            var_AC64 = 0;
-            var_AC98 = 0;
-            var_AC9A = 0;
+            leak_zero_cnt = 0;
+            leak_rms_zero_sum = 0;
+            leak_mean_zero_sum = 0;
         } else if (leak_test_step < 501) {
             if (leak_test_step > 300 && leak_test_step <= 400) {
-                var_AC98 += (long)leak_rms_raw;
-                var_AC9A += (long)leak_mean_raw;
-                var_AC64++;
+                leak_rms_zero_sum += (long)leak_rms_raw;
+                leak_mean_zero_sum += (long)leak_mean_raw;
+                leak_zero_cnt++;
             } else if (leak_test_step == 401) {
-                if (var_AC64 != 0) {
-                    leak_rms_zero = var_AC98 / var_AC64;
-                    leak_mean_zero = var_AC9A / var_AC64;
+                if (leak_zero_cnt != 0) {
+                    leak_rms_zero = leak_rms_zero_sum / leak_zero_cnt;
+                    leak_mean_zero = leak_mean_zero_sum / leak_zero_cnt;
                 }
-                var_AC64 = 0;
-                var_AC98 = 0;
-                var_AC9A = 0;
-                var_AC5F = 0;
+                leak_zero_cnt = 0;
+                leak_rms_zero_sum = 0;
+                leak_mean_zero_sum = 0;
+                leak_idx = 0;
                 if (leak_rms_zero > 2200 || leak_rms_zero < 1800) {
                     fault_set(FAULT_LEAK_TEST);
                     leak_at_fault = leak_rms_raw;
@@ -1617,38 +1617,38 @@ void leak_check(void)
             } else if (leak_test_step == 480) {
                 leak_test_set(0);
             } else if (leak_test_step > 420 && leak_test_step < 480 && ((unsigned long)fabs((float)leak_rms) < 100 || (unsigned long)fabs((float)leak_rms) > 700)) {
-                if (var_AC5F > 20) {
+                if (leak_idx > 20) {
                     fault_set(FAULT_LEAK_TEST);
                     leak_at_fault = (unsigned long)fabs((float)leak_rms);
                 } else {
-                    var_AC5F++;
+                    leak_idx++;
                 }
             }
         }
     } else if (run_mode == 1 && grid_connected == 1) {
         leak_test_set(0);
-        var_AC5F++;
-        if (var_AC5F > 2) {
-            var_AC5F = 0;
+        leak_idx++;
+        if (leak_idx > 2) {
+            leak_idx = 0;
         }
-        var_ACA8[var_AC5F] = leak_rms;
+        leak_rms_ring[leak_idx] = leak_rms;
         i = 19;
         if (i != 0) {
             do {
-                var_ACAC[i] = var_ACAC[i - 1];
+                leak_rms_hist[i] = leak_rms_hist[i - 1];
                 i--;
             } while (i != 0);
         }
-        var_ACAC[i] = (var_ACA8[0] + var_ACA8[1] + var_ACA8[2]) / 3;
-        var_ACA4[var_AC5F] = leak_mean;
+        leak_rms_hist[i] = (leak_rms_ring[0] + leak_rms_ring[1] + leak_rms_ring[2]) / 3;
+        leak_mean_ring[leak_idx] = leak_mean;
         i = 19;
         if (i != 0) {
             do {
-                var_ACC0[i] = var_ACC0[i - 1];
+                leak_mean_hist[i] = leak_mean_hist[i - 1];
                 i--;
             } while (i != 0);
         }
-        var_ACC0[i] = (var_ACA4[0] + var_ACA4[1] + var_ACA4[2]) / 3;
+        leak_mean_hist[i] = (leak_mean_ring[0] + leak_mean_ring[1] + leak_mean_ring[2]) / 3;
         if (leak_test_step < 501) {
             leak_test_step = 501;
         }
@@ -1656,73 +1656,73 @@ void leak_check(void)
             leak_test_step++;
         } else {
             if ((unsigned long)fabs((float)leak_rms) > 2500 || (unsigned long)fabs((float)leak_mean) > 2500) {
-                var_AC65++;
-                if (var_AC65 > 6) {
-                    var_AC65 = 0;
+                leak_high_cnt++;
+                if (leak_high_cnt > 6) {
+                    leak_high_cnt = 0;
                     var_AC62 = 0;
-                    var_AC63 = 0;
-                    var_AC68 = 0;
-                    var_AC69 = 0;
+                    leak_step500_cnt = 0;
+                    leak_step250_cnt = 0;
+                    leak_ok_cnt = 0;
                     fault_set(FAULT_LEAK);
                     leak_at_fault = leak_rms;
                 }
             } else {
-                var_AC65 = 0;
+                leak_high_cnt = 0;
             }
-            if (leak_rms >= var_ACAC[var_AC68 + 2]) {
-                step_rms = leak_rms - var_ACAC[var_AC68 + 2];
-            } else if (leak_rms < var_ACAC[var_AC68 + 2]) {
-                step_rms = var_ACAC[var_AC68 + 2] - leak_rms;
+            if (leak_rms >= leak_rms_hist[leak_step250_cnt + 2]) {
+                step_rms = leak_rms - leak_rms_hist[leak_step250_cnt + 2];
+            } else if (leak_rms < leak_rms_hist[leak_step250_cnt + 2]) {
+                step_rms = leak_rms_hist[leak_step250_cnt + 2] - leak_rms;
             }
-            if (leak_mean >= var_ACC0[var_AC68 + 2]) {
-                step_mean = leak_mean - var_ACC0[var_AC68 + 2];
-            } else if (leak_mean < var_ACC0[var_AC68 + 2]) {
-                step_mean = var_ACC0[var_AC68 + 2] - leak_mean;
+            if (leak_mean >= leak_mean_hist[leak_step250_cnt + 2]) {
+                step_mean = leak_mean - leak_mean_hist[leak_step250_cnt + 2];
+            } else if (leak_mean < leak_mean_hist[leak_step250_cnt + 2]) {
+                step_mean = leak_mean_hist[leak_step250_cnt + 2] - leak_mean;
             }
             if (step_rms > 1300 || step_mean > 1300) {
                 fault_set(FAULT_LEAK);
-                var_AC69 = 0;
+                leak_ok_cnt = 0;
                 leak_at_fault = step_rms;
                 var_AC62 = 0;
-                var_AC63 = 0;
-                var_AC68 = 0;
+                leak_step500_cnt = 0;
+                leak_step250_cnt = 0;
             } else if (step_rms > 500 || step_mean > 500) {
                 var_AC62 = 0;
-                var_AC63++;
-                var_AC68++;
-                if (var_AC63 >= 6) {
+                leak_step500_cnt++;
+                leak_step250_cnt++;
+                if (leak_step500_cnt >= 6) {
                     fault_set(FAULT_LEAK);
-                    var_AC69 = 0;
+                    leak_ok_cnt = 0;
                     leak_at_fault = step_rms;
                     var_AC62 = 0;
-                    var_AC63 = 0;
-                    var_AC68 = 0;
+                    leak_step500_cnt = 0;
+                    leak_step250_cnt = 0;
                 }
             } else if (step_rms > 250 || step_mean > 250) {
                 var_AC62 = 0;
-                var_AC63 = 0;
-                var_AC68++;
-                if (var_AC68 >= 11) {
+                leak_step500_cnt = 0;
+                leak_step250_cnt++;
+                if (leak_step250_cnt >= 11) {
                     fault_set(FAULT_LEAK);
-                    var_AC69 = 0;
+                    leak_ok_cnt = 0;
                     leak_at_fault = step_rms;
                     var_AC62 = 0;
-                    var_AC63 = 0;
-                    var_AC68 = 0;
+                    leak_step500_cnt = 0;
+                    leak_step250_cnt = 0;
                 }
             } else {
                 var_AC62 = 0;
-                var_AC63 = 0;
-                var_AC68 = 0;
+                leak_step500_cnt = 0;
+                leak_step250_cnt = 0;
             }
-            if (var_AC65 == 0 && var_AC62 == 0 && var_AC63 == 0 && var_AC68 == 0 && step_rms < 100 && step_mean < 100) {
-                if (var_AC69 < 250) {
-                    var_AC69++;
+            if (leak_high_cnt == 0 && var_AC62 == 0 && leak_step500_cnt == 0 && leak_step250_cnt == 0 && step_rms < 100 && step_mean < 100) {
+                if (leak_ok_cnt < 250) {
+                    leak_ok_cnt++;
                 } else {
                     fault_clear(FAULT_LEAK);
                 }
             } else {
-                var_AC69 = 0;
+                leak_ok_cnt = 0;
             }
         }
     }
@@ -1734,34 +1734,34 @@ void bus_floor_update(void)
     unsigned int pv_high;
     pv_high = 0;
     if (grid_connected == 1) {
-        var_AC60++;
-        var_AC8A += (long)grid_v_rms;
-        var_AC88 += (long)grid_v_peak;
-        if (var_AC60 >= 50) {
-            var_AC8A = var_AC8A / var_AC60;
-            var_AC8A = 142 * var_AC8A / 100 + 300;
-            if (var_AC8A < 3600) {
-                var_AC8A = 3600;
-            } else if (var_AC8A > (long)bus_v_limit) {
-                var_AC8A = bus_v_limit;
+        bus_floor_cnt++;
+        bus_floor_rms += (long)grid_v_rms;
+        bus_floor_peak += (long)grid_v_peak;
+        if (bus_floor_cnt >= 50) {
+            bus_floor_rms = bus_floor_rms / bus_floor_cnt;
+            bus_floor_rms = 142 * bus_floor_rms / 100 + 300;
+            if (bus_floor_rms < 3600) {
+                bus_floor_rms = 3600;
+            } else if (bus_floor_rms > (long)bus_v_limit) {
+                bus_floor_rms = bus_v_limit;
             }
-            var_AC88 = var_AC88 / var_AC60;
-            var_AC88 += 300;
-            if (var_AC88 < 3600) {
-                var_AC88 = 3600;
-            } else if (var_AC88 > (long)bus_v_limit) {
-                var_AC88 = bus_v_limit;
+            bus_floor_peak = bus_floor_peak / bus_floor_cnt;
+            bus_floor_peak += 300;
+            if (bus_floor_peak < 3600) {
+                bus_floor_peak = 3600;
+            } else if (bus_floor_peak > (long)bus_v_limit) {
+                bus_floor_peak = bus_v_limit;
             }
-            if (var_AC88 < var_AC8A) {
-                bus_v_min_ref = var_AC8A;
+            if (bus_floor_peak < bus_floor_rms) {
+                bus_v_min_ref = bus_floor_rms;
             } else {
-                bus_v_min_ref = var_AC88;
+                bus_v_min_ref = bus_floor_peak;
             }
             bus_v_floor = bus_v_min_ref;
             bus_v_min_ref += bus_v_extra;
-            var_AC8A = 0;
-            var_AC88 = 0;
-            var_AC60 = 0;
+            bus_floor_rms = 0;
+            bus_floor_peak = 0;
+            bus_floor_cnt = 0;
         }
     } else {
         bus_v_floor = 3600;
@@ -1769,7 +1769,7 @@ void bus_floor_update(void)
     }
     if (pv_both == 4) {
         if (pv_both_time < 20) {
-            var_AC5D = 0;
+            bus_min_restored = 0;
             if (pv1_v >= pv2_v) {
                 pv_high = pv1_v;
             } else {
@@ -1781,27 +1781,27 @@ void bus_floor_update(void)
             if (bus_v_min_ref > bus_v_limit) {
                 bus_v_min_ref = bus_v_limit;
             }
-        } else if (var_AC5D == 0) {
-            var_AC5D = 1;
+        } else if (bus_min_restored == 0) {
+            bus_min_restored = 1;
             bus_v_min_ref = bus_v_floor;
         }
     }
     if (mppt_running == 0) {
         if (bus_v_min_ref < 4000 && run_mode != 1) {
-            var_AC5E = bus_v_min_ref + 200;
+            bus_v_ref_idle = bus_v_min_ref + 200;
         } else {
-            var_AC5E = bus_v_min_ref;
+            bus_v_ref_idle = bus_v_min_ref;
         }
-        if (pv1_v > var_AC5E) {
-            var_AC5E = pv1_v;
+        if (pv1_v > bus_v_ref_idle) {
+            bus_v_ref_idle = pv1_v;
         }
-        if (pv2_v > var_AC5E) {
-            var_AC5E = pv2_v;
+        if (pv2_v > bus_v_ref_idle) {
+            bus_v_ref_idle = pv2_v;
         }
-        if (var_AC5E < bus_v_min_ref) {
-            var_AC5E = bus_v_min_ref;
+        if (bus_v_ref_idle < bus_v_min_ref) {
+            bus_v_ref_idle = bus_v_min_ref;
         }
-        bus_v_ref = var_AC5E;
+        bus_v_ref = bus_v_ref_idle;
     }
 }
 
@@ -1809,54 +1809,54 @@ void bus_floor_update(void)
 void phase_lead_update(void)
 {
     if (run_mode == 1 && grid_connected == 1) {
-        if (var_AC51 == 1) {
+        if (phase_lead_first == 1) {
             phase_lead = 30;
-            var_AC51 = 0;
+            phase_lead_first = 0;
         }
         if (load_percent_5k < 3) {
-            var_AC53 = 60;
+            phase_lead_target = 60;
         } else if (load_percent_5k >= 3 && load_percent_5k < 10) {
-            var_AC53 = 60 - ((load_percent_5k - 3) << 1);
+            phase_lead_target = 60 - ((load_percent_5k - 3) << 1);
         } else if (load_percent_5k >= 10 && load_percent_5k < 15) {
-            var_AC53 = 44 - ((load_percent_5k - 10) << 1);
+            phase_lead_target = 44 - ((load_percent_5k - 10) << 1);
         } else if (load_percent_5k >= 15 && load_percent_5k < 20) {
-            var_AC53 = 32 - ((load_percent_5k - 15) << 1);
+            phase_lead_target = 32 - ((load_percent_5k - 15) << 1);
         } else if (load_percent_5k >= 20 && load_percent_5k < 30) {
-            var_AC53 = 22 - load_percent_5k + 20;
+            phase_lead_target = 22 - load_percent_5k + 20;
         } else if (load_percent_5k >= 30 && load_percent_5k < 40) {
-            var_AC53 = 14 - ((load_percent_5k - 30) >> 1);
+            phase_lead_target = 14 - ((load_percent_5k - 30) >> 1);
         } else if (load_percent_5k >= 40 && load_percent_5k < 50) {
-            var_AC53 = 10 - (load_percent_5k - 40) / 5;
+            phase_lead_target = 10 - (load_percent_5k - 40) / 5;
         } else if (load_percent_5k >= 50 && load_percent_5k < 60) {
-            var_AC53 = 8 - (load_percent_5k - 50) / 5;
+            phase_lead_target = 8 - (load_percent_5k - 50) / 5;
         } else if (load_percent_5k >= 60 && load_percent_5k < 70) {
-            var_AC53 = 7 - (load_percent_5k - 60) / 5;
+            phase_lead_target = 7 - (load_percent_5k - 60) / 5;
         } else if (load_percent_5k >= 70 && load_percent_5k < 80) {
-            var_AC53 = 6 - (load_percent_5k - 70) / 5;
+            phase_lead_target = 6 - (load_percent_5k - 70) / 5;
         } else if (load_percent_5k >= 80 && load_percent_5k < 90) {
-            var_AC53 = 5;
+            phase_lead_target = 5;
         } else if (load_percent_5k >= 90 && load_percent_5k < 95) {
-            var_AC53 = 4;
+            phase_lead_target = 4;
         } else if (load_percent_5k >= 95) {
-            var_AC53 = 3;
+            phase_lead_target = 3;
         }
-        var_AC53 = var_AC53 * 120 / 100;
-        if (var_AC53 > 65) {
-            var_AC53 = 65;
+        phase_lead_target = phase_lead_target * 120 / 100;
+        if (phase_lead_target > 65) {
+            phase_lead_target = 65;
         }
-        if (var_AC53 < 0) {
-            var_AC53 = 0;
+        if (phase_lead_target < 0) {
+            phase_lead_target = 0;
         }
-        if (var_AC54++ > 1) {
-            var_AC54 = 0;
-            if (phase_lead > var_AC53) {
+        if (phase_lead_div++ > 1) {
+            phase_lead_div = 0;
+            if (phase_lead > phase_lead_target) {
                 phase_lead--;
-            } else if (phase_lead < var_AC53) {
+            } else if (phase_lead < phase_lead_target) {
                 phase_lead++;
             }
         }
     } else {
-        var_AC51 = 1;
+        phase_lead_first = 1;
         phase_lead = 0;
     }
 }
@@ -1865,15 +1865,15 @@ void phase_lead_update(void)
 void grid_ff_gain_update(void)
 {
     if (load_percent_5k > 73) {
-        var_AC57 = 200;
+        ff_gain_target = 200;
     } else {
-        var_AC57 = 400;
+        ff_gain_target = 400;
     }
-    if (var_AC52++ > 2) {
-        var_AC52 = 0;
-        if (grid_ff_gain > var_AC57) {
+    if (ff_gain_div++ > 2) {
+        ff_gain_div = 0;
+        if (grid_ff_gain > ff_gain_target) {
             grid_ff_gain--;
-        } else if (grid_ff_gain < var_AC57) {
+        } else if (grid_ff_gain < ff_gain_target) {
             grid_ff_gain++;
         }
     }
@@ -1885,9 +1885,9 @@ void power_meas_clear(void)
     inv_s_now = 0;
     inv_p_now = 0;
     inv_q_now = 0;
-    var_A89C = 0;
-    var_A8AC = 0;
-    var_A82A = 0;
+    inv_p_avg_sum = 0;
+    inv_s_avg_sum = 0;
+    power_avg_cnt = 0;
     apparent_p = 0;
     inverter_p = 0;
     reactive_p = 0;

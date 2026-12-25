@@ -8,7 +8,7 @@ unsigned int bms_lost_cnt = 0;
 unsigned int bms_crc = 0;
 unsigned int bms_fc4_count = 0;
 unsigned int bms_mode_last = 0;
-unsigned int var_AF74;
+unsigned int unused_AF74;
 int bms_poll_count = 0;
 unsigned int bms_poll_div = 0;
 unsigned int bms_write_next = 0;

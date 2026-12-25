@@ -3,12 +3,12 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_B07E = 0;
-unsigned int var_B07A = 0;
-unsigned int var_B07B = 0;
-unsigned int var_B07F;
-unsigned int var_B07C = 0;
-unsigned int var_B07D = 0;
+unsigned int update_end_cnt = 0;
+unsigned int connect_bad_cnt = 0;
+unsigned int connect_good_cnt = 0;
+unsigned int unused_B07F;
+unsigned int link_loss_cnt = 0;
+unsigned int power_check_wait = 0;
 // ebss-end
 
 /* countdown and choice of start */
@@ -29,25 +29,25 @@ void connect_tick(void)
     if (run_enable == 1) {
         if (auto_test_state == 0 && grid_connected == 1 && pv_bus_mode_now == 0) {
             if (grid_v_rms > v_high_c || grid_v_rms < v_low_c || grid_freq > f_high_c || grid_freq < f_low_c) {
-                if (var_B07B < 4) {
-                    var_B07B = 0;
+                if (connect_good_cnt < 4) {
+                    connect_good_cnt = 0;
                 }
-                if (var_B07A < 4) {
-                    var_B07A++;
+                if (connect_bad_cnt < 4) {
+                    connect_bad_cnt++;
                 }
-                if (var_B07A >= 4) {
+                if (connect_bad_cnt >= 4) {
                     connect_restart();
-                    var_B07B = 0;
+                    connect_good_cnt = 0;
                 }
             } else {
-                if (var_B07A < 4) {
-                    var_B07A = 0;
+                if (connect_bad_cnt < 4) {
+                    connect_bad_cnt = 0;
                 }
-                if (var_B07B < 4) {
-                    var_B07B++;
+                if (connect_good_cnt < 4) {
+                    connect_good_cnt++;
                 }
-                if (var_B07B >= 4) {
-                    var_B07A = 0;
+                if (connect_good_cnt >= 4) {
+                    connect_bad_cnt = 0;
                 }
             }
         }
@@ -153,14 +153,14 @@ unsigned int lowest_bit(long word)
 void update_watch(void)
 {
     if (update_tail[0] == 69 && update_tail[1] == 78 && update_tail[2] == 68) {
-        if (var_B07E < 10) {
-            var_B07E++;
+        if (update_end_cnt < 10) {
+            update_end_cnt++;
         } else {
-            var_B07E = 0;
+            update_end_cnt = 0;
             restart_pin_set(1);
         }
     } else {
-        var_B07E = 0;
+        update_end_cnt = 0;
     }
     if (bms_update_active == 1) {
         bms_update_timer++;
@@ -177,14 +177,14 @@ void update_watch(void)
 void link_loss_watch(void)
 {
     if (fault_test(FAULT_ARM_LINK) != 0) {
-        if (var_B07C < 120) {
-            var_B07C++;
+        if (link_loss_cnt < 120) {
+            link_loss_cnt++;
         } else {
-            var_B07C = 0;
+            link_loss_cnt = 0;
             restart_pin_set(1);
         }
     } else {
-        var_B07C = 0;
+        link_loss_cnt = 0;
     }
 }
 
@@ -199,14 +199,14 @@ void task7(void)
     for (;;) {
         events = os_wait(0);
         if ((events & 1)) {
-            if (var_B07D < 8) {
-                var_B07D++;
+            if (power_check_wait < 8) {
+                power_check_wait++;
             } else {
-                var_A791 = 1;
+                power_check_on = 1;
             }
         }
-        if (var_A7AF < 5) {
-            var_A7AF++;
+        if (bus_ov_wait < 5) {
+            bus_ov_wait++;
         }
         if (cfg_changed_flags == 3) {
             restart_pin_set(1);
@@ -214,17 +214,17 @@ void task7(void)
         link_loss_watch();
         update_watch();
         if (pv_stage_on == 1) {
-            pv1_p = (long)mean_u(var_A8AE, var_A833);
-            pv2_p = (long)mean_u(var_A8CC, var_A833);
-            var_A8AE = 0;
-            var_A8CC = 0;
-            var_A833 = 0;
+            pv1_p = (long)mean_u(pv1_p_avg_sum, pv_p_avg_cnt);
+            pv2_p = (long)mean_u(pv2_p_avg_sum, pv_p_avg_cnt);
+            pv1_p_avg_sum = 0;
+            pv2_p_avg_sum = 0;
+            pv_p_avg_cnt = 0;
         } else {
             pv1_p = 0;
-            var_A8AE = 0;
+            pv1_p_avg_sum = 0;
             pv2_p = 0;
-            var_A8CC = 0;
-            var_A833 = 0;
+            pv2_p_avg_sum = 0;
+            pv_p_avg_cnt = 0;
             fault_code = lowest_bit(fault_word);
         }
         connect_tick();

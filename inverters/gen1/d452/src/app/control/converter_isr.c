@@ -9,25 +9,25 @@ extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
 // ebss-begin
-unsigned int var_AF89;
+unsigned int unused_AF89;
 int i_sign = 1;
-unsigned int var_AF8F;
-unsigned int var_AF8D;
+unsigned int unused_AF8F;
+unsigned int unused_AF8D;
 unsigned int ups_state_last;
 int inv_phase_plain = 0;
 unsigned int leak_adc = 0;
 unsigned int grid_sync = 0;
-unsigned int var_AF83 = 0;
-unsigned int var_AF80 = 0;
-unsigned int var_AF81 = 0;
-unsigned int var_AF8C = 0;
-unsigned int var_AF87 = 0;
+unsigned int unused_AF83 = 0;
+unsigned int unused_AF80 = 0;
+unsigned int unused_AF81 = 0;
+unsigned int ctl_div16 = 0;
+unsigned int unused_AF87 = 0;
 unsigned int bus_v_ref_now = 0;
-unsigned int var_AF85 = 0;
-unsigned int var_AF86 = 0;
+unsigned int unused_AF85 = 0;
+unsigned int unused_AF86 = 0;
 int batt_v_smp = 0;
 int dci_smp = 0;
-unsigned int var_AFBE = 0;
+unsigned int unused_AFBE = 0;
 int relay_v_smp = 0;
 int pv2_i_adc = 0;
 unsigned int pv2_v_smp = 0;
@@ -48,8 +48,16 @@ int pv2_i_avg = 0;
 int dcdc_i_avg = 0;
 unsigned int iso_sample = 0;
 int inv_i_avg = 0;
-unsigned int var_AFD9 = 0;
+long unused_B01C = 0;
+unsigned int unused_AFD9 = 0;
+long pv2_v_sum = 0;
+long ecap2_last = 0;
+unsigned long long leak_sq_sum = 0;
+unsigned long long inv_i_sq_sum = 0;
+long hv_v_sum = 0;
 unsigned int dc_sample_cnt = 0;
+long batt_v_sum = 0;
+long pv2_i_sq_sum = 0;
 unsigned int iso_sample_cnt = 0;
 unsigned int pv1_v_adc = 0;
 int relay_v_adc = 0;
@@ -57,7 +65,9 @@ unsigned int hv_v_adc = 0;
 int eps_v_adc = 0;
 unsigned int batt_v_adc = 0;
 unsigned int pv2_v_adc = 0;
-unsigned int var_AFD6 = 0;
+unsigned int unused_AFD6 = 0;
+long unused_B012 = 0;
+long dcdc_i_sum = 0;
 int inv_i_adc;
 int inv_i_smp = 0;
 int grid_v_adc = 0;
@@ -65,20 +75,20 @@ unsigned int pv1_idle_cnt = 0;
 int grid_phase = 0;
 unsigned int ups_pass_cnt = 0;
 int inv_phase = 0;
-unsigned int var_AF9A = 0;
-unsigned int var_AFA2 = 0;
+unsigned int unused_AF9A = 0;
+unsigned int hv_precharge_down_div = 0;
 unsigned int inv_pwm_on = 0;
-unsigned int var_AFA1 = 0;
+unsigned int hv_precharge_up_div = 0;
 unsigned int relay_pulse_div = 0;
 int inv_cmp_pos = 0;
 int inv_cmp_neg = 0;
 unsigned int freq_shift = 0;
-unsigned int var_AF90;
-unsigned int var_AF91;
+unsigned int unused_AF90;
+unsigned int unused_AF91;
 unsigned int half_wave = 0;
 int grid_phase_q = 96;
 int inv_phase_q = 0;
-unsigned int var_AF95 = 0;
+unsigned int unused_AF95 = 0;
 unsigned int peak_sample_cnt = 0;
 unsigned int sample_cnt = 0;
 unsigned int pwm4_low_on = 0;
@@ -89,54 +99,44 @@ int dcdc_i_adc = 0;
 int pv1_i_smp = 0;
 int dci_trim = 0;
 int pv2_i_smp = 0;
-unsigned int var_AFA7 = 0;
-unsigned int discharge_v_div = 0;
-unsigned int freq_shift_time = 0;
-unsigned int bus_low_cnt = 0;
-unsigned int pv2_idle_cnt = 0;
-int dcdc_i_smp = 0;
-unsigned int var_AFAA = 0;
-unsigned int grid_v_high_cnt = 0;
-unsigned int freq_shift_hits = 0;
-unsigned int ups_check_div = 0;
-long bus_v_sum = 0;
-long eps_v_zero_sum = 0;
+long pv1_i_zero_sum = 0;
 long dci_zero_sum = 0;
 long dcdc_i_zero_sum = 0;
-long inv_i_zero_sum = 0;
 long grid_v_zero_sum = 0;
-long pv1_v_sum = 0;
-long var_AFE8;
-long var_AFEA;
-long var_AFE4;
+long inv_i_zero_sum = 0;
+long pv2_i_zero_sum = 0;
+long unused_AFE8;
+long unused_AFEA;
+unsigned int ecap2_ovf_cnt = 0;
+unsigned int discharge_v_div = 0;
 long relay_v_zero_sum = 0;
-long var_B012 = 0;
-long hv_v_sum = 0;
-long relay_v_sq_sum = 0;
-long pv1_i_sq_sum = 0;
-long pv2_i_sq_sum = 0;
-long var_B01C = 0;
-long dcdc_i_sum = 0;
-long pv2_v_sum = 0;
+unsigned int freq_shift_time = 0;
+unsigned int bus_low_cnt = 0;
+long eps_v_zero_sum = 0;
+unsigned int pv2_idle_cnt = 0;
+int dcdc_i_smp = 0;
+unsigned int ecap1_ovf_cnt = 0;
+long unused_AFE4;
 long dci_sum = 0;
+long ecap1_last = 0;
+unsigned int grid_v_high_cnt = 0;
 long grid_v_sq_sum = 0;
 long grid_v_peak_sum = 0;
+long pv1_i_sq_sum = 0;
+unsigned int freq_shift_hits = 0;
+long eps_v_sq_sum = 0;
+long relay_v_sq_sum = 0;
+long inv_p_sum = 0;
+long pv1_v_sum = 0;
+long pi_acc = 0;
+long bus_v_sum = 0;
+unsigned long discharge_ramp_div = 0;
+unsigned long adc_zero_wait = 0;
+unsigned long charge_ramp_div = 0;
 long leak_sum = 0;
 long iso_sum = 0;
-long var_B01A = 0;
-unsigned long charge_ramp_div = 0;
-long eps_v_sq_sum = 0;
-long var_B006 = 0;
-long inv_p_sum = 0;
+unsigned int ups_check_div = 0;
 unsigned long dci_trim_div = 0;
-long batt_v_sum = 0;
-long pv2_i_zero_sum = 0;
-long pv1_i_zero_sum = 0;
-unsigned long adc_zero_wait = 0;
-unsigned long discharge_ramp_div = 0;
-long pi_acc = 0;
-unsigned long long leak_sq_sum = 0;
-unsigned long long inv_i_sq_sum = 0;
 // ebss-end
 
 /* change-over to off-grid running when the grid voltage dips */
@@ -146,7 +146,7 @@ void ups_transfer(void)
     s4 = 0;
     ups.v = grid_v_adc;
     ups_v_detect(&ups);
-    var_A735 = ups.enable;
+    ups_enable_copy = ups.enable;
     if (grid_connected == 0 && run_mode == 1 && connect_step == 0) {
         ups_check_div++;
         if (ups_check_div > 20) {
@@ -269,13 +269,13 @@ interrupt void grid_period_isr(void)
     now = ECap1Regs.CAP1;
     if (ECap1Regs.ECFLG.bit.CTROVF == 1) {
         ECap1Regs.ECCLR.bit.CTROVF;
-        if (var_AFAA == 0) {
-            var_AFAA++;
+        if (ecap1_ovf_cnt == 0) {
+            ecap1_ovf_cnt++;
         }
     }
-    period = now - var_B006;
-    var_AFAA = 0;
-    var_B006 = now;
+    period = now - ecap1_last;
+    ecap1_ovf_cnt = 0;
+    ecap1_last = now;
     if (period >= 1285714) {
         if (grid_period_ok_cnt >= 10) {
             grid_present = 1;
@@ -329,7 +329,7 @@ interrupt void grid_period_isr(void)
                             anti_island_off = 1;
                         }
                         freq_shift_on = 0;
-                        var_A6AA = 0;
+                        freq_check_wait = 0;
                         freq_shift_time = 0;
                         freq_shift_hits = 0;
                         island_found = 0;
@@ -427,14 +427,14 @@ interrupt void ecap2_isr(void)
     now = ECap2Regs.CAP1;
     if (ECap2Regs.ECFLG.bit.CTROVF == 1) {
         ECap2Regs.ECCLR.bit.CTROVF;
-        if (var_AFA7 == 0) {
-            var_AFA7++;
+        if (ecap2_ovf_cnt == 0) {
+            ecap2_ovf_cnt++;
         }
     }
     eps_zero_set(2);
-    period = now - var_B01A;
-    var_AFA7 = 0;
-    var_B01A = now;
+    period = now - ecap2_last;
+    ecap2_ovf_cnt = 0;
+    ecap2_last = now;
     if (period >= 1285714) {
         eps_period = period;
     }
@@ -1168,10 +1168,10 @@ interrupt void control_isr(void)
             bus_ramp_state = 2;
         }
     }
-    if (var_AF8C < 15) {
-        var_AF8C++;
+    if (ctl_div16 < 15) {
+        ctl_div16++;
     } else {
-        var_AF8C = 0;
+        ctl_div16 = 0;
         if (0) {
             /* match: a disabled statement; what it was is not known */
             mppt_state = 1;
@@ -1252,11 +1252,11 @@ interrupt void control_isr(void)
     dcdc_i_adc = (long)dcdc_i_avg * 980 >> 10;
     bus_v_adc = (unsigned long)bus_v_smp * 1516 >> 10;
     if (bus_v_adc > 1000) {
-        if (bus_v_adc > bus_v_limit + 100 && var_A7AF >= 5) {
+        if (bus_v_adc > bus_v_limit + 100 && bus_ov_wait >= 5) {
             fault_set(FAULT_BUS_V);
             stop_trace |= 16;
         }
-        if ((bus_v_adc > bus_v_ref + 500 || bus_v_adc > bus_v_limit + 50) && var_A7AF >= 5) {
+        if ((bus_v_adc > bus_v_ref + 500 || bus_v_adc > bus_v_limit + 50) && bus_ov_wait >= 5) {
             bus_high = 1;
             if (batt_mode != 0 && batt_mode <= 4 && charge_active == 1) {
                 set_run_mode(0);
@@ -1467,23 +1467,23 @@ interrupt void control_isr(void)
                     pv2_i_ref = pv2_i_ref_last - 300;
                 }
                 if (pv_input_mode == 3 && pv_bus_mode_now < 10) {
-                    var_A6EE = pv2_i_ref >> 1;
+                    pv2_i_ref_use = pv2_i_ref >> 1;
                     if (pv_lead_input == 1) {
                         pv2_idle_cnt = 0;
-                        var_A6EE = pv1_i_ref >> 1;
-                        var_A6EE += pv2_share_trim;
+                        pv2_i_ref_use = pv1_i_ref >> 1;
+                        pv2_i_ref_use += pv2_share_trim;
                     }
                 } else {
-                    var_A6EE = pv2_i_ref;
+                    pv2_i_ref_use = pv2_i_ref;
                 }
             }
-            if (var_A6EE < 0) {
-                var_A6EE = 0;
+            if (pv2_i_ref_use < 0) {
+                pv2_i_ref_use = 0;
             }
-            var_A6EB = var_A6EC;
-            var_A6EC = var_A6EE - pv2_i_avg;
+            pv2_i_err_last = pv2_i_err;
+            pv2_i_err = pv2_i_ref_use - pv2_i_avg;
             pv2_duty_last = pv2_duty_out;
-            pi_acc = ((long)pv2_duty_out << 12) + (long)var_A6EC * boost_kp - (long)var_A6EB * boost_ki + (long)pv2_duty_rem;
+            pi_acc = ((long)pv2_duty_out << 12) + (long)pv2_i_err * boost_kp - (long)pv2_i_err_last * boost_ki + (long)pv2_duty_rem;
             if (pi_acc >= 0) {
                 pv2_duty_out = pi_acc >> 12;
                 pv2_duty_rem = pi_acc & 4095;
@@ -1670,18 +1670,18 @@ interrupt void control_isr(void)
         if (grid_connected == 0 && dcdc_reset == 0 && bus_v_adc > 2900 && trip_timer == 0 && hv_v_adc < 2800 && hv_precharge_done == 0) {
             discharge_ctrl_clear();
             if (hv_v_adc < 2800) {
-                var_AFA2 = 0;
-                var_AFA1++;
-                if (var_AFA1 != 0) {
-                    var_AFA1 = 0;
+                hv_precharge_down_div = 0;
+                hv_precharge_up_div++;
+                if (hv_precharge_up_div != 0) {
+                    hv_precharge_up_div = 0;
                     hv_precharge_duty += 50;
                     GpioDataRegs.GPBTOGGLE.bit.GPIO41 = 1;
                 }
             } else if (hv_v_adc > 2900) {
-                var_AFA1 = 0;
-                var_AFA2++;
-                if (var_AFA2 != 0) {
-                    var_AFA2 = 0;
+                hv_precharge_up_div = 0;
+                hv_precharge_down_div++;
+                if (hv_precharge_down_div != 0) {
+                    hv_precharge_down_div = 0;
                     if (hv_precharge_duty >= 10) {
                         hv_precharge_duty -= 10;
                     }
@@ -1689,8 +1689,8 @@ interrupt void control_isr(void)
                 hv_precharge_done = 1;
                 GpioDataRegs.GPBCLEAR.bit.GPIO41 = 1;
             } else {
-                var_AFA2 = 0;
-                var_AFA1 = 0;
+                hv_precharge_down_div = 0;
+                hv_precharge_up_div = 0;
                 hv_precharge_done = 1;
                 GpioDataRegs.GPBCLEAR.bit.GPIO41 = 1;
             }

@@ -4,8 +4,8 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_B0C0 = 0;
-unsigned int var_B0C1 = 0;
+unsigned int grid_period_idx = 0;
+unsigned int eps_period_idx = 0;
 unsigned long grid_period_hist[3] = {
     1200000, 1200000, 1200000};
 unsigned long eps_period_hist[3] = {
@@ -128,16 +128,16 @@ long cal_apply_l(long value, unsigned int gain, long offset)
 /* median of three periods */
 void grid_freq_update(void)
 {
-    var_B0C0++;
-    if (var_B0C0 >= 3) {
-        var_B0C0 = 0;
+    grid_period_idx++;
+    if (grid_period_idx >= 3) {
+        grid_period_idx = 0;
     }
-    grid_period_hist[var_B0C0] = grid_period;
-    var_A8A8 = median3(grid_period_hist[0], grid_period_hist[1], grid_period_hist[2]);
-    if (var_A8A8 == 0) {
+    grid_period_hist[grid_period_idx] = grid_period;
+    grid_period_med = median3(grid_period_hist[0], grid_period_hist[1], grid_period_hist[2]);
+    if (grid_period_med == 0) {
         grid_freq = 0;
     } else {
-        grid_freq = (unsigned long long)clock_trim * 9000000000LL / (unsigned long long)var_A8A8 >> 10;
+        grid_freq = (unsigned long long)clock_trim * 9000000000LL / (unsigned long long)grid_period_med >> 10;
     }
     if (grid_freq < 3800) {
         grid_freq = 0;
@@ -148,16 +148,16 @@ void grid_freq_update(void)
 /* median of three periods */
 void eps_freq_update(void)
 {
-    var_B0C1++;
-    if (var_B0C1 >= 3) {
-        var_B0C1 = 0;
+    eps_period_idx++;
+    if (eps_period_idx >= 3) {
+        eps_period_idx = 0;
     }
-    eps_period_hist[var_B0C1] = eps_period;
-    var_A8A6 = median3(eps_period_hist[0], eps_period_hist[1], eps_period_hist[2]);
-    if (var_A8A6 == 0) {
+    eps_period_hist[eps_period_idx] = eps_period;
+    eps_period_med = median3(eps_period_hist[0], eps_period_hist[1], eps_period_hist[2]);
+    if (eps_period_med == 0) {
         eps_freq = 0;
     } else {
-        eps_freq = (unsigned long long)clock_trim * 9000000000LL / (unsigned long long)var_A8A6 >> 10;
+        eps_freq = (unsigned long long)clock_trim * 9000000000LL / (unsigned long long)eps_period_med >> 10;
     }
     if (eps_freq < 3800) {
         eps_freq = 0;
@@ -183,8 +183,8 @@ void freq_jump_check(void)
     }
     freq_hist[i] = (unsigned long long)clock_trim * 9000000000LL / (long long)grid_period >> 10;
     if (run_mode == 1 && grid_connected == 1) {
-        if (var_A6AA < 250) {
-            var_A6AA++;
+        if (freq_check_wait < 250) {
+            freq_check_wait++;
         } else if (freq_shift_on != 1) {
             high = freq_hist[0];
             low = high;

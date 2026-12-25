@@ -264,8 +264,8 @@ void model_limits_set(void)
     set_run_mode(0);
     set_batt_mode(0);
     batt_vars_clear();
-    var_A7A8 = 20;
-    var_A7B1 = 0;
+    grid_v_hyst = 20;
+    grid_f_hyst = 0;
     if (grid_code == 4) {
         reconnect_ramp = 2;
     } else {

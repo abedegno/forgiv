@@ -74,6 +74,7 @@ addr	name	evidence
 00A6A7	react_peak	reactive peak
 00A6A8	anti_island_off	1 stops the frequency shift
 00A6A9	freq_shift_on	active frequency shift
+00A6AA	freq_check_wait	freq_jump_check: counts 250 passes on grid before the frequency spread is judged; restarted when the grid is lost or a shift test ends
 00A6AB	hr115	HR115
 00A6AC	grid_present	1 while ECAP1 sees whole periods
 00A6AD	grid_v_derate_start	grid voltage at the connection
@@ -107,6 +108,7 @@ addr	name	evidence
 00A6C9	bus_ramp_state	0 to 2
 00A6CA	bus_ramp_from	bus voltage at the start of the ramp
 00A6CB	inv_i_limit	1800
+00A6CC	pv_wait_long	task3: set when the PV voltage falls below the start voltage while a boost is on before the start; the next pv_ok then takes 30000 passes, not 300
 00A6CD	rated_i	rated current
 00A6CE	bus_v_derate_start	5500
 00A6CF	pv_input_mode	telemetry page 2 byte 1
@@ -137,7 +139,10 @@ addr	name	evidence
 00A6E8	pv2_duty_rem	remainder below one unit
 00A6E9	inv_i_err	error now
 00A6EA	pv2_duty_last	for the step limit
+00A6EB	pv2_i_err_last	PV2 current loop, error of the step before (as pv1_i_err_last)
+00A6EC	pv2_i_err	PV2 current loop, reference minus current (as pv1_i_err)
 00A6ED	pv2_duty_out	output of the current loop
+00A6EE	pv2_i_ref_use	PV2 current reference the loop uses, halved with parallel inputs (as pv1_i_ref_use)
 00A6EF	pv_direct	0, or the input that sets the bus voltage itself
 00A6F0	low_power_starts	three give a 600 s wait
 00A6F1	pv1_v_err_last	error before
@@ -201,17 +206,23 @@ addr	name	evidence
 00A72D	page4_byte22	D452 reads a 22nd byte that A451 does not write
 00A72E	bms_fw_version	telemetry page 2 byte 23
 00A72F	grid_lost	latched until the grid is back
+00A730	ramp_rate_enable	freq_watt_update: 0 forces ramp_rate_mode to 0; nothing in the image writes it
 00A731	stop_trace	one bit for each reason to stop
 00A732	ups_count	number of change-overs
 00A733	ups_keep_relays	1 leaves the relays alone
 00A734	ups_pwm_on	1 after the bridge is back
+00A735	ups_enable_copy	ups_transfer copies ups.enable here; nothing reads it
 00A736	bms_update_pending	A451 page 4 byte 19
+00A737	unused_A737	no reference in the image; the place comes from the order of the declarations
 00A738	bms_update_timer	resets after 600 ticks
 00A739	bms_update_request	telemetry page 4 byte 16
 00A73A	ramp_rate_mode	grid code 8: 1 or 2 choose the ramp, 0 none
+00A73B	ramp_freq	freq_watt_update: copy of grid_freq that chooses ramp_rate_mode
 00A73C	bms_update_active	the ARM link stops while it is 1
 00A73D	grid_connected	telemetry page 0: sys_mode
 00A73E	dcdc_reset	epwm3 and control interrupts ask for a restart
+00A73F	unused_A73F	no reference in the image; the place comes from the order of the declarations
+00A740	unused_A740	no reference in the image; the place comes from the order of the declarations
 00A741	relay_pulse_cnt	pulses given
 00A742	eps_v_peak	off-grid voltage peak, raised and lowered with the bus
 00A743	run_enable	conditions to run are met
@@ -276,9 +287,11 @@ addr	name	evidence
 00A77E	pf_trim	taken from the table index
 00A77F	phase_lead	in steps of 1/384 period
 00A780	limit_low_in	limit in use
+00A781	unused_A781	no reference in the image; the place comes from the order of the declarations
 00A782	grid_i_rms	telemetry page 1
 00A783	limit_high_in	limit in use
 00A784	restart_after_fault	starts the ramp
+00A785	unused_A785	no reference in the image; the place comes from the order of the declarations
 00A786	eps_freq	telemetry page 1
 00A787	hr122	HR122
 00A788	limit_low_out	limit in use
@@ -290,6 +303,7 @@ addr	name	evidence
 00A78E	pv_bus_mode_now	pv_bus_mode in use
 00A78F	pv_bus_mode	A451 page 0 byte 21
 00A790	v_low_c	HR79
+00A791	power_check_on	task7 sets it after 8 ticks; task3 calls power_down_check when it is 1
 00A792	relay_v_rms	voltage on ADC channel 6, tested by relay_weld_check
 00A793	eps_v_rms	telemetry page 1
 00A794	grid_freq	telemetry page 1
@@ -311,12 +325,16 @@ addr	name	evidence
 00A7A4	pv1_i_raw	before calibration
 00A7A5	arm_rx_idx	next byte of arm_rx_frame
 00A7A6	pf_word	telemetry page 1
+00A7A7	unused_A7A7	no reference in the image; the place comes from the order of the declarations
+00A7A8	grid_v_hyst	grid_voltage_check: distance inside the limits that clears FAULT_GRID_V, 0.1 V: 20, or 100 after a 10-minute trip
 00A7AA	pf_index	0 to 250 in pf_react_tbl
 00A7AB	trip_timer	1 after a trip, counts to 100
 00A7AC	hr124	HR124
 00A7AD	hv_v	telemetry page 1: high bus voltage
 00A7AE	pv2_v	telemetry page 0
+00A7AF	bus_ov_wait	task7 counts it to 5; control_isr checks the bus over-voltage only from 5
 00A7B0	enable_60hz	HR28
+00A7B1	grid_f_hyst	grid_freq_check: distance inside the limits that clears FAULT_GRID_F, 0.01 Hz: 0, 2 after a trip
 00A7B2	batt_v	telemetry page 0
 00A7B3	hr144	HR144
 00A7B4	hr141	HR141
@@ -325,6 +343,7 @@ addr	name	evidence
 00A7B7	hr138	HR138
 00A7B8	hr145	HR145
 00A7B9	hr140	HR140
+00A7BA	grid_v_10min	mean of the 200 entries of grid_v_hist, compared with v10min_limit (HR83)
 00A7BB	v10min_limit	HR83
 00A7BC	hr126	HR126
 00A7BD	hr128	HR128
@@ -359,6 +378,7 @@ addr	name	evidence
 00A7DA	user_code	HR33
 00A7DB	iso_samples	1152
 00A7DC	grid_samples	samples in the last period
+00A7DD	unused_A7DD	no reference in the image; the place comes from the order of the declarations
 00A7DE	pv_v_off	100.0 V
 00A7DF	pv_v_min	120.0 V
 00A7E0	peak_samples	samples of grid_v_peak
@@ -386,6 +406,8 @@ addr	name	evidence
 00A7F7	grid_code_byte_a	A451 page 2 byte 16
 00A7F8	cal_offset6	HR4363
 00A7F9	cal_gain6	HR4106
+00A7FA	unused_A7FA	no reference in the image; the place comes from the order of the declarations
+00A7FB	unused_A7FB	no reference in the image; the place comes from the order of the declarations
 00A7FC	cal_offset4	HR4356
 00A7FD	cal_gain4	HR4099
 00A7FE	cal_offset5	HR4358
@@ -418,6 +440,7 @@ addr	name	evidence
 00A819	iso_high	high limit, per mille of the PV voltage
 00A81A	batt_temp	A451 page 0 byte 34
 00A81B	heatsink_temp	A451 page 0 byte 32
+00A81C	leak_gain	leak_check: gain over 1024 for both leakage readings, chosen by the size and sign of the reading
 00A81D	leak_mean_raw	leakage current, mean
 00A81E	iso_low	low limit, per mille of the PV voltage
 00A81F	iso_adc	insulation test reading
@@ -431,6 +454,7 @@ addr	name	evidence
 00A827	v_low_in	HR71
 00A828	load_percent	telemetry page 0 byte 17, as D187 sends there
 00A829	load_percent_5k	load against 5 kW
+00A82A	power_avg_cnt	task1: passes in inv_p_avg_sum and inv_s_avg_sum, 50 for a mean
 00A82B	auto_test_set_limit	telemetry page 4
 00A82C	auto_test_result	telemetry page 4
 00A82D	auto_test_set_time	telemetry page 4
@@ -439,6 +463,7 @@ addr	name	evidence
 00A830	cal_gain1	HR4104
 00A831	cal_gain0	HR4097
 00A832	cal_offset0	HR4354
+00A833	pv_p_avg_cnt	passes in pv1_p_avg_sum and pv2_p_avg_sum, at most 100; task7 takes the mean
 00A834	auto_test_state	A451 page 1 byte 35, answered in page 4
 00A835	auto_test_item	1 to 8, telemetry page 4
 00A836	p_active_arm	telemetry page 0 byte 19 (HR3)
@@ -458,6 +483,7 @@ addr	name	evidence
 00A846	ct_power	ARM frame bytes 3 to 6
 00A848	grid_v_sq_done	sum of the last period
 00A84A	adc_zero_cnt	768 samples
+00A84C	unused_A84C	no reference in the image; the place comes from the order of the declarations
 00A84E	pv2_i_sq_done	sum of the last period
 00A850	dcdc_i_done	sum of the last period
 00A852	pv1_i_sq_done	sum of the last period
@@ -469,6 +495,8 @@ addr	name	evidence
 00A85E	rated_power	telemetry page 2: HR4 and HR5; 36000, 46000 or 50000
 00A860	ups_pass_total	passes with the bridge off, all together
 00A862	limit_restart	ramp after a fault
+00A864	unused_A864	no reference in the image; the place comes from the order of the declarations
+00A866	unused_A866	no reference in the image; the place comes from the order of the declarations
 00A868	inv_i_out_last2	stored, not read
 00A86A	inv_i_out_last	output before
 00A86C	leak_done	sum of the last period
@@ -489,16 +517,22 @@ addr	name	evidence
 00A88A	dcdc_p	hv_v times dcdc_i
 00A88C	batt_v_done	sum of the last half period
 00A88E	pv1_p	telemetry page 0
+00A890	unused_A890	no reference in the image; the place comes from the order of the declarations
 00A892	inv_kp	current loop, error now
 00A894	pv2_p	telemetry page 2
 00A896	inv_ki	current loop, error before
 00A898	apparent_p	telemetry page 1
 00A89A	inverter_p	telemetry page 1
+00A89C	inv_p_avg_sum	task1: sum of inv_p_now for inverter_p
 00A89E	reactive_p	telemetry page 2 byte 17
 00A8A0	inv_q_now	reactive power before averaging
 00A8A2	inv_s_now	apparent power before averaging
 00A8A4	eps_p_arm	A451 page 1: p_eps_sample
+00A8A6	eps_period_med	eps_freq_update: median of eps_period_hist, 90 MHz counts
+00A8A8	grid_period_med	grid_freq_update: median of grid_period_hist, 90 MHz counts
 00A8AA	boost_kp	boost current loop, error now
+00A8AC	inv_s_avg_sum	task1: sum of inv_s_now for apparent_p
+00A8AE	pv1_p_avg_sum	task3 adds pv1_p_now; task7 makes pv1_p of it
 00A8B0	boost_ki	boost current loop, error before
 00A8B2	power_limit	least of the limits
 00A8B4	limit_pf	limit by the power factor
@@ -513,12 +547,14 @@ addr	name	evidence
 00A8C6	limit_temp	heatsink limit
 00A8C8	limit_grid_v	grid voltage limit
 00A8CA	rated_power_b	the same three ratings
+00A8CC	pv2_p_avg_sum	task3 adds pv2_p_now; task7 makes pv2_p of it
 00A8CE	limit_bus_v	bus voltage limit
 00A8D0	update_tail	END closes a BMS update
 00A8D4	leak_sq_done	sum of the last period
 00A8D8	inv_i_sq_done	sum of the last period
 00A8DC	ups	struct ups_t; enable is HR177
 00A8E2	bms_serial	telemetry page 3 bytes 20 to 29
+00A8EC	unused_A8EC	no reference in the image; the place comes from the order of the declarations
 00A900	grid_period_ext	[0] shortest and [9] longest period
 00A940	arm_tx_frame	45-byte frame to the ARM
 00A980	arm_rx_frame	45-byte frame from the ARM
@@ -552,31 +588,117 @@ addr	name	evidence
 00AC3A	discharge_p_ref	power that counts as full load
 00AC3C	no_overload_time	30000 passes clear overload_cnt
 00AC3E	charge_hold	passes in charge stages 3 and 4
+00AC40	f_out_side	grid_freq_check, outer limits: 0 above, 1 inside, 2 below; a change of side restarts the count
+00AC41	v_in_cnt	grid_voltage_check: passes outside the inner limits (HR71, 72), and inside them while the fault clears
+00AC42	f_out_cnt	grid_freq_check: passes outside the outer limits (HR65, 66)
+00AC43	f_in_side	grid_freq_check, inner limits: 0 above, 1 inside, 2 below
+00AC44	v10min_tripped	grid_voltage_check: 1 from a 10-minute trip until the mean is back
+00AC45	grid_loss_cnt	grid_voltage_check: passes without a grid period, grid codes other than 4, 7 and 10
+00AC46	v_out_cnt	grid_voltage_check: passes outside the outer limits (HR63, 64)
+00AC47	grid_loss_cnt2	the same count for grid codes 4, 7 and 10
+00AC49	unused_AC49	no reference in the image; the place comes from the order of the declarations
+00AC4A	freq_high_cnt	freq_watt_update, grid code 4: passes above 50.30 Hz, 5 start the derating
+00AC4B	unused_AC4B	no reference in the image; the place comes from the order of the declarations
+00AC4C	auto_test_expect_ms	auto_test_run: trip time wanted, limit time x 20
+00AC4D	f_in_cnt	grid_freq_check: passes outside the inner limits (HR73, 74), and inside them while the fault clears
+00AC4E	auto_test_idle_cnt	auto_test_run: passes of the test without running on grid
+00AC4F	auto_test_tol_ms	auto_test_run: accepted distance from auto_test_expect_ms, 27
+00AC50	freq_ok_cnt	freq_watt_update, grid code 4: passes back inside the band, 3000 start the recovery
+00AC51	phase_lead_first	phase_lead_update: 1 until the first pass on grid sets phase_lead to 30
+00AC52	ff_gain_div	grid_ff_gain_update: one step in 4 passes
+00AC53	phase_lead_target	phase_lead_update: what phase_lead moves to, by load
+00AC54	phase_lead_div	phase_lead_update: one step in 3 passes
+00AC55	grid_check_wait	task1: counts 5 passes before the grid checks and limits start
+00AC56	batt_p_cnt	task1: passes in batt_p_sum, 50 for a mean
+00AC57	ff_gain_target	grid_ff_gain_update: what grid_ff_gain moves to, by load
+00AC58	grid_silent_cnt	task1: ticks without a period event; at 1 the grid counts as absent
+00AC59	dci_clear_cnt	dci_check: passes after a DC injection fault, more than 100 clear it
+00AC5A	sensor_bad_cnt	dci_check: passes with a zero of the current sensors out of range
+00AC5B	dci_cnt	dci_check: passes above dci_limit
+00AC5C	dci_cnt_b	dci_check: passes above dci_limit_b
+00AC5D	bus_min_restored	bus_floor_update: 1 when bus_v_min_ref was put back to bus_v_floor after both PV inputs settled
+00AC5E	bus_v_ref_idle	bus_floor_update: the bus reference while the trackers do not run
+00AC5F	leak_idx	leak_check: place in the rings of three; in the self test the count of wrong readings
+00AC60	bus_floor_cnt	bus_floor_update: passes in the two sums, 50 for a mean
+00AC61	dci_settle_cnt	dci_check: 1200 passes above 150 W before the limits apply
+00AC63	leak_step500_cnt	leak_check: passes in a row with a step above 500, 6 are a fault
+00AC64	leak_zero_cnt	leak_check: readings in the zero sums
+00AC65	leak_high_cnt	leak_check: passes in a row above 2500, more than 6 are a fault
 00AC66	leak_rms_zero	mean of the self test
 00AC67	leak_mean_zero	mean of the self test
+00AC68	leak_step250_cnt	leak_check: passes in a row with a step above 250, 11 are a fault; also moves the reference back in the history
+00AC69	leak_ok_cnt	leak_check: quiet passes, 250 clear FAULT_LEAK
+00AC6A	grid_v_hist_idx	grid_voltage_check: place in grid_v_hist
 00AC6B	leak_test_step	100 readings, then the test current
+00AC6C	grid_v_sum_cnt	grid_voltage_check: passes in grid_v_sum
+00AC6D	heatsink_cnt	heatsink_protect: passes above 80.0 C, 20 are a fault
+00AC6E	restart_ramp_on	restart_ramp_update: 1 while the ramp after a fault runs
+00AC6F	grid_v_derate_cnt	grid_v_derate: passes at 80 % and more of the band, at most 50
+00AC70	grid_port_max_last	export_limit_update: grid_port_max_power of the reading before
+00AC71	freq_watt_div	freq_watt_update: the derating is worked out in one pass of 5
 00AC72	freq_state	0, 2 to 4 returning, 11 derating
+00AC73	restart_ramp_div	restart_ramp_update: one step in 6 passes
+00AC74	reconnect_ramp_div	freq_watt_update: ramp_p moves in one pass of 5
+00AC75	react_target	volt_var_ctrl: what react_peak moves to, 5 a pass
+00AC76	pf_ctrl_on	reactive_mode_update: 1 between the switch-on and switch-off conditions of HR122 = 2 and 3
 00AC77	grid_v_avg	eight readings
+00AC78	volt_var_cnt	volt_var_ctrl: passes in volt_var_v_sum, 8 for a mean
+00AC79	volt_var_off_cnt	reactive_mode_update: passes below HR143, more than 25 switch volt_var_on off
+00AC7A	grid_v_derate_pct	grid_v_derate: place of the grid voltage between the start of the derating and HR72, per cent
+00AC7B	volt_var_on	reactive_mode_update: 1 from a load above HR142 until it stays below HR143
+00AC7C	unused_AC7C	no reference in the image; the place comes from the order of the declarations
+00AC7E	fault_word_last	restart_ramp_update: fault_word of the pass before
 00AC80	restart_p	limit_restart being built
+00AC82	unused_AC82	no reference in the image; the place comes from the order of the declarations
+00AC84	freq_p_target	freq_watt_update: the over-frequency limit before the ramp
 00AC86	freq_p_start	power when the frequency rose
+00AC88	bus_floor_peak	bus_floor_update: sum of grid_v_peak, then the lowest bus voltage from it
+00AC8A	bus_floor_rms	bus_floor_update: sum of grid_v_rms, then the lowest bus voltage from it
+00AC8C	freq_p_rem	freq_watt_update: remainder of the recovery step, 1/32
+00AC8E	unused_AC8E	no reference in the image; the place comes from the order of the declarations
 00AC90	freq_p	limit_freq being built
 00AC92	ramp_p	limit_ramp being built
 00AC94	temp_p	limit_temp being built
 00AC96	grid_v_p	grid code 3
+00AC98	leak_rms_zero_sum	leak_check: sum of leak_rms_raw for leak_rms_zero
+00AC9A	leak_mean_zero_sum	leak_check: sum of leak_mean_raw for leak_mean_zero
+00AC9C	volt_var_v_sum	volt_var_ctrl: sum of grid_v_rms for grid_v_avg
 00AC9E	derate_p	limit_grid_v being built
+00ACA0	batt_p_sum	task1: sum of batt_p_now for batt_p
+00ACA2	grid_v_sum	grid_voltage_check: sum of grid_v_rms for the next entry of grid_v_hist
+00ACA4	leak_mean_ring	leak_check: the last three values of leak_mean
+00ACA8	leak_rms_ring	leak_check: the last three values of leak_rms
+00ACAC	leak_rms_hist	leak_check: means of three of leak_rms, newest first
+00ACC0	leak_mean_hist	leak_check: means of three of leak_mean, newest first
 00AD00	grid_v_hist	200 readings of 230.0 V at start
 00ADC8	pv1_step	15 to 50
 00ADC9	pv1_v_open	highest voltage seen
 00ADCA	pv1_mppt_div	15 passes a step
 00ADCB	pv1_p_band	10
+00ADCC	unused_ADCC	no reference in the image; the place comes from the order of the declarations
 00ADCD	pv2_step_age	raises the divisor of pv2_step
 00ADCE	pv2_step	15 to 50
 00ADCF	pv2_p_band	10
 00ADD0	pv2_mppt_div	15 passes a step
 00ADD1	pv1_step_age	raises the divisor of pv1_step
+00ADD2	unused_ADD2	no reference in the image; the place comes from the order of the declarations
 00ADD3	pv2_v_open	highest voltage seen
 00ADD4	pv1_score	0 and 3 move the reference
+00ADD5	bus_v_ref_eps	bus_v_ref_update: the bus reference off grid
+00ADD6	bus_margin_max	bus_v_ref_update: room between bus_v_min_ref and bus_v_limit, at most 200
+00ADD7	boost_sel1_cnt	boost_select: changes of the PV1 boost, more than 7 toggle bus_v_extra
+00ADD8	boost_sel1_last	boost_select: pv1_boost_on of the pass before; with separate inputs 1 when both boosts are on
+00ADD9	bus_margin_on	bus_v_ref_update: 1 after the PV reference fell below the lowest bus voltage; bus_margin is then in use
 00ADDA	pv2_flat_cnt	four flat results move the reference
+00ADDB	pv_input_mode_last	bus_v_ref_update: pv_input_mode of the pass before
+00ADDC	pv2_i_cap_div	current_ramp_update: passes since pv2_i_cap was raised
+00ADDD	pv1_i_cap_div	current_ramp_update: passes since pv1_i_cap was raised
+00ADDE	pv_v_diff0_set	mppt_run: 1 when pv_v_diff0 has been taken
+00ADDF	mppt_start_cnt	mppt_run: 10 passes before a start
+00ADE0	boost_sel2_last	boost_select: pv2_boost_on of the pass before; with separate inputs the last boost_sel1_last
+00ADE1	bus_margin	bus_v_ref_update: voltage above bus_v_min_ref, falls by 3 a pass
+00ADE2	boost_sel_time	boost_select: 6000 passes, then both change counts restart
+00ADE3	boost_sel2_cnt	boost_select: changes of the PV2 boost, more than 7 toggle bus_v_extra
 00ADE4	pv_v_diff0	voltage difference at the first start, within 20.0 V
 00ADE5	pv2_backoff	1 while curtailed
 00ADE8	pv1_v_80pct	80 percent of pv1_v_open
@@ -589,6 +711,7 @@ addr	name	evidence
 00ADF0	pv2_v_80pct	80 percent of pv2_v_open
 00ADF1	pv2_move	last move, 1 to 4
 00ADF2	pv1_move	last move, 1 to 4
+00ADF3	unused_ADF3	no reference in the image; the place comes from the order of the declarations
 00ADF4	pv2_p_sum	eight readings
 00ADF6	pv2_p_last	sum before
 00ADF8	pv1_p_last	sum before
@@ -613,6 +736,7 @@ addr	name	evidence
 00AF71	bms_cal_off_sent	1 after the first pass
 00AF72	bms_hr2_div	every 11th pass
 00AF73	bms_mode_last	batt_mode before
+00AF74	unused_AF74	no reference in the image; the place comes from the order of the declarations
 00AF75	bms_crc	CRC16
 00AF76	bms_fc4_count	number of registers, up to 26
 00AF77	bms_lost_cnt	1500 passes clear bms_present
@@ -623,31 +747,49 @@ addr	name	evidence
 00AF7C	bms_poll_count	number of registers
 00AF7D	temp_cal_offset	temp_sensor_cal
 00AF7E	temp_cal_slope	temp_sensor_cal
+00AF80	unused_AF80	no reference in the image; the place comes from the order of the declarations
+00AF81	unused_AF81	no reference in the image; the place comes from the order of the declarations
 00AF82	grid_sync	1 at a zero crossing
+00AF83	unused_AF83	no reference in the image; the place comes from the order of the declarations
 00AF84	leak_adc	ADC channel 9
+00AF85	unused_AF85	no reference in the image; the place comes from the order of the declarations
+00AF86	unused_AF86	no reference in the image; the place comes from the order of the declarations
+00AF87	unused_AF87	no reference in the image; the place comes from the order of the declarations
 00AF88	bus_v_ref_now	bus_v_ref with the start ramp
+00AF89	unused_AF89	no reference in the image; the place comes from the order of the declarations
 00AF8A	i_sign	sign of inv_i_peak
 00AF8B	inv_phase_plain	grid_phase plus phase_offset
+00AF8C	ctl_div16	control_isr: counts 16 passes; the statement it leads to is disabled (if (0))
+00AF8D	unused_AF8D	no reference in the image; the place comes from the order of the declarations
 00AF8E	ups_state_last	ups.state before
+00AF8F	unused_AF8F	no reference in the image; the place comes from the order of the declarations
+00AF90	unused_AF90	no reference in the image; the place comes from the order of the declarations
+00AF91	unused_AF91	no reference in the image; the place comes from the order of the declarations
 00AF92	inv_cmp_neg	compare value of PWM 3
 00AF93	freq_shift	added to the PWM period
 00AF94	inv_cmp_pos	compare value of PWM 4
+00AF95	unused_AF95	no reference in the image; the place comes from the order of the declarations
 00AF96	peak_sample_cnt	samples summed
 00AF97	grid_phase_q	grid_phase plus 90 degrees; not read
 00AF98	inv_phase_q	inv_phase plus 90 degrees
 00AF99	inv_phase	0 to 383, lead included
+00AF9A	unused_AF9A	no reference in the image; the place comes from the order of the declarations
 00AF9B	grid_phase	0 to 383
 00AF9C	ups_pass_cnt	340 passes with the bridge off
 00AF9D	pv1_idle_cnt	1200 passes set pv1_boost_idle
 00AF9E	relay_pulse_div	passes between edges
 00AF9F	half_wave	1 in the positive half
 00AFA0	inv_pwm_on	0 loads the PWM force at once
+00AFA1	hv_precharge_up_div	control_isr: divider of the rising precharge duty; it is tested for not 0, so every pass counts
+00AFA2	hv_precharge_down_div	control_isr: divider of the falling precharge duty, as hv_precharge_up_div
 00AFA3	bus_low_cnt	48000 passes restart the converters
 00AFA4	pv2_idle_cnt	1200 passes set pv2_boost_idle
 00AFA5	discharge_v_div	voltage loop every 15 passes
 00AFA6	freq_shift_time	150 periods at most
+00AFA7	ecap2_ovf_cnt	ecap2_isr: capture overflows since the last edge, at most 1
 00AFA8	freq_shift_hits	four in a row mean an island
 00AFA9	ups_check_div	every 20 passes
+00AFAA	ecap1_ovf_cnt	grid_period_isr: capture overflows since the last edge, at most 1
 00AFAB	grid_v_high_cnt	two readings above 400.0 V restart the converters
 00AFAC	inv_i_high_cnt	two readings above 42 A restart the converters
 00AFAD	duty_sat_cnt	25 saturated passes restart the converters
@@ -667,6 +809,7 @@ addr	name	evidence
 00AFBB	eps_v_smp	ADC channel 11
 00AFBC	bus_v_smp	ADC channel 5
 00AFBD	grid_v_smp	ADC channel 10
+00AFBE	unused_AFBE	no reference in the image; the place comes from the order of the declarations
 00AFBF	relay_v_smp	ADC channel 6
 00AFC0	batt_v_smp	ADC channel 14
 00AFC1	dci_smp	ADC channel 8
@@ -690,14 +833,19 @@ addr	name	evidence
 00AFD3	dcdc_i_avg	mean of two samples
 00AFD4	bus_v_adc	volts times ten
 00AFD5	pv1_v_adc	volts times ten
+00AFD6	unused_AFD6	no reference in the image; the place comes from the order of the declarations
 00AFD7	dc_sample_cnt	samples summed
 00AFD8	iso_sample_cnt	up to 1152
+00AFD9	unused_AFD9	no reference in the image; the place comes from the order of the declarations
 00AFDA	inv_i_zero_sum	768 samples
 00AFDC	grid_v_zero_sum	768 samples
 00AFDE	dci_zero_sum	768 samples
 00AFE0	dcdc_i_zero_sum	768 samples
 00AFE2	eps_v_zero_sum	768 samples
+00AFE4	unused_AFE4	no reference in the image; the place comes from the order of the declarations
 00AFE6	relay_v_zero_sum	768 samples
+00AFE8	unused_AFE8	no reference in the image; the place comes from the order of the declarations
+00AFEA	unused_AFEA	no reference in the image; the place comes from the order of the declarations
 00AFEC	pv1_i_zero_sum	768 samples
 00AFEE	pv2_i_zero_sum	768 samples
 00AFF0	discharge_ramp_div	100 passes a step
@@ -711,14 +859,18 @@ addr	name	evidence
 00B000	grid_v_sq_sum	sum of squares
 00B002	grid_v_peak_sum	sum
 00B004	dci_sum	sum
+00B006	ecap1_last	grid_period_isr: capture time of the edge before
 00B008	inv_p_sum	sum of voltage times current
 00B00A	charge_ramp_div	300 passes a step
 00B00C	eps_v_sq_sum	sum of squares
 00B00E	relay_v_sq_sum	sum of squares
 00B010	pv1_i_sq_sum	sum of squares
+00B012	unused_B012	no reference in the image; the place comes from the order of the declarations
 00B014	hv_v_sum	sum
 00B016	batt_v_sum	sum
 00B018	pv2_v_sum	sum
+00B01A	ecap2_last	ecap2_isr: capture time of the edge before
+00B01C	unused_B01C	no reference in the image; the place comes from the order of the declarations
 00B01E	dcdc_i_sum	sum
 00B020	pv2_i_sq_sum	sum of squares
 00B022	inv_i_sq_sum	sum of squares
@@ -731,18 +883,58 @@ addr	name	evidence
 00B046	os_cur_tcb	os_cpu_a.asm (as in D187)
 00B048	os_next_tcb	os_cpu_a.asm (as in D187)
 00B04A	os_tcb	8 blocks of 8 words, os_init_tcbs (as in D187)
+00B07A	connect_bad_cnt	connect_tick: passes with the grid outside the connection window (HR79 to HR82), up to 4
+00B07B	connect_good_cnt	connect_tick: passes inside it, up to 4
+00B07C	link_loss_cnt	link_loss_watch: passes with FAULT_ARM_LINK, 120 restart
+00B07D	power_check_wait	task7: ticks before power_check_on, 8
+00B07E	update_end_cnt	update_watch: passes with END in update_tail, 10 restart
+00B07F	unused_B07F	no reference in the image; the place comes from the order of the declarations
+00B080	pv_ov_cnt	pv_over_v_check: passes above bus_v_limit
+00B081	iso_settle_cnt	iso_check: 200 passes before the test
+00B082	bus_ov_cnt	bus_v_check: passes above bus_v_limit + 200
+00B083	pv_ov_clear_cnt	pv_over_v_check: good passes, 250 clear the fault
+00B084	iso_mode_last	iso_check: pv_input_mode of the pass before; a change restarts the test
+00B085	iso_pv2_done	iso_check: PV2 passed or is not in use
+00B086	iso_pv2_time	iso_check: passes of the PV2 test, 600
+00B087	iso_pv1_time	iso_check: passes of the PV1 test, 600
+00B088	pv_check_wait	task3: counts 5 passes before the checks and trackers start
+00B089	precharge_mode_last	boost_precharge: pv_input_mode of the pass before
+00B08A	pv_run_mode_last	task3: run_mode of the pass before
 00B08B	pv_ok_cnt	passes above the start voltage
+00B08C	bus_sag_cnt	bus_v_check: passes more than 60.0 V below bus_v_floor
+00B08D	bus_ov_clear_cnt	bus_v_check: good passes, 250 clear the fault
 00B08E	pv_v_high	higher PV voltage
+00B08F	iso_pv2_cnt	iso_test_pv2: 0 to 5 bad readings, 5 to 10 good ones while the fault clears
+00B090	iso_pv1_cnt	iso_test_pv1: 0 to 5 bad readings, 5 to 10 good ones while the fault clears
+00B091	iso_pv2_ratio	iso_check: iso_adc over pv2_v in thousandths; nothing reads it
+00B092	iso_pv1_ratio	iso_check: iso_adc over pv1_v in thousandths; nothing reads it
+00B093	iso_pv2_used	iso_check: PV2 is to be tested
+00B094	iso_pv1_used	iso_check: PV1 is to be tested
 00B095	precharge_duty	up to 700
+00B096	iso_pv1_done	iso_check: PV1 passed or is not in use
+00B097	iso_pv2_low	iso_check: PV2's part of iso_low, by its voltage
+00B098	iso_pv1_low	iso_check: PV1's part of iso_low, by its voltage
+00B099	iso_pv2_ok	iso_test_pv2's result
+00B09A	iso_pv1_ok	iso_test_pv1's result
+00B09B	unused_B09B	no reference in the image; the place comes from the order of the declarations
 00B09C	CpuTimer1	TI's name
 00B0A4	CpuTimer2	TI's struct CPUTIMER_VARS filled by timer2_init (as in D187)
 00B0AC	CpuTimer0	TI's name
 00B0B4	relay_fail_cnt	five set fault 0x20000
+00B0B5	bms_present_copy	task0 copies bms_present here; nothing reads it
+00B0B6	run_pv_ok_last	task0: pv_ok of the pass before
+00B0B7	power_down_cnt	power_down_check: passes with every source gone
+00B0B8	unused_B0B8	no reference in the image; the place comes from the order of the declarations
+00B0B9	run_grid_last	task0: grid_connected of the pass before
+00B0BA	run_batt_ok_last	task0: batt_ok of the pass before
+00B0C0	grid_period_idx	grid_freq_update: place in grid_period_hist
+00B0C1	eps_period_idx	eps_freq_update: place in eps_period_hist
 00B0C2	grid_period_hist	three periods
 00B0C8	eps_period_hist	three periods
 00B0CE	freq_hist	ten readings
 00B0D8	ups_v_amp	amplitude
 00B0D9	ups_v_last	sample before
+00B0DA	ups_active_cnt	ups_v_detect: samples with ups.active set, more than 768 clear it
 00B0DB	ups_v_q	quadrature part
 00B0DC	ups_v_avg	averaged amplitude
 00B0DE	ups_settle	0x17700 passes more

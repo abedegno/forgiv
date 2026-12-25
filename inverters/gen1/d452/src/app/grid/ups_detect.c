@@ -8,7 +8,7 @@ int ups_v_q = 0;
 int ups_v_avg = 0;
 int ups_v_amp = 0;
 int ups_v_last = 0;
-unsigned int var_B0DA = 0;
+unsigned int ups_active_cnt = 0;
 unsigned long ups_warmup = 0;
 unsigned long ups_settle = 0;
 // ebss-end
@@ -63,13 +63,13 @@ void ups_v_detect(struct ups_t *p)
             p->state = 2;
         }
         if (p->active == 1) {
-            if (var_B0DA++ >= 768) {
+            if (ups_active_cnt++ >= 768) {
                 p->active = 0;
-                var_B0DA = 0;
+                ups_active_cnt = 0;
                 ups_settle = 0;
             }
         } else {
-            var_B0DA = 0;
+            ups_active_cnt = 0;
         }
     }
 }
