@@ -16,7 +16,7 @@ unsigned int arm_rx_idle_cnt = 0;
 unsigned int arm_tx_tick = 0;
 unsigned int arm_rx_fail_cnt = 0;
 unsigned int arm_tx_halted;
-union bits32_u arm_fault_word = {0};
+union arm_fault_word_u arm_fault_word = {0};
 unsigned int bms_serial[10] = {0};
 unsigned int arm_tx_frame[45];
 /* ebss-end */
@@ -61,7 +61,7 @@ void task5_arm_link(void)
                     arm_rx_ok_cnt++;
                     if (arm_rx_ok_cnt >= 40) {
                         arm_rx_ok_cnt = 40;
-                        fault_words.fault_stop2.bit.b2 = 0;
+                        fault_words.fault_stop2.bit.arm_link_lost = 0;
                     }
                 } else {
                     arm_crc_err_cnt++;
@@ -74,9 +74,9 @@ void task5_arm_link(void)
                         arm_rx_ok_cnt = 0;
                         arm_rx_fail_cnt = 0;
                         if (bms_relay_active == 0) {
-                            fault_words.fault_stop2.bit.b2 = 1;
+                            fault_words.fault_stop2.bit.arm_link_lost = 1;
                         } else {
-                            fault_words.fault_stop2.bit.b2 = 0;
+                            fault_words.fault_stop2.bit.arm_link_lost = 0;
                         }
                     }
                 }
@@ -94,9 +94,9 @@ void task5_arm_link(void)
                     arm_rx_ok_cnt = 0;
                     arm_rx_fail_cnt = 0;
                     if (bms_relay_active == 0) {
-                        fault_words.fault_stop2.bit.b2 = 1;
+                        fault_words.fault_stop2.bit.arm_link_lost = 1;
                     } else {
-                        fault_words.fault_stop2.bit.b2 = 0;
+                        fault_words.fault_stop2.bit.arm_link_lost = 0;
                     }
                 }
             }
@@ -122,7 +122,7 @@ void task5_arm_link(void)
                             arm_tx_frame[n++] = arm_fault_word.all & 255;
                             arm_tx_frame[n++] = bms_alarm & 255;
                             arm_tx_frame[n++] = batt_warning.all & 255;
-                            arm_tx_frame[n++] = run_status.bit.b3;
+                            arm_tx_frame[n++] = run_status.bit.output_permitted;
                             v = *(unsigned int *)peek_addr;
                             arm_tx_frame[n++] = v >> 8;
                             arm_tx_frame[n++] = v & 255;
@@ -152,47 +152,67 @@ void task5_arm_link(void)
 /* The fault word for the ARM from the stop faults; bits 6 to 11 are always zero. */
 void arm_fault_word_build(void)
 {
-    union { unsigned long all; struct { unsigned int lo:16; unsigned int h0:1; unsigned int h1:1; unsigned int h2:1; unsigned int h3:1; unsigned int h4:1; unsigned int h5:1; unsigned int h6:1; unsigned int h7:1; unsigned int h8:1; unsigned int h9:1; unsigned int h10:1; unsigned int h11:1; unsigned int h12:1; unsigned int h13:1; unsigned int h14:1; unsigned int h15:1; } bit; } w;
+    /* match: the low half as one 16-bit field; arm_fault_word's own type spells out b3 */
+    union {
+        unsigned long all;
+        struct {
+            unsigned int lo : 16;
+            unsigned int rsvd1 : 1;
+            unsigned int relay_test : 1; /* bit 17 */
+            unsigned int rsvd2 : 1;
+            unsigned int residual_current : 1; /* bit 19 */
+            unsigned int rsvd3 : 1;
+            unsigned int arm_link_lost : 1; /* bit 21 */
+            unsigned int bus_ov : 1;        /* bit 22 */
+            unsigned int rsvd4 : 2;
+            unsigned int insulation : 1; /* bit 25 */
+            unsigned int rsvd5 : 1;
+            unsigned int dci : 1;   /* bit 27 */
+            unsigned int pv_ov : 1; /* bit 28 */
+            unsigned int rsvd6 : 2;
+            unsigned int heatsink_ot : 1; /* bit 31 */
+        } bit;
+    } w;
     w.all = 0;
-    if (fault_words.fault_stop1.bit.b11 == 1) {
-        w.bit.h1 = 1;
+    if (fault_words.fault_stop1.bit.relay_test == 1) {
+        w.bit.relay_test = 1;
     } else {
-        w.bit.h1 = 0;
+        w.bit.relay_test = 0;
     }
-    if (fault_words.fault_stop2.bit.b6 == 1) {
-        w.bit.h3 = 1;
+    if (fault_words.fault_stop2.bit.residual_current == 1) {
+        w.bit.residual_current = 1;
     } else {
-        w.bit.h3 = 0;
+        w.bit.residual_current = 0;
     }
-    if (fault_words.fault_stop1.bit.b0 == 1) {
-        w.bit.h11 = 1;
+    if (fault_words.fault_stop1.bit.dci == 1) {
+        w.bit.dci = 1;
     } else {
-        w.bit.h11 = 0;
+        w.bit.dci = 0;
     }
-    if (fault_words.fault_stop2.bit.b2 == 1) {
-        w.bit.h5 = 1;
+    if (fault_words.fault_stop2.bit.arm_link_lost == 1) {
+        w.bit.arm_link_lost = 1;
     } else {
-        w.bit.h5 = 0;
+        w.bit.arm_link_lost = 0;
     }
-    if (fault_words.fault_stop1.bit.b3 == 1) {
-        w.bit.h6 = 1;
+    if (fault_words.fault_stop1.bit.bus_ov == 1) {
+        w.bit.bus_ov = 1;
     } else {
-        w.bit.h6 = 0;
+        w.bit.bus_ov = 0;
     }
-    if (fault_words.fault_stop1.bit.b1 == 1) {
-        w.bit.h9 = 1;
+    if (fault_words.fault_stop1.bit.insulation == 1) {
+        w.bit.insulation = 1;
     } else {
-        w.bit.h9 = 0;
+        w.bit.insulation = 0;
     }
-    if (fault_words.fault_stop1.bit.b4 == 1) {
-        w.bit.h12 = 1;
+    if (fault_words.fault_stop1.bit.pv_ov == 1) {
+        w.bit.pv_ov = 1;
     } else {
-        w.bit.h12 = 0;
+        w.bit.pv_ov = 0;
     }
-    if (fault_words.fault_stop1.bit.b7 == 1) {
-        w.bit.h15 = 1;
+    if (fault_words.fault_stop1.bit.heatsink_ot == 1) {
+        w.bit.heatsink_ot = 1;
     } else {
-        w.bit.h15 = 0;
+        w.bit.heatsink_ot = 0;
     }
     arm_fault_word.all = w.all & 0xfffff03fUL;
 }
@@ -218,7 +238,7 @@ unsigned int arm_run_mode(void)
 unsigned int arm_charge_status(void)
 {
     unsigned int status;
-    if (fault_words.fault_batt.all & 0x2) {
+    if (fault_words.fault_batt.all & FB_V_MISMATCH_M) {
         status = 7;
     } else if (batt_warning.all != 0) {
         status = 6;
@@ -351,7 +371,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             arm_tx_frame[n++] = v & 255;
             if (op_state == 7 || op_state == 8) {
                 v = (unsigned int)ac.eps_v;
-            } else if (!(fault_words.fault_grid2.all & 0x8000)) {
+            } else if (!(fault_words.fault_grid2.all & FG2_GRID_LOST_M)) {
                 v = (unsigned int)ac.grid_v;
             } else {
                 v = 0;
@@ -360,7 +380,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             arm_tx_frame[n++] = v & 255;
             if (op_state == 7 || op_state == 8) {
                 v = (unsigned int)rating_params.grid_f_nominal;
-            } else if (!(fault_words.fault_grid2.all & 0x8000)) {
+            } else if (!(fault_words.fault_grid2.all & FG2_GRID_LOST_M)) {
                 v = grid_freq;
             } else {
                 v = 0;
@@ -392,7 +412,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             v = 0;
             arm_tx_frame[n++] = v >> 8;
             arm_tx_frame[n++] = v & 255;
-            v = fault_words.batt_blocks.bit.b8;
+            v = fault_words.batt_blocks.bit.batt_full;
             arm_tx_frame[n++] = v & 255;
             arm_tx_frame[n++] = (unsigned int)(((long)ac.reactive_p & 0xff000000) >> 24);
             arm_tx_frame[n++] = (unsigned int)(((long)ac.reactive_p & 0xff0000) >> 16);
@@ -472,7 +492,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
                     autotest.state = 0;
                 }
             } else if (autotest.result == 3 || autotest.result == 4) {
-                fault_words.fault_stop1.bit.b9 = 1;
+                fault_words.fault_stop1.bit.autotest_failed = 1;
                 autotest.state = 0;
             }
             n = 28;
@@ -570,14 +590,14 @@ void arm_frame_parse(void)
         case 2:
             v = arm_rx_frame[pos] & 255;
             if (v & 0x4) {
-                fault_words.fault_stop2.bit.b8 = 1;
+                fault_words.fault_stop2.bit.arm_aux_link = 1;
             } else {
-                fault_words.fault_stop2.bit.b8 = 0;
+                fault_words.fault_stop2.bit.arm_aux_link = 0;
             }
             if (v & 0x10) {
-                fault_words.fault_stop2.bit.b9 = 1;
+                fault_words.fault_stop2.bit.arm_flag_100 = 1;
             } else {
-                fault_words.fault_stop2.bit.b9 = 0;
+                fault_words.fault_stop2.bit.arm_flag_100 = 0;
             }
             break;
         case 3:
@@ -654,15 +674,15 @@ void arm_page0(unsigned int start)
         v = arm_rx_frame[pos] & 255;
         if (v == 50) {
             dsp_settings.preset_index = 5;
-            fault_words.fault_stop1.bit.b10 = 0;
+            fault_words.fault_stop1.bit.no_rating = 0;
         } else if (v == 46) {
             dsp_settings.preset_index = 4;
-            fault_words.fault_stop1.bit.b10 = 0;
+            fault_words.fault_stop1.bit.no_rating = 0;
         } else if (v == 36) {
             dsp_settings.preset_index = 3;
-            fault_words.fault_stop1.bit.b10 = 0;
+            fault_words.fault_stop1.bit.no_rating = 0;
         } else {
-            fault_words.fault_stop1.bit.b10 = 1;
+            fault_words.fault_stop1.bit.no_rating = 1;
         }
         break;
     case 10:
@@ -679,17 +699,17 @@ void arm_page0(unsigned int start)
     case 14:
         v = arm_rx_frame[pos] & 255;
         if (v == 1) {
-            grid_func.bit.b3 = 1;
-            grid_func.bit.b12 = 0;
+            grid_func.bit.ofr_on = 1;
+            grid_func.bit.ufr_on = 0;
         } else if (v == 2) {
-            grid_func.bit.b12 = 1;
-            grid_func.bit.b3 = 0;
+            grid_func.bit.ufr_on = 1;
+            grid_func.bit.ofr_on = 0;
         } else if (v == 3) {
-            grid_func.bit.b12 = 1;
-            grid_func.bit.b3 = 1;
+            grid_func.bit.ufr_on = 1;
+            grid_func.bit.ofr_on = 1;
         } else {
-            grid_func.bit.b12 = 0;
-            grid_func.bit.b3 = 0;
+            grid_func.bit.ufr_on = 0;
+            grid_func.bit.ofr_on = 0;
         }
         break;
     case 15:
@@ -1164,7 +1184,7 @@ void arm_page4(unsigned int start)
         break;
     case 9:
         v = arm_rx_frame[pos] & 255;
-        grid_func.bit.b4 = v;
+        grid_func.bit.fast_trip_on = v;
         break;
     case 10:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -1194,14 +1214,14 @@ void arm_page4(unsigned int start)
             batt_cal_request = 0;
             low_batt_wake = 0;
         } else {
-            if (!(fault_words.fault_batt.all & 0x200) && dc_meas.batt_v > 460.0f && low_batt_wake == 1) {
+            if (!(fault_words.fault_batt.all & FB_BMS_LOST_M) && dc_meas.batt_v > 460.0f && low_batt_wake == 1) {
                 cal_lowv_cnt = 0;
                 cal_highv_cnt++;
                 if (cal_highv_cnt > 200) {
                     cal_highv_cnt = 0;
                     low_batt_wake = 0;
                 }
-            } else if (!(fault_words.fault_batt.all & 0x200) && dc_meas.batt_v > 400.0f && low_batt_wake == 0) {
+            } else if (!(fault_words.fault_batt.all & FB_BMS_LOST_M) && dc_meas.batt_v > 400.0f && low_batt_wake == 0) {
                 if (dc_meas.batt_v > 460.0f) {
                     cal_lowv_cnt = 0;
                 } else {
@@ -1224,9 +1244,9 @@ void arm_page4(unsigned int start)
         break;
     case 18:
         v = arm_rx_frame[pos] & 255;
-        grid_func.bit.b15 = v & 1;
-        grid_func.bit.b6 = (v & 2) >> 1;
-        grid_func.bit.b8 = (v & 4) >> 2;
+        grid_func.bit.fast_trip_v_on = v & 1;
+        grid_func.bit.volt_watt_on = (v & 2) >> 1;
+        grid_func.bit.rate_slope_on = (v & 4) >> 2;
         break;
     case 19:
         v = arm_rx_frame[pos] & 255;
@@ -1245,7 +1265,7 @@ void arm_page4(unsigned int start)
         break;
     case 22:
         v = arm_rx_frame[pos] & 255;
-        grid_func.bit.b11 = v;
+        grid_func.bit.island_detect_on = v;
         break;
     case 23:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -1265,9 +1285,9 @@ void arm_page4(unsigned int start)
     case 28:
         v = arm_rx_frame[pos] & 255;
         if (v != 0) {
-            fault_words.batt_blocks.bit.b2 = 1;
+            fault_words.batt_blocks.bit.meter_lost = 1;
         } else {
-            fault_words.batt_blocks.bit.b2 = 0;
+            fault_words.batt_blocks.bit.meter_lost = 0;
         }
         break;
     }

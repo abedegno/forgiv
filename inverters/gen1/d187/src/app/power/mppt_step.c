@@ -4,10 +4,10 @@
 /* One MPPT pass: start, current limits, open circuit voltages, then the inputs in use. */
 void pv_mppt_step(void)
 {
-    if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
-        if (mppt_flags.flags.bit.b6 == 1) {
-            mppt_flags.flags.bit.b4 = 0;
-            mppt_flags.flags.bit.b5 = 0;
+    if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1) {
+        if (mppt_flags.flags.bit.restart == 1) {
+            mppt_flags.flags.bit.pv1_tracking = 0;
+            mppt_flags.flags.bit.pv2_tracking = 0;
             if (mppt_start_delay < 25) {
                 mppt_start_delay++;
             } else {
@@ -18,15 +18,15 @@ void pv_mppt_step(void)
                 mppt.pv2_sweep_min = dc_meas.pv2_v * 0.83f;
                 if (op_state == 5) {
                     DINT;
-                    state_flags.bit.b13 = 1;
+                    state_flags.bit.bridge_start_grid = 1;
                     EINT;
                 }
                 if (op_state == 7) {
                     DINT;
-                    state_flags.bit.b12 = 1;
+                    state_flags.bit.bridge_start_eps = 1;
                     EINT;
                 }
-                mppt_flags.flags.bit.b6 = 0;
+                mppt_flags.flags.bit.restart = 0;
             }
         } else {
             if (dc_meas.pv1_v < 1100.0f) {

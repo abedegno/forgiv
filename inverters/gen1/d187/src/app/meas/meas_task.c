@@ -28,7 +28,7 @@ void task3_measure(void)
             temp_check();
             meas_batt_dcdc();
             if (cfg.pv_bus_mode != 0 && dc_meas.pv1_v < 3000.0f) {
-                run_status.bit.b5 = 1;
+                run_status.bit.iso_test_done = 1;
             } else if (dsp_settings.iso_check_enable == 1 && dsp_settings.run_mode_req == 5) {
                 pv_iso_check();
             }
@@ -44,8 +44,8 @@ void task3_measure(void)
                 os_post(0, 1);
             }
             if (has_grid_fault() == 1) {
-                if (fault_words.fault_grid1.bit.b12 == 1 || fault_words.fault_grid1.bit.b15 == 1) {
-                    run_status.bit.b2 = 1;
+                if (fault_words.fault_grid1.bit.grid_volt == 1 || fault_words.fault_grid1.bit.grid_freq == 1) {
+                    run_status.bit.grid_tripped = 1;
                 }
                 set_grid_fault_flag(1);
                 os_post(0, 2);
@@ -66,9 +66,9 @@ void task3_measure(void)
                 pv_ctrl_reset();
                 EINT;
                 DSP28x_usDelay(1798);
-                mppt_flags.flags.bit.b6 = 1;
-                mppt_flags.flags.bit.b4 = 0;
-                mppt_flags.flags.bit.b5 = 0;
+                mppt_flags.flags.bit.restart = 1;
+                mppt_flags.flags.bit.pv1_tracking = 0;
+                mppt_flags.flags.bit.pv2_tracking = 0;
                 mppt.rescan = 2;
             } else if (mppt.rescan == 2) {
                 rescan_settle_count++;
@@ -79,10 +79,10 @@ void task3_measure(void)
                         fault_words.fault_grid1.all &= 0xff00;
                         if (op_state == 6) {
                             if (grid_freq_detected == 1 && grid_pll.locked == 1) {
-                                state_flags.bit.b13 = 1;
+                                state_flags.bit.bridge_start_grid = 1;
                             }
                         } else if (op_state == 8) {
-                            state_flags.bit.b12 = 1;
+                            state_flags.bit.bridge_start_eps = 1;
                         }
                     }
                 }

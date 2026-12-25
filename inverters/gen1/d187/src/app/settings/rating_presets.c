@@ -165,7 +165,7 @@ void init_defaults(void)
     rating_params.charger_temp_derate = 750.0f;
     rating_params.batt_temp_limit = 1000.0f;
     rating_params.batt_temp_clear = 950.0f;
-    eps_cfg.bit.b9 = 1;
+    eps_cfg.bit.eps_allowed = 1;
     dsp_settings.grid_60hz = 0;
     rating_params.grid_low_voltage_derate_threshold = 2200.0f;
     dsp_settings.charge_target_soc_now = 100;

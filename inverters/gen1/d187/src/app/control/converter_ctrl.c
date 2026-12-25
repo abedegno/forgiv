@@ -213,8 +213,8 @@ void grid_ctrl_init(void)
 void inv_off(void)
 {
     inv_on = 0;
-    state_flags.bit.b13 = 0;
-    state_flags.bit.b12 = 0;
+    state_flags.bit.bridge_start_grid = 0;
+    state_flags.bit.bridge_start_eps = 0;
 }
 
 /* PV boost 1 off and its controllers cleared. */
@@ -339,7 +339,7 @@ void tz_trip_isr(void)
     soft_start_state = 0;
     inv_off();
     mppt.rescan = 1;
-    fault_words.fault_grid1.bit.b4 = 1;
+    fault_words.fault_grid1.bit.tz_trip = 1;
     tz_trip_count++;
     EALLOW;
     EPwm3Regs.TZCLR.bit.INT = 1;
@@ -355,7 +355,7 @@ void tz_trip_isr(void)
 /* One step of the off-grid voltage controller. */
 void eps_vctl_run(void)
 {
-    if (eps_cfg.bit.b9 == 1) {
+    if (eps_cfg.bit.eps_allowed == 1) {
         eps_vctl_blk.mode = 1;
     } else {
         eps_vctl_blk.mode = 0;
@@ -491,7 +491,7 @@ void converter_mode(void)
     dcdc_cc.duty_ff = dcdc_ref.duty_ff;
     dcdc_cc.i_offset = dcdc_ref.i_offset;
     dcdc_cc.bus_band = 100.0f;
-    dcdc_cc.batt_full = fault_words.batt_blocks.bit.b8;
+    dcdc_cc.batt_full = fault_words.batt_blocks.bit.batt_full;
     dcdc_cc.slot = grid_ictl_blk.slot;
     dcdc_cc.bms_mode = dsp_settings.battery_type;
     dcdc_start_ok_i = dcdc_cc.start_ok;
@@ -677,7 +677,7 @@ void eps_rms_accum(void)
 /* The grid sums of squares; cleared while the grid is lost. */
 void grid_rms_accum(void)
 {
-    if (0 == state_flags.bit.b8) {
+    if (0 == state_flags.bit.grid_lost) {
         ac_sums_isr.inv_v_sq += meas_fast.inv_v * meas_fast.inv_v;
         ac_sums_isr.grid_i_sq += meas_fast.inv_i * meas_fast.inv_i;
         ac_sums_isr.grid_p += meas_fast.grid_v * meas_fast.inv_i;
@@ -816,7 +816,7 @@ void relay_drive(void)
 void island_detect_run(void)
 {
     if (grid_pll.n == 100) {
-        if ((op_state == 5 || op_state == 6) && grid_func.bit.b11 == 1) {
+        if ((op_state == 5 || op_state == 6) && grid_func.bit.island_detect_on == 1) {
             island_det.in = grid_pll.w * 1000.0f;
             island_detect(&island_det);
             if (island_det.flag == 1) {
@@ -844,7 +844,7 @@ void pv_bus_limit(void)
         if (pv1_boost_on == 1 || pv2_boost_on == 1) {
             if (op_state == 7) {
                 margin = 100.0f;
-            } else if (op_state == 5 || mppt_flags.flags.bit.b14 == 1) {
+            } else if (op_state == 5 || mppt_flags.flags.bit.pv_trial == 1) {
                 margin = 200.0f;
             }
             pv_bus_pi.e = grid_ictl_blk.bus_v_ref + margin - meas_avg.bus_v;
@@ -1037,7 +1037,7 @@ void fast_fault_check(void)
         grid_vpk_count++;
         if (grid_vpk_count > 76) {
             grid_vpk_count = 0;
-            fault_words.fault_grid1.bit.b12 = 1;
+            fault_words.fault_grid1.bit.grid_volt = 1;
         }
     } else {
         grid_vpk_count = 0;
@@ -1089,7 +1089,7 @@ void fast_fault_check(void)
             EALLOW;
             EPwm5Regs.TZFRC.bit.OST = 1;
             EDIS;
-            fault_words.fault_batt.bit.b5 = 1;
+            fault_words.fault_batt.bit.start_or_hv_ov = 1;
         }
     }
     leak_fast_acc.count++;
@@ -1176,9 +1176,9 @@ void control_isr(void)
     meas_avg8();
     grid_pll_run();
     island_detect_run();
-    if (state_flags.bit.b13 == 1 || state_flags.bit.b12 == 1) {
-        state_flags.bit.b13 = 0;
-        state_flags.bit.b12 = 0;
+    if (state_flags.bit.bridge_start_grid == 1 || state_flags.bit.bridge_start_eps == 1) {
+        state_flags.bit.bridge_start_grid = 0;
+        state_flags.bit.bridge_start_eps = 0;
         inv_on = 1;
         epwm_trip_clear();
     }
@@ -1186,14 +1186,14 @@ void control_isr(void)
     fast_fault_check();
     converter_mode();
     grid_angle_update();
-    if (inv_on == 1 || state_flags.bit.b15 == 1) {
+    if (inv_on == 1 || state_flags.bit.bridge_test == 1) {
         if (op_state == 5 || op_state == 6) {
             eps_vctl_clear();
             grid_ictl_run();
             inv_duty = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
             inv_pwm_update();
             pwm34_release();
-        } else if (state_flags.bit.b15 == 1) {
+        } else if (state_flags.bit.bridge_test == 1) {
             grid_ictl_blk.v_cmd = meas_fast.grid_v;
             inv_duty = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
             inv_pwm_update();
@@ -1244,7 +1244,7 @@ void control_isr(void)
             pv_phase[1].cmp_pending = 1;
         }
     }
-    if (power_limits.precharge_step == 3 && (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1)) {
+    if (power_limits.precharge_step == 3 && (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1)) {
         meas_avg.pv1_v_ref = mppt.pv1_ref;
         meas_avg.pv2_v_ref = mppt.pv2_ref;
         meas_avg.pv_ramp_tick++;

@@ -82,13 +82,13 @@ void arm_page6(unsigned int start)
     case 38:
         v = arm_rx_frame[pos] & 255;
         if (v <= 1) {
-            grid_func.bit.b0 = v;
+            grid_func.bit.export_limit_on = v;
         }
         break;
     case 39:
         v = arm_rx_frame[pos] & 255;
         if (v <= 1) {
-            grid_func.bit.b2 = v;
+            grid_func.bit.ofr_hold_lowest = v;
         }
         break;
     case 40:
@@ -183,15 +183,15 @@ void arm_page7(unsigned int start)
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         on = v & 1;
-        eps_cfg.bit.b6 = (v & 64) >> 6;
-        if (batt_cal_request == 1 || soc_flags.bit.b3 == 1 || run_status.bit.b6 == 1) {
+        eps_cfg.bit.import_limit_on = (v & 64) >> 6;
+        if (batt_cal_request == 1 || soc_flags.bit.low_batt_latch == 1 || run_status.bit.eps_locked_out == 1) {
             on = 0;
         } else {
             on = 1;
         }
         DINT;
         eps_cfg.bit.b14 = 1;
-        eps_cfg.bit.b9 = on;
+        eps_cfg.bit.eps_allowed = on;
         EINT;
         break;
     case 28:

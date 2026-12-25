@@ -5,6 +5,18 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* The fault word of the ARM frame, bytes 3 to 6. arm_fault_word_build writes the whole word on every
+   tick and names the high half. Bits 6 to 11 stay 0: they are the ARM's own (A187 task_dsp_rx). */
+union arm_fault_word_u {
+    unsigned long all;
+    struct {
+        unsigned int rsvd1 : 3;
+        unsigned int overload : 1; /* b3: arm_power_check; the next build clears it */
+        unsigned int rsvd2 : 12;
+        unsigned int high : 16;
+    } bit;
+};
+
 extern unsigned int eps_cycle_done;
 extern unsigned int arm_tx_buf[45];
 extern unsigned int arm_rx_frame[45];
@@ -22,7 +34,7 @@ extern unsigned int bms_fc4_idx;
 extern unsigned int arm_tx_tick;
 extern unsigned int autotest_done_cnt;
 extern unsigned int peek_addr;
-extern union bits32_u arm_fault_word;
+extern union arm_fault_word_u arm_fault_word;
 extern unsigned int bms_serial[10];
 extern unsigned int arm_tx_frame[45];
 

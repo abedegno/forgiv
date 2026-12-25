@@ -11,7 +11,7 @@ void app_vars_init(void)
     ecap_valid_count = 0;
     dsp_settings.battery_type = 0;
     dsp_settings.pv_input_mode = 0;
-    bms.hr19_status.all &= 65532;
+    bms.hr19_status.all &= 65532; /* clear the two HR19_REPORTS_M bits */
     dcdc_ref.soft_duty = 1;
     dc_meas.bus_v_ref_prev = 3800.0f;
 }

@@ -4,7 +4,7 @@
 /* ebss-begin */
 unsigned int uv_clear_limit = 150;
 unsigned int uv_clear_count = 0;
-union bits16_u soc_flags;
+union soc_flags_u soc_flags;
 unsigned int full_trim_div = 0;
 unsigned int ov_slow_count = 0;
 unsigned int uv_set_count = 0;
@@ -92,14 +92,14 @@ void soft_start_permit(void)
 float batt_power_blocks(float p)
 {
     unsigned int spare1;
-    if ((fault_words.batt_blocks.bit.b9 == 1 || dsp_settings.battery_type != 0 && !(bms.hr19_status.all & 0x4) && batt_cal_stage == 0) && p <= 3000.0f) {
+    if ((fault_words.batt_blocks.bit.force_charge == 1 || dsp_settings.battery_type != 0 && !(bms.hr19_status.all & HR19_CHARGE_OK_M) && batt_cal_stage == 0) && p <= 3000.0f) {
         p = 3000.0f;
-    } else if (fault_words.batt_blocks.bit.b11 == 1 && p < 0.0f) {
+    } else if (fault_words.batt_blocks.bit.no_discharge == 1 && p < 0.0f) {
         p = 0.0f;
-    } else if (fault_words.batt_blocks.bit.b8 == 1 && p > 0.0f) {
+    } else if (fault_words.batt_blocks.bit.batt_full == 1 && p > 0.0f) {
         p = 0.0f;
     }
-    if (bms.hr19_status.bit.b5 == 1 && batt_cal_stage == 0 && p > -2000.0f) {
+    if (bms.hr19_status.bit.force_discharge == 1 && batt_cal_stage == 0 && p > -2000.0f) {
         p = -2000.0f;
     }
     return p;
@@ -116,7 +116,7 @@ void soc_power_limits(void)
     if (bms.soc > 90) {
         above = (float)(unsigned long)(bms.soc - 90);
     }
-    if (bms_hr15.bit.b0 == 1) {
+    if (bms_hr15.bit.charge_past_full == 1) {
         limitf(&above, 8.0f, 0.0f);
     } else {
         limitf(&above, 10.0f, 0.0f);
@@ -126,14 +126,14 @@ void soc_power_limits(void)
     } else {
         bms.chg_plim_soc = rating_params.batt_chg_power_max * (1.0f - above * 0.095f);
     }
-    if (0 != bms.alarm_flags.bit.b1) {
+    if (0 != bms.alarm_flags.bit.full) {
         if (batt_cal_stage == 0) {
             bms.chg_plim_soc = 0.0f;
         } else {
             bms.chg_plim_soc = rating_params.batt_chg_power_max * 0.05f;
         }
     }
-    if (0 != bms.alarm_flags.bit.b2) {
+    if (0 != bms.alarm_flags.bit.empty) {
         bms.dis_plim_soc = rating_params.batt_dis_power_max * 0.1f;
     } else {
         if (bms.soc <= 15) {
@@ -240,7 +240,7 @@ over = (over = over >= 100.0f ? 100.0f : over) <= 0.0f ? 0.0f : over;
     if (dsp_settings.battery_type == 0) {
         bms.chg_plim_soc = rating_params.batt_chg_power_max;
         bms.dis_plim_soc = rating_params.batt_dis_power_max;
-    } else if ((bms.hr19_status.all & 3) != 0 && bms.pack_voltage != 0) {
+    } else if ((bms.hr19_status.all & HR19_REPORTS_M) != 0 && bms.pack_voltage != 0) {
         soc_power_limits();
     }
     if (dsp_settings.batt_force_mode == 0 || dsp_settings.batt_force_mode == 2) {
@@ -277,7 +277,7 @@ over = (over = over >= 100.0f ? 100.0f : over) <= 0.0f ? 0.0f : over;
     } else if (cfg2.sched_window == 2) {
         dis_i = -1.0f;
     }
-    if (bms.hr19_status.bit.b5 == 1 && batt_cal_stage == 0) {
+    if (bms.hr19_status.bit.force_discharge == 1 && batt_cal_stage == 0) {
         if (dis_i < -10.0f) {
             if (dc_meas.bus_v >= 5200.0f) {
                 hr19b5_chg_ramp += 0.5f;
@@ -318,7 +318,7 @@ void batt_power_setpoint(void)
                     batt_power_cmd = -dc_meas.batt_power - rating_params.arm_batt_setpoint * 0.5f;
                 }
                 arm_setpoint_prev = rating_params.arm_batt_setpoint;
-                if (dsp_settings.batt_power_mode == 0 || fault_words.batt_blocks.bit.b2 == 1) {
+                if (dsp_settings.batt_power_mode == 0 || fault_words.batt_blocks.bit.meter_lost == 1) {
                     batt_power_cmd = 0.0f;
                 }
                 if (batt_power_cmd >= rating_params.batt_chg_power_max) {
@@ -336,7 +336,7 @@ void batt_power_setpoint(void)
                 if (dsp_settings.battery_type != 0 && bms.soc >= dsp_settings.charge_target_soc_now) {
                     if (batt_cal_stage != 0) {
                         batt_power_cmd = 10000.0f;
-                    } else if (!(bms_hr15.all & 0x1)) {
+                    } else if (!(bms_hr15.all & HR15_CHARGE_PAST_FULL_M)) {
                         batt_power_cmd = 0.0f;
                     }
                 }
@@ -360,10 +360,10 @@ void batt_power_setpoint(void)
             batt_power_cmd = 0.0f;
             arm_setpoint_prev = rating_params.arm_batt_setpoint;
         }
-        if ((freq_resp.uf_active == 1 || freq_resp.ov_active == 1 || freq_resp.of_active == 1) && run_status.bit.b4 == 1) {
+        if ((freq_resp.uf_active == 1 || freq_resp.ov_active == 1 || freq_resp.of_active == 1) && run_status.bit.ramp_done == 1) {
             batt_power_cmd = -freq_resp.resp_power;
         }
-        if (!(run_status.all & 0x10) && power_limits.lim_soft_start < fabsf(batt_power_cmd)) {
+        if (!(run_status.all & RUN_RAMP_DONE_M) && power_limits.lim_soft_start < fabsf(batt_power_cmd)) {
             if (batt_power_cmd > 0.0f) {
                 batt_power_cmd = power_limits.lim_soft_start;
             } else {
@@ -389,26 +389,26 @@ void batt_power_setpoint(void)
 void soc_floor(void)
 {
     if (dsp_settings.battery_type != 0) {
-        if ((bms.hr19_status.all & 3) != 0 && bms.pack_voltage != 0) {
+        if ((bms.hr19_status.all & HR19_REPORTS_M) != 0 && bms.pack_voltage != 0) {
             bms.charge_voltage_copy = bms.charge_voltage;
             bms.bms_charge_limit_copy = bms.bms_charge_limit;
-            if ((bms.bms_charge_limit_copy == 0 || bms.soc >= 100 || bms.status2.bit.b0 == 1 || bms.alarm_flags.bit.b1 == 1) && 0 == fault_words.fault_batt.bit.b9) {
+            if ((bms.bms_charge_limit_copy == 0 || bms.soc >= 100 || bms.status2.bit.b0 == 1 || bms.alarm_flags.bit.full == 1) && 0 == fault_words.fault_batt.bit.bms_lost) {
                 full_clear_count = 0;
                 full_set_count++;
                 if (full_set_count >= 1500) {
                     full_set_count = 0;
-                    fault_words.batt_blocks.bit.b8 = 1;
+                    fault_words.batt_blocks.bit.batt_full = 1;
                 }
             } else if (bms.soc < 99) {
                 full_set_count = 0;
                 full_clear_count++;
                 if (full_clear_count > 250) {
                     full_clear_count = 0;
-                    fault_words.batt_blocks.bit.b8 = 0;
+                    fault_words.batt_blocks.bit.batt_full = 0;
                 }
             }
-            if (bms_hr15.bit.b0 == 1 && batt_cal_stage == 0) {
-                fault_words.batt_blocks.bit.b8 = 0;
+            if (bms_hr15.bit.charge_past_full == 1 && batt_cal_stage == 0) {
+                fault_words.batt_blocks.bit.batt_full = 0;
             }
             if (dsp_settings.run_mode_req == 5 || dsp_settings.run_mode_req == 6) {
                 if (dsp_settings.discharge_min_soc > dsp_settings.soc_reserve) {
@@ -422,10 +422,10 @@ void soc_floor(void)
             } else {
                 rating_params.force_chg_soc_f = 1.0f;
             }
-            if ((bms.hr19_status.bit.b12 == 1 || bms.hr19_status.bit.b13 == 1) && floor_latched == 0) {
+            if ((bms.hr19_status.bit.hold_soc_12 == 1 || bms.hr19_status.bit.hold_soc_13 == 1) && floor_latched == 0) {
                 floor_latched_soc = bms.soc;
                 floor_latched = 1;
-            } else if (0 == bms.hr19_status.bit.b12 && 0 == bms.hr19_status.bit.b13) {
+            } else if (0 == bms.hr19_status.bit.hold_soc_12 && 0 == bms.hr19_status.bit.hold_soc_13) {
                 floor_latched_soc = 0;
                 floor_latched = 0;
             }
@@ -436,64 +436,64 @@ void soc_floor(void)
             if (bms.soc <= floor_soc) {
                 force_chg_count++;
                 if (force_chg_count >= 250) {
-                    fault_words.batt_blocks.bit.b9 = 1;
+                    fault_words.batt_blocks.bit.force_charge = 1;
                     force_chg_count = 0;
                 }
             } else if (floor_soc + 4 <= bms.soc) {
-                fault_words.batt_blocks.bit.b9 = 0;
+                fault_words.batt_blocks.bit.force_charge = 0;
             }
             if (floor_soc + 3 >= bms.soc) {
-                fault_words.batt_blocks.bit.b11 = 1;
+                fault_words.batt_blocks.bit.no_discharge = 1;
             } else if (floor_soc + 7 <= bms.soc) {
-                fault_words.batt_blocks.bit.b11 = 0;
+                fault_words.batt_blocks.bit.no_discharge = 0;
             }
             if (0 != bms.alarm_flags.bit.b0 || 0 != bms.alarm_flags.bit.b8 || 0 != bms.alarm_flags.bit.b3 || 0 != bms.alarm_flags.bit.b5 || 0 != bms.alarm_flags.bit.b12) {
-                fault_words.fault_batt.bit.b8 = 1;
+                fault_words.fault_batt.bit.bms_alarm = 1;
             } else {
-                fault_words.fault_batt.bit.b8 = 0;
+                fault_words.fault_batt.bit.bms_alarm = 0;
             }
             if (0 != bms.status2.bit.b11) {
-                fault_words.batt_blocks.bit.b10 = 1;
+                fault_words.batt_blocks.bit.status2_b11 = 1;
             } else {
-                fault_words.batt_blocks.bit.b10 = 0;
+                fault_words.batt_blocks.bit.status2_b11 = 0;
             }
             if (batt_cal_stage != 0) {
-                fault_words.batt_blocks.bit.b11 = 0;
-                fault_words.batt_blocks.bit.b9 = 0;
-                fault_words.batt_blocks.bit.b8 = 0;
+                fault_words.batt_blocks.bit.no_discharge = 0;
+                fault_words.batt_blocks.bit.force_charge = 0;
+                fault_words.batt_blocks.bit.batt_full = 0;
             }
         } else {
             bms.charge_voltage_copy = 580;
             bms.bms_charge_limit_copy = 100;
-            fault_words.batt_blocks.bit.b9 = 0;
-            fault_words.batt_blocks.bit.b11 = 0;
-            fault_words.batt_blocks.bit.b8 = 0;
-            fault_words.fault_batt.bit.b8 = 0;
-            fault_words.batt_blocks.bit.b10 = 0;
+            fault_words.batt_blocks.bit.force_charge = 0;
+            fault_words.batt_blocks.bit.no_discharge = 0;
+            fault_words.batt_blocks.bit.batt_full = 0;
+            fault_words.fault_batt.bit.bms_alarm = 0;
+            fault_words.batt_blocks.bit.status2_b11 = 0;
         }
     } else {
-        fault_words.batt_blocks.bit.b8 = 0;
-        fault_words.batt_blocks.bit.b9 = 0;
+        fault_words.batt_blocks.bit.batt_full = 0;
+        fault_words.batt_blocks.bit.force_charge = 0;
     }
-    if (cfg2.sched_window == 3 || bms.hr19_status.bit.b4 == 1) {
-        fault_words.fault_batt.bit.b15 = 1;
+    if (cfg2.sched_window == 3 || bms.hr19_status.bit.batt_fault == 1) {
+        fault_words.fault_batt.bit.hr19_or_window = 1;
     } else {
-        fault_words.fault_batt.bit.b15 = 0;
+        fault_words.fault_batt.bit.hr19_or_window = 0;
     }
-    if (0 == soc_flags.bit.b3) {
+    if (0 == soc_flags.bit.low_batt_latch) {
         floor_latch_clear_count = 0;
-        if (fault_words.batt_blocks.bit.b9 == 1 || fault_words.batt_blocks.bit.b11 == 1) {
-            soc_flags.bit.b3 = 1;
+        if (fault_words.batt_blocks.bit.force_charge == 1 || fault_words.batt_blocks.bit.no_discharge == 1) {
+            soc_flags.bit.low_batt_latch = 1;
         }
     } else {
         if (has_grid_fault() == 1) {
             floor_latch_clear_count = 30000;
         }
-        if (0 == fault_words.batt_blocks.bit.b9 && 0 == fault_words.batt_blocks.bit.b11) {
+        if (0 == fault_words.batt_blocks.bit.force_charge && 0 == fault_words.batt_blocks.bit.no_discharge) {
             floor_latch_clear_count++;
             if (floor_latch_clear_count > 30000) {
                 floor_latch_clear_count = 0;
-                soc_flags.bit.b3 = 0;
+                soc_flags.bit.low_batt_latch = 0;
             }
         } else {
             floor_latch_clear_count = 0;
@@ -506,7 +506,7 @@ void soc_floor(void)
 void full_current_trim(void)
 {
     if (dsp_settings.battery_type != 0) {
-        if (fault_words.batt_blocks.bit.b8 == 1) {
+        if (fault_words.batt_blocks.bit.batt_full == 1) {
             full_trim_div++;
             if (full_trim_div > 10) {
                 full_trim_div = 0;
@@ -551,7 +551,7 @@ void batt_voltage_monitor(void)
     float v_max;
     v_max = 0.0f;
     if (dsp_settings.battery_type != 0) {
-        if ((bms.hr19_status.all & 3) != 0 && dsp_settings.batt_min_voltage - 20 < bms.pack_voltage) {
+        if ((bms.hr19_status.all & HR19_REPORTS_M) != 0 && dsp_settings.batt_min_voltage - 20 < bms.pack_voltage) {
             start_permit_count++;
             if (start_permit_count >= 500) {
                 bms.start_permit = 1;
@@ -560,18 +560,18 @@ void batt_voltage_monitor(void)
             bms.start_permit = 0;
             start_permit_count = 0;
         }
-        if (fabsf(dc_meas.batt_v - (float)bms.pack_voltage) > 50.0f && (bms.hr19_status.all & 3) != 0 && bms.pack_voltage != 0 && fabsf((float)(int)bms.pack_current) < 200.0f) {
+        if (fabsf(dc_meas.batt_v - (float)bms.pack_voltage) > 50.0f && (bms.hr19_status.all & HR19_REPORTS_M) != 0 && bms.pack_voltage != 0 && fabsf((float)(int)bms.pack_current) < 200.0f) {
             vmis_clear_count = 0;
             vmis_set_count++;
             if (vmis_set_count >= 5) {
-                fault_words.fault_batt.bit.b1 = 1;
+                fault_words.fault_batt.bit.v_mismatch = 1;
                 vmis_set_count = 0;
             }
         } else if (fabsf(dc_meas.batt_v - (float)bms.pack_voltage) < 30.0f) {
             vmis_set_count = 0;
             vmis_clear_count++;
             if (vmis_clear_count >= 500) {
-                fault_words.fault_batt.bit.b1 = 0;
+                fault_words.fault_batt.bit.v_mismatch = 0;
                 vmis_clear_count = 0;
             }
         }
@@ -580,24 +580,24 @@ void batt_voltage_monitor(void)
             vmis_clear_count = 0;
             vmis_set_count++;
             if (vmis_set_count >= 5) {
-                fault_words.fault_batt.bit.b1 = 1;
+                fault_words.fault_batt.bit.v_mismatch = 1;
                 vmis_set_count = 0;
             }
         } else if (dc_meas.batt_v > 300.0f) {
             vmis_set_count = 0;
             vmis_clear_count++;
             if (vmis_clear_count >= 5) {
-                fault_words.fault_batt.bit.b1 = 0;
+                fault_words.fault_batt.bit.v_mismatch = 0;
                 vmis_clear_count = 0;
             }
         }
         bms.start_permit = 1;
     }
     if (dc_meas.batt_v < (float)dsp_settings.batt_min_voltage) {
-        if (dsp_settings.battery_type == 0 || dsp_settings.battery_type != 0 && (bms.hr19_status.all & 3) != 0) {
+        if (dsp_settings.battery_type == 0 || dsp_settings.battery_type != 0 && (bms.hr19_status.all & HR19_REPORTS_M) != 0) {
             uv_set_count++;
             if (uv_set_count >= 5) {
-                fault_words.fault_batt.bit.b2 = 1;
+                fault_words.fault_batt.bit.under_v = 1;
                 uv_set_count = 0;
             }
         } else {
@@ -611,13 +611,13 @@ void batt_voltage_monitor(void)
         }
         uv_clear_count++;
         if (uv_clear_count >= uv_clear_limit) {
-            fault_words.fault_batt.bit.b2 = 0;
+            fault_words.fault_batt.bit.under_v = 0;
             uv_clear_count = 0;
         }
     }
     if (bms_reply_count < 50 && low_batt_wake == 1) {
         uv_clear_count = 0;
-        fault_words.fault_batt.bit.b2 = 1;
+        fault_words.fault_batt.bit.under_v = 1;
     }
     if (dsp_settings.battery_type != 0) {
         v_max = (float)dsp_settings.batt_max_voltage;
@@ -627,44 +627,44 @@ void batt_voltage_monitor(void)
     if (dc_meas.batt_v > v_max + 20.0f) {
         ov_fast_count++;
         if (ov_fast_count >= 2) {
-            fault_words.fault_batt.bit.b6 = 1;
+            fault_words.fault_batt.bit.over_v = 1;
             ov_fast_count = 0;
         }
     } else if (dc_meas.batt_v > v_max + 10.0f) {
         ov_slow_count++;
         if (ov_slow_count >= 50) {
-            fault_words.fault_batt.bit.b6 = 1;
+            fault_words.fault_batt.bit.over_v = 1;
             ov_slow_count = 0;
         }
     } else if (dc_meas.batt_v < v_max) {
         ov_clear_count++;
         if (ov_clear_count >= 500) {
-            fault_words.fault_batt.bit.b6 = 0;
+            fault_words.fault_batt.bit.over_v = 0;
             ov_clear_count = 0;
         }
     }
-    if (fault_words.fault_batt.bit.b4 == 1) {
+    if (fault_words.fault_batt.bit.dcdc_ratio == 1) {
         dcdc_ratio_clear_count++;
         if (dcdc_ratio_clear_count >= 500) {
-            fault_words.fault_batt.bit.b4 = 0;
+            fault_words.fault_batt.bit.dcdc_ratio = 0;
             dcdc_ratio_clear_count = 0;
         }
     } else if (conv_mode == 5) {
         if (dc_meas.hv_v <= dc_meas.batt_v * 5.5f - 500.0f || dc_meas.hv_v >= dc_meas.batt_v * 5.5f + 500.0f) {
             dcdc_ratio_count++;
             if (dcdc_ratio_count >= 50) {
-                fault_words.fault_batt.bit.b4 = 1;
+                fault_words.fault_batt.bit.dcdc_ratio = 1;
                 dcdc_ratio_count = 0;
             }
         } else {
             dcdc_ratio_count = 0;
         }
     }
-    if (fault_words.fault_batt.bit.b3 == 1) {
+    if (fault_words.fault_batt.bit.cal_end == 1) {
         battb3_clear_count++;
         if (battb3_clear_count > 500) {
             battb3_clear_count = 0;
-            fault_words.fault_batt.bit.b3 = 0;
+            fault_words.fault_batt.bit.cal_end = 0;
         }
     } else {
         battb3_clear_count = 0;
@@ -720,7 +720,7 @@ void status_led_and_reset(void)
     } else {
         upgrade_end_count = 0;
     }
-    if (fault_words.fault_stop2.bit.b2 == 1) {
+    if (fault_words.fault_stop2.bit.arm_link_lost == 1) {
         if (stop2b2_reset_count < 30000) {
             stop2b2_reset_count++;
         } else {

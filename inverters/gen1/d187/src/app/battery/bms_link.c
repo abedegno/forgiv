@@ -22,11 +22,11 @@ unsigned int bms_relay_idle = 0;
 unsigned int bms_present = 1;
 unsigned int bms_hr2_request = 0;
 unsigned int bms_hr3_request = 0;
-union bits16_u batt_warning = {0};
+union batt_warning_u batt_warning = {0};
 unsigned int bms_relay_active = 0;
 unsigned int bms_poll_count = 0;
 unsigned int batt_cal_request_prev = 0;
-union bits16_u bms_hr15;
+union bms_hr15_u bms_hr15;
 unsigned int bms_poll_start = 0;
 unsigned int bms_lost_count = 0;
 unsigned int bms_hr2_count = 0;
@@ -69,7 +69,7 @@ void bms_parse_hr(void * buf, unsigned int len, unsigned int port)
     }
     if (bms_reply_count < 50) {
         bms_reply_count++;
-        fault_words.fault_batt.bit.b9 = 0;
+        fault_words.fault_batt.bit.bms_lost = 0;
         if (batt_cal_request != 0) {
             os_post(0, 4);
         }
@@ -81,14 +81,14 @@ void bms_parse_hr(void * buf, unsigned int len, unsigned int port)
     bms_alarm = bms_alarm_masked;
     bms_alarm_masked &= 243;
     if (bms_alarm & 0x4) {
-        bms.alarm_flags.bit.b1 = 1;
+        bms.alarm_flags.bit.full = 1;
     } else {
-        bms.alarm_flags.bit.b1 = 0;
+        bms.alarm_flags.bit.full = 0;
     }
     if (bms_alarm & 0x8) {
-        bms.alarm_flags.bit.b2 = 1;
+        bms.alarm_flags.bit.empty = 1;
     } else {
-        bms.alarm_flags.bit.b2 = 0;
+        bms.alarm_flags.bit.empty = 0;
     }
     dsp_settings.bms_soc_raw = bms_rx_buf[base + 12];
     bms.soc = dsp_settings.bms_soc_raw;
@@ -139,7 +139,7 @@ void task6_bms_link(void)
     unsigned int ev;
     unsigned int c;
     unsigned int i;
-    while (fault_words.fault_stop2.bit.b2 == 1) {
+    while (fault_words.fault_stop2.bit.arm_link_lost == 1) {
         os_wait(0);
     }
     for (;;) {
@@ -285,7 +285,7 @@ void task6_bms_link(void)
                                 if (batt_cal_request == 0 && batt_cal_request_prev == 1) {
                                     bms_wake_off = 1;
                                     bms_wake_on = 0;
-                                    fault_words.fault_batt.bit.b3 = 1;
+                                    fault_words.fault_batt.bit.cal_end = 1;
                                     os_post(0, 4);
                                 }
                                 batt_cal_request_prev = batt_cal_request;
@@ -368,38 +368,38 @@ void bms_lost(void)
     dsp_settings.bms_soc_raw = 0;
     bms.soc = 0;
     if (dsp_settings.battery_type != 0) {
-        fault_words.fault_batt.bit.b9 = 1;
+        fault_words.fault_batt.bit.bms_lost = 1;
     } else {
-        fault_words.fault_batt.bit.b9 = 0;
+        fault_words.fault_batt.bit.bms_lost = 0;
     }
 }
 
 /* The battery warning bits for the ARM from the battery fault bits. */
 void batt_warning_update(void)
 {
-    if (fault_words.fault_batt.bit.b6 == 1) {
-        batt_warning.bit.b1 = 1;
+    if (fault_words.fault_batt.bit.over_v == 1) {
+        batt_warning.bit.over_v = 1;
     } else {
-        batt_warning.bit.b1 = 0;
+        batt_warning.bit.over_v = 0;
     }
-    if (fault_words.fault_batt.bit.b2 == 1) {
-        batt_warning.bit.b2 = 1;
+    if (fault_words.fault_batt.bit.under_v == 1) {
+        batt_warning.bit.under_v = 1;
     } else {
-        batt_warning.bit.b2 = 0;
+        batt_warning.bit.under_v = 0;
     }
-    if (fault_words.fault_batt.bit.b5 == 1) {
-        batt_warning.bit.b3 = 1;
+    if (fault_words.fault_batt.bit.start_or_hv_ov == 1) {
+        batt_warning.bit.start_or_hv_ov = 1;
     } else {
-        batt_warning.bit.b3 = 0;
+        batt_warning.bit.start_or_hv_ov = 0;
     }
-    if (fault_words.fault_batt.bit.b9 == 1) {
-        batt_warning.bit.b5 = 1;
+    if (fault_words.fault_batt.bit.bms_lost == 1) {
+        batt_warning.bit.bms_lost = 1;
     } else {
-        batt_warning.bit.b5 = 0;
+        batt_warning.bit.bms_lost = 0;
     }
-    if (fault_words.fault_stop1.bit.b6 == 1) {
-        batt_warning.bit.b7 = 1;
+    if (fault_words.fault_stop1.bit.charger_ot == 1) {
+        batt_warning.bit.charger_ot = 1;
     } else {
-        batt_warning.bit.b7 = 0;
+        batt_warning.bit.charger_ot = 0;
     }
 }

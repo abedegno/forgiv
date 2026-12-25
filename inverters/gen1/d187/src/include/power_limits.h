@@ -5,6 +5,17 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* One bit of this word is used. */
+union soc_flags_u {
+    Uint16 all;
+    struct {
+        Uint16 rsvd1 : 3;
+        Uint16 low_batt_latch : 1; /* b3: set with force_charge or no_discharge, cleared 30000 passes after both */
+        Uint16 rsvd2 : 12;
+    } bit;
+    struct word_bytes byte;
+};
+
 extern unsigned int start_hold_count;
 extern unsigned int ov_clear_count;
 extern unsigned int floor_latched;
@@ -12,7 +23,7 @@ extern unsigned int floor_latched_soc;
 extern unsigned int vmis_set_count;
 extern unsigned int force_chg_count;
 extern unsigned int vmis_clear_count;
-extern union bits16_u soc_flags;
+extern union soc_flags_u soc_flags;
 extern unsigned int uv_clear_count;
 extern unsigned int ov_slow_count;
 extern unsigned int uv_set_count;

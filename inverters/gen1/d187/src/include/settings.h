@@ -194,9 +194,69 @@ struct cfg2_t {
 }; /* 0xD680, 30 words */
 extern struct cfg2_t cfg2;
 
-extern union bits16_u eps_cfg;
-extern union bits16_u run_status;
-extern union bits16_u grid_func;
+/* What has happened since the last start. */
+union run_status_u {
+    Uint16 all;
+    struct {
+        Uint16 rsvd1 : 2;
+        Uint16 grid_tripped : 1; /* b2: task 3 saw a grid voltage or frequency fault: rating_apply takes the restart delay */
+        Uint16 output_permitted : 1; /* b3: relay test step 150; sent in frame byte 9 (dsp_output_permitted in A187) */
+        Uint16 ramp_done : 1; /* b4: the start-up power ramp has ended */
+        Uint16 iso_test_done : 1; /* b5: the insulation test passed, or was skipped */
+        Uint16 eps_locked_out : 1; /* b6: eps_output_check: repeated EPS under-voltage */
+        Uint16 rcmu_ok : 1; /* b7: the residual current monitor passed its self test */
+        Uint16 rsvd2 : 8;
+    } bit;
+    struct word_bytes byte;
+};
+#define RUN_RAMP_DONE_M 0x10
+
+/* EPS, import and charge permissions, most from ARM page 7. */
+union eps_cfg_u {
+    Uint16 all;
+    struct {
+        Uint16 rsvd1 : 4;
+        Uint16 b4 : 1; /* read by active_power_rate_limit, set nowhere */
+        Uint16 rsvd2 : 1;
+        Uint16 import_limit_on : 1; /* b6: page 7 bytes 26 and 27, bit 6: HR102 (A187) */
+        Uint16 rsvd3 : 2;
+        Uint16 eps_allowed : 1; /* b9: page 7 byte 17: HR101 (A187), off during a calibration or a lock-out */
+        Uint16 rsvd4 : 2;
+        Uint16 grid_charge_allowed : 1; /* b12: cleared when the charge target is reached */
+        Uint16 rsvd5 : 1;
+        Uint16 b14 : 1; /* set when page 7 arrives; no reader */
+        Uint16 rsvd6 : 1;
+    } bit;
+    struct word_bytes byte;
+};
+#define EPS_GRID_CHARGE_ALLOWED_M 0x1000
+
+/* Grid support functions switched by the ARM (HR numbers from A187 dsp_build_page). */
+union grid_func_u {
+    Uint16 all;
+    struct {
+        Uint16 export_limit_on : 1; /* b0: page 6 byte 38: HR178 */
+        Uint16 rsvd1 : 1;
+        Uint16 ofr_hold_lowest : 1; /* b2: page 6 byte 39 (A187 sends 0): the over-frequency limit only falls until it recovers */
+        Uint16 ofr_on : 1; /* b3: page 0 byte 14 (HR125) 1 or 3: over-frequency response */
+        Uint16 fast_trip_on : 1; /* b4: page 4 byte 9: HR124 */
+        Uint16 rsvd2 : 1;
+        Uint16 volt_watt_on : 1; /* b6: page 4 byte 18 (HR176) bit 1 */
+        Uint16 rsvd3 : 1;
+        Uint16 rate_slope_on : 1; /* b8: HR176 bit 2: active_power_rate_limit takes its slope for this code */
+        Uint16 rsvd4 : 2;
+        Uint16 island_detect_on : 1; /* b11: page 4 byte 22: HR115 */
+        Uint16 ufr_on : 1; /* b12: page 0 byte 14 (HR125) 2 or 3: under-frequency response */
+        Uint16 rsvd5 : 2;
+        Uint16 fast_trip_v_on : 1; /* b15: HR176 bit 0: grid_v_fast_trip needs it as well as fast_trip_on */
+    } bit;
+    struct word_bytes byte;
+};
+#define GF_OFR_HOLD_LOWEST_M 0x4
+
+extern union eps_cfg_u eps_cfg;
+extern union run_status_u run_status;
+extern union grid_func_u grid_func;
 
 /* rating_presets.c */
 void preset_5kw(void);

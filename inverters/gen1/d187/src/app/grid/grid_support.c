@@ -187,13 +187,13 @@ float active_power_rate_limit(void)
         cfg2.active_power_rate = 100;
     }
     rate_limit_out = (float)cfg2.active_power_rate * rating_params.rated_ac_power * 0.01f;
-    if ((grid_code == 3 || grid_code == 12 || grid_code == 8) && grid_func.bit.b8 == 1) {
+    if ((grid_code == 3 || grid_code == 12 || grid_code == 8) && grid_func.bit.rate_slope_on == 1) {
         if (rate_limit_out - power_limits.rate_limit_prev > 500.0f) {
             rate_limit_out = power_limits.rate_limit_prev + 500.0f;
         } else if (power_limits.rate_limit_prev - rate_limit_out > 0.0f && power_limits.rate_limit_prev - 500.0f > rate_limit_out) {
             rate_limit_out = power_limits.rate_limit_prev - 500.0f;
         }
-    } else if ((grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11) && (eps_cfg.bit.b4 == 1 || cfg.q_mode == 2 || cfg.q_mode == 6) && grid_func.bit.b8 == 1) {
+    } else if ((grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11) && (eps_cfg.bit.b4 == 1 || cfg.q_mode == 2 || cfg.q_mode == 6) && grid_func.bit.rate_slope_on == 1) {
         rate_limit(&rate_limit_out, power_limits.rate_limit_prev, 400.0f, -400.0f);
     } else if (grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11) {
         if (op_state == 6) {
@@ -241,7 +241,7 @@ float ofr_power_limit(void)
     f_high = 0;
     ac.grid_freq_f = (float)(unsigned long)(grid_freq - 1);
     f_start = (float)cfg.ofr_start_freq;
-    if (op_state == 5 && grid_func.bit.b3 == 1) {
+    if (op_state == 5 && grid_func.bit.ofr_on == 1) {
         if (grid_code == 7 || grid_code == 3 || grid_code == 8 || grid_code == 12 || grid_code == 2 || grid_code == 15 || grid_code == 13 || grid_code == 9 || grid_code == 11 || grid_code == 16 || grid_code == 17) {
             f_high = cfg.f_ac_high_out;
             if (grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11) {
@@ -307,7 +307,7 @@ float ofr_power_limit(void)
                 } else {
                     ofr_target = ofr_power_at_start - ofr_power_at_start * droop * (ac.grid_freq_f - f_start);
                 }
-                if (grid_code == 3 || (grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11) && grid_func.bit.b2 == 1) {
+                if (grid_code == 3 || (grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11) && grid_func.bit.ofr_hold_lowest == 1) {
                     ofr_limit = ofr_target > ofr_lowest ? ofr_lowest : ofr_target;
                     if (ofr_lowest > ofr_target) {
                         ofr_lowest = ofr_target;
@@ -318,13 +318,13 @@ float ofr_power_limit(void)
                 ofr_recover_count = 0;
             } else if (ac.grid_freq_f >= f_recover && ac.grid_freq_f < f_start) {
                 ofr_recover_count = 0;
-                if (grid_code != 2 && grid_code != 13 && grid_code != 9 && grid_code != 11 || grid_func.bit.b2 != 1) {
+                if (grid_code != 2 && grid_code != 13 && grid_code != 9 && grid_code != 11 || grid_func.bit.ofr_hold_lowest != 1) {
                     ofr_active = 0;
                     ofr_reduced = 0;
                     ofr_limit = rating_params.rated_ac_power;
                 }
             } else if (ac.grid_freq_f < f_recover && ac.grid_freq_f > (float)cfg.f_ac_low_out) {
-                if (ofr_active == 0 || !(grid_func.all & 0x4) && (grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11)) {
+                if (ofr_active == 0 || !(grid_func.all & GF_OFR_HOLD_LOWEST_M) && (grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11)) {
                     ofr_active = 0;
                     ofr_reduced = 0;
                     ofr_limit = rating_params.rated_ac_power;
@@ -448,7 +448,7 @@ void freq_response_it(float freq)
     freq_resp.uf_stop = 4910;
     freq_resp.of_start = cfg.ofr_start_freq;
     freq_resp.of_stop = 5150;
-    if (op_state == 6 && grid_func.bit.b12 == 1) {
+    if (op_state == 6 && grid_func.bit.ufr_on == 1) {
         if (freq < (float)freq_resp.uf_start) {
             if (freq_resp.uf_active == 0) {
                 uf_start_count++;
@@ -498,7 +498,7 @@ void freq_response_it(float freq)
         uf_power = 0.0f;
         uf_power_prev = 0.0f;
     }
-    if (op_state == 6 && grid_func.bit.b3 == 1) {
+    if (op_state == 6 && grid_func.bit.ofr_on == 1) {
         if (freq > (float)freq_resp.of_start) {
             if (freq_resp.of_active == 0) {
                 of_start_count++;
@@ -797,7 +797,7 @@ float volt_watt_limit(void)
             step = rating_params.rated_ac_power * 0.00029f;
         }
         if (volt_watt_v_filt > v_start) {
-            if (grid_func.bit.b6 == 1) {
+            if (grid_func.bit.volt_watt_on == 1) {
                 if (op_state == 5) {
                     volt_watt_count++;
                     if (volt_watt_count >= 5) {
@@ -848,8 +848,8 @@ float export_power_limit(void)
 {
     export_limit_off = rating_params.rated_ac_power;
     if (op_state == 5 || op_state == 6) {
-        if (grid_func.bit.b0 == 1 && (dsp_settings.batt_force_mode == 0 || dsp_settings.batt_force_mode == 2)) {
-            if (fault_words.batt_blocks.bit.b2 == 1) {
+        if (grid_func.bit.export_limit_on == 1 && (dsp_settings.batt_force_mode == 0 || dsp_settings.batt_force_mode == 2)) {
+            if (fault_words.batt_blocks.bit.meter_lost == 1) {
                 export_limit_out += rating_params.rated_ac_power * 0.005f;
                 if (export_limit_out > fabsf(rating_params.grid_port_max_power)) {
                     export_limit_out = fabsf(rating_params.grid_port_max_power);
@@ -879,7 +879,7 @@ float grid_import_current_limit(void)
     power = 0.0f;
     amps = (float)dsp_settings.grid_import_amps;
     if (op_state == 5 || op_state == 6) {
-        if (eps_cfg.bit.b6 == 1 && 0 == fault_words.batt_blocks.bit.b2 && batt_cal_stage == 0) {
+        if (eps_cfg.bit.import_limit_on == 1 && 0 == fault_words.batt_blocks.bit.meter_lost && batt_cal_stage == 0) {
             power = amps * ac.grid_v;
             import_power_room = -(ac.active_p_filt + rating_params.arm_batt_setpoint - power);
             limitf(&import_power_room, rating_params.rated_ac_power * 1.07f, 0.0f);
@@ -908,7 +908,7 @@ float soft_start_ramp(void)
                 start_ramp_count++;
                 if (start_ramp_count >= 5) {
                     start_ramp_count = 0;
-                    if (0 == run_status.bit.b2) {
+                    if (0 == run_status.bit.grid_tripped) {
                         if (op_state == 6) {
                             start_ramp_power += (float)cfg2.power_ramp_rate_reconnect * rating_params.batt_chg_power_max * 1.6666667e-06f;
                         } else {
@@ -928,7 +928,7 @@ float soft_start_ramp(void)
         }
         if (start_ramp_power > rating_params.rated_ac_power) {
             start_ramp_power = rating_params.rated_ac_power;
-            run_status.bit.b4 = 1;
+            run_status.bit.ramp_done = 1;
             if (pv_limit_mode == 1) {
                 power_limits.grid_start_done = 0;
             }
@@ -992,15 +992,15 @@ void power_limits_update(void)
             amp_min = -5.0f;
         }
         if (cfg2.enable_charge_target == 1) {
-            if (run_status.bit.b4 == 1 && bms.soc >= cfg2.charge_target_soc) {
-                eps_cfg.bit.b12 = 0;
+            if (run_status.bit.ramp_done == 1 && bms.soc >= cfg2.charge_target_soc) {
+                eps_cfg.bit.grid_charge_allowed = 0;
             } else {
-                eps_cfg.bit.b12 = 1;
+                eps_cfg.bit.grid_charge_allowed = 1;
             }
         } else {
-            eps_cfg.bit.b12 = 1;
+            eps_cfg.bit.grid_charge_allowed = 1;
         }
-        if (!(eps_cfg.all & 0x1000)) {
+        if (!(eps_cfg.all & EPS_GRID_CHARGE_ALLOWED_M)) {
             amp_min = -5.0f;
         }
         DINT;
@@ -1451,7 +1451,7 @@ void autotest_run(void)
                 }
             } else {
                 autotest.start_delay = 0;
-                if (fault_words.fault_grid1.bit.b12 == 1 || fault_words.fault_grid1.bit.b15 == 1) {
+                if (fault_words.fault_grid1.bit.grid_volt == 1 || fault_words.fault_grid1.bit.grid_freq == 1) {
                     if (autotest.count != 0) {
                         if (autotest.trip_time + autotest_time_margin < autotest_time_limit || autotest_time_limit + autotest_time_margin < autotest.trip_time) {
                             autotest.result = 4;
@@ -1532,13 +1532,13 @@ void dci_control(void)
                 dci_over_it_count++;
                 if (dci_over_it_count >= cfg.dci_trip_time_it) {
                     dci_over_it_count = 0;
-                    fault_words.fault_stop1.bit.b0 = 1;
+                    fault_words.fault_stop1.bit.dci = 1;
                 }
             } else if (fabsf(dci_filt) > (float)cfg.dci_limit) {
                 dci_over_count++;
                 if (dci_over_count >= cfg.dci_trip_time) {
                     dci_over_count = 0;
-                    fault_words.fault_stop1.bit.b0 = 1;
+                    fault_words.fault_stop1.bit.dci = 1;
                 }
             } else {
                 if (dci_over_count != 0) {
@@ -1553,11 +1553,11 @@ void dci_control(void)
         dci_trim = 0.0f;
         dci_trim_count = 0;
         dci_start_count = 0;
-        if (fault_words.fault_stop1.bit.b0 == 1) {
+        if (fault_words.fault_stop1.bit.dci == 1) {
             dci_over_count++;
             if (dci_over_count > 1500) {
                 dci_over_count = 0;
-                fault_words.fault_stop1.bit.b0 = 0;
+                fault_words.fault_stop1.bit.dci = 0;
             }
         }
     }
@@ -1622,12 +1622,12 @@ if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
         if (grid_code != 4) {
             cfg2.freq_stage_sel = 0;
         }
-        if (fault_words.fault_grid1.bit.b15 == 1) {
+        if (fault_words.fault_grid1.bit.grid_freq == 1) {
             if (cfg2.freq_stage_sel != 3 && prot_freq < prot_out_high && prot_freq > prot_out_low || cfg2.freq_stage_sel == 3 && prot_freq < prot_in_high && prot_freq > prot_in_low) {
                 freq_ok_count++;
                 if (freq_ok_count >= 250) {
                     freq_ok_count = 0;
-                    fault_words.fault_grid1.bit.b15 = 0;
+                    fault_words.fault_grid1.bit.grid_freq = 0;
                 }
             } else {
                 freq_ok_count = 0;
@@ -1640,7 +1640,7 @@ if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
                 of_in_count++;
                 if (of_in_count >= cfg.f_ac_high_in_time) {
                     of_in_count = 0;
-                    fault_words.fault_grid1.bit.b15 = 1;
+                    fault_words.fault_grid1.bit.grid_freq = 1;
                     if (grid_code == 7 || grid_code == 4) {
                         autotest.trip_value = autotest.test_value;
                         autotest.trip_value_kept = autotest.trip_value;
@@ -1652,7 +1652,7 @@ if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
                     uf_in_count++;
                     if (uf_in_count >= cfg.f_ac_low_in_time) {
                         uf_in_count = 0;
-                        fault_words.fault_grid1.bit.b15 = 1;
+                        fault_words.fault_grid1.bit.grid_freq = 1;
                         if (grid_code == 4) {
                             autotest.trip_value = autotest.test_value;
                             autotest.trip_value_kept = autotest.trip_value;
@@ -1672,7 +1672,7 @@ if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
                     of_out_count++;
                     if (of_out_count >= cfg.f_ac_high_out_time) {
                         of_out_count = 0;
-                        fault_words.fault_grid1.bit.b15 = 1;
+                        fault_words.fault_grid1.bit.grid_freq = 1;
                         if (grid_code == 4) {
                             autotest.trip_value = autotest.test_value;
                             autotest.trip_value_kept = autotest.trip_value;
@@ -1683,7 +1683,7 @@ if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
                     uf_out_count++;
                     if (uf_out_count >= cfg.f_ac_low_out_time) {
                         uf_out_count = 0;
-                        fault_words.fault_grid1.bit.b15 = 1;
+                        fault_words.fault_grid1.bit.grid_freq = 1;
                         if (grid_code == 4) {
                             autotest.trip_value = autotest.test_value;
                             autotest.trip_value_kept = autotest.trip_value;
@@ -1708,10 +1708,10 @@ if (ecap_valid_count < 10 || grid_freq_detected == 0) return; {
         } else {
             rocof_det.flag = 0;
         }
-        if (rocof_det.flag == 1 || fault_words.fault_grid1.bit.b15 == 1) {
-            fault_words.fault_grid1.bit.b15 = 1;
+        if (rocof_det.flag == 1 || fault_words.fault_grid1.bit.grid_freq == 1) {
+            fault_words.fault_grid1.bit.grid_freq = 1;
         } else {
-            fault_words.fault_grid1.bit.b15 = 0;
+            fault_words.fault_grid1.bit.grid_freq = 0;
         }
     }
 }
@@ -1726,7 +1726,7 @@ void grid_volt_trip_std(void)
         uv_in_count++;
         uv_out_count++;
         if (uv_in_count > cfg.v_ac_low_in_time) {
-            fault_words.fault_grid1.bit.b12 = 1;
+            fault_words.fault_grid1.bit.grid_volt = 1;
             uv_in_count = 0;
             uv_out_count = 0;
         }
@@ -1735,7 +1735,7 @@ void grid_volt_trip_std(void)
         ov_in_count = 0;
         uv_out_count++;
         if (uv_out_count > cfg.v_ac_low_out_time) {
-            fault_words.fault_grid1.bit.b12 = 1;
+            fault_words.fault_grid1.bit.grid_volt = 1;
             uv_in_count = 0;
             uv_out_count = 0;
         }
@@ -1745,7 +1745,7 @@ void grid_volt_trip_std(void)
         ov_in_count++;
         ov_out_count++;
         if (ov_in_count >= cfg.v_ac_high_in_time) {
-            fault_words.fault_grid1.bit.b12 = 1;
+            fault_words.fault_grid1.bit.grid_volt = 1;
             ov_out_count = 0;
             ov_in_count = 0;
         }
@@ -1754,7 +1754,7 @@ void grid_volt_trip_std(void)
         uv_out_count = 0;
         ov_out_count++;
         if (ov_out_count > cfg.v_ac_high_out_time) {
-            fault_words.fault_grid1.bit.b12 = 1;
+            fault_words.fault_grid1.bit.grid_volt = 1;
             ov_out_count = 0;
             ov_in_count = 0;
         }
@@ -1768,7 +1768,7 @@ void grid_volt_trip_std(void)
         if (grid_v_10min > cfg.v_10_min_protection) {
             v10min_ov_count++;
             if (v10min_ov_count >= 50) {
-                fault_words.fault_grid1.bit.b12 = 1;
+                fault_words.fault_grid1.bit.grid_volt = 1;
                 v10min_ov_count = 0;
             }
         } else {
@@ -1781,13 +1781,13 @@ void grid_volt_trip_std(void)
    290.0 V trips for every code. */
 void grid_volt_protect(void)
 {
-    if (state_flags.bit.b8 == 1) {
-        fault_words.fault_grid2.bit.b15 = 1;
+    if (state_flags.bit.grid_lost == 1) {
+        fault_words.fault_grid2.bit.grid_lost = 1;
     } else {
         grid_present_count++;
         if (grid_present_count > 100) {
             grid_present_count = 0;
-            fault_words.fault_grid2.bit.b15 = 0;
+            fault_words.fault_grid2.bit.grid_lost = 0;
         }
         if ((autotest_step == 1 || autotest_step == 2 || autotest_step == 5 || autotest_step == 6) && (op_state == 5 || op_state == 6)) {
             prot_volt = autotest.test_value;
@@ -1798,11 +1798,11 @@ void grid_volt_protect(void)
         prot_out_low = cfg.v_ac_low_out;
         prot_in_low = cfg.v_ac_low_in;
         prot_in_high = cfg.v_ac_high_in;
-        if (fault_words.fault_grid1.bit.b12 == 1) {
+        if (fault_words.fault_grid1.bit.grid_volt == 1) {
             if (prot_volt >= prot_out_low && prot_volt <= prot_out_high && grid_v_10min <= cfg.v_10_min_protection) {
                 volt_ok_count++;
                 if (volt_ok_count > 100) {
-                    fault_words.fault_grid1.bit.b12 = 0;
+                    fault_words.fault_grid1.bit.grid_volt = 0;
                     volt_ok_count = 0;
                 }
             } else {
@@ -1821,7 +1821,7 @@ void grid_volt_protect(void)
                             autotest.hold_ramp = 1;
                         }
                         if (it_volt_in_count >= cfg.v_ac_high_in_time) {
-                            fault_words.fault_grid1.bit.b12 = 1;
+                            fault_words.fault_grid1.bit.grid_volt = 1;
                             if (grid_code == 4) {
                                 autotest.trip_value = autotest.test_value;
                                 autotest.trip_value_kept = autotest.trip_value;
@@ -1832,7 +1832,7 @@ void grid_volt_protect(void)
                     } else if (autotest_step == 1 || autotest_step == 2 || autotest_step == 5 || autotest_step == 6) {
                         autotest.time_ms = 0;
                     } else if (it_volt_in_count >= cfg.v_ac_high_in_time) {
-                        fault_words.fault_grid1.bit.b12 = 1;
+                        fault_words.fault_grid1.bit.grid_volt = 1;
                         it_volt_in_count = 0;
                     }
                 } else if (prot_volt > prot_out_high) {
@@ -1848,7 +1848,7 @@ void grid_volt_protect(void)
                             autotest.time_ms = 0;
                         }
                     } else if (it_volt_out_count >= cfg.v_ac_high_out_time) {
-                        fault_words.fault_grid1.bit.b12 = 1;
+                        fault_words.fault_grid1.bit.grid_volt = 1;
                         if (grid_code == 4) {
                             autotest.trip_value = autotest.test_value;
                             autotest.trip_value_kept = autotest.trip_value;
@@ -1860,7 +1860,7 @@ void grid_volt_protect(void)
                     it_volt_in_count++;
                     it_volt_out_count = 0;
                     if (it_volt_in_count >= cfg.v_ac_low_in_time) {
-                        fault_words.fault_grid1.bit.b12 = 1;
+                        fault_words.fault_grid1.bit.grid_volt = 1;
                         if (grid_code == 4) {
                             autotest.trip_value = autotest.test_value;
                             autotest.trip_value_kept = autotest.trip_value;
@@ -1876,7 +1876,7 @@ void grid_volt_protect(void)
                     }
                     if (autotest_step != 6) {
                         if (it_volt_out_count >= cfg.v_ac_low_out_time) {
-                            fault_words.fault_grid1.bit.b12 = 1;
+                            fault_words.fault_grid1.bit.grid_volt = 1;
                             if (grid_code == 4) {
                                 autotest.trip_value = autotest.test_value;
                                 autotest.trip_value_kept = autotest.trip_value;
@@ -1901,7 +1901,7 @@ void grid_volt_protect(void)
                 if (grid_v_10min > cfg.v_10_min_protection) {
                     v10min_it_count++;
                     if (v10min_it_count >= cfg.v_ac_high_in_time) {
-                        fault_words.fault_grid1.bit.b12 = 1;
+                        fault_words.fault_grid1.bit.grid_volt = 1;
                         v10min_it_count = 0;
                     }
                 } else {
@@ -1913,7 +1913,7 @@ void grid_volt_protect(void)
             if (ac.grid_v_cal > 2900.0f) {
                 ov_290v_count++;
                 if (ov_290v_count >= 2) {
-                    fault_words.fault_grid1.bit.b12 = 1;
+                    fault_words.fault_grid1.bit.grid_volt = 1;
                     ov_290v_count = 0;
                 }
             }
@@ -1934,13 +1934,13 @@ void grid_v_fast_trip(void)
     v_low = cfg2.fast_trip_v_low_set;
     v_high = cfg2.fast_trip_v_high_set;
     if (grid_code == 2 || grid_code == 13 || grid_code == 7 || grid_code == 9 || grid_code == 11) {
-        if ((op_state == 5 || op_state == 6) && grid_func.bit.b4 == 1) {
-            if (fast_trip.v_low <= (float)v_low && grid_func.bit.b15 == 1) {
+        if ((op_state == 5 || op_state == 6) && grid_func.bit.fast_trip_on == 1) {
+            if (fast_trip.v_low <= (float)v_low && grid_func.bit.fast_trip_v_on == 1) {
                 fast_trip_active = 1;
                 DINT;
                 inv_off();
                 EINT;
-            } else if (fast_trip.v_high >= (float)v_high && grid_func.bit.b15 == 1) {
+            } else if (fast_trip.v_high >= (float)v_high && grid_func.bit.fast_trip_v_on == 1) {
                 fast_trip_active = 1;
                 DINT;
                 inv_off();
@@ -1950,7 +1950,7 @@ void grid_v_fast_trip(void)
                 if (fast_trip_release_count > 5) {
                     fast_trip_release_count = 0;
                     fast_trip_active = 0;
-                    state_flags.bit.b13 = 1;
+                    state_flags.bit.bridge_start_grid = 1;
                 }
             }
         } else {

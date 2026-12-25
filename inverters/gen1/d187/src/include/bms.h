@@ -5,6 +5,93 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* The warning byte of the ARM frame (byte 8), copied from the fault words by
+   batt_warning_update. */
+union batt_warning_u {
+    Uint16 all;
+    struct {
+        Uint16 rsvd1 : 1;
+        Uint16 over_v : 1; /* b1: fault_batt.over_v */
+        Uint16 under_v : 1; /* b2: fault_batt.under_v */
+        Uint16 start_or_hv_ov : 1; /* b3: fault_batt.start_or_hv_ov */
+        Uint16 rsvd2 : 1;
+        Uint16 bms_lost : 1; /* b5: fault_batt.bms_lost */
+        Uint16 rsvd3 : 1;
+        Uint16 charger_ot : 1; /* b7: fault_stop1.charger_ot */
+        Uint16 rsvd4 : 8;
+    } bit;
+    struct word_bytes byte;
+};
+
+/* Only full and empty are ever written (from BMS HR20); the others are read by soc_floor. */
+union bms_alarm_u {
+    Uint16 all;
+    struct {
+        Uint16 b0 : 1;
+        Uint16 full : 1; /* b1: HR20 bit 2 */
+        Uint16 empty : 1; /* b2: HR20 bit 3 */
+        Uint16 b3 : 1;
+        Uint16 rsvd1 : 1;
+        Uint16 b5 : 1;
+        Uint16 rsvd2 : 2;
+        Uint16 b8 : 1;
+        Uint16 rsvd3 : 3;
+        Uint16 b12 : 1;
+        Uint16 rsvd4 : 3;
+    } bit;
+    struct word_bytes byte;
+};
+
+/* BMS HR19, its status word. The names say what this firmware does with a bit. */
+union bms_hr19_u {
+    Uint16 all;
+    struct {
+        Uint16 reports_0 : 1; /* b0: bits 0 and 1 both 0: the BMS values are not used */
+        Uint16 reports_1 : 1; /* b1 */
+        Uint16 charge_ok_2 : 1; /* b2: while 0 the command is at least 300 W of charge */
+        Uint16 rsvd1 : 1;
+        Uint16 batt_fault : 1; /* b4: sets fault_batt.hr19_or_window */
+        Uint16 force_discharge : 1; /* b5: at least 200 W of discharge */
+        Uint16 rsvd2 : 6;
+        Uint16 hold_soc_12 : 1; /* b12: bit 12 or 13: the SoC at that moment becomes the discharge floor */
+        Uint16 hold_soc_13 : 1; /* b13 */
+        Uint16 rsvd3 : 2;
+    } bit;
+    struct word_bytes byte;
+};
+#define HR19_CHARGE_OK_M 0x4
+#define HR19_REPORTS_M 3
+
+/* A second status word that is read but written nowhere, so every bit is 0. */
+union bms_status2_u {
+    Uint16 all;
+    struct {
+        Uint16 b0 : 1; /* counts as battery full */
+        Uint16 b1 : 1;
+        Uint16 rsvd1 : 1;
+        Uint16 b3 : 1;
+        Uint16 rsvd2 : 2;
+        Uint16 b6 : 1;
+        Uint16 b7 : 1;
+        Uint16 rsvd3 : 3;
+        Uint16 b11 : 1; /* counts as a battery fault */
+        Uint16 rsvd4 : 4;
+    } bit;
+    struct word_bytes byte;
+};
+
+/* BMS HR15. */
+union bms_hr15_u {
+    Uint16 all;
+    struct {
+        Uint16 charge_past_full : 1; /* b0: batt_full is held clear, the SoC taper is gentler and a forced charge
+                                   ignores its target SoC */
+        Uint16 rsvd1 : 15;
+    } bit;
+    struct word_bytes byte;
+};
+#define HR15_CHARGE_PAST_FULL_M 0x1
+
 struct bms_data_t {
     unsigned int x00[2];
     unsigned int charge_voltage_copy;
@@ -18,9 +105,9 @@ struct bms_data_t {
     unsigned int max_charge_current_copy;
     unsigned int start_permit;
     unsigned int soft_start_enable;
-    union bits16_u alarm_flags;
-    union bits16_u hr19_status;
-    union bits16_u status2;
+    union bms_alarm_u alarm_flags;
+    union bms_hr19_u hr19_status;
+    union bms_status2_u status2;
     unsigned int charge_voltage;
     unsigned int bms_charge_limit;
     unsigned int bms_discharge_limit;
@@ -58,7 +145,7 @@ extern unsigned int bms_req_reg_hi;
 extern unsigned int bms_req_reg_lo;
 extern unsigned int bms_fc4_ready;
 extern unsigned int bms_present;
-extern union bits16_u batt_warning;
+extern union batt_warning_u batt_warning;
 extern unsigned int bms_hr2_request;
 extern unsigned int bms_hr3_request;
 extern unsigned int batt_cal_stage;
@@ -73,7 +160,7 @@ extern unsigned int bms_wake_off_count;
 extern unsigned int bms_hr3_count;
 extern unsigned int bms_hr4_request;
 extern unsigned int batt_cal_request_prev;
-extern union bits16_u bms_hr15;
+extern union bms_hr15_u bms_hr15;
 extern unsigned int bms_crc;
 extern unsigned int bms_lost_count;
 extern unsigned int bms_poll_div;

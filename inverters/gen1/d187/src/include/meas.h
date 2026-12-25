@@ -169,10 +169,34 @@ struct ac_meas_t {
 }; /* 0xD240, 170 words */
 extern struct ac_meas_t ac;
 
+/* The MPPT state of the two PV inputs. */
+union mppt_bits_u {
+    Uint16 all;
+    struct {
+        Uint16 pv1_limited : 1; /* b0: PV1 power over its limit: the reference moves up */
+        Uint16 pv2_limited : 1; /* b1: PV2 the same */
+        Uint16 rsvd1 : 1;
+        Uint16 pv1_resync : 1; /* b3: PV1 reference over 20 V from the input voltage: step back to it */
+        Uint16 pv1_tracking : 1; /* b4: mppt_pv1 has started */
+        Uint16 pv2_tracking : 1; /* b5: mppt_pv2 has started */
+        Uint16 restart : 1; /* b6: pv_mppt_step starts again from the present voltages */
+        Uint16 pv2_resync : 1; /* b7: PV2 the same as b3 */
+        Uint16 pv1_sweep : 1; /* b8: the sweep down from the open circuit voltage is running */
+        Uint16 pv2_sweep : 1; /* b9: the same for PV2 */
+        Uint16 rsvd2 : 4;
+        Uint16 pv_trial : 1; /* b14: PV runs on trial in OP_GRID_BATT before the no_pv fault clears */
+        Uint16 rsvd3 : 1;
+    } bit;
+    struct word_bytes byte;
+};
+#define PV1_TRACKING_M 0x10
+#define PV2_TRACKING_M 0x20
+#define PV_TRIAL_M 0x4000
+
 struct mppt_flags_t {
     unsigned int x00;
     unsigned int x01;
-    union bits16_u flags;
+    union mppt_bits_u flags;
 }; /* 0xCFFC, 3 words */
 extern struct mppt_flags_t mppt_flags;
 

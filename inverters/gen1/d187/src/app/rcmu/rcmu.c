@@ -56,10 +56,10 @@ void rcmu_selftest_step(void)
         rcmu.b.arm = rcmu.a.done;
     }
     rcmu.b.src = &ac.i2_k;
-    if (!(fault_words.fault_stop2.all & 0x4)) {
+    if (!(fault_words.fault_stop2.all & FS2_ARM_LINK_LOST_M)) {
         rcmu_selftest(&rcmu.b);
     }
-    run_status.bit.b7 = rcmu.b.passed;
+    run_status.bit.rcmu_ok = rcmu.b.passed;
 }
 
 /* Watches the residual current on grid, once the self test has passed; the limit is 0.3 A. */

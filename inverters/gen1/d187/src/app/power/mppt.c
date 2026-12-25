@@ -215,10 +215,10 @@ void mppt_pv1(void)
     p_mean = 0.0f;
     p_low = 0.0f;
     if (pv_limit_mode == 1 || pv_limit_mode == 2) {
-        if (!(mppt_flags.flags.all & 0x10)) {
-            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
+        if (!(mppt_flags.flags.all & PV1_TRACKING_M)) {
+            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1) {
 if (pv1_start_count++ > 30) {
-                    mppt_flags.flags.bit.b4 = 1;
+                    mppt_flags.flags.bit.pv1_tracking = 1;
                     pv1_start_count = 0;
                     mppt.pv1_p_prev = 0.0f;
                     mppt.pv1_p_sum = 0.0f;
@@ -226,12 +226,12 @@ if (pv1_start_count++ > 30) {
                     mppt.pv1_p_count = 0;
                     mppt.pv1_ref_prev = mppt.pv1_ref;
                     mppt.pv1_ref = dc_meas.pv1_v - 20.0f;
-                    mppt_flags.flags.bit.b8 = 1;
+                    mppt_flags.flags.bit.pv1_sweep = 1;
                     mppt.pv1_sweep_steps = 50;
                 }
             }
         } else {
-            if (mppt_flags.flags.bit.b0 == 1) {
+            if (mppt_flags.flags.bit.pv1_limited == 1) {
                 mppt.pv1_ref_prev = mppt.pv1_ref;
                 pv1_limited_count++;
                 if (pv1_limited_count > 5) {
@@ -265,14 +265,14 @@ if (pv1_start_count++ > 30) {
                         mppt.rescan = 1;
                         pv1_low_power_count = 0;
                     }
-                    if (mppt_flags.flags.bit.b8 == 1) {
+                    if (mppt_flags.flags.bit.pv1_sweep == 1) {
                         mppt.pv1_ref_prev = mppt.pv1_ref;
                         mppt.pv1_ref = mppt.pv1_ref_prev - 20.0f;
                         if (mppt.pv1_sweep_steps != 0) {
                             mppt.pv1_sweep_steps--;
                         }
                         if (mppt.pv1_ref < mppt.pv1_sweep_min || mppt.pv1_ref <= 1200.0f || mppt.pv1_sweep_steps == 0) {
-                            mppt_flags.flags.bit.b8 = 0;
+                            mppt_flags.flags.bit.pv1_sweep = 0;
                         }
                     } else {
                         mppt_po_pv1();
@@ -284,7 +284,7 @@ if (pv1_start_count++ > 30) {
             if (mppt.pv1_ref > dc_meas.pv1_v + 200.0f) {
                 pv1_ref_high_count++;
                 if (pv1_ref_high_count > 250) {
-                    mppt_flags.flags.bit.b3 = 1;
+                    mppt_flags.flags.bit.pv1_resync = 1;
                     pv1_ref_high_count = 250;
                 }
             } else {
@@ -293,18 +293,18 @@ if (pv1_start_count++ > 30) {
             if (mppt.pv1_ref < dc_meas.pv1_v - 200.0f) {
                 pv1_ref_low_count++;
                 if (pv1_ref_low_count > 250) {
-                    mppt_flags.flags.bit.b3 = 1;
+                    mppt_flags.flags.bit.pv1_resync = 1;
                     pv1_ref_low_count = 250;
                 }
             } else {
                 pv1_ref_low_count = 0;
             }
-            if (mppt_flags.flags.bit.b3 == 1) {
+            if (mppt_flags.flags.bit.pv1_resync == 1) {
                 mppt.pv1_ref = dc_meas.pv1_v - 25.0f;
                 rate_limit(&mppt.pv1_ref, mppt.pv1_ref_prev, 25.0f, -25.0f);
                 mppt.pv1_ref_prev = mppt.pv1_ref;
                 if (fabsf(mppt.pv1_ref - dc_meas.pv1_v) <= 25.0f) {
-                    mppt_flags.flags.bit.b3 = 0;
+                    mppt_flags.flags.bit.pv1_resync = 0;
                 }
             }
         }
@@ -319,11 +319,11 @@ void mppt_pv2(void)
     unsigned int spare1;
     float p_low;
     if (pv_limit_mode == 1 || pv_limit_mode == 2) {
-        if (!(mppt_flags.flags.all & 0x20)) {
-            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.b14 == 1) {
+        if (!(mppt_flags.flags.all & PV2_TRACKING_M)) {
+            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1) {
                 pv2_start_count++;
                 if (pv2_start_count > 30) {
-                    mppt_flags.flags.bit.b5 = 1;
+                    mppt_flags.flags.bit.pv2_tracking = 1;
                     pv2_start_count = 0;
                     mppt.pv2_p_prev = 0.0f;
                     mppt.pv2_p_sum = 0.0f;
@@ -331,13 +331,13 @@ void mppt_pv2(void)
                     mppt.pv2_p_count = 0;
                     mppt.pv2_ref_prev = mppt.pv2_ref;
                     mppt.pv2_ref = dc_meas.pv2_v - 20.0f;
-                    mppt_flags.flags.bit.b9 = 1;
+                    mppt_flags.flags.bit.pv2_sweep = 1;
                     mppt.pv2_sweep_steps = 50;
                 }
             }
         } else {
             if (dsp_settings.pv_input_mode != 4) {
-                if (mppt_flags.flags.bit.b1 == 1) {
+                if (mppt_flags.flags.bit.pv2_limited == 1) {
                     mppt.pv2_ref_prev = mppt.pv2_ref;
                     pv2_limited_count++;
                     if (pv2_limited_count > 5) {
@@ -363,14 +363,14 @@ void mppt_pv2(void)
                         } else {
                             pv2_low_power_count = 0;
                         }
-                        if (mppt_flags.flags.bit.b9 == 1) {
+                        if (mppt_flags.flags.bit.pv2_sweep == 1) {
                             mppt.pv2_ref_prev = mppt.pv2_ref;
                             mppt.pv2_ref = mppt.pv2_ref_prev - 20.0f;
                             if (mppt.pv2_sweep_steps != 0) {
                                 mppt.pv2_sweep_steps--;
                             }
                             if (mppt.pv2_ref < mppt.pv2_sweep_min || mppt.pv2_ref <= 1200.0f || mppt.pv2_sweep_steps == 0) {
-                                mppt_flags.flags.bit.b9 = 0;
+                                mppt_flags.flags.bit.pv2_sweep = 0;
                             }
                         } else {
                             mppt_po_pv2();
@@ -387,7 +387,7 @@ void mppt_pv2(void)
                 pv2_ref_high_count++;
                 if (pv2_ref_high_count > 250) {
                     pv2_ref_high_count = 250;
-                    mppt_flags.flags.bit.b7 = 1;
+                    mppt_flags.flags.bit.pv2_resync = 1;
                 }
             } else {
                 pv2_ref_high_count = 0;
@@ -396,17 +396,17 @@ void mppt_pv2(void)
                 pv2_ref_low_count++;
                 if (pv2_ref_low_count > 250) {
                     pv2_ref_low_count = 250;
-                    mppt_flags.flags.bit.b7 = 1;
+                    mppt_flags.flags.bit.pv2_resync = 1;
                 }
             } else {
                 pv2_ref_low_count = 0;
             }
-            if (mppt_flags.flags.bit.b7 == 1) {
+            if (mppt_flags.flags.bit.pv2_resync == 1) {
                 mppt.pv2_ref = dc_meas.pv2_v - 25.0f;
                 rate_limit(&mppt.pv2_ref, mppt.pv2_ref_prev, 25.0f, -25.0f);
                 mppt.pv2_ref_prev = mppt.pv2_ref;
                 if (fabsf(mppt.pv2_ref - dc_meas.pv2_v) <= 25.0f) {
-                    mppt_flags.flags.bit.b7 = 0;
+                    mppt_flags.flags.bit.pv2_resync = 0;
                 }
             }
         }

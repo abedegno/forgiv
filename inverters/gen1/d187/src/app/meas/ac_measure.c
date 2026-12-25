@@ -111,22 +111,22 @@ void arm_power_check(void)
     }
     if (op_state != 7 && op_state != 8) {
         if (ac.arm_power > fast_limit) {
-            fault_words.batt_blocks.bit.b7 = 1;
+            fault_words.batt_blocks.bit.overload = 1;
             arm_power_slow_count++;
             arm_power_fast_count++;
             if (arm_power_fast_count >= 25) {
                 arm_power_fast_count = 0;
                 relay_ctl.relay_c = 1;
-                arm_fault_word.bit.b3 = 1;
+                arm_fault_word.bit.overload = 1;
             }
         } else if (ac.arm_power > slow_limit) {
-            fault_words.batt_blocks.bit.b7 = 1;
+            fault_words.batt_blocks.bit.overload = 1;
             arm_power_fast_count = 0;
             arm_power_slow_count++;
             if (arm_power_slow_count >= 500) {
                 arm_power_slow_count = 0;
                 relay_ctl.relay_c = 1;
-                arm_fault_word.bit.b3 = 1;
+                arm_fault_word.bit.overload = 1;
             }
         } else {
             arm_power_slow_count--;
@@ -145,21 +145,21 @@ void arm_power_check(void)
                     arm_power_trips++;
                     arm_power_trip_timer = 0;
                     relay_ctl.relay_c = 0;
-                    arm_fault_word.bit.b3 = 0;
+                    arm_fault_word.bit.overload = 0;
                 } else if (arm_power_trip_timer > 180000) {
                     arm_power_trips = 0;
                     arm_power_trip_timer = 0;
                     relay_ctl.relay_c = 0;
-                    arm_fault_word.bit.b3 = 0;
+                    arm_fault_word.bit.overload = 0;
                 }
             }
         }
     } else {
-        if (0 == state_flags.bit.b3) {
+        if (0 == state_flags.bit.relay_test_done) {
             arm_power_trips = 0;
             arm_power_trip_timer = 0;
         }
-        arm_fault_word.bit.b3 = 0;
+        arm_fault_word.bit.overload = 0;
     }
 }
 
@@ -181,7 +181,7 @@ void select_state(void)
         } else if ((0 != fault_words.fault_grid1.byte.hi || fault_words.fault_grid2.byte.lo != 0 || 0 != fault_words.fault_grid2.byte.hi || fault_words.fault_eps.byte.lo != 0) && 0 == fault_words.fault_eps.byte.hi && fault_words.fault_batt.byte.lo == 0 && 0 == fault_words.fault_batt.byte.hi && fault_words.fault_pv.byte.lo == 0 && 0 == fault_words.fault_pv.byte.hi) {
             dsp_settings.run_mode_req = 7;
         } else if ((0 != fault_words.fault_grid1.byte.hi || fault_words.fault_grid2.byte.lo != 0 || 0 != fault_words.fault_grid2.byte.hi || fault_words.fault_eps.byte.lo != 0) && 0 == fault_words.fault_eps.byte.hi && fault_words.fault_batt.byte.lo == 0 && 0 == fault_words.fault_batt.byte.hi && (fault_words.fault_pv.byte.lo != 0 || 0 != fault_words.fault_pv.byte.hi)) {
-            if (0 == eps_cfg.bit.b9) {
+            if (0 == eps_cfg.bit.eps_allowed) {
                 dsp_settings.run_mode_req = 0;
             } else {
                 dsp_settings.run_mode_req = 8;
@@ -332,7 +332,7 @@ void eps_output_check(void)
     v_low2 = 0;
     n_low = 0;
     n_low2 = 0;
-    if ((op_state == 7 || op_state == 8) && eps_cfg.bit.b9 == 1) {
+    if ((op_state == 7 || op_state == 8) && eps_cfg.bit.eps_allowed == 1) {
         v_low = (unsigned int)(rating_params.grid_v_nominal * 0.85f);
         v_low2 = (unsigned int)(rating_params.grid_v_nominal * 0.8f);
         n_low = 50;
@@ -341,7 +341,7 @@ void eps_output_check(void)
             eps_ov_count++;
             if (eps_ov_count > 50) {
                 eps_ov_count = 0;
-                fault_words.fault_eps.bit.b13 = 1;
+                fault_words.fault_eps.bit.eps_over_v = 1;
             }
         } else {
             eps_ov_count = 0;
@@ -350,27 +350,27 @@ void eps_output_check(void)
             eps_ov_fast_count++;
             if (eps_ov_fast_count > 25) {
                 eps_ov_fast_count = 0;
-                fault_words.fault_eps.bit.b13 = 1;
+                fault_words.fault_eps.bit.eps_over_v = 1;
             }
         } else {
             eps_ov_fast_count = 0;
         }
         if (ac.eps_s > rating_params.rated_power * 1.1f) {
-            fault_words.batt_blocks.bit.b7 = 1;
+            fault_words.batt_blocks.bit.overload = 1;
             eps_overload_count++;
             if (eps_overload_count > 150) {
                 eps_overload_count = 0;
-                fault_words.fault_eps.bit.b12 = 1;
+                fault_words.fault_eps.bit.eps_overload = 1;
             }
         } else {
             eps_overload_count = 0;
         }
         if (ac.eps_s > rating_params.rated_power * 1.5f) {
-            fault_words.batt_blocks.bit.b7 = 1;
+            fault_words.batt_blocks.bit.overload = 1;
             eps_overload_fast_count++;
             if (eps_overload_fast_count > 5) {
                 eps_overload_fast_count = 0;
-                fault_words.fault_eps.bit.b12 = 1;
+                fault_words.fault_eps.bit.eps_overload = 1;
             }
         } else {
             eps_overload_fast_count = 0;
@@ -379,7 +379,7 @@ void eps_output_check(void)
             eps_uv_count++;
             if (eps_uv_count > n_low) {
                 eps_uv_count = 0;
-                fault_words.fault_eps.bit.b8 = 1;
+                fault_words.fault_eps.bit.eps_under_v = 1;
             }
         } else {
             eps_uv_count = 0;
@@ -388,7 +388,7 @@ void eps_output_check(void)
             eps_uv2_count++;
             if (eps_uv2_count > n_low2) {
                 eps_uv2_count = 0;
-                fault_words.fault_eps.bit.b8 = 1;
+                fault_words.fault_eps.bit.eps_under_v = 1;
             }
         } else {
             eps_uv2_count = 0;
@@ -397,68 +397,68 @@ void eps_output_check(void)
             eps_short_count++;
             if (eps_short_count >= 5) {
                 eps_short_count = 0;
-                fault_words.fault_stop1.bit.b8 = 1;
+                fault_words.fault_stop1.bit.eps_short = 1;
             }
         }
     }
     if (op_state == 5 || op_state == 6) {
         eps_trip_count = 0;
-        run_status.bit.b6 = 0;
+        run_status.bit.eps_locked_out = 0;
     }
-    if (fault_words.fault_eps.bit.b13 == 1) {
+    if (fault_words.fault_eps.bit.eps_over_v == 1) {
         eps_ov_clear_count++;
         if (eps_ov_clear_count > 1500) {
             eps_ov_clear_count = 0;
-            fault_words.fault_eps.bit.b13 = 0;
+            fault_words.fault_eps.bit.eps_over_v = 0;
         }
     }
-    if (fault_words.fault_eps.bit.b12 == 1) {
+    if (fault_words.fault_eps.bit.eps_overload == 1) {
         epsb12_clear_count++;
         if (epsb12_clear_count > 1500) {
             epsb12_clear_count = 0;
-            fault_words.fault_eps.bit.b12 = 0;
+            fault_words.fault_eps.bit.eps_overload = 0;
         }
     }
-    if (fault_words.batt_blocks.bit.b7 == 1) {
+    if (fault_words.batt_blocks.bit.overload == 1) {
         battb7_clear_count++;
         if (battb7_clear_count > 1500) {
             battb7_clear_count = 0;
-            fault_words.batt_blocks.bit.b7 = 0;
+            fault_words.batt_blocks.bit.overload = 0;
         }
     }
-    if (fault_words.fault_eps.bit.b8 == 1) {
+    if (fault_words.fault_eps.bit.eps_under_v == 1) {
         eps_fault_clear_count++;
         if (eps_fault_clear_count > 1500) {
             eps_fault_clear_count = 0;
             eps_trip_count++;
             if (eps_trip_count >= 3) {
-                run_status.bit.b6 = 1;
+                run_status.bit.eps_locked_out = 1;
             }
-            if (state_flags.bit.b1 != 1 || run_status.bit.b6 != 1) {
-                fault_words.fault_eps.bit.b8 = 0;
+            if (state_flags.bit.pv_fault != 1 || run_status.bit.eps_locked_out != 1) {
+                fault_words.fault_eps.bit.eps_under_v = 0;
             }
         }
-    } else if (fault_words.fault_eps.bit.b11 == 1) {
+    } else if (fault_words.fault_eps.bit.eps_bus_low == 1) {
         eps_fault_clear_count++;
         if (eps_fault_clear_count > 1500) {
             eps_fault_clear_count = 0;
             eps_trip_count++;
             if (eps_trip_count >= 3) {
-                run_status.bit.b6 = 1;
+                run_status.bit.eps_locked_out = 1;
             }
-            if (state_flags.bit.b1 != 1 || run_status.bit.b6 != 1) {
-                fault_words.fault_eps.bit.b11 = 0;
+            if (state_flags.bit.pv_fault != 1 || run_status.bit.eps_locked_out != 1) {
+                fault_words.fault_eps.bit.eps_bus_low = 0;
             }
         }
     } else {
         eps_fault_clear_count = 0;
     }
-    if (run_status.bit.b6 == 1) {
+    if (run_status.bit.eps_locked_out == 1) {
         eps_lockout_timer += 1;
         if (eps_lockout_timer > 180000) {
             eps_lockout_timer = 0;
             eps_trip_count = 0;
-            run_status.bit.b6 = 0;
+            run_status.bit.eps_locked_out = 0;
         }
     } else {
         eps_lockout_timer = 0;
@@ -547,7 +547,7 @@ void grid_freq_detect(unsigned int freq)
    they must be apart; the fifth failure sets stop fault b11 for 180000 passes. */
 void relay_test_check(void)
 {
-    if (state_flags.bit.b4 == 1) {
+    if (state_flags.bit.check_relay_closed == 1) {
         relay_v_diff = ac.inv_v - ac.grid_v;
         if (fabsf(relay_v_diff) > 300.0f) {
             relay_b4_count++;
@@ -556,7 +556,7 @@ void relay_test_check(void)
                 relay_fail_count++;
                 if (relay_fail_count >= 5) {
                     relay_fail_count = 0;
-                    fault_words.fault_stop1.bit.b11 = 1;
+                    fault_words.fault_stop1.bit.relay_test = 1;
                 } else {
                     os_post(0, 4);
                 }
@@ -567,7 +567,7 @@ void relay_test_check(void)
     } else {
         relay_b4_count = 0;
     }
-    if (state_flags.bit.b5 == 1) {
+    if (state_flags.bit.check_relay_open == 1) {
         if (ac.inv_v > 1600.0f || ac.eps_v < 1600.0f) {
             relay_b5_count++;
             if (relay_b5_count >= 10) {
@@ -575,7 +575,7 @@ void relay_test_check(void)
                 relay_fail_count++;
                 if (relay_fail_count >= 5) {
                     relay_fail_count = 0;
-                    fault_words.fault_stop1.bit.b11 = 1;
+                    fault_words.fault_stop1.bit.relay_test = 1;
                 } else {
                     os_post(0, 4);
                 }
@@ -586,11 +586,11 @@ void relay_test_check(void)
     } else {
         relay_b5_count = 0;
     }
-    if (fault_words.fault_stop1.bit.b11 == 1) {
+    if (fault_words.fault_stop1.bit.relay_test == 1) {
         relay_lockout_timer += 1;
         if (relay_lockout_timer > 180000) {
             relay_lockout_timer = 0;
-            fault_words.fault_stop1.bit.b11 = 0;
+            fault_words.fault_stop1.bit.relay_test = 0;
             relay_lockouts++;
             if (relay_lockouts > 2) {
                 relay_lockouts = 2;
@@ -606,10 +606,10 @@ void grid_loss_watchdog(unsigned int limit)
     ac.grid_loss_count++;
     if (ac.grid_loss_count > limit) {
         ac.grid_loss_count = 0;
-        state_flags.bit.b8 = 1;
+        state_flags.bit.grid_lost = 1;
         os_post(0, 2);
     }
-    if (state_flags.bit.b8 == 1) {
+    if (state_flags.bit.grid_lost == 1) {
         ac.grid_v_raw = 0.0f;
         ac.grid_v_cal = 0.0f;
         ac.grid_v = 0.0f;
@@ -633,7 +633,7 @@ void grid_loss_watchdog_kick(void)
     watchdog_kick_count++;
     if (watchdog_kick_count > 2) {
         watchdog_kick_count = 0;
-        state_flags.bit.b8 = 0;
+        state_flags.bit.grid_lost = 0;
     }
     ac.grid_loss_count = 0;
 }

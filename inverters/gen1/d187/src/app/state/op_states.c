@@ -5,7 +5,7 @@
 /* ebss-begin */
 unsigned int soft_start_timeout = 0;
 unsigned int op_state = 0;
-union bits16_u state_flags;
+union state_flags_u state_flags;
 unsigned int soft_start_state;
 unsigned int soft_start_duty = 0;
 unsigned int soft_start_step = 1;
@@ -27,7 +27,7 @@ void state0_idle(void)
     grid_ctrl_init();
     dcdc_ctrl_init();
     converters_stop();
-    run_status.bit.b7 = 0;
+    run_status.bit.rcmu_ok = 0;
     ac.xA1 = 0;
     for (;;) {
         ev = os_wait(0);
@@ -49,7 +49,7 @@ void state0_idle(void)
                     if (idle_wait_count > 500) {
                         idle_wait_count = 0;
                         if (dsp_settings.rcmu_enable == 1) {
-                            if (run_status.bit.b7 == 1) {
+                            if (run_status.bit.rcmu_ok == 1) {
                                 op_state = 1;
                                 break;
                             }
@@ -60,7 +60,7 @@ void state0_idle(void)
                     }
                 } else {
                     idle_wait_count = 0;
-                    if (!(fault_words.fault_batt.all & 0x200) && batt_cal_request == 1) {
+                    if (!(fault_words.fault_batt.all & FB_BMS_LOST_M) && batt_cal_request == 1) {
                         idle_cal_wait_count++;
                         if (idle_cal_wait_count <= 1500) {
                             break;
@@ -87,7 +87,7 @@ void state1_start(void)
     unsigned long ev;
     unsigned int next;
     next = 1;
-    run_status.bit.b5 = 0;
+    run_status.bit.iso_test_done = 0;
     epwm_trip_clear();
     for (;;) {
         ev = os_wait(0);
@@ -375,12 +375,12 @@ void converters_stop(void)
     relay_ctl.relay_b = 0;
     relay_ctl.relay_c = 0;
     EINT;
-    mppt_flags.flags.bit.b4 = 0;
-    mppt_flags.flags.bit.b5 = 0;
+    mppt_flags.flags.bit.pv1_tracking = 0;
+    mppt_flags.flags.bit.pv2_tracking = 0;
     ac.pf_x1000 = 1000;
     ac.pf_code = ac.pf_x1000 * 10 + 10000;
-    run_status.bit.b4 = 0;
-    state_flags.bit.b15 = 0;
+    run_status.bit.ramp_done = 0;
+    state_flags.bit.bridge_test = 0;
     soft_start_state = 0;
     soft_start_phase = 0;
     conv_mode = 0;
@@ -429,13 +429,13 @@ unsigned int start_grid_pv(void)
                         conv_mode = 0;
                     }
                 }
-                if (dsp_settings.connect_countdown < 750 && (dc_meas.bus_v + 150.0f > dc_meas.bus_v_ref && dsp_settings.start_fault_now == 1 || conv_mode == 5 && dsp_settings.start_fault_now == 0) && grid_freq_detected == 1 && grid_pll.locked == 1 && 0 == fault_words.fault_pv.bit.b5) {
-                    if ((dsp_settings.iso_check_enable == 1 && run_status.bit.b5 == 1 || dsp_settings.iso_check_enable == 0) && 0 == state_flags.bit.b3) {
+                if (dsp_settings.connect_countdown < 750 && (dc_meas.bus_v + 150.0f > dc_meas.bus_v_ref && dsp_settings.start_fault_now == 1 || conv_mode == 5 && dsp_settings.start_fault_now == 0) && grid_freq_detected == 1 && grid_pll.locked == 1 && 0 == fault_words.fault_pv.bit.no_pv) {
+                    if ((dsp_settings.iso_check_enable == 1 && run_status.bit.iso_test_done == 1 || dsp_settings.iso_check_enable == 0) && 0 == state_flags.bit.relay_test_done) {
                         relay_test_step();
                     }
-                    if (state_flags.bit.b3 == 1 && dsp_settings.connect_countdown == 1) {
+                    if (state_flags.bit.relay_test_done == 1 && dsp_settings.connect_countdown == 1) {
                         power_limits.grid_start_done = 1;
-                        mppt_flags.flags.bit.b6 = 1;
+                        mppt_flags.flags.bit.restart = 1;
                         rating_params.rated_ac_power = rating_params.grid_power_max_pv;
                         return 5;
                     }
@@ -486,12 +486,12 @@ unsigned int start_grid_batt(void)
                             dsp_settings.connect_countdown--;
                         }
                         if (dsp_settings.connect_countdown < 750 && grid_freq_detected == 1 && grid_pll.locked == 1) {
-                            if (0 == state_flags.bit.b3) {
+                            if (0 == state_flags.bit.relay_test_done) {
                                 relay_test_step();
                             }
-                            if (state_flags.bit.b3 == 1 && dsp_settings.connect_countdown == 1) {
+                            if (state_flags.bit.relay_test_done == 1 && dsp_settings.connect_countdown == 1) {
                                 power_limits.grid_start_done = 1;
-                                state_flags.bit.b13 = 1;
+                                state_flags.bit.bridge_start_grid = 1;
                                 rating_params.rated_ac_power = rating_params.batt_chg_power_max;
                                 return 6;
                             }
@@ -554,14 +554,14 @@ unsigned int start_eps_pv(void)
                     if (dsp_settings.connect_countdown == 0) {
                         state_trace = 36;
                         return 0;
-                    } else if (state_flags.bit.b0 == 1 || low_batt_wake == 1) {
+                    } else if (state_flags.bit.grid_fault == 1 || low_batt_wake == 1) {
                         if (has_eps_fault() == 0 && has_batt_fault() == 0 && dc_meas.bus_v > 3200.0f && conv_mode == 7 && dcdc_cc.start_ok == 1) {
                             relay_ctl.relay_b = 1;
                             relay_ctl.relay_c = 1;
                             DSP28x_usDelay(89999);
                             DSP28x_usDelay(53998);
-                            state_flags.bit.b12 = 1;
-                            mppt_flags.flags.bit.b6 = 1;
+                            state_flags.bit.bridge_start_eps = 1;
+                            mppt_flags.flags.bit.restart = 1;
                             return 7;
                         }
                     } else {
@@ -606,7 +606,7 @@ unsigned int start_eps_batt(void)
                     }
                 }
                 relay_test_abort();
-                if (state_flags.bit.b0 == 1 && state_flags.bit.b1 == 1) {
+                if (state_flags.bit.grid_fault == 1 && state_flags.bit.pv_fault == 1) {
                     if (dsp_settings.connect_countdown != 0 && bms.soft_start_enable == 1) {
                         dsp_settings.connect_countdown--;
                     }
@@ -618,7 +618,7 @@ unsigned int start_eps_batt(void)
                         relay_ctl.relay_c = 1;
                         DSP28x_usDelay(89999);
                         DSP28x_usDelay(89999);
-                        state_flags.bit.b12 = 1;
+                        state_flags.bit.bridge_start_eps = 1;
                         return 8;
                     }
                 } else {
@@ -641,12 +641,12 @@ void state_init(void)
     memset(&grid_func, 0, sizeof(grid_func));
     memset(&run_status, 0, sizeof(run_status));
     memset(&power_limits, 0, sizeof(power_limits));
-    fault_words.fault_stop2.bit.b2 = 1;
-    fault_words.fault_pv.bit.b5 = 1;
-    fault_words.fault_grid2.bit.b15 = 1;
-    fault_words.fault_batt.bit.b2 = 1;
-    eps_cfg.bit.b9 = 1;
-    eps_cfg.bit.b12 = 1;
+    fault_words.fault_stop2.bit.arm_link_lost = 1;
+    fault_words.fault_pv.bit.no_pv = 1;
+    fault_words.fault_grid2.bit.grid_lost = 1;
+    fault_words.fault_batt.bit.under_v = 1;
+    eps_cfg.bit.eps_allowed = 1;
+    eps_cfg.bit.grid_charge_allowed = 1;
     op_state = 0;
     dsp_settings.run_mode_req = 0;
     dsp_settings.run_mode_req = 0;
@@ -673,40 +673,40 @@ void relay_test_step(void)
         break;
     case 75:
         if (dsp_settings.relay_test_enable == 1) {
-            state_flags.bit.b5 = 1;
+            state_flags.bit.check_relay_open = 1;
         }
         break;
     case 100:
         relay_ctl.relay_a = 0;
-        state_flags.bit.b5 = 0;
+        state_flags.bit.check_relay_open = 0;
         break;
     case 150:
-        run_status.bit.b3 = 1;
+        run_status.bit.output_permitted = 1;
         break;
     case 200:
         if (dsp_settings.relay_test_enable == 1) {
-            state_flags.bit.b5 = 1;
+            state_flags.bit.check_relay_open = 1;
         }
         break;
     case 250:
-        state_flags.bit.b15 = 0;
-        state_flags.bit.b5 = 0;
+        state_flags.bit.bridge_test = 0;
+        state_flags.bit.check_relay_open = 0;
         break;
     case 300:
         relay_ctl.relay_a = 1;
         break;
     case 301:
-        state_flags.bit.b15 = 0;
+        state_flags.bit.bridge_test = 0;
         break;
     case 400:
         if (dsp_settings.relay_test_enable == 1) {
-            state_flags.bit.b4 = 1;
+            state_flags.bit.check_relay_closed = 1;
         }
         break;
     case 450:
-        state_flags.bit.b5 = 0;
-        state_flags.bit.b4 = 0;
-        state_flags.bit.b3 = 1;
+        state_flags.bit.check_relay_open = 0;
+        state_flags.bit.check_relay_closed = 0;
+        state_flags.bit.relay_test_done = 1;
         dsp_settings.relay_test_pass = 0;
         break;
     }
@@ -851,13 +851,13 @@ unsigned int has_batt_fault(void)
 /* Keeps for the start sequences whether there is a grid fault. */
 void set_grid_fault_flag(unsigned int on)
 {
-    state_flags.bit.b0 = on;
+    state_flags.bit.grid_fault = on;
 }
 
 /* Keeps for the start sequences whether there is a PV fault. */
 void set_pv_fault_flag(unsigned int on)
 {
-    state_flags.bit.b1 = on;
+    state_flags.bit.pv_fault = on;
 }
 
 /* The DC/DC stage's soft start: raises the duty until the bus side voltage is 5.5 times the
@@ -915,7 +915,7 @@ unsigned int soft_start(void)
             if (soft_start_timeout > 8000) {
                 soft_start_timeout = 0;
                 done = 0;
-                fault_words.fault_batt.bit.b5 = 1;
+                fault_words.fault_batt.bit.start_or_hv_ov = 1;
             }
         } else {
             soft_start_timeout = 0;
@@ -934,9 +934,9 @@ unsigned int soft_start(void)
 void relay_test_abort(void)
 {
     relay_ctl.relay_a = 0;
-    run_status.bit.b3 = 0;
-    state_flags.bit.b3 = 0;
-    state_flags.bit.b4 = 0;
-    state_flags.bit.b5 = 0;
+    run_status.bit.output_permitted = 0;
+    state_flags.bit.relay_test_done = 0;
+    state_flags.bit.check_relay_closed = 0;
+    state_flags.bit.check_relay_open = 0;
     GpioDataRegs.GPACLEAR.bit.GPIO31 = 1;
 }

@@ -81,12 +81,12 @@ void (*const rating_preset_tbl[9])(void) = {
 void rating_apply(void)
 {
     if (dsp_settings.preset_index != 0) {
-        fault_words.fault_stop1.bit.b10 = 0;
+        fault_words.fault_stop1.bit.no_rating = 0;
     } else {
-        fault_words.fault_stop1.bit.b10 = 1;
+        fault_words.fault_stop1.bit.no_rating = 1;
     }
     limitu(&dsp_settings.preset_index, 6, 1);
-    if (run_status.bit.b2 == 1 && cfg.pv_bus_mode == 0) {
+    if (run_status.bit.grid_tripped == 1 && cfg.pv_bus_mode == 0) {
         dsp_settings.connect_countdown = cfg.inverter_restart_delay * 50;
         if (autotest.state != 0) {
             dsp_settings.connect_countdown = 1500;
