@@ -1,0 +1,936 @@
+addr	kind	old	new	basis	note
+08014158	function	sub_08014158	__scatterload	original	Keil C library __scatter.o (link.lst of the gate library link); the row also spans __decompress
+080141E8	function	sub_080141E8	__scatterload_zeroinit	original	Keil __scatter_zi.o, per build/gate/library/link.lst
+08014204	function	sub_08014204	__rt_lib_init	original	Keil libinit.o, per link.lst
+08014208	function	sub_08014208	__rt_lib_shutdown	original	Keil libshutdown.o, per link.lst
+0801420C	function	sub_0801420C	__rt_entry	original	Keil __rtentry.o, per link.lst; calls __user_setup_stackheap, main, exit
+0801422C	function	sub_0801422C	sys_irq_disable	likely	Masks interrupts (CPSID i)
+08014230	function	sub_08014230	sys_irq_enable	likely	Unmasks interrupts (CPSIE i). nvic_init ends with this
+08014234	function	sub_08014234	sys_startup_delay	descriptive	Busy-waits 20,000,000 loop passes before any peripheral is set up
+08014242	function	sub_08014242	main	original	called by __rt_entry; clocks, board, creates the seven tasks with OSTaskCreate, starts the scheduler
+080142FC	function	sub_08014310	sys_delay_loops	descriptive	Dead. Busy-waits n x 5 empty loop passes
+08014318	function	sub_0801432C	NMI_Handler	original	NMI: returns
+0801431A	function	sub_0801432E	HardFault_Handler	original	Hard fault: requests a system reset (SCB AIRCR VECTKEY | SYSRESETREQ, keeping the priority grouping) and waits for it
+0801433E	function	sub_08014352	MemManage_Handler	original	Memory management fault: loops for ever
+08014342	function	sub_08014356	BusFault_Handler	original	Bus fault: loops for ever
+08014346	function	sub_0801435A	UsageFault_Handler	original	Usage fault: loops for ever
+0801434A	function	sub_0801435E	SVC_Handler	original	SVC: returns
+0801434C	function	sub_08014360	DebugMon_Handler	original	Debug monitor: returns
+0801434E	function	sub_08014362	TIM3_IRQHandler	original	TIM3 update, about 19.1 kHz: starts an ADC scan on every second interrupt
+080143A8	function	sub_080143BC	TIM4_IRQHandler	original	TIM4 update: clears the flag only
+080143B4	function	sub_0801460A	USART2_IRQHandler	original	USART2: nothing in this image sets the port up or enables its interrupt, so this does not run
+080143E4	function	sub_080143C8	aux_uart_rx_byte	descriptive	Receives the auxiliary MCU's pages on USART1, one byte per call
+0801456E	function	sub_080145BE	USART1_IRQHandler	original	USART1: on a receive error (PE, FE or ORE in SR) reads the data register to clear it; otherwise transmit-complete feeds the next byte, receive goes to aux_uart_rx_byte
+080145BA	function	sub_08014658	USART3_IRQHandler	original	USART3 (RS485, Modbus slave and meters): the same, receive goes to queue 2
+08014608	function	sub_080146A6	UART4_IRQHandler	original	UART4 (DSP link): the same, receive goes to queue 3
+08014656	function	sub_080146F4	ADC1_2_IRQHandler	original	End of an ADC scan (about 9.6 kHz)
+08014ABA	function	sub_08014B4C	EXTI1_IRQHandler	original	EXTI line 1: calls the USB host user callback at offset 0x14 of USB_Host's user callback table (OverCurrentDetected in ST's usbh_usr layout) and clears the line
+08014AD6	function	sub_08014B68	SysTick_Handler	original	SysTick, 1 ms: the scheduler tick (OSTimeTick), a counter usb_task_tick_count that task_usb resets, and two timing jobs: modbus_usb_wait is cleared at once (not counted down, so the 20-tick wait in modbus_slave_process lasts at most one tick)
+08014B20	function	sub_08014C8A	TIM2_IRQHandler	original	TIM2: the USB host library delay timer (usb_bsp.c)
+08014B28	function	sub_08014C92	OTG_FS_IRQHandler	original	USB OTG FS: ST's host interrupt handler
+08014BDC	function	sub_08014CA4	SetSysClockTo72	original	CMSIS system_stm32f10x.c (docs/matching.md round 4 range A)
+08014CE4	function	sub_08014DAC	SetSysClock	original	CMSIS system_stm32f10x.c
+08014CEC	function	sub_08014DB4	SystemInit	original	CMSIS system_stm32f10x.c; first call in main
+08014D48	function	sub_08014E10	SystemCoreClockUpdate	original	CMSIS system_stm32f10x.c; no callers
+08014E5C	function	sub_08014F24	uart_rx_reset	descriptive	Clears receive buffer ch and resets its queue to empty with the given size (at most 151)
+08014E9A	function	sub_08014F62	uart_tx_isr_usart1	descriptive	Sends the next byte of the USART1 queue, or marks it idle when all are sent
+08014ECE	function	sub_08014F96	uart_tx_isr_usart2	descriptive	The same for USART2, which this image does not use
+08014F04	function	sub_08014FD2	uart_tx_isr_usart3	descriptive	The same for USART3; at the end it starts the release count of the RS485 driver enable (PB2; SysTick_Handler drops it two ticks later)
+08014F42	function	sub_0801500E	uart_tx_isr_uart4	descriptive	The same for UART4; at the end it sets flag 0x10 of task 2 (task_dsp_tx may send again)
+08014F84	function	sub_08015050	uart_rx_isr	descriptive	Stores one received byte in queue ch
+08015132	function	sub_080151FE	uart_rx_getc	descriptive	Takes the next received byte of queue ch into *out and returns 0, or returns 1 when there is none
+0801521C	function	sub_080152E2	uart_tx_start	descriptive	Waits until port ch is free, then starts sending len bytes from buf (the ISR does the rest)
+080152AC	function	sub_08015378	fault_debounce_count	descriptive	Dead. A debounce counter: while value > limit it counts up to max and then sets fault bit 0x100; otherwise returns 0
+080152DA	function	sub_080153A6	dsp_link_settle_tick	descriptive	Counts dsp_link_settle_count up to 500 once the ADC offsets are known (adc_offset_state 2). task_dsp_rx calls it after 10 good frames with pages 0-3 seen
+08015316	function	sub_080153CC	dsp_parse_page	descriptive	Unpacks the telemetry page that starts at dsp_rx_frame[off] (off is 12)
+08015C2E	function	sub_08015D02	dsp_build_page	descriptive	Writes settings page dsp_tx_page into dsp_tx_frame from byte off (7): the page number, then (offsets from the page number byte; words big-endian): page 0: 1 HR2, 3 HR61, 5 HR60 PV start voltage (1550 while HR175 = 1), 7 HR125, 8 HR1, 10 HR50 (DRM cap), 11 HR51, 12 HR52, 14 HR110, 15 charge_active
+08016E50	function	sub_08016FDC	task_dsp_tx	descriptive	Task 2 (priority 2), every 60 ticks: when the last frame has gone (flag 0x10 from the UART4 transmit interrupt) and no firmware relay is running, builds and sends one 0x43 frame (layout in the file header) with the next settings page. fault_code_update runs first, so byte 2 has the current faults
+08016FAE	function	sub_080171DA	task_dsp_rx	descriptive	Task 1 (priority 1): receives and unpacks the DSP frames and runs the firmware updates
+0801737C	function	sub_0801756C	eeprom_wp_set	descriptive	Drives PB8, the EEPROM write-protect line. eeprom_write_block sets it to 1 around each page write, so 1 enables writing on this board (inference: the line is inverted between the MCU and the chip, or the chip's WP is active low)
+0801739A	function	sub_0801758A	eeprom_put_be	descriptive	Stores val big-endian as n = 1, 2 or 4 bytes at buf + off
+080173EC	function	sub_080175DC	eeprom_get_be	descriptive	Reads a big-endian value of n = 1, 2 or 4 bytes at buf + off (0 for another n)
+08017436	function	sub_08017626	eeprom_pack_header	descriptive	Builds the 32-byte header copy in eeprom_buf: 0x20, 0x20, HR1, HR2, the Modbus address, and the CRC16 of bytes 0-29 at 30
+08017494	function	sub_08017684	eeprom_unpack_header	descriptive	Checks the header copy in eeprom_buf (first byte 0x20, CRC) and, when good, restores HR1, HR2 and the Modbus address
+080174F0	function	sub_080176E0	eeprom_pack_block	descriptive	Builds a block image at buf: length and tag, the len - 4 data bytes from the RAM copy, and the CRC16 of all but the last two bytes at the end
+08017562	function	sub_08017752	eeprom_unpack_block	descriptive	Checks a block image (CRC, length byte, tag) and copies its data to the RAM copy
+080175CA	function	sub_080177BA	eeprom_write_page	descriptive	Writes 8 bytes to one EEPROM page (block, offset), inverted unless invert is 0
+08017662	function	sub_08017824	eeprom_verify_page	descriptive	Reads one 8-byte page back and compares it with data (inverted unless invert is 0)
+08017732	function	sub_0801789C	eeprom_write_block	descriptive	Writes len bytes as 8-byte pages, with a 10-tick pause before each, then reads every page back
+080177D2	function	sub_08017928	eeprom_save_dirty	descriptive	Writes every block whose bit is set in eeprom_dirty and clears the bit of each block written and verified
+08017960	function	sub_08017B9A	eeprom_read_block	descriptive	Reads one block image from the chip into buf and unpacks it into the RAM copy
+08017B38	function	sub_08017D1A	eeprom_load	descriptive	Loads block n (1-5; 5 is the header copy) from the EEPROM into RAM with up to tries attempts
+08017D0C	function	sub_08017FCC	crc16_modbus	likely	CRC16/MODBUS (polynomial 0xA001 reflected, start 0xFFFF) by the two classic tables
+08017D3E	function	sub_08017FFE	systick_int_disable	descriptive	Clears TICKINT in SysTick CTRL (before the jump to the bootloader, HR164)
+08017D50	function	sub_08018010	systick_disable	descriptive	Clears ENABLE in SysTick CTRL (before the jump to the bootloader, HR164)
+08017D62	function	sub_08017D62	meter_dir_judge_single	descriptive	Judges the direction of the one meter of HR7 = 1 (task_measure calls it while HR43 bit 0 is clear, read from source)
+08017E86	function	sub_08017E86	meter_dir_judge_dual	descriptive	The same for two meters (HR7 = 2)
+0801825E	function	sub_08018816	modbus_fc16_write_regs	likely	Function 16: writes count registers from start, each through the same checks as modbus_fc06_write_reg (see there for the register rules)
+08019EDE	function	sub_0801C160	modbus_fc06_write_reg	likely	Function 6: writes one holding register
+0801BADE	function	sub_0801FA04	modbus_fill_battery_regs	descriptive	Fills IR60-119 of slaves 0x32-0x36 from pack record n (bms_modules[n], filled by bms_poll)
+0801C11C	function	sub_0802007C	modbus_fill_bcu_regs	descriptive	Fills IR60-119 of slave 0x31: IR62 the BMS charge limit and IR63 the BMS discharge limit, in A, from DSP page 5; the rest 0
+0801C43C	function	sub_0802039C	modbus_fill_slave30_regs	descriptive	Fills IR60-119 of slave 0x30: IR99 = packs online (high byte) and 16 (low byte); the rest 0
+0801C744	function	sub_08020A32	modbus_fc04_read_input	likely	Function 4: reads input registers
+0801D252	function	sub_08021464	modbus_fc03_read_holding	likely	Function 3: reads holding registers
+0801DE6E	function	sub_08022C50	modbus_slave_process	descriptive	Handles one request from either transport (modbus_src 1 = USB CDC, 2 = RS485)
+0801E132	function	sub_0801E132	meter_poll_restart	descriptive	Starts the meter poll again at its first item: meter 2, item 3 (active power) with two meters (HR7 = 2), else meter 1, item 0
+0801E196	function	sub_0802AFD4	be_bytes_to_float	descriptive	Reads n bytes at p as a big-endian value into a float (used for the meters' IEEE 754 registers)
+0801E210	function	sub_0802CAF8	meter_rx_frame	descriptive	A reply of meter 1 or 2 (task_modbus_rs485 calls it for frames that start with 1 or 2)
+0801ED6C	function	sub_08022F7A	task_modbus_rs485	descriptive	Task 3 (priority 3), every 5 ticks: both ends of the one RS485 port (USART3)
+0801F5AC	function	sub_0802AFF2	bin_to_bcd	descriptive	Dead. Meant to turn a number into packed BCD; returns only the last pair of digits it converted
+0801F618	function	sub_08023144	i2c_delay	descriptive	Busy-waits 60 NOPs: the I2C bit timing
+0801F628	function	sub_08023154	i2c_sda_dir	descriptive	SDA (PB7) as input with pull-up (0) or push-pull output (1)
+0801F66A	function	sub_08023196	i2c_scl_dir	descriptive	SCL (PB6) as input with pull-up (0) or push-pull output (1)
+0801F6AC	function	sub_080231D8	i2c_sda_write	descriptive	Drives SDA high (1) or low (0)
+0801F6D0	function	sub_080231FC	i2c_scl_write	descriptive	Drives SCL high (1) or low (0)
+0801F6F4	function	sub_08023220	i2c_wait_ack	descriptive	Clocks the acknowledge bit; returns 1 when the slave pulled SDA low (ACK), 0 for NACK
+0801F736	function	sub_08023262	i2c_bus_recover	descriptive	Clocks SCL up to four times until SDA reads high, to free a slave stuck in a read
+0801F780	function	sub_080232AC	i2c_start	descriptive	START condition: SDA falls while SCL is high
+0801F7AC	function	sub_080232D8	i2c_stop	descriptive	STOP condition: SDA rises while SCL is high
+0801F7D4	function	sub_08023300	i2c_read_bit	descriptive	Clocks in one bit
+0801F81E	function	sub_0802334A	i2c_read_byte	descriptive	Clocks in one byte, MSB first (no acknowledge; the caller sends it)
+0801F878	function	sub_080233A4	i2c_write_bit	descriptive	Clocks out one bit
+0801F8AC	function	sub_080233D8	i2c_write_byte	descriptive	Clocks out one byte, MSB first; returns 1 when it was acknowledged
+0801F8FA	function	sub_08023426	i2c_send_ack	descriptive	Sends an ACK (a 0 bit)
+0801F904	function	sub_08023430	i2c_write_reg	descriptive	Dead. Writes a byte to a register of an I2C device (address byte, register, value)
+0801F938	function	sub_08023464	i2c_read_reg	descriptive	Dead. Reads a byte from a register of an I2C device
+0801F988	function	sub_080234B4	sys_runtime_vars_init	descriptive	Puts the run-time state in its start values: PB5 low, run mode 0, counters and flags cleared
+0801F9FC	function	sub_08023530	uart_init_all	descriptive	Sets up the three ports at 9600 baud with receive and transmit-complete interrupts, and resets their receive queues to 150 bytes
+0801FC3A	function	sub_0802382C	gpio_pc9_set	descriptive	Drives PC9: scheduler_periodic_update sets it to 1 on every pass after the first 3 s, and nothing sets it back
+0801FC58	function	sub_0802384A	gpio_pc9_init	descriptive	PC9 as a push-pull output, low
+0801FC86	function	sub_08023878	adc_dma_init	descriptive	ADC1 scans 8 channels into adc_dma_buf by DMA1 channel 1 (circular, 16-bit), started by software (TIM3_IRQHandler), with the end-of-conversion interrupt on, then calibrates
+0801FE86	function	sub_08023A76	tim3_init	descriptive	TIM3 update interrupt at 72 MHz / 15 / 251, about 19.1 kHz
+0801FEC8	function	sub_08023AB8	cal_gain_validate	descriptive	Checks one calibration gain: 0x2D0..0x533 (0.70 to 1.30 in Q10) passes and returns 1; anything else is replaced by 0x400 (1.0) and returns 0
+0801FEEA	function	sub_08023ADA	cal_gains_validate_all	descriptive	Runs cal_gain_validate over the 9 gains of block 2 and the four unnamed words at +0x24, +0x28, +0x2C and +0x30
+0801FF54	function	sub_08023B5C	grid_load_country_bytes	descriptive	Loads the two per-country bytes the DSP gets on pages 2 and 3: the low byte of word 11 of the country's row in grid_limits_tbl[grid_table_set] and of word 9 of its row in grid_limits_tbl2
+0801FF8A	function	sub_08023B92	grid_load_country_limits	descriptive	Copies the grid code's trip limits into the settings: HR71-78 and HR62/HR61 from grid_limits_tbl, HR63-70 from tbl2, HR79-82 from tbl3, HR83 from tbl4, and two more words to +0x69/+0x6B. The frequency limits get HR28 enable_60hz_freq_mode x 1000 added
+080202B6	function	sub_08023EC4	grid_country_from_setting	descriptive	Takes the grid code from HR2: grid_country is the high byte when it is below 16 and the low byte (the model) is at most 0x32
+0802032A	function	sub_08023F38	cfg_defaults_grid	descriptive	Defaults of the grid-code and power-quality settings, the same for every country: HR123 24, settings +0x75 5020, the power rates (active 100 %, reactive 0, PF 0), HR130-145 and others
+080203E0	function	sub_08024064	cfg_load_defaults	descriptive	Writes the factory defaults of block 1 (cfg_settings) into RAM when the argument is 1; any other value does nothing
+0802057A	function	sub_08024368	cfg_load_all	descriptive	Boot-time load of every EEPROM block (eeprom_load, five tries each), with defaults where a block fails, and the dirty bit set so the defaults get written back: block 1 settings: on failure zero it, serial "XXXXXXXXXX", defaults; then try the 32-byte header copy (module HR1/HR2, Modbus address)
+080207EE	function	sub_080207EE	led_meter_init	descriptive	PA4, the meter indicator (led_meter_set), as a push-pull output
+08020814	function	sub_080246EA	output_drive_pin_set	descriptive	Drives PB5, which follows output_enabled; what it is wired to is not in the code
+0802082E	function	sub_08024704	output_drive_gpio_init	descriptive	PB5 as a push-pull output, low
+0802085A	function	sub_08024730	i2c_gpio_init	descriptive	PB6, PB7, PB8 (I2C SCL, SDA, EEPROM write protect) as push-pull outputs
+08020882	function	sub_08024758	gpio_pd2_init	descriptive	PD2 as a floating input (sampled by ADC1_2_IRQHandler)
+080208A8	function	sub_0802477E	led_fault_gpio_init	descriptive	PB9, the fault LED, as a push-pull output
+080208D0	function	sub_080247A6	led_set	descriptive	Sets status LED 1 (PB1) or 2 (PB0) on (1) or off (0); other numbers and values do nothing
+08020912	function	sub_080247E8	led_gpio_init	descriptive	PB0 and PB1, the status LEDs, as push-pull outputs
+08020936	function	sub_0802480C	panel_gpio_init	descriptive	The panel indicator pins PB12-PB15, PC6 and PC7 as push-pull outputs
+08020980	function	sub_08024896	board_init	descriptive	Board bring-up, in order: panel, LED, fault LED, PD2, I2C, output drive and meter LED pins, then cfg_load_all (settings from the EEPROM), TIM3, ADC with DMA, PC9, the UARTs and the run-time variables
+080209C8	function	sub_080248E4	hex_nibble_to_ascii	descriptive	Dead. 0-9 to "0"-"9", 10-15 to "A"-"F"
+080209DE	function	sub_080248FA	cfg_limit_check	descriptive	The range check the Modbus handlers call for grid voltage and frequency limits (HR63-66, 71-74, 79-82): it accepts everything
+080209E4	function	sub_08024900	rs485_modbus_de_set	descriptive	Drives PB2, the RS485 driver enable, and clears the release counter; SysTick_Handler releases it two ticks after the last byte has gone (uart_tx_isr_usart3 starts the count)
+08020A04	function	sub_08024940	led_fault_set	descriptive	Drives PB9, the fault LED
+08020A22	function	sub_08020A22	led_meter_set	descriptive	Drives PA4, the meter indicator: meter_rx_frame toggles it with the replies it accepts
+08020A74	function	sub_0802495E	tim4_init	descriptive	Dead. TIM4 update interrupt at 72 MHz / 10 / 37; nothing calls it, and TIM4_IRQHandler only clears the flag
+08020AB6	function	sub_080249D4	nvic_init	descriptive	Moves the vector table to 0x08014000 (the application starts there; a bootloader sits below, inference), selects priority group 0 (no preemption between these IRQs, 4 bits of sub-priority) and enables, in sub-priority order: TIM3 (0), ADC1_2 (1), USART1 (5), USART3 (6), UART4 (7)
+08020B64	function	sub_08024AA0	stub_noop_1	descriptive	Dead. Returns at once
+08020B66	function	sub_08024AA2	stub_noop_2	descriptive	Dead. Returns at once
+08020B68	function	sub_08024AA4	stub_noop_3	descriptive	Dead. Returns at once
+08020B6A	function	sub_08024AA6	stub_noop_4	descriptive	Dead. Returns at once
+08020B6C	function	sub_08024AA8	gpio_pe2_init	descriptive	Dead. PE2 as a push-pull output
+08020B92	function	sub_08024ACE	gpio_pe2_set	descriptive	Dead. Drives PE2
+08020BAC	function	sub_08024AE8	panel_led_pc7_set	descriptive	Drives PC7 (on when the charge status is not 1-4 and not 7)
+08020BC6	function	sub_08024B02	panel_led_pc6_set	descriptive	Drives PC6 (on while the charge status is 1-4)
+08020BE0	function	sub_08024B1C	panel_led_pv_set	descriptive	Drives PB13 (PV present)
+08020BFE	function	sub_08020BFE	panel_led_load_set	descriptive	Drives PB12 (load present)
+08020C1C	function	sub_08024B58	panel_led_import_set	descriptive	Drives PB15, on while ct_power is below 0 (importing)
+08020C3A	function	sub_08024B76	panel_led_export_set	descriptive	Drives PB14, on while ct_power is 0 or more (exporting)
+08020C6C	function	sub_08024BA4	calc_checksum_xor_index	descriptive	Dead. Sums buf[i] ^ i for i from first to last (i counted as a byte) and returns the sum, or 0xFFFF when the sum is 0 or does not fit 16 bits
+08020C98	function	sub_08024BD0	min3	descriptive	Dead. The smallest of three ints
+08020CB6	function	sub_08024BEE	max3	descriptive	Dead. The largest of three ints
+08020CD4	function	sub_08024C0C	median3	descriptive	Dead. The middle one of three ints
+08020D02	function	sub_08024C3A	clamp	descriptive	Dead. Returns v (the second argument) limited to lo..hi (the first and third)
+08020D1C	function	sub_08024C54	div_u16_safe	descriptive	Dead. a / b truncated to 16 bits, or 0 when b is 0
+08020D2C	function	sub_08024C64	isqrt_div	descriptive	Integer square root of sum / n (an RMS from a sum of squares), by five Newton steps from a first guess picked by size
+08020D7A	function	sub_08024CB2	fault_set	descriptive	Sets fault bits (with interrupts masked)
+08020D94	function	sub_08024CCA	fault_clear	descriptive	Clears fault bits (with interrupts masked)
+08020DAE	function	sub_08024CE2	fault_test	descriptive	Dead. 1 when any of the bits is set
+08020DC0	function	sub_08024CF4	dsp_warning_test	descriptive	Tests bits of the DSP's warning word (frame bytes 7-8)
+08020DD2	function	sub_08024D06	fault_check_mode	descriptive	Returns 1 (and sets run mode 3) when a fault other than the aux link fault is set, 0 when there is none; in run mode 4 (firmware update) it returns 1 and changes nothing
+08020DFA	function	sub_08024D2E	fault_none	descriptive	Dead. 1 when no fault is set
+08020E08	function	sub_08024D3C	output_drive_off	descriptive	PB5 low
+08020E12	function	sub_08024D46	output_drive_on	descriptive	PB5 high
+08020E1C	function	sub_08024D50	counter_wrap_inc	descriptive	Dead. Increments a byte counter and wraps it from above max back to min
+08020E28	function	sub_08024D5C	led_status_update	descriptive	Drives status LEDs 1 and 2 from the run mode, every 20 ms: firmware relay alternate, 200 ms each mode 1 (normal) LED 1 on, or a short blink-off (25 of 200 passes) while the DSP SOC is at or below HR114 + 1 and no calibration runs (inference: "battery at reserve")
+08021038	function	sub_08024F5C	fault_code_update	descriptive	Outside run mode 4: re-checks the run mode and sets fault_code to the lowest fault bit (1-32, 0 for none)
+08021054	function	sub_08024F78	fault_led_update	descriptive	Fault LED (PB9): while a fault is set, on for 20 passes of 90, else off
+080210B0	function	sub_08024FD4	fault_log_push	descriptive	Dead. Would push the current fault code, its data word and the time onto the five 9-byte fault records and mark block 2 for saving
+08021226	function	sub_08025144	event_log_push	descriptive	Dead. Would push the fault code and time onto the 50 five-byte event records (block 3)
+08021270	function	sub_0802518E	eeprom_reload_flagged	descriptive	Re-reads from the EEPROM the blocks (2, 3 and 4) that are marked dirty, and clears the mark of each block that now reads well. task_monitor calls it twice (pass 100 and 200) when the boot load failed
+080212F2	function	sub_0802523A	calib_table_defaults	descriptive	Calibration defaults: every halfword of block 2 to 0x400 (gain 1.0), then the offsets to 0
+08021334	function	sub_08025284	ntc_heatsink_temp_update	likely	Heatsink temperature: scales the ADC reading by 30/33, converts it with a 14-piece linear table (the same in all three NTC functions; result in 0.1 degC, inference from the numbers) and averages 128 readings into heatsink_temp (IR41)
+08021544	function	sub_08025494	ntc_charger_temp_update	likely	Charger temperature, the same way (IR55)
+0802178A	function	sub_080256D8	ntc_stub	descriptive	Empty; called between the two NTC updates
+0802178C	function	sub_080256DA	ntc_battery_temp_update	likely	Battery temperature from the NTC reading the aux MCU sends (lead acid only), the same table, 128-reading average into batt_temp (IR56)
+08021988	function	sub_080258D6	batt_soc_from_voltage	descriptive	Lead-acid SOC (HR54 = 0) from the battery voltage, linear between HR97 and the top: SOC = (V - HR97) x 100 / (top - HR97), top = HR98 while charging (status 2 or 3), else 96 % of HR98; capped at 97 while charging and 100 otherwise 0 at or below HR97 or when the DSP's battery state is 3 or more
+08021A8E	function	sub_080259DE	drm_mode_eval	likely	Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand response (inference from the 2/48/73/100 % steps and the numbering DRM0 to DRM4): DRM0 (bits 8-9): not 0 allows running (drm0_run_allowed), 0 asks for a stop, except on grid code 8
+08021C46	function	sub_08025B80	power_flow_update	descriptive	The powers that are not integrated: the PV powers, the battery, and the inverter power, which is meter 2's reading once both meters have answered completely and the DSP's figure otherwise
+08021C94	function	sub_08026426	task_monitor	descriptive	Task 4 (priority 4), every 20 ticks: - LEDs, NTC temperatures; - the aux MCU link: a timeout of 1000 passes (10000 off-grid) sets the aux link fault; when a capture is complete it computes the CT power as sum(ADC ch0 x aux waveform) / 0x776 and the CT current as the RMS of the aux waveform x 10
+0802267C	function	sub_08026BA4	inv_output_enable_ctrl	descriptive	Decides output_enabled: off at once while the DSP's frame byte 9 is 0, or HR53 = 0, or (in run mode 1) a fault is set; otherwise on after 20 passes. PB5 follows it (TIM3_IRQHandler)
+080226F8	function	sub_08026C28	calib_apply_q10	descriptive	Dead. (x x gain + offset) >> 10, 0 when not positive
+08022710	function	sub_08026C40	bms_poll	descriptive	The battery pack poll, once per task_measure pass (about every 20 ms, from the ADC window)
+08022DC4	function	sub_08027318	bms_update_fail_flag_load	descriptive	On the 10th pass after boot: copies the stored "battery firmware update failed" word (block 2 +0x34) into bms_update_failed (1 only when it is exactly 1), then clears the stored word and marks block 2 for saving
+08022E06	function	sub_0802735A	task_measure	descriptive	Task 0 (priority 0), every 25 ticks or on flag 2 (end of an ADC window): output enable; on flag 1 flips measure_tick_toggle, which nothing reads; on flag 2
+08022F38	function	sub_08027474	crc32_init	descriptive	Starts a CRC-32: *crc = 0xFFFFFFFF
+08022F40	function	sub_0802747C	bit_reflect	descriptive	Reverses the low n bits of v
+08022F64	function	sub_080274A0	crc32_table_init	descriptive	Dead. Would build the 256-entry reflected CRC-32 table at crc32_table from a polynomial
+08022FA2	function	sub_080274DE	crc32_update	descriptive	Table-driven CRC-32 update over n bytes
+08022FCA	function	sub_08027506	fault_lowest_bit	descriptive	The number (1-32) of the lowest set bit of the fault flags, 0 when none is set
+08022FF0	function	sub_0802752C	energy_accumulate	descriptive	Every 500 ms: integrates the powers into the energy counters of block 4
+0802352E	function	sub_08027A80	max3_u32	descriptive	Dead. The largest of three values, compared unsigned
+0802354C	function	sub_0802887C	sched_charge_slots_eval	descriptive	charge_active = 1 inside the one charge slot (HR94/95), with HR96 = 1 and on grid (sys_mode 1)
+080235F6	function	sub_08028E60	sched_discharge_slots_eval	descriptive	discharge_active = 1 inside discharge slot 1 (HR56/57) or 2 (HR44/45), with HR59 = 1, on grid and no charge
+08023770	function	sub_08024CBA	sched_export_slots_eval	descriptive	The battery power mode for the DSP, normally HR27
+08023926	function	sub_08029548	batt_night_recovery_charge	descriptive	Night recovery charge, between 01:00 and 04:59 on grid with no charge active
+08023A3C	function	sub_0802965E	status_outputs_update	descriptive	The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14 exporting and PB15 importing by the sign of ct_power (both off when off grid), PC6/PC7 the charge status (1-4 or not; both off at 7)
+08023AF0	function	sub_08025044	scheduler_periodic_update	descriptive	The housekeeping of each 500 ms pass of task_schedule: - PC9 to 1 after the first 3 s; - the clock: RTC_Get every second pass, unless a clock write is pending or an update runs; a pending clock write is given up after 60 s; - the dongle watchdog (USB CDC, not a stick)
+08023D18	function	sub_080299D0	sched_charge_discharge_eval	descriptive	The normal mode: the charge and discharge slots, then the calibration (HR29 non-zero, on grid): bit 1 clear means discharge, bit 1 set and bit 2 clear means charge (task_dsp_rx moves the bits on)
+08023DF0	function	sub_08029A3A	batt_auto_judge_type	descriptive	Called on every pass of task_schedule
+08023E5C	function	sub_08023E5C	batt_line_resistance_check	descriptive	Dead: no caller, and line_res_check_enable is cleared first, so only the first branch can run
+08023F32	function	sub_08029AA6	task_schedule	descriptive	Task 5 (priority 5), every 500 ticks: - DSP page 4 byte 16 set for 5 passes starts the battery firmware relay (dsp_flash_mode = 1); - HR200 is cleared after 240 passes; - HR329 forcing is cleared after 14400 passes (2 h) with the DSP SOC below 10; - the RTC is started once the settings are loaded
+08024110	function	sub_08029C84	USB_OTG_BSP_TimeInit	original	Enables TIM2's interrupt (priority group 2, preemption 1, sub 1) and its clock
+0802413E	function	sub_08029CB2	USB_OTG_BSP_Init	original	USB OTG FS clock from the PLL VCO / 3 (48 MHz), the OTG FS AHB clock on, then the delay timer
+08024156	function	sub_08029CCA	USB_OTG_BSP_EnableInterrupt	original	Enables the OTG FS interrupt (priority group 1, preemption 1, sub 3)
+08024182	function	sub_08029CF6	USB_OTG_BSP_DriveVBUS	original	Does nothing: VBUS is not switched by the ARM on this board (inference)
+08024184	function	sub_08029CF8	BSP_SetTime	original	Starts TIM2 for one delay unit: 1 us (period 12 at 72/6 MHz) or 1 ms (period 12000)
+080241F2	function	sub_08029D66	BSP_Delay	original	Busy-waits n delay units of TIM2 (TIM2_IRQHandler counts BSP_delay down)
+08024218	function	sub_08029D8C	USB_OTG_BSP_mDelay	original	Waits n milliseconds
+08024226	function	sub_08029D9A	USB_OTG_BSP_ConfigVBUS	original	Waits 200 ms (no VBUS switch to configure)
+08024232	function	sub_08029DA6	USB_OTG_BSP_uDelay	original	Waits n microseconds
+08024240	function	sub_08029DB4	USB_OTG_BSP_TimerIRQ	original	TIM2 update: counts BSP_delay down and stops the timer at 0
+08024278	function	sub_08029DEC	USBH_USR_Init	original	Host user init: marks that it ran once
+08024286	function	sub_08029DFA	USBH_USR_DeviceAttached	original	Does nothing
+08024288	function	sub_08029DFC	USBH_USR_UnrecoveredError	original	Does nothing
+0802428A	function	sub_08029DFE	USBH_USR_DeviceDisconnected	original	A device was unplugged: abandons a DSP or ARM update in progress, sets the class back to CDC (2) and clears the "serial number written" indication
+080242BA	function	sub_08029E2E	USBH_USR_ResetDevice	original	Does nothing
+080242BC	function	sub_08029E30	USBH_USR_DeviceSpeedDetected	original	Does nothing (a NOP for speeds other than 0 and 1)
+080242C6	function	sub_08029E3A	USBH_USR_Device_DescAvailable	original	Does nothing (the pointer copy is a dead local)
+080242CA	function	sub_08029E3C	USBH_USR_DeviceAddressAssigned	original	Does nothing
+080242CC	function	sub_08029E3E	USBH_USR_Configuration_DescAvailable	original	Takes the class of the device's interface (byte 5 of the interface descriptor): 8 mass storage, 2 CDC (then starts CDC reception)
+080242FA	function	sub_08029E6A	USBH_USR_Manufacturer_String	original	Does nothing
+080242FC	function	sub_08029E6C	USBH_USR_Product_String	original	Does nothing
+080242FE	function	sub_08029E6E	USBH_USR_SerialNum_String	original	Does nothing
+08024300	function	sub_08029E70	USBH_USR_EnumerationDone	original	Enumeration done: points UserCb.Receive (the CDC receive callback) at modbus_slave_process (0x0801DE6F), so dongle frames go to the Modbus slave
+08024308	function	sub_08029E78	USBH_USR_DeviceNotSupported	original	Does nothing
+0802430A	function	sub_08029E7A	USBH_USR_UserInput	original	Always "go on" (1)
+0802430E	function	sub_08029E7E	USBH_USR_OverCurrentDetected	original	Does nothing
+08024310	function	sub_08029E80	usb_disk_getfree	likely	Dead. Total and free space of a FatFs volume in KB (512-byte sectors)
+0802435A	function	sub_08029ECA	usb_check_update_files	descriptive	Looks at the update files on a newly mounted stick (rules in the file header) and starts at most one DSP update (dsp_flash_step = 1), one ARM update (arm_update_state = 1) or one battery relay (bms_update_pending, which the DSP acknowledges on page 4 byte 16)
+0802446E	function	sub_0802A060	USBH_USR_MSC_Application	original	The class application, called by the host state machine
+0802454A	function	sub_0802A13C	USBH_USR_DeInit	original	Resets the application state
+08024552	function	sub_0802A144	usb_read_msn_file	descriptive	Opens and reads MSN.txt (10 bytes) and closes it
+08024574	function	sub_0802A166	dsp_fw_update_process	descriptive	The DSP firmware update over UART4, one step per call from task_dsp_rx (every 10 ticks)
+08024A8E	function	sub_0802A680	arm_fw_update_arm_bootflag	descriptive	The ARM self-update: after a 2000-tick pause it writes 0 over the version word at 0x08013FFC (just below the application, in the bootloader's area, inference) and, when that worked, sets arm_update_state = 2
+08024AF0	function	sub_0802A726	bms_fw_update_process	descriptive	The battery firmware relay: streams ARMStore.bin (a battery image) to the DSP on UART4, which passes it to the BMS (inference)
+08024EA4	function	sub_0802AAA8	RTC_NVIC_Config	likely	Dead. Would enable the RTC interrupt
+08024EC4	function	sub_0802AAC8	RTC_Get_Week	likely	Day of the week (0 Sunday) for a year, month and day
+08024F38	function	sub_0802AB3C	Is_Leap_Year	likely	1 for a leap year
+08024F72	function	sub_0802AB76	RTC_Get	likely	Converts the RTC counter into rtc_time
+08025066	function	sub_0802AC66	RTC_Set	likely	Sets the RTC counter from a date and time in 1970-2099
+0802511E	function	sub_0802AD1E	RTC_Init	likely	Starts the RTC. When BKP DR4 does not hold the "set" mark it resets the backup domain, starts the LSE (waiting up to 250 x 10 ticks; returns 0 when it does not start), selects it, sets the 1 Hz prescaler, sets 2017-03-01 02:03:04 and writes the mark
+080251DA	function	sub_0802ADDA	RTC_IRQHandler	original	RTC interrupt: reads the time on the second or alarm flag (never enabled; see the header)
+08025206	function	sub_0802AE06	RTC_Alarm_Set	likely	Dead. Sets the RTC alarm to a date and time, like RTC_Set
+080252E0	function	sub_0802AEE0	usb_cdc_line_coding_init	descriptive	The CDC line coding to set on the dongle: 57600 baud, 8 data bits, 1 stop bit, no parity
+080252F4	function	sub_0802AEF4	task_usb	descriptive	Task 6 (priority 6), every tick, 10 s after start (usb_start_delay counts 500 ms passes to 20) and once the settings are loaded: on a class change starts USBH_Init with the CDC or MSC class driver; otherwise runs USBH_Process
+080253D4	function	sub_0802D6A8	Reset_Handler	original	reset vector Reset_Handler; startup_stm32f10x_cl.s
+080253F0	function	sub_0802D6C4	__user_initial_stackheap	original	startup file at: line; Keil stack/heap hook
+08027FC4	function	sub_08030298	OS_SchedNew	likely	highest ready priority from OSRdyGrp via OSUnMapTbl (returns it)
+0802801E	function	sub_080302F2	OS_Sched	likely	docs/matching.md: calls OSCtxSw
+08028052	function	sub_08030328	OS_InitStkPool	descriptive	zeroes the task stack pool os_stk_pool (4000 words) and sets the stack allocation pointer to its top
+08028070	function	sub_08030344	OS_InitMisc	likely	zeroes OSRdyGrp, OSPrioCur, OSPrioHighRdy, OSTCBHighRdy, OSTCBCur
+08028088	function	sub_0803035C	OS_InitTCBList	likely	clears the 11 TCBs
+080280D0	function	sub_080303A4	OSTaskStkInit	original	uC/OS-II Cortex-M3 port: xPSR 0x01000000, LR 0xFFFFFFFE, R12 0x12121212 ... R4 0x04040404
+0802816A	function	sub_0803043E	OSTaskSwHook	likely	empty function after OSTaskStkInit, as in os_cpu_c.c; nothing calls it
+0802816C	function	sub_08030440	OS_ENTER_CRITICAL	likely	wrapper calling sys_irq_disable (interrupt disable)
+08028174	function	sub_08030448	OS_EXIT_CRITICAL	likely	wrapper calling sys_irq_enable (interrupt enable)
+08028210	function	sub_080304E4	os_flags_pend	descriptive	current task waits until a flag outside the mask is posted; returns the flags and keeps only masked ones
+08028280	function	sub_08030556	os_flags_accept	descriptive	returns and clears the current task's posted flags
+0802829E	function	sub_08030576	os_flags_post	descriptive	posts flags to a task and makes it ready (critical section)
+080282DA	function	sub_080305B0	os_flags_post_isr	descriptive	same without the critical section (tick and ISR use)
+08028318	function	sub_080305EC	OSInit	likely	stack pool, misc and TCB init
+08028328	function	sub_080305FC	OSStart	likely	docs/matching.md; calls OSStartHighRdy
+0802835A	function	sub_0803062E	OSTaskCreate	likely	(task, arg, stack words, prio): carves the stack from the pool, OSTaskStkInit, fills the TCB; main creates 8 tasks
+080283B2	function	sub_08030686	OSIntExit	likely	docs/matching.md; calls OSIntCtxSw
+080283E8	function	sub_080306BC	OSTaskStkChk	likely	counts unused (zero) stack words of a task
+08028464	function	sub_08030738	OSTimeTick	likely	from SysTick_Handler: per-task period counters post flag 1
+0802849A	function	sub_0803076E	OS_CPU_SysTickInit	likely	SysTick_Config(SystemCoreClock/1000), 1 ms tick
+080284F6	function	sub_080307CA	os_task_delay	descriptive	(prio, first, period): sleep for `first` ticks via the task's period counter, then restore the period
+08028568	function	sub_0803083C	ld_word	original	FatFs R0.12c ff.c, in source order
+08028574	function	sub_08030848	ld_dword	original	FatFs R0.12c
+0802858C	function	sub_08030860	st_word	original	FatFs R0.12c
+08028598	function	sub_0803086C	st_dword	original	FatFs R0.12c
+080285B0	function	sub_08030884	mem_cpy	original	FatFs R0.12c
+080285CA	function	sub_0803089E	mem_set	original	FatFs R0.12c
+080285DC	function	sub_080308B0	mem_cmp	original	FatFs R0.12c
+08028600	function	sub_080308D4	chk_chr	original	FatFs R0.12c
+08028614	function	sub_080308E8	sync_window	original	FatFs R0.12c
+08028666	function	sub_0803093A	move_window	original	FatFs R0.12c
+0802869A	function	sub_0803096E	sync_fs	original	FatFs R0.12c
+08028720	function	sub_080309F4	clust2sect	original	FatFs R0.12c
+0802873A	function	sub_08030A0E	get_fat	original	FatFs R0.12c
+0802881A	function	sub_08030AEE	put_fat	original	FatFs R0.12c
+08028952	function	sub_08030C26	remove_chain	original	FatFs R0.12c
+080289EC	function	sub_08030CC0	create_chain	original	FatFs R0.12c (free_clst <= n_fatent-2 test)
+08028AD4	function	sub_08030DA8	dir_sdi	original	FatFs R0.12c
+08028B6E	function	sub_08030E42	dir_next	original	FatFs R0.12c
+08028C7A	function	sub_08030F4E	dir_alloc	original	FatFs R0.12c
+08028CDA	function	sub_08030FAE	ld_clust	original	FatFs R0.12c
+08028D00	function	sub_08030FD4	st_clust	original	FatFs R0.12c
+08028D24	function	sub_08030FF8	dir_read	original	FatFs R0.12c (dp, vol)
+08028D98	function	sub_0803106C	dir_find	original	FatFs R0.12c
+08028E04	function	sub_080310D8	dir_register	original	FatFs R0.12c
+08028E40	function	sub_08031114	dir_remove	original	FatFs R0.12c
+08028E60	function	sub_08031134	get_fileinfo	original	FatFs R0.12c
+08028EEC	function	sub_080311C0	create_name	original	FatFs R0.12c
+08028FB8	function	sub_0803128C	follow_path	original	FatFs R0.12c
+0802905A	function	sub_0803132E	get_ldnumber	original	FatFs R0.12c
+080290A2	function	sub_08031376	check_fs	original	FatFs R0.12c
+08029116	function	sub_080313EA	find_volume	original	FatFs R0.12c
+0802941E	function	sub_080316F2	validate	original	FatFs R0.12c
+0802945A	function	sub_0803172E	f_mount	original	FatFs R0.12c (called with "0:")
+080294B0	function	sub_08031784	f_open	original	FatFs R0.12c
+0802969E	function	sub_08031972	f_read	original	FatFs R0.12c
+0802984A	function	sub_08031B1E	f_write	original	FatFs R0.12c
+08029A28	function	sub_08031CFC	f_sync	original	FatFs R0.12c
+08029AC8	function	sub_08031D9C	f_close	original	FatFs R0.12c (calls f_sync)
+08029AEA	function	sub_08031DBE	f_lseek	original	FatFs R0.12c
+08029C6E	function	sub_08031F42	f_opendir	original	FatFs R0.12c
+08029CDE	function	sub_08031FB2	f_closedir	original	FatFs R0.12c
+08029CF6	function	sub_08031FCA	f_readdir	original	FatFs R0.12c
+08029D44	function	sub_08032018	f_stat	original	FatFs R0.12c
+08029D82	function	sub_08032056	f_getfree	original	FatFs R0.12c (path, &nclst, &fs)
+08029E7E	function	sub_08032152	f_truncate	original	FatFs R0.12c
+08029F30	function	sub_08032204	f_unlink	original	FatFs R0.12c; called with "0:DSPStore.bin", "0:ARMStore.bin"
+08029FDA	function	sub_080322AE	f_mkdir	original	FatFs R0.12c
+0802A138	function	sub_0803240C	f_rename	original	FatFs R0.12c ff.c f_rename (path_old, path_new; follow_path, dir_register, '..' entry fix-up); no callers in the image
+0802A248	function	sub_0803251C	USB_OTG_EnableCommonInt	original	usb_core.c: clears GINTSTS 0xBFFFFFFF, unmasks wkupintr+usbsuspend; called by EnableHostInt
+0802A27C	function	sub_08032550	USB_OTG_CoreReset	original	usb_core.c: waits GRSTCTL.AHBIDL then sets CSRST, 200000-loop timeouts
+0802A2E8	function	sub_080325BC	USB_OTG_WritePacket	original	usb_core.c: copies (len+3)/4 words to DFIFO[ch_ep_num] when DMA off
+0802A328	function	sub_080325FC	USB_OTG_ReadPacket	original	usb_core.c: reads (len+3)/4 words from DFIFO[0], returns dest pointer
+0802A350	function	sub_08032624	USB_OTG_SelectCore	original	usb_core.c: fills cfg/regs for FS core (0x50000000, 8 host channels) or HS core
+0802A41C	function	sub_080326F0	USB_OTG_CoreInit	original	usb_core.c: GUSBCFG/GCCFG set-up, core reset, AHB config
+0802A542	function	sub_08032816	USB_OTG_EnableGlobalInt	original	usb_core.c: sets GAHBCFG.GINTMSK
+0802A564	function	sub_08032838	USB_OTG_DisableGlobalInt	original	usb_core.c: clears GAHBCFG.GINTMSK
+0802A586	function	sub_0803285A	USB_OTG_FlushTxFifo	original	usb_core.c: GRSTCTL.TXFFLSH with fifo number
+0802A5D6	function	sub_080328AA	USB_OTG_FlushRxFifo	original	usb_core.c: GRSTCTL.RXFFLSH
+0802A61C	function	sub_080328F0	USB_OTG_SetCurrentMode	original	usb_core.c: GUSBCFG force host (1) / force device (0), 50 ms delay
+0802A66A	function	sub_0803293E	USB_OTG_GetMode	original	usb_core.c: GINTSTS & 1
+0802A680	function	sub_08032954	USB_OTG_IsDeviceMode	original	usb_core.c: GetMode != HOST
+0802A696	function	sub_0803296A	USB_OTG_IsHostMode	original	usb_core.c: GetMode == HOST
+0802A6AA	function	sub_0803297E	USB_OTG_ReadCoreItr	original	usb_core.c: GINTSTS & GINTMSK
+0802A6BA	function	sub_0803298E	USB_OTG_ReadOtgItr	original	usb_core.c: returns GOTGINT
+0802A6C2	function	sub_08032996	USB_OTG_EnableHostInt	original	usb_core.c: GINTMSK rxflvl/incomplisoout/hcintr/portintr
+0802A746	function	sub_08032A1A	USB_OTG_ReadHPRT0	original	usb_core.c: HPRT0 with the write-1-to-clear bits masked
+0802A776	function	sub_08032A4A	USB_OTG_DriveVbus	original	usb_core.c: BSP DriveVBUS then HPRT0.prtpwr, 200 ms
+0802A7D2	function	sub_08032AA6	USB_OTG_ResetPort	original	usb_core.c: HPRT0.prtrst 100 ms then release, 20 ms
+0802A812	function	sub_08032AE6	USB_OTG_InitFSLSPClkSel	original	usb_core.c: HCFG.fslspclksel
+0802A82A	function	sub_08032AFE	USB_OTG_CoreInitHost	original	usb_core.c: FIFO sizes 128/96/96, flushes, clears channel ints, VBUS on, host ints
+0802A900	function	sub_08032BD4	USB_OTG_IsEvenFrame	original	usb_core.c: !(HFNUM & 1)
+0802A910	function	sub_08032BE4	USB_OTG_ReadHostAllChannels_intr	original	usb_core.c: returns HAINT
+0802A918	function	sub_08032BEC	USB_OTG_HC_Init	original	usb_core.c: HCINTMSK by ep type, HCCHAR set-up
+0802AB50	function	sub_08032E24	USB_OTG_HC_StartXfer	original	usb_core.c: HCTSIZ packet count, odd frame, writes FIFO via WritePacket
+0802AD46	function	sub_0803301A	USB_OTG_HC_Halt	original	usb_core.c: HCCHAR chdis/chen with queue-space test
+0802ADE0	function	sub_080330B4	USB_OTG_HC_DoPing	original	usb_core.c: HCTSIZ dopng, pktcnt 1
+0802AE3A	function	sub_0803310E	USB_OTG_StopHost	original	usb_core.c: clears HAINTMSK/HAINT, disables all channels, flushes FIFOs; no callers
+0802AE9A	function	sub_0803316E	HCD_Init	original	usb_hcd.c: clears ErrCnt/XferCnt/HC_Status, SelectCore, CoreInit, SetCurrentMode(HOST), CoreInitHost
+0802AEFA	function	sub_080331CE	HCD_GetCurrentSpeed	original	usb_hcd.c: HPRT0.prtspd
+0802AF0E	function	sub_080331E2	HCD_ResetPort	original	usb_hcd.c: USB_OTG_ResetPort, returns 0
+0802AF1C	function	sub_080331F0	HCD_IsDeviceConnected	original	usb_hcd.c: returns host.ConnSts (+0x310)
+0802AF24	function	sub_080331F8	HCD_IsPortEnabled	original	usb_hcd.c (V2.2.0): returns host.PortEnabled (+0x314)
+0802AF2C	function	sub_08033200	HCD_GetCurrentFrame	original	usb_hcd.c: HFNUM & 0xFFFF
+0802AF36	function	sub_0803320A	HCD_GetURB_State	original	usb_hcd.c: host.URB_State[ch]
+0802AF40	function	sub_08033214	HCD_GetXferCnt	original	usb_hcd.c: host.XferCnt[ch]
+0802AF4C	function	sub_08033220	HCD_GetHCState	original	usb_hcd.c: host.HC_Status[ch]
+0802AF56	function	sub_0803322A	HCD_HC_Init	original	usb_hcd.c: wraps USB_OTG_HC_Init
+0802AF66	function	sub_0803323A	HCD_SubmitRequest	original	usb_hcd.c: URB_State idle, xfer_count 0, HC_StartXfer
+0802AF88	function	sub_0803325C	USB_OTG_USBH_handle_IncompletePeriodicXfer_ISR	original	usb_hcd_int.c: halts HC0, clears incomplisoout
+0802AFCE	function	sub_080332A2	USB_OTG_USBH_handle_Disconnect_ISR	original	usb_hcd_int.c: USBH_HCD_INT_fops->DevDisconnected, clears disconnect
+0802AFF6	function	sub_080332CA	USB_OTG_USBH_handle_port_ISR	original	usb_hcd_int.c: connect detect, port enable change, FS/LS clock select, HFIR 48000/6000
+0802B12C	function	sub_08033400	USB_OTG_USBH_handle_hc_n_Out_ISR	original	usb_hcd_int.c: OUT channel ack/nak/stall/xfercompl/chhltd handling
+0802B4EC	function	sub_080337C0	USB_OTG_USBH_handle_hc_n_In_ISR	original	usb_hcd_int.c: IN channel handling, toggles, URB states
+0802B90A	function	sub_08033BDE	USB_OTG_USBH_handle_hc_ISR	original	usb_hcd_int.c: walks HAINT, dispatches In/Out by HCCHAR.epdir
+0802B960	function	sub_08033C34	USB_OTG_USBH_handle_ptxfempty_ISR	original	usb_hcd_int.c: HPTXSTS periodic FIFO fill
+0802BA8E	function	sub_08033D62	USB_OTG_USBH_handle_nptxfempty_ISR	original	usb_hcd_int.c: HNPTXSTS non-periodic FIFO fill
+0802BBBC	function	sub_08033E90	USB_OTG_USBH_handle_rx_qlvl_ISR	original	usb_hcd_int.c: GRXSTSP pop, ReadPacket into xfer_buff
+0802BD20	function	sub_08033FF4	USB_OTG_USBH_handle_sof_ISR	original	usb_hcd_int.c: USBH_HCD_INT_fops->SOF, clears sof
+0802BD46	function	sub_0803401A	USBH_OTG_ISR_Handler	original	usb_hcd_int.c: top-level host ISR; called from OTG_FS_IRQHandler (OTG_FS_IRQHandler)
+0802BDF4	function	sub_080340C8	USBH_Connected	original	usbh_core.c USBH_HCD_INT_cb: ConnSts = 1
+0802BE00	function	sub_080340D4	USBH_PortEnabled	original	usbh_core.c (V2.2.0) USBH_HCD_INT_cb: PortEnabled = 1
+0802BE0C	function	sub_080340E0	USBH_PortDisabled	original	usbh_core.c (V2.2.0) USBH_HCD_INT_cb: PortEnabled = 0
+0802BE18	function	sub_080340EC	USBH_Disconnected	original	usbh_core.c USBH_HCD_INT_cb: VBUS off, masks/clears ints, ConnSts = 0
+0802BE40	function	sub_08034114	USBH_SOF	original	usbh_core.c USBH_HCD_INT_cb: returns 0 (6 bytes; Ghidra's <<32 is the mov r1,r0)
+0802BE46	function	sub_0803411A	USBH_DeInit	original	usbh_core.c: resets gState/EnumState/Control, frees control channels
+0802BE80	function	sub_08034154	USBH_Init	original	usbh_core.c: BSP init, DeInit, store class_cb/usr_cb, HCD_Init, usr_cb->Init; called by USB task task_usb with CDC_cb or USBH_MSC_cb
+0802BEC6	function	sub_0803419A	usbh_read_line_state	descriptive	static: HPRT0.prtlnsts (D+/D- line state); not in ST's library
+0802BEDA	function	sub_080341AE	usbh_line_state_stuck	descriptive	GivEnergy addition called in HOST_CLASS state: returns 1 after 1000 polls with line state unchanged; result into usb_line_stuck (usb_line_stuck), which makes the app re-issue CDC line coding
+0802BF24	function	sub_080341F8	USBH_HandleControl	original	usbh_core.c: control transfer state machine (setup, data in/out, status, timeouts)
+0802C14A	function	sub_0803441E	USBH_ErrorHandle	original	usbh_core.c: speed-unknown/unrecovered -> usr_cb->UnrecoveredError, HOST_ERROR_STATE; APPLY_DEINIT -> usr_cb->Init
+0802C178	function	sub_0803444C	USBH_HandleEnum	original	usbh_core.c: enumeration (device desc, address, config desc, strings, set config)
+0802C36C	function	sub_08034640	USBH_Process	original	usbh_core.c: host state machine; called by USB task task_usb
+0802C54A	function	sub_0803481E	usb_host_port_resume	descriptive	ungates PCGCCTL clocks, HPRT0.prtres 20 ms; ST-style code, no callers
+0802C5C6	function	sub_0803489A	usb_host_port_suspend	descriptive	HPRT0.prtsusp then stops/gates PHY clock in PCGCCTL; ST-style code, no callers
+0802C628	function	sub_080348FC	USBH_Open_Channel	original	usbh_hcs.c: fills hc[] and HC_Init
+0802C6C2	function	sub_08034996	USBH_Modify_Channel	original	usbh_hcs.c: changes address/speed/type/mps of an open channel; called from HandleEnum
+0802C726	function	sub_080349FA	USBH_GetFreeChannel	original	usbh_hcs.c (static): first channel without the 0x8000 in-use bit
+0802C74E	function	sub_08034A22	USBH_Alloc_Channel	original	usbh_hcs.c
+0802C774	function	sub_08034A48	USBH_Free_Channel	original	usbh_hcs.c
+0802C792	function	sub_08034A66	USBH_DeAllocate_AllChannel	original	usbh_hcs.c
+0802C7AE	function	sub_08034A82	USBH_SubmitSetupRequest	original	usbh_ioreq.c (static): starts a control request in phost->Control
+0802C7C6	function	sub_08034A9A	USBH_CtlReq	original	usbh_ioreq.c: blocking-style control request via RequestState
+0802C82A	function	sub_08034AFE	USBH_CtlSendSetup	original	usbh_ioreq.c
+0802C86C	function	sub_08034B40	USBH_CtlSendData	original	usbh_ioreq.c
+0802C8DA	function	sub_08034BAE	USBH_CtlReceiveData	original	usbh_ioreq.c
+0802C920	function	sub_08034BF4	USBH_BulkSendData	original	usbh_ioreq.c: called by MSC BOT and CDC transmit
+0802C97E	function	sub_08034C52	USBH_BulkReceiveData	original	usbh_ioreq.c: called by MSC BOT and CDC receive
+0802C9DE	function	sub_08034CB2	USBH_InterruptReceiveData	original	usbh_ioreq.c: ep_is_in 1, toggle
+0802CA56	function	sub_08034D2A	USBH_InterruptSendData	original	usbh_ioreq.c: ep_is_in 0, toggle
+0802CACC	function	sub_08034DA0	USBH_IsocReceiveData	original	usbh_ioreq.c (docs/matching.md round 5)
+0802CB12	function	sub_08034DE6	USBH_IsocSendData	original	usbh_ioreq.c (docs/matching.md round 5)
+0802CB58	function	sub_08034E2C	USBH_ParseDevDesc	original	usbh_stdreq.c static (docs/matching.md round 5)
+0802CBB0	function	sub_08034E84	USBH_GetDescriptor	original	usbh_stdreq.c (docs/matching.md round 5)
+0802CBF4	function	sub_08034EC8	USBH_Get_DevDesc	original	usbh_stdreq.c (docs/matching.md round 5)
+0802CC2C	function	sub_08034F00	USBH_ParseEPDesc	original	usbh_stdreq.c static (docs/matching.md round 5)
+0802CC4C	function	sub_08034F20	USBH_ParseInterfaceDesc	original	usbh_stdreq.c static (docs/matching.md round 5)
+0802CC72	function	sub_08034F46	USBH_GetNextDesc	original	usbh_stdreq.c (docs/matching.md round 5)
+0802CC84	function	sub_08034F58	USBH_ParseCfgDesc	original	usbh_stdreq.c static (docs/matching.md round 5)
+0802CDB0	function	sub_08035084	USBH_Get_CfgDesc	original	usbh_stdreq.c: copies Rx_Buffer to USBH_CfgDesc then parses
+0802CE18	function	sub_080350EC	USBH_ParseStringDesc	original	usbh_stdreq.c static
+0802CE4E	function	sub_08035122	USBH_Get_StringDesc	original	usbh_stdreq.c
+0802CE8A	function	sub_0803515E	USBH_SetAddress	original	usbh_stdreq.c: bRequest 5
+0802CEB0	function	sub_08035184	USBH_SetCfg	original	usbh_stdreq.c: bRequest 9
+0802CED6	function	sub_080351AA	USBH_SetInterface	original	usbh_stdreq.c: bRequest 11 (altSetting, ep_num as wIndex)
+0802CF02	function	sub_080351D6	USBH_SetFeature	likely	usbh_stdreq.c-style: device request bRequest 3 SET_FEATURE (wValue, wIndex); no callers; exact ST name not confirmed
+0802CF2E	function	sub_08035202	USBH_ClearFeature	likely	usbh_stdreq.c-style: device request bRequest 1 CLEAR_FEATURE (wValue, wIndex); no callers; distinct from USBH_ClrFeature
+0802CF5A	function	sub_0803522E	USBH_ClrFeature	original	usbh_stdreq.c: endpoint CLEAR_FEATURE(halt), resets toggle; used by MSC abort and CDC error
+0802CFB4	function	sub_08035288	USBH_MSC_Init	original	usbh_msc_bot.c: CBW signature 0x43425355, tag 0x20304050, LUN 0
+0802CFE0	function	sub_080352B4	USBH_MSC_BOT_Abort	original	usbh_msc_bot.c: ClrFeature on bulk in/out, BOTStallErrorCount > 4 -> unrecovered
+0802D036	function	sub_0803530A	USBH_MSC_DecodeCSW	original	usbh_msc_bot.c: 13-byte CSW, signature 0x53425355, tag match, status
+0802D0A2	function	sub_08035376	USBH_MSC_HandleBOTXfer	original	usbh_msc_bot.c: Bulk-Only Transport state machine
+0802D4D0	function	sub_080357A4	USBH_MSC_InterfaceInit	original	usbh_msc_core.c: class 8 check, bulk endpoints, opens channels
+0802D5CC	function	sub_080358A0	USBH_MSC_InterfaceDeInit	original	usbh_msc_core.c: halts and frees MSC channels
+0802D614	function	sub_080358E8	USBH_MSC_ClassRequest	original	usbh_msc_core.c: MSCState = GET_MAX_LUN, returns OK
+0802D622	function	sub_080358F6	USBH_MSC_ErrorHandle	original	usbh_msc_core.c: MSCErrorCount < 10 retries else UNRECOVERED
+0802D65C	function	sub_08035930	USBH_MSC_GETMaxLUN	original	usbh_msc_core.c: class request 0xFE
+0802D684	function	sub_08035958	USBH_MSC_Handle	original	usbh_msc_core.c: MSC state machine (TUR, ReadCapacity, ModeSense, RequestSense)
+0802D808	function	sub_08035ADC	disk_initialize	original	usbh_msc_fatfs.c (FatFs diskio): clears STA_NOINIT when a device is connected
+0802D826	function	sub_08035AFA	disk_status	original	usbh_msc_fatfs.c: drive 0 only
+0802D834	function	sub_08035B08	disk_read	original	usbh_msc_fatfs.c: USBH_MSC_Read10 loop with USBH_MSC_HandleBOTXfer
+0802D8D0	function	sub_08035BA4	disk_write	original	usbh_msc_fatfs.c: USBH_MSC_Write10 loop; write-protect check
+0802D94A	function	sub_08035C1E	disk_ioctl	original	usbh_msc_fatfs.c: CTRL_SYNC, GET_SECTOR_COUNT (MSCapacity), GET_SECTOR_SIZE 512, GET_BLOCK_SIZE 512
+0802D9A0	function	sub_08035C74	get_fattime	original	FatFs user time stamp: returns 0 (files get no date)
+0802D9C0	function	sub_08035C94	USBH_MSC_TestUnitReady	original	usbh_msc_scsi.c: opcode 0x00
+0802DA62	function	sub_08035D36	USBH_MSC_ReadCapacity10	original	usbh_msc_scsi.c: opcode 0x25
+0802DB2C	function	sub_08035E00	USBH_MSC_ModeSense6	original	usbh_msc_scsi.c: opcode 0x1A, write protect bit
+0802DBEC	function	sub_08035EC0	USBH_MSC_RequestSense	original	usbh_msc_scsi.c: opcode 0x03
+0802DCBC	function	sub_08035F90	USBH_MSC_Write10	original	usbh_msc_scsi.c: opcode 0x2A
+0802DD96	function	sub_0803606A	USBH_MSC_Read10	original	usbh_msc_scsi.c: opcode 0x28
+0802DEB4	function	sub_08036188	CDC_InitTxRxParam	original	usbh_cdc_core.c (ST CDC host example): TxBuf/RxBuf pointers, rx buffer length 500
+0802DED6	function	sub_080361AA	CDC_InterfaceInit	original	usbh_cdc_core.c: class 2/subclass 2/protocol 1 check, comm and data endpoints
+0802E01A	function	sub_080362EE	CDC_InterfaceDeInit	original	usbh_cdc_core.c
+0802E082	function	sub_08036356	CDC_ClassRequest	original	usbh_cdc_core.c: SET_LINE_CODING, GET_LINE_CODING, SET_CONTROL_LINE_STATE, ClrFeature on error
+0802E114	function	sub_080363E8	CDC_ReceiveData	original	usbh_cdc_core.c static, modified: hands a received block to UserCb.Receive once (cdc_rx_busy flag usb_class_code), counts in cdc_rx_count
+0802E14E	function	sub_08036422	CDC_ProcessReception	original	usbh_cdc_core.c
+0802E200	function	sub_080364D2	CDC_ProcessTransmission	original	usbh_cdc_core.c
+0802E300	function	sub_080365CE	CDC_Handle	original	usbh_cdc_core.c: usr_cb->UserApplication, transmit, receive
+0802E32A	function	sub_080365F8	CDC_SendData	original	usbh_cdc_core.c, modified: if the transmitter is still busy counts retries; after 4 forces the dongle timeout to 5000 (USB restart); called by modbus_slave_process
+0802E394	function	sub_08036662	CDC_StartReception	original	usbh_cdc_core.c: RX_Enabled = 1; called from USBH_USR_Configuration_DescAvailable
+0802E39C	function	sub_0803666A	CDC_StopReception	original	usbh_cdc_core.c: RX_Enabled = 0, halt and free data IN channel
+0802E3DC	function	sub_080366AC	CDC_GETLineCoding	original	usbh_cdc_funct.c: request 0x21 into CDC_GetLineCode
+0802E406	function	sub_080366D6	CDC_SETLineCoding	original	usbh_cdc_funct.c: request 0x20 from CDC_SetLineCode (57600 8N1 set by usb_cdc_line_coding_init)
+0802E430	function	sub_08036700	CDC_SETControlLineState	original	usbh_cdc_funct.c: request 0x22
+0802E45A	function	sub_0803672A	CDC_ChangeStateToIssueSetConfig	original	usbh_cdc_funct.c: gStateBkp = gState, gState = HOST_CLASS_REQUEST, CDC_ReqState = SET_LINE_CODING (0); called by USBH_USR_MSC_Application
+0802E46A	function	sub_0803673A	CDC_IssueGetConfig	original	usbh_cdc_funct.c: as above with CDC_ReqState = GET_LINE_CODING (1); no callers
+0802E48C	function	sub_0803675C	strcpy	original	Keil c_w.l strcpy (build/lib/names.tsv); used by USBH_USR_MSC_Application for SN.txt
+0802E4D4	function	sub_080367A4	__aeabi_memclr	original	Keil c_w.l rt_memclr.o (0x44 bytes, aliases __rt_memclr, _memset at +4); tail-jumps into _memset_w
+0802E518	function	sub_080367E8	strcmp	original	Keil c_w.l strcmp (build/lib/names.tsv)
+0802E598	function	sub_08036868	__use_two_region_memory	original	Keil c_w.l heapauxi.o +0 (bx lr); the startup file's at: line already gives this address
+0802E59A	function	sub_08031DBE	keil_heap_escrow_two_region	descriptive	Licensed link symbol table: __rt_heap_escrow$2region in A319 (the same library member); C identifier is a descriptive stand-in.
+0802E59C	function	sub_08031DC0	keil_heap_expand_two_region	descriptive	Licensed link symbol table: __rt_heap_expand$2region in A319 (the same library member); C identifier is a descriptive stand-in.
+0802E59E	function	sub_0803686E	__aeabi_memclr4	original	Keil c_w.l rt_memclr_w.o (aliases __aeabi_memclr8, __rt_memclr_w, _memset_w at +4) (build/lib/names.tsv)
+0802E5EC	function	sub_080368BC	__user_setup_stackheap	original	Keil c_w.l sys_stackheap_outer.o (0x4A bytes): __user_libspace, __user_initial_stackheap, zeroes libspace; called from __rt_entry
+0802E636	function	sub_08036906	exit	original	Keil c_w.l exit.o (0x12 bytes): weak _call_atexit_fns (nop), b __rt_exit
+0802E648	function	sub_08036918	__user_libspace	original	Keil c_w.l libspace.o (aliases __user_perproc_libspace, __user_perthread_libspace)
+0802E650	function	sub_08036920	_sys_exit	original	Keil c_w.l sys_exit.o: semihosting bkpt 0xAB, SYS_EXIT
+0802E65C	function	sub_0803692C	_fp_init	original	Keil fz_ws.l fpinit.o (bx lr, 2 bytes + pad); aliases __fp_init_empty, __fplib_config_pureend_doubles
+0802E660	function	sub_08036930	__aeabi_f2iz	original	Keil fz_ws.l ffix.o (alias _ffix)
+0802E698	function	sub_08036968	__aeabi_f2uiz	original	Keil fz_ws.l ffixu.o (alias _ffixu)
+0802E6D8	function	sub_080369A8	__aeabi_fmul	original	Keil fz_ws.l fmul.o (alias _fmul)
+0802E7DA	function	sub_08036AAA	__fpl_fnaninf	original	Keil fz_ws.l (build/lib/names.tsv)
+0802E866	function	sub_08036B36	__fpl_fretinf	original	Keil fz_ws.l (build/lib/names.tsv)
+0802E870	data	c_08036B40	crc16_tbl_hi	likely	Modbus CRC-16 high byte table
+0802E970	data	c_08036C40	crc16_tbl_lo	likely	Modbus CRC-16 low byte table
+0802EA70	data	c_08036D40	grid_limits_tbl	descriptive	const ushort [2][16][12]: per-country voltage/frequency trip limits and times
+0802ED70	data	c_080372B0	grid_limits_tbl2	descriptive	const ushort [16][10]: per-country second-stage limits
+0802EEB0	data	c_080374F4	grid_limits_tbl3	descriptive	const ushort [16][4]: per-country limits
+0802EF30	data	c_080375DC	grid_limits_tbl4	descriptive	const ushort [16]: per-country value
+0802EF50	data	g_0802EF50	table_week	original	named from its use in the A187 source
+0802EF5C	data	g_0802EF5C	mon_table	original	named from its use in the A187 source
+20000000	data	g_20000000	adc_sample_ch0	descriptive	ADC1_2_IRQHandler: channel 0 sample, offset-corrected and scaled (x 0x9B3/1024); squared into adc_sumsq_ch0 and multiplied by channel 7 for the power sum
+20000002	data	g_20000002	adc_sample_ch1	descriptive	ADC1_2_IRQHandler: channel 1 sample, offset-corrected; squared into adc_sumsq_ch1
+20000004	data	g_20000004	adc_sample_ch5	descriptive	ADC1_2_IRQHandler: channel 5 sample, offset-corrected, clamped to +-2000
+2000000E	data	g_2000000E	adc_start_toggle	descriptive	TIM3 starts an ADC conversion every second tick
+20000010	data	g_20000010	output_drive_phase	descriptive	TIM3_IRQHandler: counts the three interrupts of the PB5 drive pattern
+20000011	data	g_20000011	drm_bits_halves	descriptive	1 | 2 as the two halves of drm_bits arrive
+20000012	data	g_20000012	adc_offset_samples	descriptive	sample counter for the ADC offset averaging
+20000014	data	g_20000014	adc_sumsq_ch0	descriptive	running sum of squares of channel 0 over a cycle
+20000018	data	g_20000018	adc_sumsq_ch1	descriptive	ADC1_2_IRQHandler: running sum of squares of channel 1, copied to adc_cycle_sumsq_ch1
+2000001C	data	g_2000001C	adc_sumsq_ch5	descriptive	running sum of squares of buffer[5]
+20000020	data	g_20000020	pd2_low_count	descriptive	debounce of PD2 low
+20000022	data	g_20000022	pd2_high_count	descriptive	debounce of PD2 high
+20000024	data	g_20000024	aux_sync_count	descriptive	PD2 cycles counted to 15; at 13 sends 0xAB or 0, at 15 sends 0x30
+20000026	data	g_20000026	adc_sample_ch7	descriptive	ADC1_2_IRQHandler: channel 7 sample, scaled x 0x38D/1024
+20000028	data	g_20000028	adc_sumsq_ch7	descriptive	running sum of squares of buffer[7]
+2000002C	data	g_2000002C	adc_sumprod_ch0_ch7	descriptive	running sum of ch0 x buffer[7] (inference: real power)
+20000030	data	g_20000030	adc_cycle_samples	descriptive	samples in the current cycle
+20000032	data	g_20000032	adc_cycle_end	descriptive	set on a PD2 edge; closes the RMS cycle
+20000033	data	g_20000033	adc_isr_phase	descriptive	ADC1_2_IRQHandler: conversions averaged into one sample (one here)
+20000034	data	g_20000034	SystemCoreClock	original	CMSIS system_stm32f10x.c; named through a macro
+20000038	data	g_20000038	AHBPrescTable	original	CMSIS system_stm32f10x.c; named through a macro
+2000004A	data	g_20000048	dsp_flash_ok_state	descriptive	"O","K" reply detector during DSP flashing
+2000004C	data	g_2000004A	bms_request_flags	descriptive	a byte of the image that the source does not read
+2000004E	data	g_2000004A	dsp_link_settle_count	descriptive	dsp_link_settle_tick counts it up to 500; nothing reads it
+20000050	data	g_2000004C	dsp_bms_page_valid	descriptive	page 5 header byte: 1 when BMS data follows
+20000051	data	g_2000004D	dsp_bms_subpage	descriptive	page 5 sub-page 0-4
+20000052	data	g_20000052	bms_restart_send_count	descriptive	Counts the DSP frames that carried the HR201 request; cleared with it after 5
+20000054	data	g_20000050	calibration_release_count	descriptive	counts page 4 frames with batt_voltage above 540 and batt_current above 1000; above 300 it clears HR175
+20000056	data	g_20000052	dsp_tx_flags	descriptive	event flags returned to task_dsp_tx
+20000058	data	g_20000054	dsp_tx_crc	descriptive	CRC of the ARM->DSP frame
+2000005B	data	g_20000056	dsp_rx_timeout	descriptive	task periods without a DSP frame; >50 sets fault 0x80
+2000005C	data	g_20000057	dsp_rx_flags	descriptive	event flags returned to task_dsp_rx
+2000005D	data	g_20000058	dsp_rx_byte	descriptive	byte read from the UART4 queue
+2000005E	data	g_2000005A	dsp_rx_crc	descriptive	CRC from the received DSP frame
+20000060	data	g_2000005C	dsp_rx_crc_errs	descriptive	consecutive bad DSP frames; >50 resets the queue and sets fault 0x80
+20000061	data	g_2000005D	dsp_rx_ok_count	descriptive	good DSP frames counted to 10
+20000064	data	g_20000066	pv_power_override	descriptive	above 300 it replaces both PV powers with half of it
+20000066	data	g_20000068	modbus_no_reply	descriptive	1 when no reply is sent
+2000006A	data	g_2000006C	modbus_err_reply	descriptive	1 when the reply is an exception (length 0x12)
+2000006C	data	g_2000047C	meter_silence	descriptive	passes since a good reply; 2000 sets meter_link_state
+20000070	data	g_20000070	meter_start_delay	descriptive	named from its use in the A187 source
+20000072	data	g_20000482	meter_poll_timer	descriptive	40-pass divider between requests
+20000074	data	g_20000074	meter_dir1_minus_ticks	descriptive	named from its use in the A187 source
+20000076	data	g_20000076	meter_dir1_plus_ticks	descriptive	named from its use in the A187 source
+20000078	data	g_20000078	meter_dir2_m1_minus_ticks	descriptive	named from its use in the A187 source
+2000007A	data	g_2000007A	meter_dir2_m2_flip_ticks	descriptive	named from its use in the A187 source
+2000007C	data	g_2000007C	meter_dir2_m1_plus_ticks	descriptive	named from its use in the A187 source
+2000007E	data	g_2000007E	meter_dir2_m2_ok_ticks	descriptive	named from its use in the A187 source
+20000080	data	g_2000007A	modbus_rx_byte	descriptive	byte read from the USART3 queue
+20000088	data	g_2000007B	modbus_rx_idle	descriptive	idle periods; 30 resets the receiver
+2000008C	data	g_2000008C	rs485_unused_a	descriptive	named from its use in the A187 source
+2000008D	data	g_2000008D	rs485_unused_b	descriptive	named from its use in the A187 source
+2000008E	data	g_2000048A	meter_rx_crc	descriptive	meter_rx_frame: CRC16 of the received meter frame
+20000090	data	g_20000090	meter_value_index	descriptive	named from its use in the A187 source
+20000091	data	g_20000091	meter_cycle_hour	descriptive	named from its use in the A187 source
+20000092	data	g_20000092	meter_led_phase	descriptive	named from its use in the A187 source
+20000094	data	g_2000007C	modbus_crc	descriptive	CRC computed over the request
+20000096	data	g_20000082	modbus_ir_slave	descriptive	slave address of an IR60-119 request
+20000098	data	g_20000084	modbus_batt_index	descriptive	battery module index (slave - 0x32)
+200000AD	data	g_20000095	led_status_tick	descriptive	blink counter of led_status_update
+200000AE	data	g_20000096	fault_led_tick	descriptive	blink counter for fault_led_update
+200000B0	data	g_20000098	ntc_heatsink_acc	descriptive	128-sample sum
+200000B4	data	g_2000009C	ntc_heatsink_cnt	descriptive	sample count
+200000B8	data	g_200000A0	ntc_charger_acc	descriptive	128-sample sum
+200000BC	data	g_200000A4	ntc_charger_cnt	descriptive	sample count
+200000C8	data	g_200000A8	ntc_battery_acc	descriptive	128-sample sum
+200000CC	data	g_200000AC	ntc_battery_cnt	descriptive	sample count
+200000CE	data	g_200000CE	drm_ramp_ticks	descriptive	drm_mode_eval
+200000D1	data	g_200000BC	eeprom_save_result	descriptive	task_monitor: return value of eeprom_save_dirty
+200000D2	data	g_200000BD	eeprom_save_retries	descriptive	task_monitor: failed saves in a row (gives up after 5)
+200000D4	data	g_200000BE	eeprom_reload_count	descriptive	task_monitor: ticks while a reload is pending; reloads at 100 and 200
+200000D6	data	g_200000C0	fault_code_prev	descriptive	task_monitor: the fault code seen last time
+200000D8	data	g_200000C2	fault_code_settle	descriptive	task_monitor: ticks since start-up before fault codes are compared (750)
+200000DA	data	g_200000C4	aux_tx_last_byte	descriptive	task_monitor: the byte last sent to the aux MCU
+200000DC	data	g_200000C8	ct_p_acc	descriptive	sum of v*i over 191 samples
+200000E0	data	g_200000CC	ct_i2_acc	descriptive	sum of i*i
+200000E6	data	g_200000D2	aux_tx_idle_count	descriptive	task_monitor: ticks before the next byte to the aux MCU while the link is idle
+200000E8	data	g_200000D4	aux_link_timeout	descriptive	task_monitor: passes without an aux (USART1) page; at the limit (1000, or 10000 while sys_mode is 0) it resets the receiver and sets fault 0x40
+200000EA	data	g_200000D6	ntc_battery_valid	descriptive	task_monitor: 1 once a battery NTC reading has come in the aux page (then ntc_battery_temp_update runs)
+200000EB	data	g_200000D7	fault_led_armed	descriptive	task_monitor: 1 while not in mode 4, so the fault LED is switched off once on entering it
+200000EC	data	g_200000B4	p_eps_avg_count	descriptive	power_flow_update: number of samples in p_eps_avg_sum (up to 50)
+200000F0	data	g_200000B8	p_eps_avg_sum	descriptive	power_flow_update: sum of p_eps_sample
+200000F4	data	g_200000D8	ct_reversed	descriptive	HR42 1 or 3: CT power negated
+200000F6	data	g_200000DA	ct_reverse_debounce	descriptive	task_monitor: cycles with CT power far above inverter power before HR42 is switched 2<->3
+200000F8	data	g_200000DC	output_enable_count	descriptive	inv_output_enable_ctrl: counts to 20 before the output is enabled
+200000FA	data	g_200000DE	bms_poll_timer	descriptive	500-call divider between requests
+200000FC	data	g_200000E0	bms_poll_addr	descriptive	pack address 1..5
+200000FD	data	g_200000E1	bms_rx_pack	descriptive	pack index of the reply being parsed
+200000FE	data	g_200000E2	bms_poll_reg	descriptive	first register 0/21/40
+20000100	data	g_200000E4	bms_poll_count	descriptive	register count 21/19/20
+20000102	data	g_200000E6	bms_poll_step	descriptive	0..3 request step
+20000104	data	g_20000104	bms_absent_ticks	descriptive	bms_poll passes without a BMS; the records are cleared after 2000
+20000106	data	g_200000E8	bms_fail_load_count	descriptive	bms_update_fail_flag_load: passes counted to 20, the flag loaded at 10
+20000107	data	g_200000E9	measure_flags	descriptive	task_measure: the flags os_flags_pend returned (bit 1: ADC cycle done)
+20000108	data	g_20000108	measure_tick_toggle	descriptive	flips on every tick of task_measure, never read
+2000010C	data	g_200000EC	energy_day_changed	descriptive	Set on RTC day rollover; consumed by energy persistence.
+2000010D	data	g_200000ED	rtc_ready	descriptive	1 once RTC_Init has run (or failed twice)
+20000110	data	g_200000F0	bms_update_crc32	descriptive	running CRC-32 of the battery image, sent inverted in the END frame
+20000114	data	g_200000F4	energy_save_ticks	descriptive	counts energy_accumulate passes between EEPROM saves (43200, 6 hours)
+20000116	data	g_20000116	energy_new_day	descriptive	set at a new day, never read
+20000117	data	g_20000117	energy_new_day_2	descriptive	cleared at a new day, never read
+20000118	data	g_200000F6	sched_charge_hhmm	descriptive	the clock as HHMM, one copy per slot function
+2000011A	data	g_200000F8	sched_discharge_hhmm	descriptive	Hour x 100 + minute used by sched_discharge_slots_eval
+2000011C	data	g_200000FA	discharge_slot_1_active	descriptive	1 inside HR56/57
+2000011D	data	g_200000FB	discharge_slot_2_active	descriptive	1 inside HR44/45
+2000011E	data	g_200000FC	sched_export_hhmm	descriptive	Hour x 100 + minute used by sched_export_slots_eval
+20000120	data	g_200000FE	export_slot_1_active	descriptive	1 inside HR56/57 with HR110 = 100 and HR27 = 1
+20000121	data	g_200000FF	export_slot_2_active	descriptive	1 inside HR44/45 with HR110 = 100 and HR27 = 1
+20000122	data	g_200000F6	night_charge_active	descriptive	night recovery charge running
+20000124	data	g_200000F8	night_charge_timer	descriptive	passes of the recovery charge, up to HR108 x 120
+20000126	data	g_200000FA	night_charge_qual	descriptive	500 ms passes the flat condition has held (60 starts)
+2000012A	data	g_20000106	fault_recovery_ticks	descriptive	Counts passes holding fault 25, 30 or 31.
+2000012B	data	g_20000107	dsp_command_hold_ticks	descriptive	Counts passes before DSP command 100 becomes 1.
+2000012C	data	g_20000108	periodic_save_ticks	descriptive	Requests a save every 360 scheduler passes.
+2000012E	data	g_2000010A	rtc_write_wait_ticks	descriptive	Bounds the wait for a pending clock write.
+2000012F	data	g_2000010B	usb_reset_wait_ticks	descriptive	Delays the USB reset state transition.
+20000130	data	g_2000010C	rtc_poll_phase	descriptive	Alternates to read the RTC every second pass.
+20000131	data	g_2000010D	status_output_start_ticks	descriptive	Delays the initial PC9 status output.
+20000132	data	g_20000132	batt_cal_request_prev	descriptive	named from its use in the A187 source
+20000134	data	g_20000134	batt_line_res_ticks	descriptive	the next six: batt_line_resistance_check
+20000135	data	g_20000110	rtc_init_retries	descriptive	Counts failed RTC initialization attempts.
+20000136	data	g_20000111	bms_update_start_ticks	descriptive	Qualifies the DSP battery-update request before relay mode.
+20000138	data	g_20000112	bms_hr3_request_ticks	descriptive	Clears HR200 after the scheduler timeout.
+2000013A	data	g_20000114	forced_state_low_soc_ticks	descriptive	Counts low-SOC passes while HR329 forces the state.
+20000144	data	g_2000011C	fault_flags	descriptive	fault/flag word; 0x40 = USART1 aux link lost, 0x80 = DSP link timeout, 0x100 debounce fault; set/cleared under critical section
+20000148	data	g_20000124	dsp_page0_fresh	descriptive	set by dsp_parse_page on page 0, cleared by power_flow_update when it uses the values
+20000170	data	g_2000014C	adc_cycle_sumsq_ch0	descriptive	last cycle sum of squares of channel 0
+20000174	data	g_20000150	adc_rms_ch0	descriptive	task_measure: isqrt of the channel 0 sum of squares over a cycle; served by FC4
+20000176	data	g_2000015E	modbus_ir243_value	descriptive	Exposed at slave 0 input register 243; no identified application writer.
+20000178	data	g_20000154	adc_cycle_sumsq_ch1	descriptive	last cycle sum of squares of channel 1
+2000017C	data	g_20000158	adc_cycle_sumsq_ch5	descriptive	last cycle sum of squares of buffer[5]
+2000018C	data	g_20000168	dc_component_dsp	descriptive	DSP page 3 +14: D187 sends the size of ac.dc_component
+2000019C	data	g_20000178	adc_sum_ch0	descriptive	sum of channel 0 samples; task_measure divides by 0x300 for the mean
+200001A0	data	g_2000017C	adc_sum_ch1	descriptive	sum of channel 1 samples; task_measure divides by 0x300
+200001A4	data	g_20000180	adc_sum_ch5	descriptive	sum of channel 5 samples; task_measure divides by 0x300
+200001A8	data	g_20000184	adc_offset_state	descriptive	0 measuring, 1 sums ready, 2 offsets set
+200001AA	data	g_20000186	adc_offset_ch0	descriptive	ADC channel 0 offset (default 0x746)
+200001AC	data	g_20000188	adc_offset_ch1	descriptive	ADC channel 1 offset (default 0x746)
+200001AE	data	g_2000018A	adc_offset_ch5	descriptive	ADC buffer[5] offset (default 0x746)
+200001B0	data	g_20000198	settings_commit_flags	descriptive	task_monitor sets bit 1 after a good settings save; cleared at boot, no reader
+200001B2	data	g_2000018E	inv_countdown	descriptive	DSP page 0, IR38
+200001B4	data	g_20000190	grid_power_max_pv	descriptive	DSP page 2 +6, HR4 and HR5: D187 sends rating_params.grid_power_max_pv
+200001BE	data	g_2000019A	dci_trip_time	descriptive	from the grid table, DSP page 2 +16: D187 keeps it as dci_trip_time
+200001BF	data	g_2000019B	dci_trip_time_it	descriptive	from the grid table, DSP page 3 +25: D187 keeps it as dci_trip_time_it
+200001C0	data	g_2000019C	cfg_changed_flags	descriptive	bit 0 set when grid code or defaults change (HR2, HR163); 3 once that has been saved
+200001C2	data	g_200001A0	num_mppt_phases	likely	served as HR3
+200001C5	data	g_200001A3	grid_table_set	descriptive	row set of grid_limits_tbl, always 0
+200001C6	data	g_200001B0	dsp_reserved_page4_word	descriptive	DSP page 4 bytes 3-4, always 0
+200001C8	data	g_200001A6	eeprom_load_failed	descriptive	a block failed at boot: task_monitor retries before saving defaults
+200001C9	data	g_200001A7	eeprom_load_ok	descriptive	1 loaded, 2 tasks started (task_monitor)
+200001CA	data	g_200001A8	save_req_pending	descriptive	ask task_monitor to save the dirty EEPROM blocks
+200001CB	data	g_200001A9	eeprom_settings_tag_seen	descriptive	set when a block with tag 1 is read
+200001CC	data	g_200001B6	rtc_init_finished	descriptive	Set when RTC initialization completes or exhausts retries.
+200001CD	data	g_200001AB	grid_country	descriptive	HR2 high byte, 0-28
+200001CE	data	g_200001AC	hr31_value	descriptive	HR31: the high nibble of settings byte +0x12 (cfg_load_all)
+200001CF	data	g_200001AD	hr32_value	descriptive	HR32: the low nibble of settings byte +0x12
+200001D0	data	g_200001AE	inv_run_mode	descriptive	0 waiting, 1 normal, 2, 3 fault, 4 firmware update (IR0)
+200001D2	data	g_200001BC	dsp_ignored_mode_byte	descriptive	DSP page 0 byte 19
+200001D5	data	g_200001B3	fault_led_on	descriptive	fault LED state mirrored from fault_led_update
+200001D6	data	g_200001B4	v_ac_dsp	descriptive	dsp_parse_page page 1 +7: grid voltage from the DSP; power_flow_update copies it to v_ac1 (IR5)
+200001DA	data	g_200001B8	grid_current	descriptive	DSP page 1, IR10 i_ac1 (/10)
+200001DC	data	g_200001BA	leakage_rms_dsp	descriptive	DSP page 3 +11: D187 sends ac.leak_rms; not read elsewhere
+200001DE	data	g_200001BC	i_rms_ch5	descriptive	task_measure: isqrt of the channel 5 sum of squares x10; served by FC4
+200001E0	data	g_200001C0	p_apparent_dsp	descriptive	dsp_parse_page page 1 +15 (32 bits): copied to p_grid_apparent (IR43)
+200001EA	data	g_200001CA	f_ac_dsp	descriptive	dsp_parse_page page 1 +5: grid frequency; copied to f_ac1 (IR13)
+200001F2	data	g_200001DE	dsp_output_permitted	descriptive	frame byte 9: 0 keeps the inverter output off
+200001F4	data	g_200001D4	pf_dsp	descriptive	dsp_parse_page page 1 +3: power factor; copied to pf_inverter_output (IR16)
+200001F7	data	g_200001E3	dsp_pv_bus_mode_byte	descriptive	DSP page 0 byte 21
+200001F8	data	g_200001D8	output_enabled	descriptive	inv_output_enable_ctrl: 1 when the output is enabled
+200001FA	data	g_200001DA	load_percent_dsp	descriptive	DSP page 0 +17: D187 sends ac.load_percent; not read elsewhere
+200001FC	data	g_200001DC	bus_p_voltage	descriptive	DSP page 1, IR3
+200001FE	data	g_200001DE	v_n_bus	likely	IR4
+20000200	data	g_200001E0	pv1_voltage	descriptive	DSP page 0, 0.1 V (IR1)
+20000202	data	g_200001E4	pv2_voltage	descriptive	DSP page 0, IR2
+20000208	data	g_200001EC	pv1_current	descriptive	DSP page 0, IR8 (/10)
+2000020A	data	g_200001F0	pv2_current	descriptive	DSP page 0, IR9 (/10)
+2000020C	data	g_200001F4	pv1_power	descriptive	DSP page 0 32-bit, IR18 (/10); replaced by pv_power_override/2 when that is > 300
+20000210	data	g_200001F8	pv2_power	descriptive	DSP page 2 32-bit, IR20 (/10)
+20000231	data	g_20000219	pv_input_mode_dsp	descriptive	DSP page 2 +1: D187 sends pv_input_mode (0 none, 1 PV1, 2 PV2, 4 parallel, 5 separate); not read elsewhere
+2000023E	data	g_20000226	modbus_rx_idx	descriptive	request byte index
+20000240	data	g_20000228	modbus_req_len	descriptive	expected request length
+20000242	data	g_2000022A	modbus_reply_len	descriptive	reply length (0x12 for writes)
+20000243	data	g_2000022B	dsp_rx_idx	descriptive	byte index while assembling the DSP frame
+20000245	data	g_2000022D	dsp_tx_page	descriptive	rotating page index 0-7 of the ARM->DSP frame
+20000246	data	g_2000022E	dsp_rx_pages_seen	descriptive	bit per DSP page 0-3 received
+20000250	data	g_20000230	dsp_fault_data1	descriptive	dsp_parse_page page 3 +9; stored in each fault log record
+20000252	data	g_20000232	dsp_fault_data2	descriptive	dsp_parse_page page 3 +1; stored in each fault log record
+20000254	data	g_20000234	dsp_p3_w07	descriptive	dsp_parse_page page 3 +7; not read elsewhere
+20000256	data	g_20000236	dsp_p2_w14	descriptive	dsp_parse_page page 2 +14; not read elsewhere
+20000258	data	g_20000238	dsp_p3_w03	descriptive	dsp_parse_page page 3 +3; not read elsewhere
+2000025A	data	g_2000023A	dsp_p3_w05	descriptive	dsp_parse_page page 3 +5; not read elsewhere
+2000025C	data	g_2000023C	dsp_p2_w12	descriptive	dsp_parse_page page 2 +12; not read elsewhere
+2000025E	data	g_2000023E	fault_code	descriptive	lowest set bit of fault_flags, 1-32 (0 none)
+20000260	data	g_20000240	dsp_version_hr19	descriptive	dsp_parse_page page 1 +19; served as HR19 (the public list's DSP firmware version)
+20000262	data	g_2000024E	fast_trip_on	descriptive	HR124, RAM only; DSP page 4 +2: D187 sets its fast trip switch from it
+20000263	data	g_20000242	rs485_modbus_de_hold	descriptive	SysTick releases PB2 two ticks after the USART3 TX ends
+20000264	data	g_20000244	dsp_fw_version	likely	HR19; compared with the first word of DSPStore.bin
+20000267	data	g_20000247	auto_test_state	likely	written 1 by HR127 (the public list's start_system_auto_test), sent to the DSP, read back on DSP page 4
+20000268	data	g_20000248	autotest_step	descriptive	DSP page 4 +2: D187 autotest_step, the item under test; served by FC4 (IR225 low byte)
+2000026A	data	g_2000024A	autotest_count	descriptive	DSP page 4 +3: D187 autotest.count; served by FC4
+2000026C	data	g_2000024C	autotest_trip_time	descriptive	DSP page 4 +7: D187 autotest.trip_time; served by FC4
+20000270	data	g_20000250	autotest_time_limit	descriptive	DSP page 4 +14: D187 autotest.time_limit; served by FC4
+20000272	data	g_20000252	autotest_trip_value	descriptive	DSP page 4 +12: D187 autotest.trip_value; served by FC4
+20000274	data	g_20000254	autotest_test_value	descriptive	DSP page 4 +5: D187 autotest.test_value; served by FC4
+20000276	data	g_20000256	autotest_limit_value	descriptive	DSP page 4 +10: D187 autotest.limit_value; served by FC4
+2000027A	data	g_2000025A	autotest_result	descriptive	DSP page 4 +9: D187 autotest.result; served by FC4
+2000027C	data	g_2000026A	fault_ac_readback	descriptive	Fault snapshot selected from AC voltage or frequency; IR readback.
+2000027E	data	g_2000025E	autotest_trip_value_kept	descriptive	DSP page 4 +19: D187 autotest.trip_value_kept; not read elsewhere
+20000280	data	g_20000260	eeprom_dirty	descriptive	blocks to save: 1 settings, 2 gains+fault log, 4 events, 8 energy, 0x10 header
+20000286	data	g_20000274	eeprom_transaction_state	descriptive	save result handshake: 1 becomes 2 after a good save or 3 after exhausted retries; nothing in the image writes 1
+2000028C	data	g_2000026C	p_inverter_dsp	descriptive	inverter AC power from the DSP
+2000029C	data	g_2000027C	p_reactive_dsp	descriptive	DSP page 2 +17: D187 sends ac.reactive_p, a square root, so never negative; integrated by energy_accumulate
+200002A8	data	g_20000288	fault_recover_window	descriptive	set after fault 25, 30 or 31 lasts 3 s (scheduler_periodic_update)
+200002AC	data	g_2000028C	eeprom_busy	descriptive	set around EEPROM saves and reloads in task_monitor; task_schedule waits for 0
+200002AD	data	g_2000028D	eeprom_busy_2	descriptive	set and cleared with eeprom_busy in task_monitor and task_schedule
+200002AE	data	g_2000028E	dsp_p1_b21	descriptive	dsp_parse_page page 1 +21 (byte); not read elsewhere
+200002AF	data	g_2000028F	rtc_time	descriptive	date/time bytes set by HR35-40; used as timestamp in the fault and event logs
+200002B8	data	g_20000298	drm_bits	descriptive	16 DRM state bits (2 bits per DRM line), read from the aux capture by task_monitor
+200002BA	data	g_2000029A	adc_wave_idx	descriptive	waveform sample index (13 to 203 stored, 1000 = done)
+200002BC	data	g_2000029C	aux_tx_byte	descriptive	last byte sent to the aux MCU (0x31+page ack, 0x30 sync)
+200002BD	data	g_2000029D	aux_tx_repeat_count	descriptive	task_monitor: repeats of the same byte to the aux MCU
+200002BE	data	g_2000029E	aux_tx_restart_count	descriptive	task_monitor: ticks before the aux exchange restarts with 0x30
+200002C0	data	g_200002A0	adc_cycle_n	descriptive	samples in the last full cycle
+200002C4	data	g_200002A4	adc_cycle_sumsq_ch7	descriptive	last cycle sum of squares of buffer[7]
+200002C8	data	g_200002A8	adc_cycle_sumprod	descriptive	last cycle sum of products
+200002CC	data	g_200002AC	i_rms_ch7	descriptive	power_flow_update: isqrt of the channel 7 sum of squares over a cycle
+200002D0	data	g_200002B0	p_eps_sample	descriptive	power_flow_update: backup (EPS) power sample, from the DSP or the CT sum; also sent to the DSP in dsp_build_page
+200002D4	data	g_200002B4	p_eps_avg	descriptive	EPS power, average of 50 windows
+200002D8	data	g_200002C4	load_power_estimate	descriptive	Clamped calculated load power used by energy and status outputs.
+200002DC	data	g_200002BC	usb_reset_state	descriptive	the dongle watchdog's USB restart sequence
+200002E0	data	g_200002C0	aux_rx_state	descriptive	0 receiving; 2 when all 4 pages arrived
+200002E1	data	g_200002C1	aux_rx_bit	descriptive	declared in aux_uart_rx_byte's data; not used for the DRM bits here
+200002E2	data	g_200002C2	aux_rx_idx	descriptive	USART1 0x77 frame byte index
+200002E4	data	g_200002C4	ct_i_rms	descriptive	CT current x 10 (IR58 without meters)
+200002E8	data	g_200002CC	ct_power	descriptive	CT power, sum(v x i) / 0x776, sign by HR42
+200002EC	data	g_200002EC	meter_ct_age	descriptive	counts CT cycles (250 wraps) without a meter; a meter reading restarts it
+200002EE	data	g_200002D2	sys_mode	descriptive	DSP page 0 (IR49): 1 on grid, 0 off grid (inference from the public list)
+200002F0	data	g_200002D4	aux_pages_seen	descriptive	bit per page 0-3
+200002F1	data	g_200002D5	charge_status	descriptive	DSP frame byte 2 (IR14)
+200002F2	data	g_200002D6	dsp_warning_word	descriptive	frame bytes 7-8 (IR57)
+200002F4	data	g_200002D8	charge_active	descriptive	sent to the DSP: frame byte 4 and page 0
+200002F5	data	g_200002D9	discharge_active	descriptive	sent to the DSP: frame byte 4 and page 0
+200002F6	data	g_200002DB	batt_state_dsp	descriptive	DSP page 3: 3 or more forces SOC 0 in lead-acid mode
+200002F8	data	g_200002DC	batt_voltage	descriptive	DSP page 0, 0.01 V (IR50)
+200002FA	data	g_200002DE	batt_current	descriptive	DSP page 0, 0.01 A (IR51)
+200002FC	data	g_200002E0	p_battery_dsp	descriptive	DSP page 0 battery power, positive = discharge
+200002FE	data	g_200002E2	batt_soc	descriptive	IR59
+200002FF	data	g_200002E3	batt_soc_dsp	descriptive	DSP page 0 (the BMS SOC as the DSP reports it)
+20000300	data	g_200002E4	batt_capacity_bms	descriptive	dsp_parse_page page 2 +10; when non-zero it is served as HR55 in place of the battery_capacity setting
+20000302	data	g_200002E6	batt_temp_dsp	descriptive	DSP page 0
+20000304	data	g_200002E8	bus_hv_voltage	descriptive	DSP page 1, IR15
+20000306	data	g_200002EA	eps_voltage	descriptive	DSP page 1, IR53
+20000308	data	g_200002EC	eps_frequency	descriptive	DSP page 1, IR54
+2000030A	data	g_200002EE	usb_device_inserted	likely	HR22: 8 stick, 2 dongle, 0 none
+2000030B	data	g_200002EF	peek_chip	descriptive	HR23: 0 DSP, 1 ARM
+2000030E	data	g_200002F2	peek_addr	descriptive	HR24
+20000310	data	g_200002F4	peek_value	descriptive	task_dsp_rx: the DSP's answer to the HR23/HR24 peek; served as HR25
+20000312	data	g_20000312	adc_raw_ch4	descriptive	ADC scan position 4: stored, never read
+20000316	data	g_200002FA	adc_ntc_charger	descriptive	raw ADC from the ADC interrupt
+20000318	data	g_200002FC	charger_temp	descriptive	IR55, sent to the DSP on page 0
+2000031A	data	g_200002FE	adc_ntc_heatsink	descriptive	raw ADC from the ADC interrupt
+2000031C	data	g_20000300	heatsink_temp	descriptive	IR41, sent to the DSP on page 0
+2000031E	data	g_20000302	adc_ntc_battery	descriptive	raw battery NTC word from the CT sample block
+20000320	data	g_20000304	batt_temp	descriptive	IR56
+20000322	data	g_20000306	usb_start_delay	descriptive	counts to 20 (10 s) before task_usb starts the host
+20000323	data	g_20000307	arm_update_state	descriptive	0 none, 1 ARM image found, 2 version word cleared
+20000324	data	g_20000308	dsp_flash_step	descriptive	DSP update step (dsp_fw_update_process); 0 none
+20000325	data	g_20000309	dsp_flash_reply	descriptive	set when a 0x0A reply of 5+ bytes arrives during flashing
+20000326	data	g_2000030A	usb_class_code	descriptive	bInterfaceClass: 8 mass storage, 2 CDC
+20000327	data	cdc_rx_busy	modbus_src	descriptive	0 idle, 1 USB CDC, 2 RS485
+20000328	data	g_2000030C	rtc_set_pending	descriptive	1 from an HR35 write until HR40 writes the RTC, or until the scheduler gives up waiting; RTC_Get is held off meanwhile
+20000329	data	g_20000319	usb_storage_initialized	descriptive	Guards mounting and update-file inspection for a USB stick.
+2000032A	data	g_2000031A	usb_cdc_configured	descriptive	Guards the first CDC configuration request.
+2000032B	data	g_2000031B	usb_task_tick_count	descriptive	Saturating SysTick counter reset by the USB task.
+2000032C	data	dongle_link_timer	usb_cdc_timer	descriptive	500 ms passes since the dongle's last good request
+2000032E	data	g_20000312	usb_sn_written	descriptive	a stick set the serial number (fault LED on)
+2000032F	data	g_20000313	batt_full_flag	descriptive	DSP page 2: forces SOC 100 in lead-acid mode
+20000330	data	g_20000314	drm_power_limit	descriptive	DRM power limit in %: 2, 40, 70 or 100
+20000331	data	g_20000315	drm0_run_allowed	descriptive	0 while the DRM0 input asks for a stop; sent to the DSP as its inverter enable for grid code 3
+20000334	data	g_20000334	p_pv1	descriptive	copies of the DSP's PV powers for the registers (power_flow_update)
+20000338	data	g_20000338	p_pv2	descriptive	named from its use in the A187 source
+2000033C	data	g_20000320	p_inverter_out	likely	IR24 inverter power / 10
+20000340	data	g_20000324	p_battery	likely	IR52
+20000344	data	g_20000328	p_eps_backup	likely	IR31
+20000348	data	g_2000032C	p_grid_out	likely	IR30 grid power / 10
+2000034C	data	g_20000330	p_load_calc	descriptive	load power (IR42 via p_load_demand)
+20000368	data	g_2000034C	e_inverter_in_day	likely	IR35
+2000036C	data	g_20000350	e_inverter_out_day	likely	IR44
+20000370	data	g_20000354	e_inverter_in_total	likely	IR27-28
+20000374	data	g_20000358	e_inverter_out_total	likely	IR45-46
+20000378	data	g_2000035C	p_load_demand	likely	IR42
+2000037C	data	g_20000360	v_ac1	likely	IR5 grid voltage
+2000037E	data	g_20000362	f_ac1	likely	IR13 grid frequency
+20000380	data	g_20000364	i_grid_port	likely	IR58 (meter or CT current)
+20000390	data	g_20000374	pf_inverter_output	likely	IR16
+20000394	data	g_20000378	p_grid_apparent	likely	IR43
+20000398	data	g_2000037C	e_grid_in_day	likely	IR26
+2000039C	data	g_20000380	e_grid_out_day	likely	IR25
+200003A0	data	g_20000384	e_grid_in_total	likely	IR32-33
+200003A4	data	g_20000388	e_grid_out_total	likely	IR21-22
+200003A8	data	g_20000481	meter_poll_addr	descriptive	meter address, 1 or 2
+200003A9	data	g_200003A9	meter_poll_words	descriptive	named from its use in the A187 source
+200003AA	data	g_200003AA	meter2_voltage	descriptive	named from its use in the A187 source
+200003AC	data	g_200003AC	meter2_frequency	descriptive	named from its use in the A187 source
+200003AE	data	g_200003AE	meter2_current	descriptive	named from its use in the A187 source
+200003B0	data	g_200003B0	meter2_p_active	descriptive	named from its use in the A187 source
+200003B4	data	g_200003B4	meter2_s_apparent	descriptive	named from its use in the A187 source
+200003B8	data	g_200003B8	meter2_q_reactive	descriptive	named from its use in the A187 source
+200003BC	data	g_200003BC	meter2_pf	descriptive	named from its use in the A187 source
+200003C0	data	g_200003C0	meter2_e_import	descriptive	named from its use in the A187 source
+200003C4	data	g_200003C4	meter2_e_export	descriptive	named from its use in the A187 source
+200003C8	data	g_200003C8	meter2_valid	descriptive	named from its use in the A187 source
+200003CA	data	g_200003CA	meter1_voltage	descriptive	named from its use in the A187 source
+200003CC	data	g_200003CC	meter1_frequency	descriptive	named from its use in the A187 source
+200003CE	data	g_200003CE	meter1_current	descriptive	named from its use in the A187 source
+200003D0	data	g_200003D0	meter1_p_active	descriptive	named from its use in the A187 source
+200003D4	data	g_200003D4	meter1_s_apparent	descriptive	named from its use in the A187 source
+200003D8	data	g_200003D8	meter1_q_reactive	descriptive	named from its use in the A187 source
+200003DC	data	g_200003DC	meter1_pf	descriptive	named from its use in the A187 source
+200003E0	data	g_200003E0	meter1_e_import	descriptive	named from its use in the A187 source
+200003E4	data	g_200003E4	meter1_e_export	descriptive	named from its use in the A187 source
+200003E8	data	g_200003E8	meter1_valid	descriptive	named from its use in the A187 source
+200003EA	data	g_200003EA	meter_poll_item	descriptive	named from its use in the A187 source
+200003EB	data	g_200003EB	meter_write_pending	descriptive	cleared by a function 0x10 reply; nothing reads it
+200003EC	data	g_200003EC	meter_next_addr	descriptive	named from its use in the A187 source
+200003ED	data	g_200003ED	meter_next_item	descriptive	named from its use in the A187 source
+200003EE	data	g_200003EE	meter_power_first	descriptive	named from its use in the A187 source
+200003EF	data	g_200003EF	meter_record_index	descriptive	named from its use in the A187 source
+200003F0	data	g_20000394	modbus_usb_wait	descriptive	SysTick clears it at the next tick
+200003F2	data	g_200003F2	meter_link_state	descriptive	0 answering or not used, 1 no answer for 2000 passes (IR0 then reads 2), 2 a frame came in after that
+200003F3	data	g_20000397	batt_cal_request	descriptive	HR175: while 1 the DSP gets "charge" and PV start 155.0 V
+200003F4	data	g_20000398	dsp_p3_b19	descriptive	dsp_parse_page page 3 +19 (byte); not read elsewhere
+200003F6	data	g_2000039A	bms_chip_version	likely	DSP page 2 (HR46); a battery image is relayed only when non- zero
+200003FC	data	g_200003A2	bms_fw_version	likely	DSP page 2 (HR18)
+200003FE	data	g_200003A4	dsp_flash_mode	descriptive	1 while the battery firmware relay runs
+20000400	data	g_200003A6	dsp_flash_ok	descriptive	set when the DSP answers "OK"
+20000401	data	g_200003A7	bms_update_last	descriptive	last frame sent
+20000402	data	g_200003A8	bms_update_pending	descriptive	sent on page 4: asks the DSP to start the relay
+20000403	data	g_200003A9	bms_relay_request	descriptive	DSP page 4 +16: D187 sends 1 while BMS HR14 is 1; five passes start the battery firmware relay (task_schedule)
+20000404	data	g_200003AA	bms_update_failed	descriptive	1 blocks the battery relay until the next start
+20000405	data	g_200003AB	bms_hr3_request	descriptive	HR200, DSP page 4 +20: D187 writes BMS HR3 for it
+20000406	data	g_200003AC	bms_packs_online	descriptive	packs whose status bit 0 is set (slave 0x30 IR99)
+20000408	data	g_200003AE	bms_present	descriptive	DSP page 4; read by bms_poll, batt_auto_judge_type and the dead batt_line_resistance_check
+2000040C	data	g_2000039E	discharge_min_soc_now	descriptive	written, never read
+2000040D	data	g_2000040D	meter1_no_reply	descriptive	1 after 21 of them; nothing in this image reads it
+2000040E	data	g_2000040E	meter1_unanswered	descriptive	requests to meter 1 since the last good frame
+2000040F	data	g_200003BE	battery_power_mode_now	descriptive	page 0
+20000410	data	g_200003CE	bms_restart_request	descriptive	HR201, DSP page 5 +35: D187 writes 1 to BMS HR4, the BMS restart
+20000412	data	g_20000412	batt_line_resistance	descriptive	named from its use in the A187 source
+20000414	data	g_20000414	batt_module_voltage	descriptive	named from its use in the A187 source
+20000418	data	g_20000418	batt_line_res_high	descriptive	named from its use in the A187 source
+2000041A	data	g_2000041A	batt_charge_limit_now	descriptive	named from its use in the A187 source
+2000041B	data	g_2000041B	batt_discharge_limit_now	descriptive	named from its use in the A187 source
+2000041C	data	g_200003C8	force_state_hr329	descriptive	HR329: forces state 2 and a discharge stop SOC of 4
+2000041D	data	bms_module_count	bms_charge_limit_a	likely	from DSP page 5: BMS charge limit, A (slave 0x31 IR62)
+2000041E	data	bms_module_info	bms_discharge_limit_a	likely	from DSP page 5: BMS discharge limit, A (slave 0x31 IR63)
+20000424	data	g_200003D8	BSP_delay	original	ST usb_bsp.c static __IO uint32_t BSP_delay
+20000428	data	g_200003DC	USBH_USR_ApplicationState	likely	MSC application state; USBH_USR_DeInit resets it
+2000042C	data	g_200003E0	USR_cb	original	USBH_Usr_cb_TypeDef with the 18 USBH_USR_* callbacks (initial RAM image)
+2000047C	data	g_20000430	usb_usr_init_done	descriptive	USBH_USR_Init first-call flag
+2000047E	data	g_20000432	dsp_update_timeout	descriptive	ticks since last DSP ack; 2000 restarts
+20000480	data	g_20000434	dsp_update_base	descriptive	start address sent in the 'S' frame
+20000484	data	g_20000438	dsp_update_cur	descriptive	current word address of the DSP transfer
+20000488	data	g_2000043C	dsp_update_end	descriptive	end word address (base + file size/2)
+2000048C	data	g_20000440	dsp_update_chunk	descriptive	bytes in the current 'D' block (max 128)
+20000490	data	g_20000444	dsp_update_block	descriptive	block number of the DSP transfer
+20000494	data	g_20000448	bms_update_state	descriptive	battery image relay state (0,1,2,0xA0..0xA2)
+20000498	data	g_2000044C	bms_update_base	descriptive	start word address of the battery image
+2000049C	data	g_20000450	bms_update_cur	descriptive	current word address
+200004A0	data	g_20000454	bms_update_end	descriptive	end word address
+200004A4	data	g_20000458	bms_update_chunk	descriptive	bytes in the current 1 KB frame
+200004A8	data	g_2000045C	bms_update_block	descriptive	frame counter
+200004AC	data	g_20000460	bms_update_end_count	descriptive	repeats of the END frame
+200004AE	data	g_20000462	bms_update_timeout	descriptive	ticks waiting for the battery ack; 300 gives up
+200004B2	data	g_20000464	rtc_daycnt	likely	last day count RTC_Get converted (the RTC calendar code's static daycnt)
+200004B4	data	g_20000466	usb_class_prev	descriptive	task_usb: usb_class_code last seen
+200004B5	data	g_200004B5	APBAHBPrescTable	original	named from its use in the A187 source
+200004C5	data	g_200004C5	ADCPrescTable	original	named from its use in the A187 source
+200004CA	data	g_200004A6	OSUnMapTbl	original	uC/OS-II's priority resolution table; named through a macro in os_core's file
+200004EC	data	g_200004C8	OSRdyGrp	original	uC/OS-II's ready group; the scheduler's sources already called it OSRdyGrp through a macro
+200004EE	data	g_200004CA	OSPrioHighRdy	likely	named in src/include/rtos_types.h and os_cpu_a.s
+200004F0	data	g_200004CC	os_task_dly_idx	descriptive	task index passed to os_task_delay (delay)
+200004F4	data	g_200004D0	OSTCBHighRdy	likely	same
+200004F8	data	g_200004D4	OSTCBCur	likely	same
+200004FC	data	g_200004D8	os_stk_next	descriptive	next free top of the task stack pool; OSTaskCreate moves it down
+20000500	data	g_200004DC	FatFs	original	FatFs R0.12c ff.c static FATFS *FatFs[_VOLUMES] (f_mount stores the pointer)
+20000504	data	g_200004E0	Fsid	original	FatFs R0.12c ff.c static WORD Fsid; named through a macro
+2000051C	data	g_200004F8	USBH_HCD_INT_fops	original	usb_hcd_int.c: pointer to USBH_HCD_INT_cb (SOF, DevConnected, DevDisconnected, DevPortEnabled, DevPortDisabled at +0..+0x10)
+20000524	data	g_20000500	usb_line_stuck	descriptive	set each USBH_Process HOST_CLASS pass from usbh_line_state_stuck; USBH_USR_MSC_Application clears it and calls CDC_ChangeStateToIssueSetConfig
+20000526	data	g_20000502	usb_line_same_count	descriptive	usbh_line_state_stuck: polls with HPRT0 line state unchanged (limit 1000)
+20000528	data	g_20000504	usb_line_state	descriptive	usbh_line_state_stuck: current HPRT0.prtlnsts
+2000052C	data	g_20000508	usb_line_state_prev	descriptive	usbh_line_state_stuck: previous HPRT0.prtlnsts
+20000530	data	g_2000050C	usbh_ctrl_timeout	likely	USBH_HandleControl's static timeout (ST `timeout`)
+20000532	data	g_2000050E	prev_ep_size	original	usbh_stdreq.c static (USBH_ParseCfgDesc); named through a macro
+20000534	data	g_20000510	prev_itf	original	usbh_stdreq.c static (USBH_ParseCfgDesc); named through a macro
+20000538	data	g_20000514	BOTStallErrorCount	original	usbh_msc_bot.c static; named through a macro
+2000053C	data	g_20000518	BOTErrorCount	original	usbh_msc_bot.c static; named through a macro
+20000540	data	g_2000051C	remainingDataLength	original	usbh_msc_bot.c static; named through a macro
+20000544	data	g_20000520	datapointer	original	usbh_msc_bot.c static; named through a macro
+20000548	data	g_20000524	datapointer_prev	original	usbh_msc_bot.c static; named through a macro
+2000054C	data	g_20000528	error_direction	original	usbh_msc_bot.c static; named through a macro
+20000558	data	g_20000534	MSCErrorCount	original	usbh_msc_core.c global; named through a macro
+2000055C	data	g_20000538	USBH_MSC_cb	original	usbh_msc_core.c class callbacks (Init, DeInit, Requests, Machine); passed to USBH_Init by the USB task task_usb when a mass-storage stick is detected
+2000056C	data	g_20000548	maxLunExceed	original	usbh_msc_core.c static; named through a macro
+2000056D	data	g_20000549	Stat	original	usbh_msc_fatfs.c `static volatile DSTATUS Stat` (STA_NOINIT 1, STA_PROTECT 4)
+2000056E	data	g_2000054A	msc_scsi_status	likely	usbh_msc_scsi.c static `status` (renamed: `status` is too common to be global)
+20000570	data	g_2000054C	CDC_ReqState	original	usbh_cdc_funct.c CDC_ReqState; named through a macro
+20000574	data	g_20000550	UserCb	likely	usbh_cdc_core.c CDC_Usercb_TypeDef UserCb {Send, Receive}; USBH_USR_EnumerationDone sets Receive = modbus_slave_process
+2000057C	data	g_20000558	RX_Enabled	original	usbh_cdc_core.c static; named through a macro
+20000580	data	g_2000055C	CDC_cb	original	usbh_cdc_core.c class callbacks; passed to USBH_Init when the device class is CDC (the dongle)
+20000590	data	g_2000056C	cdc_rx_count	descriptive	GivEnergy addition in CDC_ReceiveData: blocks handed to UserCb.Receive
+20000594	data	g_20000570	cdc_tx_len	likely	CDC_ProcessTransmission static `len`
+20000598	data	g_20000574	cdc_tx_busy_count	descriptive	CDC_SendData: calls that found the transmitter busy (0..4)
+20000599	data	g_20000575	cdc_tx_stalled	descriptive	CDC_SendData: set once the busy count ran out and a USB restart was forced
+2000059C	data	g_20000578	CDC_GetLineCode	original	usbh_cdc_core.c line coding read back by CDC_GETLineCoding
+200005A4	data	g_20000580	CDC_SetLineCode	original	usbh_cdc_core.c line coding sent by CDC_SETLineCoding; usb_cdc_line_coding_init sets 57600 baud, 8 data, no parity, 1 stop
+200005AC	data	g_20000588	modbus_reg_buf	descriptive	one 60-register window, big-endian
+2000062E	data	g_200006FA	adc_dma_buf	descriptive	8 ADC1 results written by DMA1 channel 1
+2000063E	data	g_2000070A	dsp_bms_raw	descriptive	the BMS mailbox: reply +0x02, request +0x84, flags +0x98/+0x99
+200006D8	data	g_200007A4	bms_modules	descriptive	per-module BMS records (cells, temps, capacities, cycles, serial) served as IR60-119 of slaves 0x32-0x36
+200009F0	data	g_20000AB8	crc32_table	descriptive	never built (crc32_table_init is dead): all zero
+20000DF0	data	g_20000EB8	eeprom_buf	descriptive	256-byte EEPROM block staging buffer
+20000EF0	data	g_20000FB8	event_log	descriptive	50 records of 5 bytes, EEPROM block 3
+20000FEA	data	g_200010B2	modbus_rx_buf	descriptive	request bytes assembled by task_modbus_rs485
+20001117	data	g_200011DF	modbus_tx_buf	descriptive	copy of the reply handed to USART3 or USB CDC
+200011AE	data	g_20001276	modbus_reply	descriptive	16-byte header (slave, fc, serial, start, count), data, CRC
+20001245	data	g_2000130D	dsp_rx_frame	descriptive	DSP->ARM 45-byte frame: 0x44, run mode, charge status, fault (4), warning (2), ... page at byte 12, CRC16
+20001272	data	g_2000133A	dsp_tx_frame	descriptive	ARM->DSP 45-byte frame: 0x43, mode, flags, power rate %, battery force mode, grid import power (2), page no, page data, CRC16
+20001688	data	g_20001750	uart_rx_buf	descriptive	one per port; [0] also holds the aux pages
+200018EF	data	g_200019B7	fault_log	descriptive	5 records of 9 bytes, saved with block 2
+2000191C	data	g_20001A24	modbus_unused_records	descriptive	Served as IR120-179; nothing writes it
+2000199E	data	g_20001A66	uart_rx_q	descriptive	4 packed uart_rx queues (9 bytes each)
+200019C2	data	g_20001A8A	uart_tx_q	descriptive	4 packed uart_tx queues (9 bytes each)
+200019E6	data	g_20001AAE	cfg_settings	descriptive	settings block (EEPROM block 1, 0xC9 bytes): HR1 at +0, HR2 grid code at +2; the FC6/FC16 writes land here
+200019F9	data	g_20001AC1	cfg_serial_and_settings	descriptive	the part of cfg_settings from +0x13 (the serial number)
+20001AAF	data	g_20001B81	cal_gains	descriptive	calibration block (EEPROM block 2, tag 0x41, 0x38 bytes): gains around 0x400, written by HR4097 and up, and offsets
+20001AE7	data	g_20001BC5	energy_totals	descriptive	EEPROM block 4 (0x7D bytes): work time at +0 (half seconds; IR47/48 = /7200), day and total energy counters
+20001B64	data	g_20002060	aux_wave_buf	descriptive	4 pages x 48 words from the aux MCU
+20001CE4	data	g_200021E0	adc_wave_buf	descriptive	ARM-sampled waveform (191 samples of ADC channel 0)
+20001E64	data	dsp_version_bytes	bms_serial_bytes	likely	from the DSP: battery serial characters (HR8-12)
+20001E6E	data	bms_info_bytes	dsp_fault_words	likely	DSP pages 4 and 6, 16 bytes (IR217-224)
+20001E80	data	g_2000237C	usb_fatfs	descriptive	FATFS object mounted at "0:"
+200020B0	data	g_200025AC	fil_tmp	descriptive	FIL for SN.txt and existence checks
+200022D8	data	g_200027D4	fil_msn	descriptive	FIL for 0:MSN.txt
+20002500	data	g_200029FC	usb_file_buf	descriptive	1 KB read buffer for update files
+20002900	data	g_20002DFC	fil_arm_image	descriptive	FIL for 0:ARMStore.bin checks
+20002B28	data	g_20003024	fil_update	descriptive	FIL for the DSP/BMS image being streamed
+20002F78	data	g_20003474	USB_OTG_Core	likely	USB_OTG_CORE_HANDLE (0x5B0) of the FS core; ST examples' name
+20003528	data	g_20003A24	USB_Host	likely	USBH_HOST (0x94); ST examples' name; byte 0 is gState
+200035BC	data	g_20003DEC	os_stk_pool	descriptive	task stack pool (OS_InitStkPool zeroes 3000 words)
+20006498	data	g_20007C68	os_stk_pool_top	descriptive	word at the top of the stack pool; initial os_stk_next
+2000649C	data	g_20007C6C	task_tbl	descriptive	by priority: 0 measure, 1 dsp_rx, 2 dsp_tx, 3 modbus, 4 monitor, 5 schedule, 6 usb
+20006578	data	g_20007D48	USBH_CfgDesc	original	usbh_stdreq.c uint8_t USBH_CfgDesc[512]
+20006778	data	g_20007F48	USBH_MSC_CBWData	original	usbh_msc_bot.c HostCBWPkt_TypeDef USBH_MSC_CBWData; named through a macro
+20006798	data	g_20007F68	USBH_MSC_CSWData	original	usbh_msc_bot.c HostCSWPkt_TypeDef USBH_MSC_CSWData; named through a macro
+200067A8	data	g_20007F78	USBH_MSC_BOTXferParam	original	usbh_msc_bot.c USBH_BOTXfer_TypeDef USBH_MSC_BOTXferParam; named through a macro
+200067B8	data	g_20007F88	MSC_Machine	original	usbh_msc_core.c MSC_Machine_TypeDef MSC_Machine; named through a macro in usbh_msc_types.h
+20006804	data	g_20007FD4	USBH_MSC_Param	original	usbh_msc_scsi.c MassStorageParameter_TypeDef USBH_MSC_Param; named through a macro
+20006814	data	g_20007FE4	USBH_DataInBuffer	original	usbh_msc_bot.c uint8_t USBH_DataInBuffer[512]; named through a macro
+20006C14	data	g_200083E4	CDC_Machine	original	usbh_cdc_core.c CDC_Machine_TypeDef CDC_Machine; named through a macro in usbh_cdc_types.h
+20006C38	data	g_20008408	CDC_TxParam	original	usbh_cdc_core.c CDC_Xfer_TypeDef CDC_TxParam; named through a macro
+20006C50	data	g_20008420	CDC_RxParam	original	usbh_cdc_core.c CDC_Xfer_TypeDef CDC_RxParam; named through a macro
+20006C68	data	g_20008438	TxBuf	original	usbh_cdc_core.c uint8_t TxBuf[CDC_BUFFER_SIZE] (500)
+20006E5C	data	g_2000862C	RxBuf	original	usbh_cdc_core.c uint8_t RxBuf[CDC_BUFFER_SIZE] (500); CDC_InitTxRxParam points the receive transfer at it; named through a macro
+20007050	data	g_20008820	CDC_Desc	original	usbh_cdc_core.c CDC_InterfaceDesc_Typedef; +0x12 is CDC_UnionFuncDesc.bMasterInterface
+20007064	data	g_20008834	libspace_area	descriptive	the C library's __libspace (__user_libspace's pool, 0x60 bytes used)
+200070C8	data	g_20008898	heap_area	descriptive	the startup file's HEAP area (0x1500 bytes)
+200085C8	data	g_20009D98	stack_area	descriptive	the startup file's STACK area (0x800 bytes); the initial SP is its end

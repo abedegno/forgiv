@@ -1,0 +1,2045 @@
+addr	size	name	kind	notes
+000A80	8	FlashRegs	periph	FlashRegs; refs=2
+000A84	1	p_0A84	periph	FlashRegs+0x4; refs=2
+000A85	1	p_0A85	periph	FlashRegs+0x5; refs=2
+000A86	1	p_0A86	periph	FlashRegs+0x6; refs=8
+000A87	1	p_0A87	periph	FlashRegs+0x7; refs=4
+000AE0	16	CsmRegs	periph	CsmRegs; refs=1
+000AE1	1	p_0AE1	periph	CsmRegs+0x1; refs=1
+000AE2	1	p_0AE2	periph	CsmRegs+0x2; refs=1
+000AE3	1	p_0AE3	periph	CsmRegs+0x3; refs=1
+000AE4	1	p_0AE4	periph	CsmRegs+0x4; refs=1
+000AE5	1	p_0AE5	periph	CsmRegs+0x5; refs=1
+000AE6	1	p_0AE6	periph	CsmRegs+0x6; refs=1
+000AE7	1	p_0AE7	periph	CsmRegs+0x7; refs=1
+000AEF	1	p_0AEF	periph	CsmRegs+0xF; refs=1
+000B00	16	AdcResult	periph	AdcResult; address taken; refs=2
+000B01	1	p_0B01	periph	AdcResult+0x1; refs=1
+000B02	1	p_0B02	periph	AdcResult+0x2; refs=2
+000B03	1	p_0B03	periph	AdcResult+0x3; refs=2
+000B04	1	p_0B04	periph	AdcResult+0x4; refs=1
+000B05	1	p_0B05	periph	AdcResult+0x5; refs=1
+000B06	1	p_0B06	periph	AdcResult+0x6; refs=1
+000B07	1	p_0B07	periph	AdcResult+0x7; refs=2
+000B08	1	p_0B08	periph	AdcResult+0x8; refs=2
+000B09	1	p_0B09	periph	AdcResult+0x9; refs=1
+000B0A	1	p_0B0A	periph	AdcResult+0xA; refs=1
+000B0B	1	p_0B0B	periph	AdcResult+0xB; refs=1
+000B0C	1	p_0B0C	periph	AdcResult+0xC; refs=1
+000B0D	1	p_0B0D	periph	AdcResult+0xD; refs=1
+000B0E	1	p_0B0E	periph	AdcResult+0xE; refs=1
+000B0F	1	p_0B0F	periph	AdcResult+0xF; refs=2
+000C10	8	CpuTimer2Regs	periph	CpuTimer2Regs; address taken; refs=1
+000C12	2	p_0C12	periph	CpuTimer2Regs+0x2; refs=1
+000C14	1	p_0C14	periph	CpuTimer2Regs+0x4; refs=3
+000C16	1	p_0C16	periph	CpuTimer2Regs+0x6; refs=1
+000C17	1	p_0C17	periph	CpuTimer2Regs+0x7; refs=1
+000CE0	32	PieCtrlRegs	periph	PieCtrlRegs; refs=4
+000CE1	1	p_0CE1	periph	PieCtrlRegs+0x1; refs=8
+000CE2	1	p_0CE2	periph	PieCtrlRegs+0x2; refs=2
+000CE3	1	p_0CE3	periph	PieCtrlRegs+0x3; refs=2
+000CE4	1	p_0CE4	periph	PieCtrlRegs+0x4; refs=3
+000CE5	1	p_0CE5	periph	PieCtrlRegs+0x5; refs=2
+000CE6	1	p_0CE6	periph	PieCtrlRegs+0x6; refs=3
+000CE7	1	p_0CE7	periph	PieCtrlRegs+0x7; refs=2
+000CE8	1	p_0CE8	periph	PieCtrlRegs+0x8; refs=4
+000CE9	1	p_0CE9	periph	PieCtrlRegs+0x9; refs=2
+000CEA	1	p_0CEA	periph	PieCtrlRegs+0xA; refs=2
+000CEB	1	p_0CEB	periph	PieCtrlRegs+0xB; refs=2
+000CEC	1	p_0CEC	periph	PieCtrlRegs+0xC; refs=2
+000CED	1	p_0CED	periph	PieCtrlRegs+0xD; refs=2
+000CEE	1	p_0CEE	periph	PieCtrlRegs+0xE; refs=8
+000CEF	1	p_0CEF	periph	PieCtrlRegs+0xF; refs=2
+000CF0	1	p_0CF0	periph	PieCtrlRegs+0x10; refs=2
+000CF1	1	p_0CF1	periph	PieCtrlRegs+0x11; refs=2
+000CF2	1	p_0CF2	periph	PieCtrlRegs+0x12; refs=6
+000CF3	1	p_0CF3	periph	PieCtrlRegs+0x13; refs=2
+000CF4	1	p_0CF4	periph	PieCtrlRegs+0x14; refs=2
+000CF5	1	p_0CF5	periph	PieCtrlRegs+0x15; refs=2
+000CF6	1	p_0CF6	periph	PieCtrlRegs+0x16; refs=2
+000CF7	1	p_0CF7	periph	PieCtrlRegs+0x17; refs=2
+000CF8	1	p_0CF8	periph	PieCtrlRegs+0x18; refs=2
+000CF9	1	p_0CF9	periph	PieCtrlRegs+0x19; refs=2
+000D00	256	PieVectTable	periph	PieVectTable; address taken; refs=1
+000D02	2	Flash_CallbackPtr	periph	PieVectTable+0x2; refs=1
+000D04	2	Flash_CPUScaleFactor	periph	PieVectTable+0x4; refs=1
+000D1C	2	p_0D1C	periph	PieVectTable+0x1C; refs=1
+000D3E	2	p_0D3E	periph	PieVectTable+0x3E; refs=1
+000D54	2	p_0D54	periph	PieVectTable+0x54; refs=1
+000D66	2	p_0D66	periph	PieVectTable+0x66; refs=1
+000D70	2	p_0D70	periph	PieVectTable+0x70; refs=1
+000DC0	2	p_0DC0	periph	PieVectTable+0xC0; refs=1
+000DC2	2	p_0DC2	periph	PieVectTable+0xC2; refs=1
+000DC4	2	p_0DC4	periph	PieVectTable+0xC4; refs=1
+000DC6	2	p_0DC6	periph	PieVectTable+0xC6; refs=1
+001000	224	DmaRegs	periph	peripheral; refs=1
+001001	1	p_1001	periph	peripheral; refs=1
+001020	1	p_1020	periph	peripheral; refs=11
+001021	1	p_1021	periph	peripheral; refs=3
+001022	1	p_1022	periph	peripheral; refs=1
+001024	1	p_1024	periph	peripheral; refs=1
+001025	1	p_1025	periph	peripheral; refs=1
+001026	1	p_1026	periph	peripheral; refs=1
+001028	1	p_1028	periph	peripheral; refs=1
+001029	1	p_1029	periph	peripheral; refs=1
+00102A	1	p_102A	periph	peripheral; refs=1
+00102C	1	p_102C	periph	peripheral; refs=1
+00102D	1	p_102D	periph	peripheral; refs=1
+00102F	1	p_102F	periph	peripheral; refs=1
+001030	2	p_1030	periph	peripheral; refs=1
+001032	2	p_1032	periph	peripheral; refs=1
+001038	2	p_1038	periph	peripheral; refs=1
+00103A	2	p_103A	periph	peripheral; refs=1
+001040	1	p_1040	periph	peripheral; refs=20
+001041	1	p_1041	periph	peripheral; refs=3
+001042	1	p_1042	periph	peripheral; refs=1
+001044	1	p_1044	periph	peripheral; refs=1
+001045	1	p_1045	periph	peripheral; refs=1
+001046	1	p_1046	periph	peripheral; refs=1
+001048	1	p_1048	periph	peripheral; refs=1
+001049	1	p_1049	periph	peripheral; refs=1
+00104A	1	p_104A	periph	peripheral; refs=1
+00104C	1	p_104C	periph	peripheral; refs=1
+00104D	1	p_104D	periph	peripheral; refs=1
+00104F	1	p_104F	periph	peripheral; refs=1
+001050	2	p_1050	periph	peripheral; refs=1
+001052	2	p_1052	periph	peripheral; refs=1
+001058	2	p_1058	periph	peripheral; refs=1
+00105A	2	p_105A	periph	peripheral; refs=1
+001060	1	p_1060	periph	peripheral; refs=20
+001061	1	p_1061	periph	peripheral; refs=3
+001062	1	p_1062	periph	peripheral; refs=1
+001064	1	p_1064	periph	peripheral; refs=1
+001065	1	p_1065	periph	peripheral; refs=1
+001066	1	p_1066	periph	peripheral; refs=1
+001068	1	p_1068	periph	peripheral; refs=1
+001069	1	p_1069	periph	peripheral; refs=1
+00106A	1	p_106A	periph	peripheral; refs=1
+00106C	1	p_106C	periph	peripheral; refs=1
+00106D	1	p_106D	periph	peripheral; refs=1
+00106F	1	p_106F	periph	peripheral; refs=1
+001070	2	p_1070	periph	peripheral; refs=1
+001072	2	p_1072	periph	peripheral; refs=1
+001078	2	p_1078	periph	peripheral; refs=1
+00107A	2	p_107A	periph	peripheral; refs=1
+001080	1	p_1080	periph	peripheral; refs=20
+001081	1	p_1081	periph	peripheral; refs=3
+001082	1	p_1082	periph	peripheral; refs=1
+001084	1	p_1084	periph	peripheral; refs=1
+001085	1	p_1085	periph	peripheral; refs=1
+001086	1	p_1086	periph	peripheral; refs=1
+001088	1	p_1088	periph	peripheral; refs=1
+001089	1	p_1089	periph	peripheral; refs=1
+00108A	1	p_108A	periph	peripheral; refs=1
+00108C	1	p_108C	periph	peripheral; refs=1
+00108D	1	p_108D	periph	peripheral; refs=1
+00108F	1	p_108F	periph	peripheral; refs=1
+001090	2	p_1090	periph	peripheral; refs=1
+001092	2	p_1092	periph	peripheral; refs=1
+001098	2	p_1098	periph	peripheral; refs=1
+00109A	2	p_109A	periph	peripheral; refs=1
+0010A0	1	p_10A0	periph	peripheral; refs=20
+0010A1	1	p_10A1	periph	peripheral; refs=3
+0010A2	1	p_10A2	periph	peripheral; refs=1
+0010A4	1	p_10A4	periph	peripheral; refs=1
+0010A5	1	p_10A5	periph	peripheral; refs=1
+0010A6	1	p_10A6	periph	peripheral; refs=1
+0010A8	1	p_10A8	periph	peripheral; refs=1
+0010A9	1	p_10A9	periph	peripheral; refs=1
+0010AA	1	p_10AA	periph	peripheral; refs=1
+0010AC	1	p_10AC	periph	peripheral; refs=1
+0010AD	1	p_10AD	periph	peripheral; refs=1
+0010AF	1	p_10AF	periph	peripheral; refs=1
+0010B0	2	p_10B0	periph	peripheral; refs=1
+0010B2	2	p_10B2	periph	peripheral; refs=1
+0010B8	2	p_10B8	periph	peripheral; refs=1
+0010BA	2	p_10BA	periph	peripheral; refs=1
+0010C0	1	p_10C0	periph	peripheral; refs=20
+0010C1	1	p_10C1	periph	peripheral; refs=3
+0010C2	1	p_10C2	periph	peripheral; refs=1
+0010C4	1	p_10C4	periph	peripheral; refs=1
+0010C5	1	p_10C5	periph	peripheral; refs=1
+0010C6	1	p_10C6	periph	peripheral; refs=1
+0010C8	1	p_10C8	periph	peripheral; refs=1
+0010C9	1	p_10C9	periph	peripheral; refs=1
+0010CA	1	p_10CA	periph	peripheral; refs=1
+0010CC	1	p_10CC	periph	peripheral; refs=1
+0010CD	1	p_10CD	periph	peripheral; refs=1
+0010CF	1	p_10CF	periph	peripheral; refs=1
+0010D0	2	p_10D0	periph	peripheral; refs=1
+0010D2	2	p_10D2	periph	peripheral; refs=1
+0010D8	2	p_10D8	periph	peripheral; refs=1
+0010DA	2	p_10DA	periph	peripheral; refs=1
+006800	64	EPwm1Regs	periph	EPwm1Regs; refs=8
+006803	1	p_6803	periph	EPwm1Regs+0x3; refs=1
+006804	1	p_6804	periph	EPwm1Regs+0x4; refs=1
+006805	1	p_6805	periph	EPwm1Regs+0x5; refs=1
+006807	1	p_6807	periph	EPwm1Regs+0x7; refs=4
+006809	1	p_6809	periph	EPwm1Regs+0x9; refs=3
+00680A	1	p_680A	periph	EPwm1Regs+0xA; refs=3
+00680B	1	p_680B	periph	EPwm1Regs+0xB; refs=4
+00680C	1	p_680C	periph	EPwm1Regs+0xC; refs=4
+00680D	1	p_680D	periph	EPwm1Regs+0xD; refs=1
+00680E	1	p_680E	periph	EPwm1Regs+0xE; refs=22
+006812	1	p_6812	periph	EPwm1Regs+0x12; refs=3
+006814	1	p_6814	periph	EPwm1Regs+0x14; refs=8
+006817	1	p_6817	periph	EPwm1Regs+0x17; refs=3
+006818	1	p_6818	periph	EPwm1Regs+0x18; refs=1
+006840	64	EPwm2Regs	periph	
+006852	1	p_6852	periph	EPwm2Regs+0x12; refs=3
+006854	1	p_6854	periph	EPwm2Regs+0x14; refs=8
+006857	1	p_6857	periph	EPwm2Regs+0x17; refs=2
+006858	1	p_6858	periph	EPwm2Regs+0x18; refs=1
+006880	64	EPwm3Regs	periph	EPwm3Regs; refs=7
+006883	1	p_6883	periph	EPwm3Regs+0x3; refs=1
+006884	1	p_6884	periph	EPwm3Regs+0x4; refs=1
+006885	1	p_6885	periph	EPwm3Regs+0x5; refs=1
+006887	1	p_6887	periph	EPwm3Regs+0x7; refs=10
+006889	1	p_6889	periph	EPwm3Regs+0x9; refs=1
+00688B	1	p_688B	periph	EPwm3Regs+0xB; refs=5
+00688C	1	p_688C	periph	EPwm3Regs+0xC; refs=5
+00688D	1	p_688D	periph	EPwm3Regs+0xD; refs=2
+00688E	1	p_688E	periph	EPwm3Regs+0xE; refs=14
+00688F	1	p_688F	periph	EPwm3Regs+0xF; refs=5
+006890	1	p_6890	periph	EPwm3Regs+0x10; refs=1
+006891	1	p_6891	periph	EPwm3Regs+0x11; refs=1
+006892	1	p_6892	periph	EPwm3Regs+0x12; refs=3
+006894	1	p_6894	periph	EPwm3Regs+0x14; refs=8
+006895	1	p_6895	periph	EPwm3Regs+0x15; refs=3
+006897	1	p_6897	periph	EPwm3Regs+0x17; refs=4
+006898	1	p_6898	periph	EPwm3Regs+0x18; refs=1
+006899	1	p_6899	periph	EPwm3Regs+0x19; refs=2
+00689C	1	p_689C	periph	EPwm3Regs+0x1C; refs=2
+0068C0	64	EPwm4Regs	periph	EPwm4Regs; refs=7
+0068C3	1	p_68C3	periph	EPwm4Regs+0x3; refs=1
+0068C4	1	p_68C4	periph	EPwm4Regs+0x4; refs=1
+0068C5	1	p_68C5	periph	EPwm4Regs+0x5; refs=1
+0068C7	1	p_68C7	periph	EPwm4Regs+0x7; refs=10
+0068C9	1	p_68C9	periph	EPwm4Regs+0x9; refs=1
+0068CB	1	p_68CB	periph	EPwm4Regs+0xB; refs=5
+0068CC	1	p_68CC	periph	EPwm4Regs+0xC; refs=5
+0068CD	1	p_68CD	periph	EPwm4Regs+0xD; refs=2
+0068CE	1	p_68CE	periph	EPwm4Regs+0xE; refs=14
+0068CF	1	p_68CF	periph	EPwm4Regs+0xF; refs=5
+0068D0	1	p_68D0	periph	EPwm4Regs+0x10; refs=1
+0068D1	1	p_68D1	periph	EPwm4Regs+0x11; refs=1
+0068D2	1	p_68D2	periph	EPwm4Regs+0x12; refs=3
+0068D4	1	p_68D4	periph	EPwm4Regs+0x14; refs=8
+0068D7	1	p_68D7	periph	EPwm4Regs+0x17; refs=3
+0068D8	1	p_68D8	periph	EPwm4Regs+0x18; refs=1
+0068D9	1	p_68D9	periph	EPwm4Regs+0x19; refs=6
+0068DA	1	p_68DA	periph	EPwm4Regs+0x1A; refs=4
+0068DC	1	p_68DC	periph	EPwm4Regs+0x1C; refs=3
+006900	64	EPwm5Regs	periph	EPwm5Regs; refs=6
+006902	2	p_6902	periph	EPwm5Regs+0x2; refs=1
+006904	1	p_6904	periph	EPwm5Regs+0x4; refs=1
+006905	1	p_6905	periph	EPwm5Regs+0x5; refs=1
+006907	1	p_6907	periph	EPwm5Regs+0x7; refs=4
+006909	1	p_6909	periph	EPwm5Regs+0x9; refs=2
+00690B	1	p_690B	periph	EPwm5Regs+0xB; refs=4
+00690C	1	p_690C	periph	EPwm5Regs+0xC; refs=4
+00690D	1	p_690D	periph	EPwm5Regs+0xD; refs=2
+00690E	1	p_690E	periph	EPwm5Regs+0xE; refs=17
+00690F	1	p_690F	periph	EPwm5Regs+0xF; refs=5
+006910	1	p_6910	periph	EPwm5Regs+0x10; refs=1
+006911	1	p_6911	periph	EPwm5Regs+0x11; refs=1
+006912	1	p_6912	periph	EPwm5Regs+0x12; refs=3
+006914	1	p_6914	periph	EPwm5Regs+0x14; refs=8
+006917	1	p_6917	periph	EPwm5Regs+0x17; refs=3
+006918	1	p_6918	periph	EPwm5Regs+0x18; refs=4
+006919	1	p_6919	periph	EPwm5Regs+0x19; refs=1
+00691A	1	p_691A	periph	EPwm5Regs+0x1A; refs=1
+006940	64	EPwm6Regs	periph	
+006952	1	p_6952	periph	EPwm6Regs+0x12; refs=3
+006954	1	p_6954	periph	EPwm6Regs+0x14; refs=8
+006957	1	p_6957	periph	EPwm6Regs+0x17; refs=2
+006958	1	p_6958	periph	EPwm6Regs+0x18; refs=1
+006980	64	EPwm7Regs	periph	EPwm7Regs; refs=7
+006982	2	p_6982	periph	EPwm7Regs+0x2; refs=1
+006984	1	p_6984	periph	EPwm7Regs+0x4; refs=1
+006985	1	p_6985	periph	EPwm7Regs+0x5; refs=1
+006987	1	p_6987	periph	EPwm7Regs+0x7; refs=4
+006989	1	p_6989	periph	EPwm7Regs+0x9; refs=2
+00698A	1	p_698A	periph	EPwm7Regs+0xA; refs=2
+00698B	1	p_698B	periph	EPwm7Regs+0xB; refs=4
+00698C	1	p_698C	periph	EPwm7Regs+0xC; refs=4
+00698D	1	p_698D	periph	EPwm7Regs+0xD; refs=1
+00698E	1	p_698E	periph	EPwm7Regs+0xE; refs=12
+006999	1	p_6999	periph	EPwm7Regs+0x19; refs=1
+00699C	1	p_699C	periph	EPwm7Regs+0x1C; refs=2
+0069C0	64	EPwm8Regs	periph	EPwm8Regs; refs=6
+0069C2	2	p_69C2	periph	EPwm8Regs+0x2; refs=1
+0069C4	1	p_69C4	periph	EPwm8Regs+0x4; refs=3
+0069C5	1	p_69C5	periph	EPwm8Regs+0x5; refs=1
+0069C7	1	p_69C7	periph	EPwm8Regs+0x7; refs=4
+0069C9	1	p_69C9	periph	EPwm8Regs+0x9; refs=2
+0069CA	1	p_69CA	periph	EPwm8Regs+0xA; refs=2
+0069CB	1	p_69CB	periph	EPwm8Regs+0xB; refs=4
+0069CC	1	p_69CC	periph	EPwm8Regs+0xC; refs=4
+0069CD	1	p_69CD	periph	EPwm8Regs+0xD; refs=1
+0069CE	1	p_69CE	periph	EPwm8Regs+0xE; refs=14
+0069D9	1	p_69D9	periph	EPwm8Regs+0x19; refs=1
+0069DC	1	p_69DC	periph	EPwm8Regs+0x1C; refs=2
+006A00	32	ECap1Regs	periph	
+006A04	2	p_6A04	periph	ECap1Regs+0x4; refs=1
+006A14	1	p_6A14	periph	ECap1Regs+0x14; refs=11
+006A15	1	p_6A15	periph	ECap1Regs+0x15; refs=9
+006A16	1	p_6A16	periph	ECap1Regs+0x16; refs=2
+006A17	1	p_6A17	periph	ECap1Regs+0x17; refs=1
+006A18	1	p_6A18	periph	ECap1Regs+0x18; refs=4
+006F80	64	GpioCtrlRegs	periph	
+006F84	1	p_6F84	periph	GpioCtrlRegs+0x4; refs=3
+006F85	1	p_6F85	periph	GpioCtrlRegs+0x5; refs=3
+006F86	1	p_6F86	periph	GpioCtrlRegs+0x6; refs=16
+006F87	1	p_6F87	periph	GpioCtrlRegs+0x7; refs=7
+006F88	1	p_6F88	periph	GpioCtrlRegs+0x8; refs=9
+006F89	1	p_6F89	periph	GpioCtrlRegs+0x9; refs=16
+006F8A	2	p_6F8A	periph	GpioCtrlRegs+0xA; refs=5
+006F8B	1	p_6F8B	periph	GpioCtrlRegs+0xB; refs=8
+006F8C	2	p_6F8C	periph	GpioCtrlRegs+0xC; refs=15
+006F8D	1	p_6F8D	periph	GpioCtrlRegs+0xD; refs=18
+006F94	1	p_6F94	periph	GpioCtrlRegs+0x14; refs=1
+006F96	1	p_6F96	periph	GpioCtrlRegs+0x16; refs=3
+006F97	1	p_6F97	periph	GpioCtrlRegs+0x17; refs=6
+006F98	1	p_6F98	periph	GpioCtrlRegs+0x18; refs=5
+006F99	1	p_6F99	periph	GpioCtrlRegs+0x19; refs=2
+006F9A	2	p_6F9A	periph	GpioCtrlRegs+0x1A; refs=5
+006F9B	1	p_6F9B	periph	GpioCtrlRegs+0x1B; refs=6
+006F9C	2	p_6F9C	periph	GpioCtrlRegs+0x1C; refs=8
+006F9D	1	p_6F9D	periph	GpioCtrlRegs+0x1D; refs=7
+006FC0	32	GpioDataRegs	periph	
+006FC2	1	p_6FC2	periph	GpioDataRegs+0x2; refs=1
+006FC3	1	p_6FC3	periph	GpioDataRegs+0x3; refs=13
+006FC4	1	p_6FC4	periph	GpioDataRegs+0x4; refs=1
+006FC5	1	p_6FC5	periph	GpioDataRegs+0x5; refs=7
+006FC6	1	p_6FC6	periph	GpioDataRegs+0x6; refs=1
+006FC7	1	p_6FC7	periph	GpioDataRegs+0x7; refs=4
+006FC8	1	p_6FC8	periph	GpioDataRegs+0x8; refs=3
+006FCB	1	p_6FCB	periph	GpioDataRegs+0xB; refs=6
+006FCD	1	p_6FCD	periph	GpioDataRegs+0xD; refs=9
+006FCF	1	p_6FCF	periph	GpioDataRegs+0xF; refs=1
+007010	32	SysCtrlRegs	periph	SysCtrlRegs; refs=4
+007011	1	p_7011	periph	SysCtrlRegs+0x1; refs=21
+007012	1	p_7012	periph	SysCtrlRegs+0x2; refs=14
+00701B	1	p_701B	periph	SysCtrlRegs+0xB; refs=2
+00701C	1	p_701C	periph	SysCtrlRegs+0xC; refs=10
+00701D	1	p_701D	periph	SysCtrlRegs+0xD; refs=7
+007020	1	p_7020	periph	SysCtrlRegs+0x10; refs=4
+007021	1	p_7021	periph	SysCtrlRegs+0x11; refs=6
+007029		p_7029	periph	SysCtrlRegs+0x19; address taken; refs=5
+007050	16	SciaRegs	periph	SciaRegs; refs=2
+007051	1	p_7051	periph	SciaRegs+0x1; refs=15
+007052	1	p_7052	periph	SciaRegs+0x2; refs=3
+007053	1	p_7053	periph	SciaRegs+0x3; refs=2
+007054	1	p_7054	periph	SciaRegs+0x4; refs=9
+007055	1	p_7055	periph	SciaRegs+0x5; refs=7
+007057	1	p_7057	periph	SciaRegs+0x7; refs=3
+007059	1	p_7059	periph	SciaRegs+0x9; refs=3
+007100	128	AdcRegs	periph	AdcRegs; refs=11
+007101	1	p_7101	periph	AdcRegs+0x1; refs=3
+007104	1	p_7104	periph	AdcRegs+0x4; refs=3
+007105	1	p_7105	periph	AdcRegs+0x5; refs=5
+007107	1	p_7107	periph	AdcRegs+0x7; refs=2
+007108	1	p_7108	periph	AdcRegs+0x8; refs=14
+007110	1	p_7110	periph	AdcRegs+0x10; refs=5
+007114	1	p_7114	periph	AdcRegs+0x14; refs=16
+007115	1	p_7115	periph	AdcRegs+0x15; refs=16
+007118	1	p_7118	periph	AdcRegs+0x18; refs=3
+00711A	1	p_711A	periph	AdcRegs+0x1A; refs=2
+007120	1	p_7120	periph	AdcRegs+0x20; refs=9
+007121	1	p_7121	periph	AdcRegs+0x21; refs=10
+007122	1	p_7122	periph	AdcRegs+0x22; refs=10
+007123	1	p_7123	periph	AdcRegs+0x23; refs=10
+007124	1	p_7124	periph	AdcRegs+0x24; refs=10
+007125	1	p_7125	periph	AdcRegs+0x25; refs=10
+007126	1	p_7126	periph	AdcRegs+0x26; refs=10
+007127	1	p_7127	periph	AdcRegs+0x27; refs=10
+007128	1	p_7128	periph	AdcRegs+0x28; refs=10
+007129	1	p_7129	periph	AdcRegs+0x29; refs=10
+00712A	1	p_712A	periph	AdcRegs+0x2A; refs=10
+00712B	1	p_712B	periph	AdcRegs+0x2B; refs=10
+00712C	1	p_712C	periph	AdcRegs+0x2C; refs=10
+00712D	1	p_712D	periph	AdcRegs+0x2D; refs=10
+00712E	1	p_712E	periph	AdcRegs+0x2E; refs=10
+00712F	1	p_712F	periph	AdcRegs+0x2F; refs=9
+007141	1	p_7141	periph	AdcRegs+0x41; refs=4
+007750	16	ScibRegs	periph	ScibRegs; refs=1
+007751	1	p_7751	periph	ScibRegs+0x1; refs=9
+007752	1	p_7752	periph	ScibRegs+0x2; refs=2
+007753	1	p_7753	periph	ScibRegs+0x3; refs=1
+007754	1	p_7754	periph	ScibRegs+0x4; refs=6
+007755	1	p_7755	periph	ScibRegs+0x5; refs=4
+007757	1	p_7757	periph	ScibRegs+0x7; refs=2
+007759	1	p_7759	periph	ScibRegs+0x9; refs=2
+00A000		var_A000	var	address taken; refs=1
+00C000	1	fast_trip_code	var	address taken; cinit; refs=7
+00C001	1	conv_mode	var	cinit; refs=28
+00C002	1	soft_start_phase	var	cinit; refs=13
+00C003	1	dcdc_duty	var	refs=3
+00C004	1	inv_cmp_b	var	refs=7
+00C005	1	inv_cmp_a	var	refs=7
+00C006	1	ctl_unused1	var	cinit; refs=0
+00C007	1	ctl_unused2	var	cinit; refs=0
+00C008	1	ctl_unused3	var	cinit; refs=0
+00C009	1	leak_current_i	var	cinit; refs=1
+00C00A	1	leak_mean_i	var	cinit; refs=1
+00C00B	1	pwm_period	var	cinit; refs=14
+00C00C	1	tz_trip_count	var	cinit; refs=1
+00C00D	1	inv_duty	var	refs=10
+00C00E	1	state_trace	var	cinit; refs=52
+00C00F	1	dcdc_start_ok_i	var	cinit; refs=1
+00C010	1	bms_hr15_i	var	cinit; refs=1
+00C011	1	hr4000_value	var	cinit; refs=0
+00C012	1	pv1_boost_on	var	refs=18
+00C013	1	pv2_boost_on	var	refs=18
+00C014	1	ecap_valid_count	var	refs=5
+00C015	1	relay_sync_a	var	cinit; refs=4
+00C016	1	relay_sync_b	var	cinit; refs=3
+00C017	1	grid_vpk_count	var	cinit; refs=4
+00C018	1	hv_ov_count	var	cinit; refs=3
+00C019	1	grid_buf_clear_idx	var	cinit; refs=4
+00C01A	1	hv_oc_count	var	cinit; refs=4
+00C01B	1	grid_cycle_samples	var	cinit; refs=7
+00C01C	1	inv_on	var	cinit; refs=5
+00C01E	2	ecap_last	var	refs=2
+00C020	2	ecap_period	var	refs=4
+00C022	2	ecap_delta	var	refs=3
+00C024	2	pll_sin	var	refs=2
+00C026	2	pll_cos	var	refs=3
+00C028	1	leak_fast_acc	var	refs=3
+00C02A	2	leak_fast_acc.sum	var	refs=4
+00C02C		relay_ctl	var	address taken; refs=4
+00C030	1	relay_ctl.relay_a	var	refs=6
+00C031	1	relay_ctl.relay_b	var	refs=5
+00C032	1	relay_ctl.relay_c	var	refs=10
+00C040	2	pv_bus_pi	var	refs=2
+00C042	2	pv_bus_pi.kp	var	refs=2
+00C044	2	pv_bus_pi.p	var	refs=4
+00C046	2	pv_bus_pi.ki	var	refs=2
+00C048	2	pv_bus_pi.i	var	refs=9
+00C04A	2	pv_bus_pi.u	var	refs=11
+00C04C	2	pv_bus_pi.x0C	var	refs=2
+00C04E	2	island_det	var	address taken; refs=6
+00C050	2	island_det.max	var	refs=1
+00C052	2	island_det.min	var	refs=1
+00C054	2	island_det.thr	var	refs=1
+00C056	2	island_det.gain	var	refs=1
+00C058	1	island_det.limit	var	refs=1
+00C05A	2	island_det.hist1	var	refs=1
+00C05C	2	island_det.hist2	var	refs=1
+00C05E	2	island_det.hist3	var	refs=1
+00C060	2	island_det.out	var	refs=2
+00C062	1	island_det.cnt	var	refs=1
+00C063	1	island_det.flag	var	refs=2
+00C080	2	grid_v_hist	var	refs=3
+00C086	2	grid_v_hist.v1	var	refs=3
+00C08C	2	grid_v_hist.v2	var	refs=2
+00C092	2	grid_v_hist.lead_prev	var	refs=2
+00C098	2	grid_v_hist.lead	var	refs=7
+00C0C0	44	meas_fast	var	address taken; refs=4
+00C0C2	2	meas_fast.pv2_v	var	refs=3
+00C0C4	2	meas_fast.iso_v	var	refs=2
+00C0C6	2	meas_fast.bus_v	var	refs=4
+00C0C8	2	meas_fast.hv_v	var	refs=5
+00C0CA	2	meas_fast.batt_v	var	refs=7
+00C0CC	2	meas_fast.pv1_i	var	refs=7
+00C0CE	2	meas_fast.pv2_i	var	refs=7
+00C0D0	2	meas_fast.hv_i	var	refs=5
+00C0D2	2	meas_fast.leak_i_slow	var	refs=2
+00C0D4	2	meas_fast.dci_i	var	refs=2
+00C0D8	2	meas_fast.leak_i	var	refs=4
+00C0DA	2	meas_fast.aux17	var	refs=1
+00C0DC	2	meas_fast.aux18	var	refs=1
+00C0E0	2	meas_fast.inv_v	var	refs=5
+00C0E6	2	meas_fast.eps_v	var	refs=4
+00C0E8	2	meas_fast.grid_v	var	refs=9
+00C0EA	2	meas_fast.inv_i	var	refs=12
+00C100	2	grid_pll	var	address taken; refs=3
+00C102	2	grid_pll.k	var	refs=1
+00C104	2	grid_pll.shift	var	refs=1
+00C110	2	grid_pll.w	var	refs=2
+00C112	2	grid_pll.s	var	refs=1
+00C114	2	grid_pll.c	var	refs=1
+00C118	1	grid_pll.n	var	refs=5
+00C119	1	grid_pll.period	var	refs=1
+00C11C	1	grid_pll.locked	var	refs=3
+00C11E	2	grid_pll.pi.e	var	refs=1
+00C120	2	grid_pll.pi.kp	var	refs=1
+00C122	2	grid_pll.pi.ki	var	refs=1
+00C124	2	grid_pll.pi.kd	var	refs=1
+00C126	2	grid_pll.pi.umax	var	refs=1
+00C128	2	grid_pll.pi.umin	var	refs=1
+00C12A	2	grid_pll.pi.e1	var	refs=1
+00C12C	2	grid_pll.pi.i	var	refs=1
+00C12E	2	grid_pll.pi.u	var	refs=1
+00C140	2	meas_avg	var	refs=6
+00C142	2	meas_avg.pv2_v_ref	var	refs=6
+00C144	2	meas_avg.pv1_v_acc	var	refs=4
+00C146	2	meas_avg.pv2_v_acc	var	refs=4
+00C148	2	meas_avg.bus_v_acc	var	refs=4
+00C14A	2	meas_avg.hv_v_acc	var	refs=4
+00C14C	2	meas_avg.batt_v_acc	var	refs=4
+00C14E	2	meas_avg.pv1_v	var	refs=2
+00C150	2	meas_avg.pv2_v	var	refs=2
+00C152	2	meas_avg.bus_v	var	refs=7
+00C154	2	meas_avg.bus_v_z1	var	refs=4
+00C156	2	meas_avg.bus_v_z2	var	refs=3
+00C158	2	meas_avg.hv_v	var	refs=2
+00C15A	2	meas_avg.batt_v	var	refs=1
+00C15C	2	meas_avg.bus_v_filt	var	refs=15
+00C15E	2	meas_avg.bus_v_filt_z1	var	refs=6
+00C160	2	meas_avg.bus_v_filt_z2	var	refs=2
+00C162	2	meas_avg.pv1_i_acc	var	refs=4
+00C164	2	meas_avg.pv2_i_acc	var	refs=4
+00C166	2	meas_avg.pv1_i	var	refs=1
+00C168	2	meas_avg.pv2_i	var	refs=1
+00C16A	2	meas_avg.pv1_v_k	var	refs=2
+00C16C	2	meas_avg.pv2_v_k	var	refs=2
+00C16E	2	meas_avg.batt_v_k	var	refs=1
+00C170	2	meas_avg.hv_i_k	var	refs=1
+00C172	2	meas_avg.bus_v_k	var	refs=2
+00C174	1	meas_avg.pv_ramp_tick	var	refs=7
+00C180	2	q_loop	var	address taken; refs=2
+00C186	2	q_loop.i_in	var	refs=1
+00C18C	2	q_loop.cos_in	var	refs=1
+00C192	2	q_loop.kp	var	refs=1
+00C194	2	q_loop.ki	var	refs=1
+00C196	2	q_loop.max	var	refs=1
+00C198	2	q_loop.min	var	refs=1
+00C19A	1	q_loop.n	var	refs=1
+00C19C	2	q_loop.ref_sum	var	refs=1
+00C1A2	2	q_loop.meas_sum	var	refs=1
+00C1A8	2	q_loop.e	var	refs=1
+00C1B4	2	q_loop.u	var	refs=2
+00C1C0	60	adc_ch	var	address taken; refs=3
+00C1C3	1	adc_ch.pv2_v_raw.v	var	refs=2
+00C1C6	1	adc_ch.pv1_i_raw.v	var	refs=2
+00C1C9	1	adc_ch.pv2_i_raw.v	var	refs=2
+00C1CC	1	adc_ch.iso_raw.v	var	refs=2
+00C1CF	1	adc_ch.bus_v_raw.v	var	refs=2
+00C1D2	1	adc_ch.hv_v_raw.v	var	refs=2
+00C1D5	1	adc_ch.adc13_raw.v	var	refs=1
+00C1D8	1	adc_ch.batt_v_raw.v	var	refs=2
+00C1DB	1	adc_ch.hv_i_raw.v	var	refs=2
+00C1DE	1	adc_ch.inv_v_raw.v	var	refs=2
+00C1E4	1	adc_ch.leak_i_raw.v	var	refs=3
+00C1E7	1	adc_ch.dci_i_raw.v	var	refs=2
+00C1EA	1	adc_ch.grid_v_raw.v	var	refs=2
+00C1ED	1	adc_ch.inv_i_raw.v	var	refs=2
+00C1F0	1	adc_ch.eps_v_raw.v	var	refs=2
+00C1F3	1	adc_ch.aux17_raw.v	var	refs=1
+00C1F6	1	adc_ch.aux18_raw.v	var	refs=1
+00C200		dcdc_ref	var	object
+00C204	2	dcdc_ref.i_limit	var	refs=6
+00C206	2	dcdc_ref.i_offset	var	refs=2
+00C208	2	dcdc_ref.batt_v_max	var	refs=2
+00C20A	2	dcdc_ref.batt_v_min	var	refs=2
+00C20E	2	dcdc_ref.i_cmd_max	var	refs=9
+00C210	2	dcdc_ref.duty_ff	var	refs=2
+00C212	2	dcdc_ref.chg_bound	var	refs=2
+00C214	2	dcdc_ref.dis_bound	var	refs=2
+00C216	2	dcdc_ref.i_cmd	var	refs=3
+00C218	2	dcdc_ref.wake_batt_pi.e	var	address taken; refs=5
+00C21A	2	dcdc_ref.wake_batt_pi.kp	var	refs=1
+00C21C	2	dcdc_ref.wake_batt_pi.ki	var	refs=1
+00C220	2	dcdc_ref.wake_batt_pi.umax	var	refs=1
+00C222	2	dcdc_ref.wake_batt_pi.umin	var	refs=1
+00C224	2	dcdc_ref.wake_batt_pi.e1	var	refs=2
+00C226	2	dcdc_ref.wake_batt_pi.i	var	refs=3
+00C228	2	dcdc_ref.wake_batt_pi.u	var	refs=4
+00C22A	2	dcdc_ref.wake_bus_pi.e	var	address taken; refs=4
+00C22C	2	dcdc_ref.wake_bus_pi.kp	var	refs=1
+00C22E	2	dcdc_ref.wake_bus_pi.ki	var	refs=1
+00C232	2	dcdc_ref.wake_bus_pi.umax	var	refs=1
+00C234	2	dcdc_ref.wake_bus_pi.umin	var	refs=1
+00C236	2	dcdc_ref.wake_bus_pi.e1	var	refs=2
+00C238	2	dcdc_ref.wake_bus_pi.i	var	refs=2
+00C23A	2	dcdc_ref.wake_bus_pi.u	var	refs=2
+00C23C	1	dcdc_ref.soft_duty	var	refs=14
+00C240	2	dcdc_cc	var	address taken; refs=2
+00C242	2	dcdc_cc.bus_v	var	refs=2
+00C244	2	dcdc_cc.hv_i	var	refs=1
+00C246	2	dcdc_cc.bus_v_ref	var	refs=2
+00C248	2	dcdc_cc.i_cmd	var	refs=2
+00C24A	2	dcdc_cc.i_limit	var	refs=1
+00C24C	2	dcdc_cc.i_offset	var	refs=3
+00C24E	2	dcdc_cc.batt_v_max	var	refs=1
+00C250	2	dcdc_cc.batt_v_min	var	refs=1
+00C252	2	dcdc_cc.i_cmd_max	var	refs=1
+00C254	2	dcdc_cc.duty_ff	var	refs=1
+00C256	2	dcdc_cc.chg_bound	var	refs=1
+00C258	2	dcdc_cc.dis_bound	var	refs=1
+00C25A	2	dcdc_cc.spare	var	refs=1
+00C25C	2	dcdc_cc.bus_band	var	refs=1
+00C25E	1	dcdc_cc.mode	var	refs=4
+00C25F	1	dcdc_cc.slot	var	refs=1
+00C260	1	dcdc_cc.bms_mode	var	refs=1
+00C261	1	dcdc_cc.batt_full	var	refs=1
+00C262	2	dcdc_cc.i_cmd_prev	var	refs=1
+00C264	2	dcdc_cc.i_ref	var	refs=2
+00C266	2	dcdc_cc.duty	var	refs=5
+00C269	1	dcdc_cc.start_ok	var	refs=6
+00C26C	2	dcdc_cc.pi_bus_sync.kp	var	refs=1
+00C26E	2	dcdc_cc.pi_bus_sync.ki	var	refs=1
+00C272	2	dcdc_cc.pi_bus_sync.umax	var	refs=1
+00C274	2	dcdc_cc.pi_bus_sync.umin	var	refs=1
+00C276	2	dcdc_cc.pi_bus_sync.e1	var	refs=1
+00C278	2	dcdc_cc.pi_bus_sync.i	var	refs=1
+00C27A	2	dcdc_cc.pi_bus_sync.u	var	refs=1
+00C27C	2	dcdc_cc.pi_bus.e	var	refs=1
+00C27E	2	dcdc_cc.pi_bus.kp	var	refs=1
+00C280	2	dcdc_cc.pi_bus.ki	var	refs=1
+00C284	2	dcdc_cc.pi_bus.umax	var	refs=1
+00C286	2	dcdc_cc.pi_bus.umin	var	refs=1
+00C288	2	dcdc_cc.pi_bus.e1	var	refs=1
+00C28A	2	dcdc_cc.pi_bus.i	var	refs=1
+00C28C	2	dcdc_cc.pi_bus.u	var	refs=1
+00C28E	2	dcdc_cc.pi_bus_hi.e	var	refs=1
+00C290	2	dcdc_cc.pi_bus_hi.kp	var	refs=1
+00C292	2	dcdc_cc.pi_bus_hi.ki	var	refs=1
+00C296	2	dcdc_cc.pi_bus_hi.umax	var	refs=1
+00C298	2	dcdc_cc.pi_bus_hi.umin	var	refs=1
+00C29A	2	dcdc_cc.pi_bus_hi.e1	var	refs=1
+00C29C	2	dcdc_cc.pi_bus_hi.i	var	refs=1
+00C29E	2	dcdc_cc.pi_bus_hi.u	var	refs=1
+00C2A0	2	dcdc_cc.pi_bus_lo.e	var	refs=1
+00C2A2	2	dcdc_cc.pi_bus_lo.kp	var	refs=1
+00C2A4	2	dcdc_cc.pi_bus_lo.ki	var	refs=1
+00C2A8	2	dcdc_cc.pi_bus_lo.umax	var	refs=1
+00C2AA	2	dcdc_cc.pi_bus_lo.umin	var	refs=1
+00C2AC	2	dcdc_cc.pi_bus_lo.e1	var	refs=1
+00C2AE	2	dcdc_cc.pi_bus_lo.i	var	refs=1
+00C2B0	2	dcdc_cc.pi_bus_lo.u	var	refs=1
+00C2B2	2	dcdc_cc.pi_v_max.e	var	refs=1
+00C2B4	2	dcdc_cc.pi_v_max.kp	var	refs=1
+00C2B6	2	dcdc_cc.pi_v_max.ki	var	refs=1
+00C2BA	2	dcdc_cc.pi_v_max.umax	var	refs=1
+00C2BC	2	dcdc_cc.pi_v_max.umin	var	refs=1
+00C2BE	2	dcdc_cc.pi_v_max.e1	var	refs=1
+00C2C0	2	dcdc_cc.pi_v_max.i	var	refs=1
+00C2C2	2	dcdc_cc.pi_v_max.u	var	refs=1
+00C2C4	2	dcdc_cc.pi_v_min.e	var	refs=1
+00C2C6	2	dcdc_cc.pi_v_min.kp	var	refs=1
+00C2C8	2	dcdc_cc.pi_v_min.ki	var	refs=1
+00C2CC	2	dcdc_cc.pi_v_min.umax	var	refs=1
+00C2CE	2	dcdc_cc.pi_v_min.umin	var	refs=1
+00C2D0	2	dcdc_cc.pi_v_min.e1	var	refs=1
+00C2D2	2	dcdc_cc.pi_v_min.i	var	refs=1
+00C2D4	2	dcdc_cc.pi_v_min.u	var	refs=1
+00C2D6	2	dcdc_cc.pi_i.e	var	refs=1
+00C2D8	2	dcdc_cc.pi_i.kp	var	refs=1
+00C2DA	2	dcdc_cc.pi_i.ki	var	refs=1
+00C2DE	2	dcdc_cc.pi_i.umax	var	refs=1
+00C2E0	2	dcdc_cc.pi_i.umin	var	refs=1
+00C2E2	2	dcdc_cc.pi_i.e1	var	refs=1
+00C2E4	2	dcdc_cc.pi_i.i	var	refs=1
+00C2E6	2	dcdc_cc.pi_i.u	var	refs=1
+00C300	2	grid_ictl_blk	var	address taken; refs=2
+00C302	2	grid_ictl_blk.i_meas	var	refs=1
+00C304	2	grid_ictl_blk.i_ref_p	var	refs=2
+00C306	2	grid_ictl_blk.i_ref_q	var	refs=2
+00C308	2	grid_ictl_blk.q_cmd	var	refs=5
+00C30A	2	grid_ictl_blk.bus_v	var	refs=1
+00C30C	2	grid_ictl_blk.bus_v_ref	var	refs=8
+00C30E	2	grid_ictl_blk.mod_gain	var	refs=3
+00C310	2	grid_ictl_blk.amp_ramp	var	refs=1
+00C312	2	grid_ictl_blk.amp_max	var	refs=1
+00C314	2	grid_ictl_blk.amp_min	var	refs=1
+00C316	2	grid_ictl_blk.sin_ref	var	refs=1
+00C318	2	grid_ictl_blk.cos_ref	var	refs=1
+00C31A	2	grid_ictl_blk.kp_i	var	refs=1
+00C31C	1	grid_ictl_blk.mode	var	refs=1
+00C31D	1	grid_ictl_blk.rep_lead	var	refs=1
+00C31E	1	grid_ictl_blk.n	var	refs=1
+00C31F	1	grid_ictl_blk.len	var	refs=1
+00C320	2	grid_ictl_blk.i_ref	var	refs=2
+00C322	2	grid_ictl_blk.i_err	var	refs=2
+00C324	2	grid_ictl_blk.v_cmd	var	refs=5
+00C326	2	grid_ictl_blk.island_inj	var	refs=1
+00C328	2	grid_ictl_blk.q_corr	var	refs=1
+00C32A	2	grid_ictl_blk.v_ff2	var	refs=1
+00C32C	2	grid_ictl_blk.amp_cmd	var	refs=2
+00C32E	2	grid_ictl_blk.pi_bus.e	var	refs=2
+00C330	2	grid_ictl_blk.pi_bus.kp	var	refs=1
+00C332	2	grid_ictl_blk.pi_bus.ki	var	refs=1
+00C334	2	grid_ictl_blk.pi_bus.kd	var	refs=1
+00C336	2	grid_ictl_blk.pi_bus.umax	var	refs=1
+00C338	2	grid_ictl_blk.pi_bus.umin	var	refs=1
+00C33C	2	grid_ictl_blk.pi_bus.i	var	refs=2
+00C33E	2	grid_ictl_blk.pi_bus.u	var	refs=2
+00C342	2	grid_ictl_blk.res.in	var	refs=2
+00C344	2	grid_ictl_blk.res.max	var	refs=1
+00C346	2	grid_ictl_blk.res.min	var	refs=1
+00C348	2	grid_ictl_blk.res.a	var	refs=1
+00C34A	2	grid_ictl_blk.res.b	var	refs=1
+00C34C	2	grid_ictl_blk.res.gain	var	refs=1
+00C34E	2	grid_ictl_blk.res.y	var	refs=1
+00C350	2	grid_ictl_blk.res.out	var	address taken; refs=2
+00C352		grid_ictl_blk.res.buf	var	address taken; refs=2
+00C73A	1	grid_ictl_blk.slot	var	refs=8
+00C740	2	eps_vctl_blk	var	address taken; refs=2
+00C742	2	eps_vctl_blk.v_meas	var	refs=1
+00C744	2	eps_vctl_blk.i_meas	var	refs=1
+00C746	2	eps_vctl_blk.v_ff	var	refs=1
+00C748	2	eps_vctl_blk.i_filt	var	refs=2
+00C74A	2	eps_vctl_blk.sin_ref	var	refs=1
+00C74C	2	eps_vctl_blk.i_limit	var	refs=1
+00C74E	1	eps_vctl_blk.mode	var	refs=2
+00C74F	1	eps_vctl_blk.rep_lead	var	refs=1
+00C750	2	eps_vctl_blk.v_peak	var	refs=2
+00C754	1	eps_vctl_blk.ramp_done	var	refs=3
+00C75A	2	eps_vctl_blk.res.max	var	refs=1
+00C75C	2	eps_vctl_blk.res.min	var	refs=1
+00C75E	2	eps_vctl_blk.res.a	var	refs=1
+00C760	2	eps_vctl_blk.res.b	var	refs=1
+00C762	2	eps_vctl_blk.res.gain	var	refs=1
+00C768		eps_vctl_blk.res.buf	var	address taken; refs=1
+00CB50	2	eps_vctl_blk.pi_v.e	var	refs=2
+00CB52	2	eps_vctl_blk.pi_v.kp	var	refs=1
+00CB54	2	eps_vctl_blk.pi_v.ki	var	refs=1
+00CB56	2	eps_vctl_blk.pi_v.kd	var	refs=1
+00CB58	2	eps_vctl_blk.pi_v.umax	var	refs=1
+00CB5A	2	eps_vctl_blk.pi_v.umin	var	refs=1
+00CB5C	2	eps_vctl_blk.pi_v.e1	var	refs=2
+00CB5E	2	eps_vctl_blk.pi_v.i	var	refs=2
+00CB60	2	eps_vctl_blk.pi_v.u	var	refs=2
+00CB64	2	eps_vctl_blk.pi_i.kp	var	refs=1
+00CB66	2	eps_vctl_blk.pi_i.ki	var	refs=1
+00CB68	2	eps_vctl_blk.pi_i.kd	var	refs=1
+00CB6A	2	eps_vctl_blk.pi_i.umax	var	refs=1
+00CB6C	2	eps_vctl_blk.pi_i.umin	var	refs=1
+00CB6E	2	eps_vctl_blk.pi_i.e1	var	refs=2
+00CB70	2	eps_vctl_blk.pi_i.i	var	refs=2
+00CB72	2	eps_vctl_blk.pi_i.u	var	refs=2
+00CB74	2	eps_vctl_blk.dc_trim	var	refs=1
+00CB76	2	eps_vctl_blk.amp_trim	var	refs=1
+00CB78	2	eps_vctl_blk.i_ref	var	refs=2
+00CB7A	2	eps_vctl_blk.mod_gain	var	refs=3
+00CB7C	2	eps_vctl_blk.duty	var	refs=3
+00CB7E	2	eps_vctl_blk.theta	var	refs=8
+00CB80	1	eps_vctl_blk.len	var	refs=4
+00CB81	1	eps_vctl_blk.n	var	refs=4
+00CB82	1	eps_cycle_done	var	refs=3
+00CB8C	2	CpuTimer2	var	address taken; refs=2
+00CB8E	2	var_CB8E	var	refs=1
+00CB9C	20	adc_offsets	var	address taken; refs=3
+00CB9E	2	adc_offsets.res8.sum	var	refs=3
+00CBA0		adc_offsets.res15.offset	var	address taken; refs=3
+00CBA2	2	adc_offsets.res15.sum	var	refs=3
+00CBA4		adc_offsets.res2.offset	var	address taken; refs=3
+00CBA6	2	adc_offsets.res2.sum	var	refs=3
+00CBA8		adc_offsets.res3.offset	var	address taken; refs=3
+00CBAA	2	adc_offsets.res3.sum	var	refs=3
+00CBAC		adc_offsets.res7.offset	var	address taken; refs=3
+00CBAE	2	adc_offsets.res7.sum	var	refs=3
+00CBB2	1	iq_flag	var	cinit; refs=0
+00CBB3	1	iq_count	var	refs=1
+00CBB4	7	iq_consts	var	refs=1
+00CBB6	2	var_CBB6	var	refs=1
+00CBB8	2	var_CBB8	var	refs=1
+00CBBA	1	var_CBBA	var	refs=1
+00CBBE	2	var_CBBE	var	cinit; refs=17
+00CBC0	1	arm_rx_len	var	refs=6
+00CBC1	1	sci_tx_done	var	cinit; refs=5
+00CBC2	3	sci_end_tag	var	refs=2
+00CBC3	1	var_CBC3	var	refs=2
+00CBC4	1	var_CBC4	var	refs=2
+00CBC6	12	sci_tx_state	var	address taken; refs=4
+00CBC8	1	var_CBC8	var	refs=2
+00CBD2	16	sci_rx_ring	var	address taken; refs=3
+00CC00		arm_tx_buf	var	address taken; refs=1
+00CC40		arm_rx_frame	var	address taken; refs=153
+00CC55	1	var_CC55	var	refs=1
+00CC56	1	var_CC56	var	refs=1
+00CC57	1	var_CC57	var	refs=1
+00CC58	1	var_CC58	var	refs=1
+00CC59	1	var_CC59	var	refs=1
+00CC5A	1	var_CC5A	var	refs=1
+00CC6B	1	var_CC6B	var	refs=1
+00CC6C	1	var_CC6C	var	refs=1
+00CC80	300	sci_rx_buf	var	address taken; refs=3
+00CDAC	1	pv1_limited_count	var	cinit; refs=4
+00CDAD	1	pv2_po_flat_count	var	cinit; refs=5
+00CDAE	1	pv1_ref_high_count	var	cinit; refs=4
+00CDAF	1	pv1_low_power_count	var	cinit; refs=4
+00CDB0	1	pv2_po_state	var	cinit; refs=15
+00CDB1	1	pv1_po_state_prev	var	cinit; refs=7
+00CDB2	1	pv1_po_flat_count	var	cinit; refs=5
+00CDB3	1	pv2_ref_low_count	var	cinit; refs=4
+00CDB4	1	pv2_ref_high_count	var	cinit; refs=4
+00CDB5	1	mppt_start_delay	var	cinit; refs=3
+00CDB6	1	pv_low_v_count	var	cinit; refs=4
+00CDB7	1	pv1_ref_low_count	var	cinit; refs=4
+00CDB8	1	pv2_po_state_prev	var	cinit; refs=7
+00CDB9	1	pv2_low_power_count	var	cinit; refs=4
+00CDBA	1	pv1_start_count	var	cinit; refs=3
+00CDBB	1	pv1_po_state	var	cinit; refs=15
+00CDBC	1	pv2_limited_count	var	cinit; refs=4
+00CDBD	1	pv2_start_count	var	cinit; refs=3
+00CDBE	2	var_CDBE	var	cinit; refs=0
+00CDC0	1	ofr_it_delay_ms	var	cinit; refs=3
+00CDC1	1	autotest_wait_count	var	cinit; refs=6
+00CDC2	1	pf_curve_locked_in	var	cinit; refs=3
+00CDC3	1	task4_pass_count	var	cinit; refs=7
+00CDC4	1	autotest_time_limit	var	cinit; refs=10
+00CDC5	1	v10min_slots	var	cinit; refs=5
+00CDC6	1	autotest_time_margin	var	cinit; refs=3
+00CDC7	1	autotest_step	var	cinit; refs=21
+00CDC8	1	dci_start_count	var	cinit; refs=4
+00CDC9	1	dci_trim_count	var	cinit; refs=5
+00CDCA	1	grid_v_10min	var	refs=4
+00CDCB	1	prot_out_low	var	refs=5
+00CDCC	1	v10min_slot	var	cinit; refs=4
+00CDCD	1	v10min_samples	var	cinit; refs=4
+00CDCE	1	prot_in_high	var	refs=6
+00CDCF	1	grid_unused	var	no reference; a one-word gap between two variables
+00CDD0	1	prot_out_high	var	refs=5
+00CDD1	1	prot_in_low	var	refs=6
+00CDD2	1	of_recover_count	var	cinit; refs=6
+00CDD3	1	ov_step_count	var	cinit; refs=6
+00CDD4	1	of_start_count	var	cinit; refs=5
+00CDD5	1	pf_code_lag_min	var	cinit; refs=2
+00CDD6	1	pf_code_lag_max	var	cinit; refs=2
+00CDD7	1	pf_code_lead_max	var	cinit; refs=2
+00CDD8	1	volt_watt_active	var	cinit; refs=4
+00CDD9	1	volt_watt_count	var	cinit; refs=9
+00CDDA	1	volt_watt_old_count	var	cinit; refs=9
+00CDDB	1	start_ramp_count	var	cinit; refs=3
+00CDDC	1	volt_watt_old_active	var	cinit; refs=4
+00CDDD	1	ov_step_period	var	cinit; refs=5
+00CDDE	1	ofr_it_reset_count	var	cinit; refs=5
+00CDDF	1	ofr_start_count	var	cinit; refs=3
+00CDE0	1	ofr_it_zone_prev	var	cinit; refs=6
+00CDE1	1	ofr_reduced	var	cinit; refs=8
+00CDE2	1	ofr_it_zone	var	cinit; refs=10
+00CDE3	1	ofr_active	var	cinit; refs=13
+00CDE4	1	uf_start_count	var	cinit; refs=5
+00CDE5	1	uf_recover_count	var	cinit; refs=7
+00CDE6	1	pf_code_lead_min	var	cinit; refs=2
+00CDE7	1	ov_force_mode_prev	var	cinit; refs=3
+00CDE8	1	cosphi_p_locked_in	var	cinit; refs=5
+00CDE9	1	ofr_recover_count	var	cinit; refs=11
+00CDEA	1	uv_out_count	var	cinit; refs=7
+00CDEB	1	uv_in_count	var	cinit; refs=8
+00CDEC	1	ov_in_count	var	cinit; refs=8
+00CDED	1	qu_lock_out_count	var	cinit; refs=5
+00CDEE	1	of_in_count	var	cinit; refs=4
+00CDEF	1	uf_out_count	var	cinit; refs=4
+00CDF0	1	of_out_count	var	cinit; refs=4
+00CDF1	1	prot_freq	var	cinit; refs=10
+00CDF2	1	freq_ok_count	var	cinit; refs=4
+00CDF3	1	grid_present_count	var	cinit; refs=3
+00CDF4	1	v10min_it_count	var	cinit; refs=4
+00CDF5	1	prot_volt	var	cinit; refs=8
+00CDF6	1	fast_trip_active	var	cinit; refs=5
+00CDF7	1	ov_290v_count	var	cinit; refs=3
+00CDF8	1	v10min_ov_count	var	cinit; refs=4
+00CDF9	1	ov_out_count	var	cinit; refs=7
+00CDFA	1	it_volt_in_count	var	cinit; refs=13
+00CDFB	1	it_volt_out_count	var	cinit; refs=12
+00CDFC	1	volt_ok_count	var	cinit; refs=4
+00CDFD	1	rocof_samples	var	cinit; refs=4
+00CDFE	1	dci_over_count	var	cinit; refs=8
+00CDFF	1	dci_over_it_count	var	cinit; refs=5
+00CE00	1	qu_locked_in	var	cinit; refs=6
+00CE01	1	uf_in_count	var	cinit; refs=4
+00CE02	1	fast_trip_release_count	var	cinit; refs=3
+00CE04	2	qu_lockin_out	var	cinit; refs=2
+00CE06	2	import_power_limit	var	cinit; refs=4
+00CE08	2	amps_per_watt	var	cinit; refs=2
+00CE0A	2	import_power_filt	var	address taken; cinit; refs=5
+00CE0C	2	import_power_room	var	address taken; cinit; refs=3
+00CE0E	2	qu_v_filt	var	cinit; refs=6
+00CE10	2	export_limit_off	var	cinit; refs=3
+00CE12	2	start_ramp_power	var	cinit; refs=16
+00CE14	2	export_limit_out	var	cinit; refs=8
+00CE16	2	qu_curve_out	var	cinit; refs=2
+00CE18	2	q_mode_out	var	cinit; refs=11
+00CE1A	2	rocof_sum	var	cinit; refs=6
+00CE1C	2	qu_fixed_v_filt	var	cinit; refs=6
+00CE1E	2	pf_curve_pf	var	cinit; refs=7
+00CE20	2	q_percent_out	var	cinit; refs=3
+00CE22	2	dci_trim	var	cinit; refs=9
+00CE24	2	dci_filt	var	cinit; refs=5
+00CE26	2	rocof_x_prev	var	cinit; refs=4
+00CE28	2	fixed_pf	var	cinit; refs=6
+00CE2A	2	cosphi_p_pf	var	address taken; cinit; refs=8
+00CE2C	2	q_cmd_prev	var	cinit; refs=2
+00CE2E	2	q_fixed_pf_out	var	cinit; refs=3
+00CE30	2	q_pf_curve_out	var	cinit; refs=3
+00CE32	2	rocof_x	var	cinit; refs=4
+00CE34	2	cosphi_p_q	var	cinit; refs=7
+00CE36	2	cosphi_p_load	var	cinit; refs=7
+00CE38	2	v10min_sum	var	cinit; refs=3
+00CE3A	2	ov_power	var	cinit; refs=12
+00CE3C	2	of_f_stop	var	cinit; refs=2
+00CE3E	2	ov_power_min	var	cinit; refs=5
+00CE40	2	of_power_prev	var	cinit; refs=5
+00CE42	2	of_power	var	address taken; cinit; refs=13
+00CE44	2	ov_power_step	var	cinit; refs=5
+00CE46	2	volt_watt_out	var	address taken; cinit; refs=15
+00CE48	2	volt_watt_old_out	var	address taken; cinit; refs=16
+00CE4A	2	volt_watt_v2_filt	var	cinit; refs=2
+00CE4C	2	pv_over_limit	var	address taken; cinit; refs=6
+00CE4E	2	of_f_start	var	cinit; refs=3
+00CE50	2	volt_watt_v_filt	var	cinit; refs=3
+00CE52	2	ofr_target	var	cinit; refs=16
+00CE54	2	ofr_lowest	var	cinit; refs=10
+00CE56	2	ofr_limit	var	address taken; cinit; refs=26
+00CE58	2	rate_limit_out	var	address taken; cinit; refs=14
+00CE5A	2	ofr_power_at_start	var	cinit; refs=16
+00CE5C	2	uf_f_start	var	cinit; refs=3
+00CE5E	2	uf_power_prev	var	cinit; refs=5
+00CE60	2	pv_over_limit_prev	var	cinit; refs=2
+00CE62	2	resp_power_at_start	var	cinit; refs=16
+00CE64	2	p_by_q_out	var	cinit; refs=3
+00CE66	2	uf_f_stop	var	cinit; refs=2
+00CE68	2	uf_power	var	address taken; cinit; refs=12
+00CE6A	2	fast_trip	var	refs=2
+00CE6C	2	fast_trip.v_high	var	refs=2
+00CE6E	1	fast_trip.hold	var	refs=1
+00CE70	2	rocof_det	var	address taken; refs=2
+00CE72	2	rocof_det.n	var	refs=1
+00CE74	1	rocof_det.en	var	refs=1
+00CE75	1	rocof_det.thr	var	refs=1
+00CE76	1	rocof_det.flag	var	refs=2
+00CE80	1	autotest	var	refs=11
+00CE81	1	autotest.count	var	refs=7
+00CE82	1	autotest.trip_time	var	refs=14
+00CE83	1	autotest.time_ms	var	refs=20
+00CE84	1	autotest.start_delay	var	refs=8
+00CE85	1	autotest.trip_value	var	refs=12
+00CE86	1	autotest.test_value	var	refs=31
+00CE87	1	autotest.time_limit	var	refs=10
+00CE88	1	autotest.limit_value	var	refs=10
+00CE89	1	autotest.trip_value_kept	var	refs=10
+00CE8A	1	autotest.result	var	refs=13
+00CE8B	1	autotest.hold_ramp	var	refs=8
+00CE8C	1	freq_resp	var	refs=4
+00CE8D	1	freq_resp.uf_delay	var	refs=1
+00CE92	1	freq_resp.uf_stop	var	refs=2
+00CE93	1	freq_resp.uf_active	var	refs=10
+00CE94	2	freq_resp.uf_recover_step	var	refs=4
+00CE96	1	freq_resp.of_start	var	refs=3
+00CE97	1	freq_resp.of_delay	var	refs=1
+00CE9C	1	freq_resp.of_stop	var	refs=2
+00CE9D	1	freq_resp.of_active	var	refs=10
+00CE9E	2	freq_resp.of_recover_step	var	refs=4
+00CEA0	1	freq_resp.ov_active	var	refs=10
+00CEA2	2	freq_resp.resp_power	var	address taken; refs=8
+00CEC0	200	v10min_buf	var	address taken; cinit; refs=1
+00CF88	1	soft_start_step	var	cinit; refs=4
+00CF89	1	soft_start_duty	var	cinit; refs=9
+00CF8A	1	idle_wait_count	var	cinit; refs=5
+00CF8B	1	hw_version_pins	var	cinit; refs=1
+00CF8C	1	precharge_cmp	var	cinit; refs=8
+00CF8D	1	idle_cal_wait_count	var	cinit; refs=4
+00CF8E	1	soft_start_timeout	var	cinit; refs=7
+00CF8F		state_flags	var	address taken; refs=55
+00CF90	1	op_state	var	cinit; refs=111
+00CF91	1	soft_start_state	var	refs=9
+00CF92		fault_words	var	address taken; refs=43
+00CF93	1	fault_words.fault_grid2	var	refs=17
+00CF94	1	fault_words.fault_eps	var	refs=27
+00CF95	1	fault_words.fault_batt	var	refs=44
+00CF96	1	fault_words.fault_pv	var	refs=23
+00CF97	1	fault_words.fault_stop1	var	refs=48
+00CF98	1	fault_words.fault_stop2	var	refs=22
+00CF99	1	fault_words.batt_blocks	var	refs=39
+00CF9A		power_limits	var	address taken; refs=12
+00CF9B	1	power_limits.grid_start_done	var	refs=4
+00CF9C	2	power_limits.lim_soft_start	var	refs=5
+00CF9E	2	power_limits.lim_over_freq	var	refs=2
+00CFA0	2	power_limits.lim_volt_watt	var	refs=2
+00CFA2	2	power_limits.lim_spare	var	refs=2
+00CFA4	2	power_limits.lim_temp	var	refs=2
+00CFA6	2	power_limits.lim_dc_side	var	refs=2
+00CFA8	2	power_limits.lim_export	var	refs=2
+00CFAC	2	power_limits.out_power_limit	var	refs=11
+00CFAE	2	power_limits.lim_by_q	var	refs=2
+00CFB0	2	power_limits.lim_active_rate	var	refs=2
+00CFB2	2	power_limits.rate_limit_prev	var	refs=10
+00CFB4	1	var_CFB4	var	cinit; refs=0
+00CFB6	2	var_CFB6	var	cinit; refs=0
+00CFB8	2	var_CFB8	var	cinit; refs=0
+00CFBA	2	var_CFBA	var	cinit; refs=0
+00CFBD	1	var_CFBD	var	cinit; refs=0
+00CFC0	1	pv_ov_clear_count	var	cinit; refs=4
+00CFC1	1	pv_ov_count	var	cinit; refs=4
+00CFC2	1	pv_restart_count	var	cinit; refs=4
+00CFC3	1	pv_back_count	var	cinit; refs=3
+00CFC4	1	bus_ov_count	var	cinit; refs=6
+00CFC5	1	pv_low_wait_count	var	cinit; refs=5
+00CFC6	1	pv_low_count	var	cinit; refs=7
+00CFC7	1	dc_unused	var	no reference; a one-word gap between two variables
+00CFC8	1	pv_detect_state	var	cinit; refs=12
+00CFC9	1	pv1_present	var	refs=5
+00CFCA	1	pv2_present	var	refs=5
+00CFCB	1	iso_fail_count	var	cinit; refs=2
+00CFCC	1	pv_detect_retry	var	cinit; refs=6
+00CFCD	1	rescan_settle_count	var	cinit; refs=3
+00CFCE	1	eps_bus_uv_slow_count	var	cinit; refs=5
+00CFCF	1	eps_bus_vs_hv_count	var	cinit; refs=5
+00CFD0	1	eps_bus_uv_fast_count	var	cinit; refs=5
+00CFD1	1	batt_temp_count	var	cinit; refs=6
+00CFD2	1	pv2_short_count	var	cinit; refs=4
+00CFD3	1	pv1_short_count	var	cinit; refs=4
+00CFD4	1	pv2_plim_count	var	cinit; refs=4
+00CFD5	1	bus_low_count	var	cinit; refs=5
+00CFD6	1	ntc_count	var	cinit; refs=6
+00CFD7	1	iso_step	var	cinit; refs=12
+00CFD8	1	grid1b3_clear_count	var	cinit; refs=3
+00CFD9	1	iso_fault_timer	var	cinit; refs=3
+00CFDA	1	pv1_plim_count	var	cinit; refs=4
+00CFDB	1	heatsink_temp_count	var	cinit; refs=6
+00CFDC	1	charger_temp_count	var	cinit; refs=6
+00CFDE	2	iso_avg_a	var	cinit; refs=7
+00CFE0	2	iso_r_a	var	cinit; refs=3
+00CFE2	2	iso_avg_b	var	cinit; refs=7
+00CFE4	2	iso_bus_v	var	refs=3
+00CFE6	2	iso_delta	var	cinit; refs=4
+00CFE8	2	iso_sample	var	cinit; refs=5
+00CFEA	2	bus_v_filt	var	address taken; cinit; refs=4
+00CFEC	2	iso_level	var	refs=5
+00CFEE	2	dc_spare_cfee	var	cinit; refs=0
+00CFF0	2	pv2_ref_max	var	refs=8
+00CFF2	2	pv1_ref_max	var	refs=8
+00CFF4	2	iso_ratio_a	var	cinit; refs=2
+00CFF6	2	iso_r_b	var	cinit; refs=2
+00CFF8	2	iso_ratio_b	var	cinit; refs=4
+00CFFA	2	iso_resistance	var	cinit; refs=2
+00CFFC		mppt_flags	var	address taken; refs=1
+00CFFE	1	mppt_flags.flags	var	refs=56
+00D000		dc_acc_isr	var	address taken; refs=6
+00D004	2	dc_acc_isr.batt_v	var	refs=4
+00D006	2	dc_acc_isr.hv_i	var	refs=4
+00D008	2	dc_acc_isr.hv_v	var	refs=4
+00D00A	2	dc_acc_isr.pv1_v	var	refs=4
+00D00C	2	dc_acc_isr.pv2_v	var	refs=4
+00D00E	2	dc_acc_isr.pv1_i	var	refs=4
+00D010	2	dc_acc_isr.pv2_i	var	refs=4
+00D012	2	dc_acc_isr.bus_v	var	refs=4
+00D014	2	dc_acc_isr.iso	var	refs=4
+00D016	2	dc_acc_isr.leak_i	var	refs=4
+00D01C		dc_acc	var	address taken; refs=5
+00D01E	2	dc_acc.inv_n	var	refs=8
+00D020	2	dc_acc.batt_v	var	refs=2
+00D022	2	dc_acc.hv_i	var	refs=2
+00D024	2	dc_acc.hv_v	var	refs=2
+00D026	2	dc_acc.pv1_v	var	refs=2
+00D028	2	dc_acc.pv2_v	var	refs=2
+00D02A	2	dc_acc.pv1_i	var	refs=2
+00D02C	2	dc_acc.pv2_i	var	refs=2
+00D02E	2	dc_acc.bus_v	var	refs=2
+00D030	2	dc_acc.iso	var	refs=2
+00D032	2	dc_acc.leak_i	var	refs=2
+00D040		mppt	var	address taken; refs=14
+00D042	2	mppt.pv1_ref	var	address taken; refs=75
+00D044	2	mppt.pv2_ref	var	address taken; refs=70
+00D046	2	mppt.pv1_voc	var	refs=6
+00D048	2	mppt.pv2_voc	var	refs=6
+00D04A	2	mppt.pv1_sweep_min	var	refs=3
+00D04C	2	mppt.pv2_sweep_min	var	refs=3
+00D04E	2	mppt.pv1_ref_prev	var	refs=16
+00D050	2	mppt.pv2_ref_prev	var	refs=17
+00D052	2	mppt.pv1_p_sum	var	refs=14
+00D054	2	mppt.pv1_p_prev	var	refs=7
+00D056	2	mppt.pv2_p_sum	var	refs=12
+00D058	2	mppt.pv2_p_prev	var	refs=7
+00D05A	2	mppt.p_hyst	var	refs=5
+00D05C	2	mppt.v_step	var	refs=31
+00D05E	1	mppt.pv1_sweep_steps	var	refs=5
+00D05F	1	mppt.pv2_sweep_steps	var	refs=5
+00D060	1	mppt.pv1_p_count	var	refs=5
+00D061	1	mppt.pv2_p_count	var	refs=5
+00D080	2	dc_meas	var	refs=3
+00D082	2	dc_meas.pv2_v_raw	var	refs=3
+00D084	2	dc_meas.pv1_v	var	refs=33
+00D086	2	dc_meas.pv2_v	var	refs=31
+00D088	2	dc_meas.pv_v_max	var	refs=9
+00D08A	2	dc_meas.pv_v_min	var	refs=1
+00D08C	2	dc_meas.bus_v_ref	var	address taken; refs=27
+00D08E	2	dc_meas.bus_v_ref_prev	var	refs=3
+00D090	2	dc_meas.bus_v	var	refs=18
+00D092	2	dc_meas.batt_v	var	refs=19
+00D094	2	dc_meas.hv_v	var	refs=9
+00D096	2	dc_meas.hv_i	var	refs=4
+00D098	2	dc_meas.batt_power	var	refs=7
+00D09A	2	dc_meas.pv1_i_raw	var	refs=8
+00D09C	2	dc_meas.pv1_i	var	refs=5
+00D09E	2	dc_meas.pv2_i_raw	var	refs=8
+00D0A0	2	dc_meas.pv2_i	var	refs=5
+00D0A2	2	dc_meas.pv1_p_filt	var	refs=3
+00D0A4	2	dc_meas.pv2_p_filt	var	refs=3
+00D0A6	2	dc_meas.pv_p	var	refs=6
+00D0A8	2	dc_meas.pv1_p	var	refs=8
+00D0AA	2	dc_meas.pv2_p	var	refs=7
+00D0AC	2	dc_meas.heatsink_temp	var	refs=3
+00D0AE	2	dc_meas.charger_temp	var	refs=5
+00D0B0	2	dc_meas.batt_temp	var	refs=1
+00D0B2	2	dc_meas.leak_mean	var	refs=2
+00D0C0	2	pv_phase	var	address taken; refs=11
+00D0C2	2	pv_phase[0].i_limit	var	refs=15
+00D0C4	2	pv_phase[0].i_max	var	refs=8
+00D0C6	2	pv_phase[0].v_loop_out	var	refs=13
+00D0C8	2	pv_phase[0].i_ref	var	refs=7
+00D0CA	2	pv_phase[0].duty	var	refs=3
+00D0CC	1	pv_phase[0].cmp	var	refs=7
+00D0CD	1	pv_phase[0].cmp_pending	var	refs=7
+00D0CE	2	pv_phase[0].pi_bus.e	var	address taken; refs=4
+00D0DE	2	pv_phase[0].pi_bus.u	var	refs=1
+00D0E0	2	pv_phase[0].pi_precharge.e	var	address taken; refs=4
+00D0EC	2	pv_phase[0].pi_precharge.e1	var	refs=1
+00D0EE	2	pv_phase[0].pi_precharge.i	var	refs=1
+00D0F0	2	pv_phase[0].pi_precharge.u	var	refs=2
+00D0F2	2	pv_phase[0].pi_v.e	var	address taken; refs=2
+00D0FE	2	pv_phase[0].pi_v.e1	var	refs=3
+00D100	2	pv_phase[0].pi_v.i	var	refs=3
+00D102	2	pv_phase[0].pi_v.u	var	refs=4
+00D104	2	pv_phase[0].pi_i.e	var	address taken; refs=2
+00D108	2	pv_phase[0].pi_i.ki	var	refs=2
+00D110	2	pv_phase[0].pi_i.e1	var	refs=4
+00D112	2	pv_phase[0].pi_i.i	var	refs=4
+00D114	2	pv_phase[0].pi_i.u	var	refs=5
+00D116	2	pv_phase[1].i_ceiling	var	address taken; refs=10
+00D118	2	pv_phase[1].i_limit	var	refs=15
+00D11A	2	pv_phase[1].i_max	var	refs=8
+00D11C	2	pv_phase[1].v_loop_out	var	refs=12
+00D11E	2	pv_phase[1].i_ref	var	refs=7
+00D120	2	pv_phase[1].duty	var	refs=3
+00D122	1	pv_phase[1].cmp	var	refs=7
+00D123	1	pv_phase[1].cmp_pending	var	refs=7
+00D124	2	pv_phase[1].pi_bus.e	var	address taken; refs=4
+00D134	2	pv_phase[1].pi_bus.u	var	refs=1
+00D136	2	pv_phase[1].pi_precharge.e	var	address taken; refs=4
+00D142	2	pv_phase[1].pi_precharge.e1	var	refs=1
+00D144	2	pv_phase[1].pi_precharge.i	var	refs=1
+00D146	2	pv_phase[1].pi_precharge.u	var	refs=2
+00D148	2	pv_phase[1].pi_v.e	var	address taken; refs=2
+00D154	2	pv_phase[1].pi_v.e1	var	refs=3
+00D156	2	pv_phase[1].pi_v.i	var	refs=3
+00D158	2	pv_phase[1].pi_v.u	var	refs=4
+00D15A	2	pv_phase[1].pi_i.e	var	address taken; refs=2
+00D15E	2	pv_phase[1].pi_i.ki	var	refs=2
+00D166	2	pv_phase[1].pi_i.e1	var	refs=4
+00D168	2	pv_phase[1].pi_i.i	var	refs=4
+00D16A	2	pv_phase[1].pi_i.u	var	refs=5
+00D16C	16	os_unmap_tbl	var	address taken; cinit; refs=4
+00D180	1	eps_ov_fast_count	var	cinit; refs=4
+00D181	1	eps_uv_count	var	cinit; refs=4
+00D182	1	epsb12_clear_count	var	cinit; refs=3
+00D183	1	eps_overload_count	var	cinit; refs=4
+00D184	1	eps_uv2_count	var	cinit; refs=4
+00D185	1	battb7_clear_count	var	cinit; refs=3
+00D186	1	eps_ov_count	var	cinit; refs=4
+00D187	1	arm_power_slow_count	var	cinit; refs=7
+00D188	1	arm_power_fast_count	var	cinit; refs=7
+00D189	1	freq_hist_idx	var	refs=4
+00D18A	1	eps_fault_clear_count	var	cinit; refs=7
+00D18B	1	eps_ov_clear_count	var	cinit; refs=3
+00D18C	1	grid_freq_detected	var	refs=11
+00D18D	1	watchdog_kick_count	var	cinit; refs=3
+00D18E	1	relay_fail_count	var	cinit; refs=6
+00D18F	1	grid_pi_delay	var	cinit; refs=4
+00D190	1	relay_b5_count	var	cinit; refs=5
+00D191	1	relay_b4_count	var	cinit; refs=5
+00D192	1	eps_vctl_delay	var	cinit; refs=5
+00D193	1	relay_lockouts	var	cinit; refs=3
+00D194	1	eps_short_count	var	cinit; refs=3
+00D195	1	eps_trip_count	var	cinit; refs=6
+00D196	1	arm_power_trips	var	cinit; refs=4
+00D197	1	freq50_count	var	cinit; refs=5
+00D198	1	freq60_count	var	cinit; refs=5
+00D199	1	eps_overload_fast_count	var	cinit; refs=4
+00D19A	1	eps_dc_trim_delay	var	cinit; refs=4
+00D19B	1	grid_freq	var	refs=17
+00D19C	2	active_power	var	cinit; refs=5
+00D19E	2	pf_denom	var	cinit; refs=4
+00D1A0	2	eps_dc_filt	var	cinit; refs=2
+00D1A2	2	eps_lockout_timer	var	cinit; refs=4
+00D1A4	2	relay_v_diff	var	cinit; refs=1
+00D1A6	2	relay_lockout_timer	var	cinit; refs=3
+00D1A8	2	apparent_power_est	var	cinit; refs=3
+00D1AA	2	eps_dc_trim	var	cinit; refs=8
+00D1AC	2	ecap_period_med	var	refs=3
+00D1AE	2	arm_power_trip_timer	var	cinit; refs=6
+00D1B0	2	eps_v_ramp	var	cinit; refs=6
+00D1B2	6	ecap_period_hist	var	address taken; cinit; refs=2
+00D1B4	2	var_D1B4	var	refs=1
+00D1B6	2	var_D1B6	var	refs=1
+00D1C0	2	q_ref	var	refs=8
+00D1C2	2	q_ref.q_cap_comp	var	refs=3
+00D1C4	2	q_rated_power	var	refs=10
+00D1C6	2	pf_curve_code	var	refs=11
+00D1C8		grid_code	var	address taken; refs=42
+00D1C9	1	ofr_it	var	refs=5
+00D1CB	1	ofr_it.delay_done	var	refs=3
+00D1CE		ac_sums_isr	var	address taken; refs=1
+00D1D2	2	ac_sums_isr.inv_v_sq	var	refs=5
+00D1D4	2	ac_sums_isr.grid_i_sq	var	refs=4
+00D1D6	2	ac_sums_isr.leak_i_sq	var	refs=5
+00D1D8	2	ac_sums_isr.grid_v_sq	var	refs=5
+00D1DE	2	ac_sums_isr.eps_v_sq	var	refs=4
+00D1E0	2	ac_sums_isr.eps_i_sq	var	refs=4
+00D1E4	2	ac_sums_isr.eps_p	var	refs=4
+00D1E8	2	ac_sums_isr.grid_p	var	refs=5
+00D1EC	2	ac_sums_isr.dc_sum	var	refs=4
+00D1EE	1	ac_sums_isr.n_eps	var	refs=4
+00D1EF	1	ac_sums_isr.n_grid	var	refs=4
+00D200	2	ac_sums	var	address taken; refs=6
+00D202	2	ac_sums.inv_n_eps	var	refs=4
+00D204	2	ac_sums.inv_v_sq	var	refs=2
+00D206	2	ac_sums.grid_i_sq	var	refs=2
+00D208	2	ac_sums.leak_i_sq	var	refs=2
+00D20A	2	ac_sums.grid_v_sq	var	refs=2
+00D210	2	ac_sums.eps_v_sq	var	refs=2
+00D212	2	ac_sums.eps_i_sq	var	refs=2
+00D216	2	ac_sums.eps_p	var	refs=2
+00D21A	2	ac_sums.grid_p	var	refs=2
+00D21E	2	ac_sums.dc_sum	var	refs=2
+00D220	1	ac_sums.n_eps	var	refs=4
+00D221	1	ac_sums.n_grid	var	refs=5
+00D240		ac	var	address taken; refs=1
+00D244	2	ac.volt_watt_v	var	refs=4
+00D246	2	ac.volt_watt_v2	var	refs=5
+00D248	2	ac.grid_v_raw	var	refs=2
+00D24A	2	ac.grid_v_cal	var	refs=8
+00D24C	2	ac.grid_v	var	refs=37
+00D24E	2	ac.inv_v	var	refs=3
+00D250	2	ac.grid_i	var	refs=3
+00D252	2	ac.leak_rms	var	refs=3
+00D264	2	ac.zeroed_24	var	refs=1
+00D266	2	ac.zeroed_26	var	refs=1
+00D268	2	ac.eps_v	var	refs=8
+00D26A	2	ac.eps_v_filt	var	refs=4
+00D26C	2	ac.eps_i	var	refs=5
+00D26E	2	ac.eps_s	var	refs=5
+00D270	2	ac.eps_p	var	refs=2
+00D272	2	ac.eps_dc	var	refs=3
+00D274	2	ac.eps_v_ref	var	refs=4
+00D276	2	ac.grid_pi_out	var	refs=3
+00D27A	2	ac.dc_component	var	refs=3
+00D27C	2	ac.apparent_p	var	refs=8
+00D27E	2	ac.apparent_p_filt	var	refs=12
+00D280	2	ac.batt_max_charge_current	var	address taken; refs=8
+00D282	2	ac.batt_max_discharge_current	var	refs=2
+00D286	2	ac.grid_freq_f	var	refs=7
+00D28A	2	ac.active_p_raw	var	refs=2
+00D28C	2	ac.active_p	var	refs=7
+00D28E	2	ac.active_p_filt	var	refs=22
+00D290	2	ac.reactive_p	var	refs=8
+00D292	2	ac.rcmu_zero	var	refs=2
+00D294	2	ac.arm_eps_power	var	refs=2
+00D296	2	ac.eps_pi.e	var	address taken; refs=3
+00D298	2	ac.eps_pi.kp	var	refs=1
+00D29A	2	ac.eps_pi.ki	var	refs=1
+00D29C	2	ac.eps_pi.kd	var	refs=1
+00D29E	2	ac.eps_pi.umax	var	refs=1
+00D2A0	2	ac.eps_pi.umin	var	refs=1
+00D2A4	2	ac.eps_pi.i	var	refs=4
+00D2A6	2	ac.eps_pi.u	var	refs=7
+00D2A8	2	ac.grid_pi.e	var	address taken; refs=2
+00D2AA	2	ac.grid_pi.kp	var	refs=1
+00D2AC	2	ac.grid_pi.ki	var	refs=1
+00D2AE	2	ac.grid_pi.kd	var	refs=1
+00D2B0	2	ac.grid_pi.umax	var	refs=1
+00D2B2	2	ac.grid_pi.umin	var	refs=1
+00D2B6	2	ac.grid_pi.i	var	refs=1
+00D2B8	2	ac.grid_pi.u	var	refs=5
+00D2BA	2	ac.pvp_pi.e	var	address taken; refs=2
+00D2BC	2	ac.pvp_pi.kp	var	refs=1
+00D2BE	2	ac.pvp_pi.ki	var	refs=1
+00D2C0	2	ac.pvp_pi.kd	var	refs=1
+00D2C2	2	ac.pvp_pi.umax	var	refs=1
+00D2C4	2	ac.pvp_pi.umin	var	refs=1
+00D2C8	2	ac.pvp_pi.i	var	refs=1
+00D2CA	2	ac.pvp_pi.u	var	refs=5
+00D2CC	2	ac.pvi_pi.e	var	address taken; refs=2
+00D2CE	2	ac.pvi_pi.kp	var	refs=1
+00D2D0	2	ac.pvi_pi.ki	var	refs=1
+00D2D2	2	ac.pvi_pi.kd	var	refs=1
+00D2D4	2	ac.pvi_pi.umax	var	refs=1
+00D2D6	2	ac.pvi_pi.umin	var	refs=1
+00D2DA	2	ac.pvi_pi.i	var	refs=1
+00D2DC	2	ac.pvi_pi.u	var	refs=5
+00D2DE	1	ac.pf_x1000	var	refs=12
+00D2DF	1	ac.pf_code	var	refs=3
+00D2E0	1	ac.load_percent	var	refs=17
+00D2E1	1	ac.xA1	var	refs=1
+00D2E2	1	ac.grid_loss_count	var	refs=4
+00D2E4	2	ac.leak_rms_k	var	address taken; refs=5
+00D2E6	2	ac.leak_mean_k	var	refs=1
+00D2E8	2	ac.leak_fast_k	var	refs=1
+00D300	1	start_hold_count	var	cinit; refs=5
+00D301	1	ov_clear_count	var	cinit; refs=3
+00D302	1	floor_latched	var	cinit; refs=3
+00D303	1	floor_latched_soc	var	cinit; refs=3
+00D304	1	vmis_set_count	var	cinit; refs=8
+00D305	1	force_chg_count	var	cinit; refs=3
+00D306	1	vmis_clear_count	var	cinit; refs=8
+00D307	1	soc_flags	var	refs=3
+00D308	1	uv_clear_count	var	cinit; refs=4
+00D309	1	ov_slow_count	var	cinit; refs=3
+00D30A	1	uv_set_count	var	cinit; refs=4
+00D30B	1	full_trim_div	var	cinit; refs=3
+00D30C	1	uv_clear_limit	var	cinit; refs=3
+00D30D	1	full_dis_count	var	cinit; refs=5
+00D30E	1	floor_soc	var	cinit; refs=6
+00D30F	1	floor_latch_clear_count	var	cinit; refs=6
+00D310	1	full_clear_count	var	cinit; refs=4
+00D311	1	full_set_count	var	cinit; refs=4
+00D312	1	ov_fast_count	var	cinit; refs=3
+00D313	1	cfg_reset_count	var	cinit; refs=4
+00D314	1	led_count	var	cinit; refs=6
+00D315	1	upgrade_end_count	var	cinit; refs=4
+00D316	1	stop2b2_reset_count	var	cinit; refs=4
+00D317	1	battb3_clear_count	var	cinit; refs=4
+00D318	1	dcdc_ratio_count	var	cinit; refs=4
+00D319	1	start_permit_count	var	cinit; refs=3
+00D31A	1	dcdc_ratio_clear_count	var	cinit; refs=3
+00D31C	2	full_trim_integ	var	cinit; refs=8
+00D31E	2	full_trim_out	var	address taken; cinit; refs=6
+00D320	2	pack_current_filt	var	cinit; refs=4
+00D322	2	chg_plim_pv	var	address taken; cinit; refs=7
+00D324	2	chg_plim_pv_prev	var	cinit; refs=2
+00D326	2	bus_ov_derate	var	address taken; cinit; refs=6
+00D328	2	chg_lowv_taper	var	address taken; cinit; refs=4
+00D32A	2	dis_highv_taper	var	address taken; cinit; refs=4
+00D32C	2	hr19b5_chg_ramp	var	address taken; cinit; refs=6
+00D32E	2	force_chg_cap	var	cinit; refs=2
+00D330	2	force_dis_cap	var	cinit; refs=2
+00D332	2	batt_current_cmd	var	address taken; cinit; refs=4
+00D334	2	batt_power_cmd	var	cinit; refs=25
+00D336	2	meter_import_prev	var	cinit; refs=3
+00D340		bms	var	object
+00D342	1	bms.charge_voltage_copy	var	refs=2
+00D344	1	bms.chg_current_cap	var	refs=4
+00D345	1	bms.dis_current_cap	var	refs=4
+00D346	1	bms.chg_current_limit	var	refs=10
+00D347	1	bms.dis_current_limit	var	refs=10
+00D349	1	bms.bms_charge_limit_copy	var	refs=2
+00D34A	1	bms.max_charge_current_copy	var	refs=1
+00D34B	1	bms.start_permit	var	refs=4
+00D34C	1	bms.soft_start_enable	var	refs=10
+00D34D	1	bms.alarm_flags	var	refs=12
+00D34E	1	bms.hr19_status	var	refs=15
+00D34F	1	bms.status2	var	refs=9
+00D350	1	bms.charge_voltage	var	refs=1
+00D351	1	bms.bms_charge_limit	var	refs=10
+00D352	1	bms.bms_discharge_limit	var	refs=7
+00D353	1	bms.soc	var	refs=22
+00D355	1	bms.pack_voltage	var	refs=8
+00D356	1	bms.pack_current	var	refs=5
+00D357	1	bms.pack_temp_x10	var	refs=3
+00D358	1	bms.x18	var	refs=1
+00D359	1	bms.limit_scale	var	refs=3
+00D35C	2	bms.chg_plim_temp	var	refs=10
+00D35E	2	bms.dis_plim_temp	var	refs=10
+00D360	2	bms.chg_plim_current	var	refs=8
+00D362	2	bms.dis_plim_current	var	refs=8
+00D364	2	bms.chg_plim_bus	var	refs=6
+00D366	2	bms.dis_plim_bus	var	refs=6
+00D368	2	bms.chg_plim_soc	var	refs=7
+00D36A	2	bms.dis_plim_soc	var	refs=5
+00D382		bms_fc4_buf	var	address taken; refs=2
+00D44A	1	bms_req_addr	var	refs=2
+00D44B	1	bms_req_function	var	refs=2
+00D44C	1	bms_req_reg_hi	var	refs=2
+00D44D	1	bms_req_reg_lo	var	refs=2
+00D44E	1	bms_request	var	refs=3
+00D44F	1	bms_request.count_lo	var	refs=3
+00D45E	1	bms_request.pending	var	refs=3
+00D45F	1	bms_fc4_ready	var	refs=5
+00D480	1	boot_rx_active	var	cinit; refs=5
+00D482	4	FlashStatus	var	address taken; refs=2
+00D486	5	boot_reply	var	address taken; cinit; refs=3
+00D487	1	var_D487	var	refs=2
+00D488	1	var_D488	var	refs=2
+00D489	1	var_D489	var	refs=1
+00D48A	1	var_D48A	var	refs=1
+00D4C0	70	boot_prog_buf	var	address taken; cinit; refs=4
+00D540	140	boot_rx_frame	var	address taken; cinit; refs=8
+00D541	1	var_D541	var	refs=3
+00D542	1	var_D542	var	refs=2
+00D543	1	var_D543	var	refs=2
+00D544	1	var_D544	var	refs=2
+00D545	1	var_D545	var	refs=1
+00D546	1	var_D546	var	refs=1
+00D600		eps_cfg	var	address taken; refs=13
+00D601		run_status	var	address taken; refs=30
+00D602		grid_func	var	address taken; refs=19
+00D640		cfg	var	object
+00D641	1	cfg.x01	var	refs=1
+00D642	1	cfg.x02	var	refs=1
+00D643		cfg.pv_start_voltage	var	address taken; refs=5
+00D644	1	cfg.pv_mode_cfg	var	refs=3
+00D645	1	cfg.pv_bus_mode	var	refs=7
+00D646	1	cfg.qu_q_max	var	refs=8
+00D647	1	cfg.q_mode	var	refs=5
+00D648	1	cfg.cal_batt_v	var	refs=5
+00D649	1	cfg.cal_hv_i	var	refs=4
+00D64A		cfg.cal_pv1_v	var	address taken; refs=6
+00D64B		cfg.cal_pv1_i	var	address taken; refs=4
+00D64C	1	cfg.cal_pv2_v	var	refs=5
+00D64D		cfg.cal_pv2_i	var	address taken; refs=4
+00D64E		cfg.cal_pv1_p	var	address taken; refs=4
+00D64F		cfg.cal_pv2_p	var	address taken; refs=4
+00D650		cfg.cal_grid_v	var	address taken; refs=4
+00D651	1	cfg.cal_x11	var	refs=1
+00D652	1	cfg.cal_x12	var	refs=1
+00D653		cfg.cal_power	var	address taken; refs=4
+00D654	1	cfg.cal_x14	var	refs=1
+00D655	1	cfg.cal_x15	var	refs=1
+00D656	1	cfg.cal_x16	var	refs=1
+00D657	1	cfg.cal_x17	var	refs=1
+00D658		cfg.cal_bus_v	var	address taken; refs=6
+00D659		cfg.cal_d819	var	address taken; refs=3
+00D65A	1	cfg.inverter_start_time	var	refs=1
+00D65B	1	cfg.inverter_restart_delay	var	refs=1
+00D65C		cfg.v_ac_high_in	var	address taken; refs=7
+00D65D		cfg.v_ac_low_in	var	address taken; refs=6
+00D65E		cfg.v_ac_high_out	var	address taken; refs=6
+00D65F		cfg.v_ac_low_out	var	address taken; refs=6
+00D660	1	cfg.f_ac_high_in	var	refs=5
+00D661	1	cfg.f_ac_low_in	var	refs=5
+00D662	1	cfg.f_ac_high_out	var	refs=5
+00D663	1	cfg.f_ac_low_out	var	refs=5
+00D664	1	cfg.v_ac_high_c	var	refs=2
+00D665	1	cfg.v_ac_low_c	var	refs=2
+00D666	1	cfg.f_ac_high_c	var	refs=1
+00D667	1	cfg.f_ac_low_c	var	refs=1
+00D668		cfg.v_10_min_protection	var	address taken; refs=5
+00D669		cfg.dci_limit	var	address taken; refs=3
+00D66A		cfg.dci_limit_b	var	address taken; refs=1
+00D66B	1	cfg.v_ac_high_in_time	var	refs=5
+00D66C	1	cfg.v_ac_low_in_time	var	refs=5
+00D66D	1	cfg.v_ac_high_out_time	var	refs=7
+00D66E	1	cfg.v_ac_low_out_time	var	refs=4
+00D66F	1	cfg.f_ac_high_in_time	var	refs=4
+00D670	1	cfg.f_ac_low_in_time	var	refs=4
+00D671	1	cfg.f_ac_high_out_time	var	refs=3
+00D672	1	cfg.f_ac_low_out_time	var	refs=3
+00D673	1	cfg.x33	var	refs=1
+00D675	1	cfg.dci_trip_time	var	refs=2
+00D676	1	cfg.dci_trip_time_it	var	refs=2
+00D677	1	cfg.ofr_start_freq	var	refs=5
+00D679	1	cfg.ofr_droop	var	refs=2
+00D67A	1	cfg.ofr_recover_delay	var	refs=10
+00D67B	1	cfg.ofr_delay	var	refs=4
+00D67C	1	cfg.ofr_recover_freq	var	refs=2
+00D680		cfg2	var	address taken; refs=8
+00D681	1	cfg2.freq_stage_sel	var	refs=7
+00D682	1	cfg2.qu_lock_in_p	var	refs=1
+00D683	1	cfg2.qu_lock_out_p	var	refs=1
+00D684	1	cfg2.q_pt1_tau	var	refs=2
+00D685	1	cfg2.pf_curve_p1	var	refs=3
+00D686	1	cfg2.pf_curve_p2	var	refs=6
+00D687	1	cfg2.pf_curve_p3	var	refs=6
+00D688	1	cfg2.pf_curve_p4	var	refs=3
+00D689	1	cfg2.pf_curve_pf1	var	refs=9
+00D68A	1	cfg2.pf_curve_pf2	var	refs=10
+00D68B	1	cfg2.pf_curve_pf3	var	refs=10
+00D68C	1	cfg2.pf_curve_pf4	var	refs=9
+00D68D	1	cfg2.pfp_lock_in_v	var	refs=2
+00D68E	1	cfg2.pfp_lock_out_v	var	refs=2
+00D690	1	cfg2.reactive_power_rate	var	refs=4
+00D691	1	cfg2.active_power_rate	var	refs=6
+00D692	1	cfg2.power_factor_set	var	refs=6
+00D693	1	cfg2.ofr_it_param	var	refs=2
+00D694		cfg2.power_ramp_rate_reconnect	var	address taken; refs=5
+00D695	1	cfg2.fast_trip_v_low_set	var	refs=2
+00D696	1	cfg2.fast_trip_v_high_set	var	refs=2
+00D697	1	cfg2.qu_v_low1	var	refs=7
+00D698	1	cfg2.qu_v_low2	var	refs=5
+00D699	1	cfg2.qu_v_high1	var	refs=7
+00D69A	1	cfg2.qu_v_high2	var	refs=6
+00D69B	1	cfg2.sched_window	var	refs=2
+00D69C	1	cfg2.enable_charge_target	var	refs=2
+00D69D	1	cfg2.charge_target_soc	var	refs=2
+00D6C0	2	rating_params	var	refs=13
+00D6C2	2	rating_params.grid_v_nominal	var	refs=7
+00D6C4	2	rating_params.grid_f_nominal	var	refs=4
+00D6C6	2	rating_params.grid_omega_step	var	refs=2
+00D6C8	2	rating_params.rated_current	var	refs=6
+00D6CA	2	rating_params.rated_ac_power	var	refs=87
+00D6CC	2	rating_params.grid_power_max_pv	var	refs=11
+00D6CE	2	rating_params.grid_v_ref	var	refs=17
+00D6D0	2	rating_params.grid_current_max	var	refs=10
+00D6D2	2	rating_params.batt_chg_power_max	var	address taken; refs=38
+00D6D4	2	rating_params.batt_dis_power_max	var	refs=13
+00D6D6	2	rating_params.force_charge_pct	var	refs=1
+00D6D8	2	rating_params.force_discharge_pct	var	refs=1
+00D6DA	2	rating_params.force_chg_soc_f	var	refs=3
+00D6DC	2	rating_params.pv_power_rated	var	refs=20
+00D6DE	2	rating_params.pv_power_limit	var	address taken; refs=11
+00D6E0	2	rating_params.x20	var	refs=6
+00D6E2	2	rating_params.pv_derate_voltage	var	refs=15
+00D6E4	2	rating_params.grid_voltage_87_percent	var	refs=1
+00D6E6	2	rating_params.grid_voltage_90_percent	var	refs=1
+00D6E8	2	rating_params.pv_ov_limit	var	refs=8
+00D6EA	2	rating_params.batt_temp_limit	var	refs=7
+00D6EC	2	rating_params.batt_temp_clear	var	refs=6
+00D6EE	2	rating_params.charger_temp_limit	var	refs=8
+00D6F0	2	rating_params.charger_temp_derate	var	refs=9
+00D6F2	2	rating_params.heatsink_temp_limit	var	refs=8
+00D6F4	2	rating_params.heatsink_temp_clear	var	refs=7
+00D6F6	2	rating_params.grid_low_voltage_derate_threshold	var	refs=10
+00D6F8	2	rating_params.meter_import_power	var	refs=7
+00D6FA	2	rating_params.grid_port_max_power	var	refs=3
+00D6FC	2	rating_params.export_target_unfiltered	var	address taken; refs=3
+00D6FE	2	rating_params.export_target_filtered	var	address taken; refs=5
+00D700	2	dsp_settings	var	refs=1
+00D702	2	dsp_settings.bus_ov_limit	var	refs=9
+00D704	1	dsp_settings.hr312	var	refs=1
+00D705		dsp_settings.batt_charge_limit_pct	var	address taken; refs=4
+00D706		dsp_settings.batt_discharge_limit_pct	var	address taken; refs=4
+00D707		dsp_settings.charge_target_soc_now	var	address taken; refs=3
+00D708	1	dsp_settings.soc_reserve	var	refs=2
+00D709		dsp_settings.discharge_min_soc	var	address taken; refs=7
+00D70A	1	dsp_settings.grid_import_amps	var	refs=1
+00D70B		dsp_settings.connect_countdown	var	address taken; refs=23
+00D70C	1	dsp_settings.cfg_changed_flags	var	refs=2
+00D70D	1	dsp_settings.inverter_enable	var	refs=1
+00D70E	1	dsp_settings.batt_force_mode	var	refs=15
+00D70F	1	dsp_settings.start_fault_now	var	refs=6
+00D710	1	dsp_settings.start_fault_entry	var	refs=2
+00D713	1	dsp_settings.batt_power_mode	var	refs=1
+00D715	1	dsp_settings.iso_check_enable	var	refs=3
+00D716	1	dsp_settings.rcmu_enable	var	refs=4
+00D718	1	dsp_settings.module_bit2	var	refs=1
+00D719	1	dsp_settings.relay_test_enable	var	refs=3
+00D71A	1	dsp_settings.rcmu_step_check_off	var	refs=3
+00D71E		dsp_settings.batt_max_voltage	var	address taken; refs=5
+00D71F		dsp_settings.batt_min_voltage	var	address taken; refs=8
+00D720	1	dsp_settings.batt_capacity_ah	var	refs=5
+00D721	1	dsp_settings.battery_type	var	refs=15
+00D722	1	dsp_settings.bms_full_poll	var	refs=3
+00D723	1	dsp_settings.bms_hr0	var	refs=2
+00D724	1	dsp_settings.bms_fw_version	var	refs=3
+00D725	1	dsp_settings.bms_hr14	var	refs=3
+00D727	1	dsp_settings.bms_capacity	var	refs=5
+00D728	1	dsp_settings.bms_soc_raw	var	refs=3
+00D729	1	dsp_settings.pv_input_mode	var	refs=18
+00D72A	1	dsp_settings.run_mode_req	var	refs=30
+00D72B	1	dsp_settings.arm_run_mode	var	refs=2
+00D72C	1	dsp_settings.arm_page_no	var	refs=4
+00D72D	1	dsp_settings.grid_60hz	var	refs=10
+00D72E	1	dsp_settings.relay_test_pass	var	refs=6
+00D731		dsp_settings.preset_index	var	address taken; refs=3
+00D740	1	bms_relay_idle	var	cinit; refs=5
+00D741	1	bms_relay_active	var	cinit; refs=10
+00D742	1	bms_present	var	cinit; refs=3
+00D743	1	batt_warning	var	cinit; refs=12
+00D744	1	bms_hr2_request	var	cinit; refs=3
+00D745	1	bms_hr3_request	var	cinit; refs=2
+00D746	1	bms_tx_state	var	cinit; refs=5
+00D747	1	batt_cal_stage	var	cinit; refs=15
+00D748	1	bms_alarm	var	cinit; refs=5
+00D749	1	batt_cal_request	var	cinit; refs=8
+00D74A	1	low_batt_wake	var	cinit; refs=16
+00D74B	1	bms_wake_on	var	cinit; refs=3
+00D74C	1	bms_wake_count	var	cinit; refs=5
+00D74D	1	bms_wake_off	var	cinit; refs=4
+00D74E	1	bms_hr2_count	var	cinit; refs=3
+00D74F	1	bms_wake_off_count	var	cinit; refs=5
+00D750	1	bms_hr3_count	var	cinit; refs=3
+00D751	1	bms_hr4_request	var	cinit; refs=2
+00D752	1	batt_cal_request_prev	var	cinit; refs=3
+00D753	1	bms_hr15	var	refs=4
+00D754	1	bms_crc	var	cinit; refs=6
+00D755	1	bms_lost_count	var	cinit; refs=4
+00D756	1	bms_poll_div	var	cinit; refs=3
+00D757	1	bms_poll_count	var	cinit; refs=4
+00D758	1	bms_poll_start	var	cinit; refs=3
+00D759	1	bms_rx_len	var	cinit; refs=21
+00D75A	1	bms_fc4_count	var	cinit; refs=3
+00D75B	1	bms_rx_expect	var	cinit; refs=10
+00D75C	1	bms_reply_count	var	cinit; refs=4
+00D75D	1	bms_tx_len	var	cinit; refs=10
+00D75E	1	bms_hr17	var	cinit; refs=2
+00D75F	1	bms_alarm_masked	var	cinit; refs=3
+00D760	1	bms_hr18	var	cinit; refs=2
+00D761	1	bms_tx_pos	var	cinit; refs=5
+00D780	1	bms_rx_buf	var	address taken; cinit; refs=8
+00D781	1	var_D781	var	refs=2
+00D783	1	var_D783	var	refs=1
+00D784	1	var_D784	var	refs=1
+00D799	1	var_D799	var	refs=1
+00D79A	1	var_D79A	var	refs=1
+00D79D	1	var_D79D	var	refs=1
+00D79E	1	var_D79E	var	refs=1
+00D79F	1	var_D79F	var	refs=1
+00D7A0	1	var_D7A0	var	refs=1
+00D7A1	1	var_D7A1	var	refs=1
+00D7A2	1	var_D7A2	var	refs=1
+00D800	128	bms_tx_buf	var	address taken; cinit; refs=11
+00D801	1	var_D801	var	refs=7
+00D802	1	var_D802	var	refs=7
+00D803	1	var_D803	var	refs=7
+00D804	1	var_D804	var	refs=7
+00D805	1	var_D805	var	refs=7
+00D880	1	os_cur	var	refs=6
+00D881	1	os_next	var	refs=9
+00D882	1	os_ready	var	refs=13
+00D884	2	os_stack_free	var	refs=3
+00D886	2	os_cur_tcb	var	refs=9
+00D888	2	os_next_tcb	var	refs=7
+00D8C0	64	os_tcb	var	address taken; refs=9
+00D8C2		var_D8C2	var	address taken; refs=3
+00D8C3		var_D8C3	var	address taken; refs=3
+00D8CA	1	var_D8CA	var	refs=1
+00D8CB	1	var_D8CB	var	refs=1
+00D8D2	1	var_D8D2	var	refs=1
+00D8D3	1	var_D8D3	var	refs=1
+00D8DA	1	var_D8DA	var	refs=1
+00D8DB	1	var_D8DB	var	refs=1
+00D8E2	1	var_D8E2	var	refs=1
+00D8E3	1	var_D8E3	var	refs=1
+00D8EA	1	var_D8EA	var	refs=1
+00D8EB	1	var_D8EB	var	refs=1
+00D8EC	2	var_D8EC	var	refs=2
+00D8F2	1	var_D8F2	var	refs=1
+00D8F3	1	var_D8F3	var	refs=1
+00D8F8		var_D8F8	var	address taken; refs=1
+00D900	1	arm_tx_stop	var	cinit; refs=2
+00D901	1	arm_rx_ok_cnt	var	cinit; refs=5
+00D902	1	arm_rx_idle_cnt	var	cinit; refs=4
+00D903	1	arm_crc_err_cnt	var	cinit; refs=3
+00D904	1	arm_rx_fail_cnt	var	cinit; refs=7
+00D905	1	arm_tx_halted	var	refs=3
+00D906	1	cal_highv_cnt	var	cinit; refs=0
+00D907	1	cal_lowv_cnt	var	cinit; refs=0
+00D908	1	run_cmd4_cnt	var	cinit; refs=3
+00D909	1	bms_fc4_subpage	var	cinit; refs=6
+00D90A	1	bms_fc4_idx	var	cinit; refs=5
+00D90B	1	arm_tx_tick	var	cinit; refs=3
+00D90C	1	autotest_done_cnt	var	cinit; refs=3
+00D90D	1	peek_addr	var	cinit; refs=6
+00D90E	2	arm_fault_word	var	cinit; refs=10
+00D910	1	bms_serial	var	address taken; cinit; refs=2
+00D911	1	var_D911	var	refs=1
+00D912	1	var_D912	var	refs=1
+00D913	1	var_D913	var	refs=1
+00D914	1	var_D914	var	refs=1
+00D915	1	var_D915	var	refs=1
+00D916	1	var_D916	var	refs=1
+00D917	1	var_D917	var	refs=1
+00D918	1	var_D918	var	refs=1
+00D919	1	var_D919	var	refs=1
+00D940		arm_tx_frame	var	address taken; refs=18
+00D963	1	var_D963	var	refs=1
+00D964	1	var_D964	var	refs=1
+00D96B	1	var_D96B	var	refs=1
+00D96C	1	var_D96C	var	refs=1
+00D980		rcmu	var	address taken; refs=4
+00D981	1	rcmu.zero.arm	var	refs=2
+00D982	2	rcmu.zero.src	var	refs=2
+00D988	1	rcmu.zero.done	var	refs=2
+00D98A	2	rcmu.zero.out	var	refs=1
+00D98C		rcmu.test.en	var	address taken; refs=3
+00D98D	1	rcmu.test.arm	var	refs=2
+00D98E	2	rcmu.test.src	var	refs=2
+00D992	1	rcmu.test.passed	var	refs=2
+00D993	1	rcmu.test.failed	var	refs=3
+00D99A	2	rcmu.test.avg1	var	refs=1
+00D99C	2	rcmu.test.avg0	var	refs=1
+00D9A4		rcmu.watch.en	var	address taken; refs=4
+00D9A5	1	rcmu.watch.arm	var	refs=3
+00D9A6	1	rcmu.watch.jump_check_on	var	refs=2
+00D9A8	2	rcmu.watch.base1	var	refs=1
+00D9AA	2	rcmu.watch.base0	var	refs=1
+00D9AC	2	rcmu.watch.limit	var	refs=2
+00D9AE	2	rcmu.watch.src	var	refs=3
+00D9B2	2	rcmu.watch.filt1	var	refs=1
+00D9B4	1	rcmu.watch.settle	var	refs=1
+00D9C2	1	rcmu.watch.fast_trip	var	refs=2
+00D9C3	1	rcmu.watch.trip	var	refs=1
+00D9C6	32	adc_dma_buf	var	address taken; refs=2
+00D9C7	1	var_D9C7	var	refs=1
+00D9C8	1	var_D9C8	var	refs=1
+00D9C9	1	var_D9C9	var	refs=1
+00D9CA	1	var_D9CA	var	refs=1
+00D9CB	1	var_D9CB	var	refs=1
+00D9CC	1	var_D9CC	var	refs=1
+00D9CD	1	var_D9CD	var	refs=1
+00D9CE	1	var_D9CE	var	refs=1
+00D9CF	1	var_D9CF	var	refs=1
+00D9D0	1	var_D9D0	var	refs=1
+00D9D1	1	var_D9D1	var	refs=1
+00D9D2	1	var_D9D2	var	refs=1
+00D9D3	1	var_D9D3	var	refs=1
+00D9D4	1	var_D9D4	var	refs=1
+00D9D5	1	var_D9D5	var	refs=1
+00D9D6	1	var_D9D6	var	refs=1
+00D9D7	1	var_D9D7	var	refs=1
+00D9D8	1	var_D9D8	var	refs=1
+00D9D9	1	var_D9D9	var	refs=1
+00D9DA	1	var_D9DA	var	refs=1
+00D9DB	1	var_D9DB	var	refs=1
+00D9DC	1	var_D9DC	var	refs=1
+00D9DD	1	var_D9DD	var	refs=1
+00D9DE	1	var_D9DE	var	refs=1
+00D9DF	1	var_D9DF	var	refs=1
+00D9E0	1	var_D9E0	var	refs=1
+00D9E1	1	var_D9E1	var	refs=1
+00D9E2	1	var_D9E2	var	refs=1
+00D9E3	1	var_D9E3	var	refs=1
+00D9E4	1	var_D9E4	var	refs=1
+00D9E5	1	var_D9E5	var	refs=1
+00DA00		os_stack	var	address taken; refs=1
+00E000		var_E000	var	address taken; refs=1
+00FFFF		var_FFFF	var	address taken; refs=2
+010000		var_10000	var	address taken; refs=1
+012000		var_12000	var	address taken; refs=1
+3E8000	1	version	const	firmware version 187 (0x00BB)
+3F34E5	4	cinit_3F34E5	cinit	var=0xCDC0 n=1
+3F34E9	4	cinit_3F34E9	cinit	var=0xCDC1 n=1
+3F34ED	4	cinit_3F34ED	cinit	var=0xCDC2 n=1
+3F34F1	4	cinit_3F34F1	cinit	var=0xCDC3 n=1
+3F34F5	4	cinit_3F34F5	cinit	var=0xCDC4 n=1
+3F34F9	4	cinit_3F34F9	cinit	var=0xCDC5 n=1
+3F34FD	4	cinit_3F34FD	cinit	var=0xCDC6 n=1
+3F3501	4	cinit_3F3501	cinit	var=0xCDC7 n=1
+3F3505	4	cinit_3F3505	cinit	var=0xCDC8 n=1
+3F3509	4	cinit_3F3509	cinit	var=0xCDC9 n=1
+3F350D	4	cinit_3F350D	cinit	var=0xCDCC n=1
+3F3511	4	cinit_3F3511	cinit	var=0xCDCD n=1
+3F3515	4	cinit_3F3515	cinit	var=0xCDD2 n=1
+3F3519	4	cinit_3F3519	cinit	var=0xCDD3 n=1
+3F351D	4	cinit_3F351D	cinit	var=0xCDD4 n=1
+3F3521	4	cinit_3F3521	cinit	var=0xCDD5 n=1
+3F3525	4	cinit_3F3525	cinit	var=0xCDD6 n=1
+3F3529	4	cinit_3F3529	cinit	var=0xCDD7 n=1
+3F352D	4	cinit_3F352D	cinit	var=0xCDD8 n=1
+3F3531	4	cinit_3F3531	cinit	var=0xCDD9 n=1
+3F3535	4	cinit_3F3535	cinit	var=0xCDDA n=1
+3F3539	4	cinit_3F3539	cinit	var=0xCDDB n=1
+3F353D	4	cinit_3F353D	cinit	var=0xCDDC n=1
+3F3541	4	cinit_3F3541	cinit	var=0xCDDD n=1
+3F3545	4	cinit_3F3545	cinit	var=0xCDDE n=1
+3F3549	4	cinit_3F3549	cinit	var=0xCDDF n=1
+3F354D	4	cinit_3F354D	cinit	var=0xCDE0 n=1
+3F3551	4	cinit_3F3551	cinit	var=0xCDE1 n=1
+3F3555	4	cinit_3F3555	cinit	var=0xCDE2 n=1
+3F3559	4	cinit_3F3559	cinit	var=0xCDE3 n=1
+3F355D	4	cinit_3F355D	cinit	var=0xCDE4 n=1
+3F3561	4	cinit_3F3561	cinit	var=0xCDE5 n=1
+3F3565	4	cinit_3F3565	cinit	var=0xCDE6 n=1
+3F3569	4	cinit_3F3569	cinit	var=0xCDE7 n=1
+3F356D	4	cinit_3F356D	cinit	var=0xCDE8 n=1
+3F3571	4	cinit_3F3571	cinit	var=0xCDE9 n=1
+3F3575	4	cinit_3F3575	cinit	var=0xCDEA n=1
+3F3579	4	cinit_3F3579	cinit	var=0xCDEB n=1
+3F357D	4	cinit_3F357D	cinit	var=0xCDEC n=1
+3F3581	4	cinit_3F3581	cinit	var=0xCDED n=1
+3F3585	4	cinit_3F3585	cinit	var=0xCDEE n=1
+3F3589	4	cinit_3F3589	cinit	var=0xCDEF n=1
+3F358D	4	cinit_3F358D	cinit	var=0xCDF0 n=1
+3F3591	4	cinit_3F3591	cinit	var=0xCDF1 n=1
+3F3595	4	cinit_3F3595	cinit	var=0xCDF2 n=1
+3F3599	4	cinit_3F3599	cinit	var=0xCDF3 n=1
+3F359D	4	cinit_3F359D	cinit	var=0xCDF4 n=1
+3F35A1	4	cinit_3F35A1	cinit	var=0xCDF5 n=1
+3F35A5	4	cinit_3F35A5	cinit	var=0xCDF6 n=1
+3F35A9	4	cinit_3F35A9	cinit	var=0xCDF7 n=1
+3F35AD	4	cinit_3F35AD	cinit	var=0xCDF8 n=1
+3F35B1	4	cinit_3F35B1	cinit	var=0xCDF9 n=1
+3F35B5	4	cinit_3F35B5	cinit	var=0xCDFA n=1
+3F35B9	4	cinit_3F35B9	cinit	var=0xCDFB n=1
+3F35BD	4	cinit_3F35BD	cinit	var=0xCDFC n=1
+3F35C1	4	cinit_3F35C1	cinit	var=0xCDFD n=1
+3F35C5	4	cinit_3F35C5	cinit	var=0xCDFE n=1
+3F35C9	4	cinit_3F35C9	cinit	var=0xCDFF n=1
+3F35CD	4	cinit_3F35CD	cinit	var=0xCE00 n=1
+3F35D1	4	cinit_3F35D1	cinit	var=0xCE01 n=1
+3F35D5	4	cinit_3F35D5	cinit	var=0xCE02 n=1
+3F35D9	5	cinit_3F35D9	cinit	var=0xCE04 n=2
+3F35DE	5	cinit_3F35DE	cinit	var=0xCE06 n=2
+3F35E3	5	cinit_3F35E3	cinit	var=0xCE08 n=2
+3F35E8	5	cinit_3F35E8	cinit	var=0xCE0A n=2
+3F35ED	5	cinit_3F35ED	cinit	var=0xCE0C n=2
+3F35F2	5	cinit_3F35F2	cinit	var=0xCE0E n=2
+3F35F7	5	cinit_3F35F7	cinit	var=0xCE10 n=2
+3F35FC	5	cinit_3F35FC	cinit	var=0xCE12 n=2
+3F3601	5	cinit_3F3601	cinit	var=0xCE14 n=2
+3F3606	5	cinit_3F3606	cinit	var=0xCE16 n=2
+3F360B	5	cinit_3F360B	cinit	var=0xCE18 n=2
+3F3610	5	cinit_3F3610	cinit	var=0xCE1A n=2
+3F3615	5	cinit_3F3615	cinit	var=0xCE1C n=2
+3F361A	5	cinit_3F361A	cinit	var=0xCE1E n=2
+3F361F	5	cinit_3F361F	cinit	var=0xCE20 n=2
+3F3624	5	cinit_3F3624	cinit	var=0xCE22 n=2
+3F3629	5	cinit_3F3629	cinit	var=0xCE24 n=2
+3F362E	5	cinit_3F362E	cinit	var=0xCE26 n=2
+3F3633	5	cinit_3F3633	cinit	var=0xCE28 n=2
+3F3638	5	cinit_3F3638	cinit	var=0xCE2A n=2
+3F363D	5	cinit_3F363D	cinit	var=0xCE2C n=2
+3F3642	5	cinit_3F3642	cinit	var=0xCE2E n=2
+3F3647	5	cinit_3F3647	cinit	var=0xCE30 n=2
+3F364C	5	cinit_3F364C	cinit	var=0xCE32 n=2
+3F3651	5	cinit_3F3651	cinit	var=0xCE34 n=2
+3F3656	5	cinit_3F3656	cinit	var=0xCE36 n=2
+3F365B	5	cinit_3F365B	cinit	var=0xCE38 n=2
+3F3660	5	cinit_3F3660	cinit	var=0xCE3A n=2
+3F3665	5	cinit_3F3665	cinit	var=0xCE3C n=2
+3F366A	5	cinit_3F366A	cinit	var=0xCE3E n=2
+3F366F	5	cinit_3F366F	cinit	var=0xCE40 n=2
+3F3674	5	cinit_3F3674	cinit	var=0xCE42 n=2
+3F3679	5	cinit_3F3679	cinit	var=0xCE44 n=2
+3F367E	5	cinit_3F367E	cinit	var=0xCE46 n=2
+3F3683	5	cinit_3F3683	cinit	var=0xCE48 n=2
+3F3688	5	cinit_3F3688	cinit	var=0xCE4A n=2
+3F368D	5	cinit_3F368D	cinit	var=0xCE4C n=2
+3F3692	5	cinit_3F3692	cinit	var=0xCE4E n=2
+3F3697	5	cinit_3F3697	cinit	var=0xCE50 n=2
+3F369C	5	cinit_3F369C	cinit	var=0xCE52 n=2
+3F36A1	5	cinit_3F36A1	cinit	var=0xCE54 n=2
+3F36A6	5	cinit_3F36A6	cinit	var=0xCE56 n=2
+3F36AB	5	cinit_3F36AB	cinit	var=0xCE58 n=2
+3F36B0	5	cinit_3F36B0	cinit	var=0xCE5A n=2
+3F36B5	5	cinit_3F36B5	cinit	var=0xCE5C n=2
+3F36BA	5	cinit_3F36BA	cinit	var=0xCE5E n=2
+3F36BF	5	cinit_3F36BF	cinit	var=0xCE60 n=2
+3F36C4	5	cinit_3F36C4	cinit	var=0xCE62 n=2
+3F36C9	5	cinit_3F36C9	cinit	var=0xCE64 n=2
+3F36CE	5	cinit_3F36CE	cinit	var=0xCE66 n=2
+3F36D3	5	cinit_3F36D3	cinit	var=0xCE68 n=2
+3F36D8	203	cinit_3F36D8	cinit	var=0xCEC0 n=200
+3F37A3	4	cinit_3F37A3	cinit	var=0xD300 n=1
+3F37A7	4	cinit_3F37A7	cinit	var=0xD301 n=1
+3F37AB	4	cinit_3F37AB	cinit	var=0xD302 n=1
+3F37AF	4	cinit_3F37AF	cinit	var=0xD303 n=1
+3F37B3	4	cinit_3F37B3	cinit	var=0xD304 n=1
+3F37B7	4	cinit_3F37B7	cinit	var=0xD305 n=1
+3F37BB	4	cinit_3F37BB	cinit	var=0xD306 n=1
+3F37BF	4	cinit_3F37BF	cinit	var=0xD308 n=1
+3F37C3	4	cinit_3F37C3	cinit	var=0xD309 n=1
+3F37C7	4	cinit_3F37C7	cinit	var=0xD30A n=1
+3F37CB	4	cinit_3F37CB	cinit	var=0xD30B n=1
+3F37CF	4	cinit_3F37CF	cinit	var=0xD30C n=1
+3F37D3	4	cinit_3F37D3	cinit	var=0xD30D n=1
+3F37D7	4	cinit_3F37D7	cinit	var=0xD30E n=1
+3F37DB	4	cinit_3F37DB	cinit	var=0xD30F n=1
+3F37DF	4	cinit_3F37DF	cinit	var=0xD310 n=1
+3F37E3	4	cinit_3F37E3	cinit	var=0xD311 n=1
+3F37E7	4	cinit_3F37E7	cinit	var=0xD312 n=1
+3F37EB	4	cinit_3F37EB	cinit	var=0xD313 n=1
+3F37EF	4	cinit_3F37EF	cinit	var=0xD314 n=1
+3F37F3	4	cinit_3F37F3	cinit	var=0xD315 n=1
+3F37F7	4	cinit_3F37F7	cinit	var=0xD316 n=1
+3F37FB	4	cinit_3F37FB	cinit	var=0xD317 n=1
+3F37FF	4	cinit_3F37FF	cinit	var=0xD318 n=1
+3F3803	4	cinit_3F3803	cinit	var=0xD319 n=1
+3F3807	4	cinit_3F3807	cinit	var=0xD31A n=1
+3F380B	5	cinit_3F380B	cinit	var=0xD31C n=2
+3F3810	5	cinit_3F3810	cinit	var=0xD31E n=2
+3F3815	5	cinit_3F3815	cinit	var=0xD320 n=2
+3F381A	5	cinit_3F381A	cinit	var=0xD322 n=2
+3F381F	5	cinit_3F381F	cinit	var=0xD324 n=2
+3F3824	5	cinit_3F3824	cinit	var=0xD326 n=2
+3F3829	5	cinit_3F3829	cinit	var=0xD328 n=2
+3F382E	5	cinit_3F382E	cinit	var=0xD32A n=2
+3F3833	5	cinit_3F3833	cinit	var=0xD32C n=2
+3F3838	5	cinit_3F3838	cinit	var=0xD32E n=2
+3F383D	5	cinit_3F383D	cinit	var=0xD330 n=2
+3F3842	5	cinit_3F3842	cinit	var=0xD332 n=2
+3F3847	5	cinit_3F3847	cinit	var=0xD334 n=2
+3F384C	5	cinit_3F384C	cinit	var=0xD336 n=2
+3F3851	4	cinit_3F3851	cinit	var=0xD180 n=1
+3F3855	4	cinit_3F3855	cinit	var=0xD181 n=1
+3F3859	4	cinit_3F3859	cinit	var=0xD182 n=1
+3F385D	4	cinit_3F385D	cinit	var=0xD183 n=1
+3F3861	4	cinit_3F3861	cinit	var=0xD184 n=1
+3F3865	4	cinit_3F3865	cinit	var=0xD185 n=1
+3F3869	4	cinit_3F3869	cinit	var=0xD186 n=1
+3F386D	4	cinit_3F386D	cinit	var=0xD187 n=1
+3F3871	4	cinit_3F3871	cinit	var=0xD188 n=1
+3F3875	4	cinit_3F3875	cinit	var=0xD18A n=1
+3F3879	4	cinit_3F3879	cinit	var=0xD18B n=1
+3F387D	4	cinit_3F387D	cinit	var=0xD18D n=1
+3F3881	4	cinit_3F3881	cinit	var=0xD18E n=1
+3F3885	4	cinit_3F3885	cinit	var=0xD18F n=1
+3F3889	4	cinit_3F3889	cinit	var=0xD190 n=1
+3F388D	4	cinit_3F388D	cinit	var=0xD191 n=1
+3F3891	4	cinit_3F3891	cinit	var=0xD192 n=1
+3F3895	4	cinit_3F3895	cinit	var=0xD193 n=1
+3F3899	4	cinit_3F3899	cinit	var=0xD194 n=1
+3F389D	4	cinit_3F389D	cinit	var=0xD195 n=1
+3F38A1	4	cinit_3F38A1	cinit	var=0xD196 n=1
+3F38A5	4	cinit_3F38A5	cinit	var=0xD197 n=1
+3F38A9	4	cinit_3F38A9	cinit	var=0xD198 n=1
+3F38AD	4	cinit_3F38AD	cinit	var=0xD199 n=1
+3F38B1	4	cinit_3F38B1	cinit	var=0xD19A n=1
+3F38B5	5	cinit_3F38B5	cinit	var=0xD19C n=2
+3F38BA	5	cinit_3F38BA	cinit	var=0xD19E n=2
+3F38BF	5	cinit_3F38BF	cinit	var=0xD1A0 n=2
+3F38C4	5	cinit_3F38C4	cinit	var=0xD1A2 n=2
+3F38C9	5	cinit_3F38C9	cinit	var=0xD1A4 n=2
+3F38CE	5	cinit_3F38CE	cinit	var=0xD1A6 n=2
+3F38D3	5	cinit_3F38D3	cinit	var=0xD1A8 n=2
+3F38D8	5	cinit_3F38D8	cinit	var=0xD1AA n=2
+3F38DD	5	cinit_3F38DD	cinit	var=0xD1AE n=2
+3F38E2	5	cinit_3F38E2	cinit	var=0xD1B0 n=2
+3F38E7	9	cinit_3F38E7	cinit	var=0xD1B2 n=6
+3F38F0	4	cinit_3F38F0	cinit	var=0xCFC0 n=1
+3F38F4	4	cinit_3F38F4	cinit	var=0xCFC1 n=1
+3F38F8	4	cinit_3F38F8	cinit	var=0xCFC2 n=1
+3F38FC	4	cinit_3F38FC	cinit	var=0xCFC3 n=1
+3F3900	4	cinit_3F3900	cinit	var=0xCFC4 n=1
+3F3904	4	cinit_3F3904	cinit	var=0xCFC5 n=1
+3F3908	4	cinit_3F3908	cinit	var=0xCFC6 n=1
+3F390C	4	cinit_3F390C	cinit	var=0xCFC8 n=1
+3F3910	4	cinit_3F3910	cinit	var=0xCFCB n=1
+3F3914	4	cinit_3F3914	cinit	var=0xCFCC n=1
+3F3918	4	cinit_3F3918	cinit	var=0xCFCD n=1
+3F391C	4	cinit_3F391C	cinit	var=0xCFCE n=1
+3F3920	4	cinit_3F3920	cinit	var=0xCFCF n=1
+3F3924	4	cinit_3F3924	cinit	var=0xCFD0 n=1
+3F3928	4	cinit_3F3928	cinit	var=0xCFD1 n=1
+3F392C	4	cinit_3F392C	cinit	var=0xCFD2 n=1
+3F3930	4	cinit_3F3930	cinit	var=0xCFD3 n=1
+3F3934	4	cinit_3F3934	cinit	var=0xCFD4 n=1
+3F3938	4	cinit_3F3938	cinit	var=0xCFD5 n=1
+3F393C	4	cinit_3F393C	cinit	var=0xCFD6 n=1
+3F3940	4	cinit_3F3940	cinit	var=0xCFD7 n=1
+3F3944	4	cinit_3F3944	cinit	var=0xCFD8 n=1
+3F3948	4	cinit_3F3948	cinit	var=0xCFD9 n=1
+3F394C	4	cinit_3F394C	cinit	var=0xCFDA n=1
+3F3950	4	cinit_3F3950	cinit	var=0xCFDB n=1
+3F3954	4	cinit_3F3954	cinit	var=0xCFDC n=1
+3F3958	5	cinit_3F3958	cinit	var=0xCFDE n=2
+3F395D	5	cinit_3F395D	cinit	var=0xCFE0 n=2
+3F3962	5	cinit_3F3962	cinit	var=0xCFE2 n=2
+3F3967	5	cinit_3F3967	cinit	var=0xCFE6 n=2
+3F396C	5	cinit_3F396C	cinit	var=0xCFE8 n=2
+3F3971	5	cinit_3F3971	cinit	var=0xCFEA n=2
+3F3976	5	cinit_3F3976	cinit	var=0xCFEE n=2
+3F397B	5	cinit_3F397B	cinit	var=0xCFF4 n=2
+3F3980	5	cinit_3F3980	cinit	var=0xCFF6 n=2
+3F3985	5	cinit_3F3985	cinit	var=0xCFF8 n=2
+3F398A	5	cinit_3F398A	cinit	var=0xCFFA n=2
+3F398F	4	cinit_3F398F	cinit	var=0xD740 n=1
+3F3993	4	cinit_3F3993	cinit	var=0xD741 n=1
+3F3997	4	cinit_3F3997	cinit	var=0xD742 n=1
+3F399B	4	cinit_3F399B	cinit	var=0xD743 n=1
+3F399F	4	cinit_3F399F	cinit	var=0xD744 n=1
+3F39A3	4	cinit_3F39A3	cinit	var=0xD745 n=1
+3F39A7	4	cinit_3F39A7	cinit	var=0xD746 n=1
+3F39AB	4	cinit_3F39AB	cinit	var=0xD747 n=1
+3F39AF	4	cinit_3F39AF	cinit	var=0xD748 n=1
+3F39B3	4	cinit_3F39B3	cinit	var=0xD749 n=1
+3F39B7	4	cinit_3F39B7	cinit	var=0xD74A n=1
+3F39BB	4	cinit_3F39BB	cinit	var=0xD74B n=1
+3F39BF	4	cinit_3F39BF	cinit	var=0xD74C n=1
+3F39C3	4	cinit_3F39C3	cinit	var=0xD74D n=1
+3F39C7	4	cinit_3F39C7	cinit	var=0xD74E n=1
+3F39CB	4	cinit_3F39CB	cinit	var=0xD74F n=1
+3F39CF	4	cinit_3F39CF	cinit	var=0xD750 n=1
+3F39D3	4	cinit_3F39D3	cinit	var=0xD751 n=1
+3F39D7	4	cinit_3F39D7	cinit	var=0xD752 n=1
+3F39DB	4	cinit_3F39DB	cinit	var=0xD754 n=1
+3F39DF	4	cinit_3F39DF	cinit	var=0xD755 n=1
+3F39E3	4	cinit_3F39E3	cinit	var=0xD756 n=1
+3F39E7	4	cinit_3F39E7	cinit	var=0xD757 n=1
+3F39EB	4	cinit_3F39EB	cinit	var=0xD758 n=1
+3F39EF	4	cinit_3F39EF	cinit	var=0xD759 n=1
+3F39F3	4	cinit_3F39F3	cinit	var=0xD75A n=1
+3F39F7	4	cinit_3F39F7	cinit	var=0xD75B n=1
+3F39FB	4	cinit_3F39FB	cinit	var=0xD75C n=1
+3F39FF	4	cinit_3F39FF	cinit	var=0xD75D n=1
+3F3A03	4	cinit_3F3A03	cinit	var=0xD75E n=1
+3F3A07	4	cinit_3F3A07	cinit	var=0xD75F n=1
+3F3A0B	4	cinit_3F3A0B	cinit	var=0xD760 n=1
+3F3A0F	4	cinit_3F3A0F	cinit	var=0xD761 n=1
+3F3A13	4	cinit_3F3A13	cinit	var=0xD780 n=1
+3F3A17	4	cinit_3F3A17	cinit	var=0xD800 n=1
+3F3A1B	4	cinit_3F3A1B	cinit	var=0xC000 n=1
+3F3A1F	4	cinit_3F3A1F	cinit	var=0xC001 n=1
+3F3A23	4	cinit_3F3A23	cinit	var=0xC002 n=1
+3F3A27	4	cinit_3F3A27	cinit	var=0xC006 n=1
+3F3A2B	4	cinit_3F3A2B	cinit	var=0xC007 n=1
+3F3A2F	4	cinit_3F3A2F	cinit	var=0xC008 n=1
+3F3A33	4	cinit_3F3A33	cinit	var=0xC009 n=1
+3F3A37	4	cinit_3F3A37	cinit	var=0xC00A n=1
+3F3A3B	4	cinit_3F3A3B	cinit	var=0xC00B n=1
+3F3A3F	4	cinit_3F3A3F	cinit	var=0xC00C n=1
+3F3A43	4	cinit_3F3A43	cinit	var=0xC00E n=1
+3F3A47	4	cinit_3F3A47	cinit	var=0xC00F n=1
+3F3A4B	4	cinit_3F3A4B	cinit	var=0xC010 n=1
+3F3A4F	4	cinit_3F3A4F	cinit	var=0xC011 n=1
+3F3A53	4	cinit_3F3A53	cinit	var=0xC015 n=1
+3F3A57	4	cinit_3F3A57	cinit	var=0xC016 n=1
+3F3A5B	4	cinit_3F3A5B	cinit	var=0xC017 n=1
+3F3A5F	4	cinit_3F3A5F	cinit	var=0xC018 n=1
+3F3A63	4	cinit_3F3A63	cinit	var=0xC019 n=1
+3F3A67	4	cinit_3F3A67	cinit	var=0xC01A n=1
+3F3A6B	4	cinit_3F3A6B	cinit	var=0xC01B n=1
+3F3A6F	4	cinit_3F3A6F	cinit	var=0xC01C n=1
+3F3A73	4	cinit_3F3A73	cinit	var=0xCDAC n=1
+3F3A77	4	cinit_3F3A77	cinit	var=0xCDAD n=1
+3F3A7B	4	cinit_3F3A7B	cinit	var=0xCDAE n=1
+3F3A7F	4	cinit_3F3A7F	cinit	var=0xCDAF n=1
+3F3A83	4	cinit_3F3A83	cinit	var=0xCDB0 n=1
+3F3A87	4	cinit_3F3A87	cinit	var=0xCDB1 n=1
+3F3A8B	4	cinit_3F3A8B	cinit	var=0xCDB2 n=1
+3F3A8F	4	cinit_3F3A8F	cinit	var=0xCDB3 n=1
+3F3A93	4	cinit_3F3A93	cinit	var=0xCDB4 n=1
+3F3A97	4	cinit_3F3A97	cinit	var=0xCDB5 n=1
+3F3A9B	4	cinit_3F3A9B	cinit	var=0xCDB6 n=1
+3F3A9F	4	cinit_3F3A9F	cinit	var=0xCDB7 n=1
+3F3AA3	4	cinit_3F3AA3	cinit	var=0xCDB8 n=1
+3F3AA7	4	cinit_3F3AA7	cinit	var=0xCDB9 n=1
+3F3AAB	4	cinit_3F3AAB	cinit	var=0xCDBA n=1
+3F3AAF	4	cinit_3F3AAF	cinit	var=0xCDBB n=1
+3F3AB3	4	cinit_3F3AB3	cinit	var=0xCDBC n=1
+3F3AB7	4	cinit_3F3AB7	cinit	var=0xCDBD n=1
+3F3ABB	4	cinit_3F3ABB	cinit	var=0xD900 n=1
+3F3ABF	4	cinit_3F3ABF	cinit	var=0xD901 n=1
+3F3AC3	4	cinit_3F3AC3	cinit	var=0xD902 n=1
+3F3AC7	4	cinit_3F3AC7	cinit	var=0xD903 n=1
+3F3ACB	4	cinit_3F3ACB	cinit	var=0xD904 n=1
+3F3ACF	4	cinit_3F3ACF	cinit	var=0xD906 n=1
+3F3AD3	4	cinit_3F3AD3	cinit	var=0xD907 n=1
+3F3AD7	4	cinit_3F3AD7	cinit	var=0xD908 n=1
+3F3ADB	4	cinit_3F3ADB	cinit	var=0xD909 n=1
+3F3ADF	4	cinit_3F3ADF	cinit	var=0xD90A n=1
+3F3AE3	4	cinit_3F3AE3	cinit	var=0xD90B n=1
+3F3AE7	4	cinit_3F3AE7	cinit	var=0xD90C n=1
+3F3AEB	4	cinit_3F3AEB	cinit	var=0xD90D n=1
+3F3AEF	5	cinit_3F3AEF	cinit	var=0xD90E n=2
+3F3AF4	4	cinit_3F3AF4	cinit	var=0xD910 n=1
+3F3AF8	4	cinit_3F3AF8	cinit	var=0xCF88 n=1
+3F3AFC	4	cinit_3F3AFC	cinit	var=0xCF89 n=1
+3F3B00	4	cinit_3F3B00	cinit	var=0xCF8A n=1
+3F3B04	4	cinit_3F3B04	cinit	var=0xCF8B n=1
+3F3B08	4	cinit_3F3B08	cinit	var=0xCF8C n=1
+3F3B0C	4	cinit_3F3B0C	cinit	var=0xCF8D n=1
+3F3B10	4	cinit_3F3B10	cinit	var=0xCF8E n=1
+3F3B14	4	cinit_3F3B14	cinit	var=0xCF90 n=1
+3F3B18	19	cinit_3F3B18	cinit	var=0xD16C n=16
+3F3B2B	4	cinit_3F3B2B	cinit	var=0xD480 n=1
+3F3B2F	4	cinit_3F3B2F	cinit	var=0xD486 n=1
+3F3B33	4	cinit_3F3B33	cinit	var=0xD4C0 n=1
+3F3B37	4	cinit_3F3B37	cinit	var=0xD540 n=1
+3F3B3B	4	cinit_3F3B3B	cinit	var=0xCFB4 n=1
+3F3B3F	5	cinit_3F3B3F	cinit	var=0xCFB6 n=2
+3F3B44	5	cinit_3F3B44	cinit	var=0xCFB8 n=2
+3F3B49	5	cinit_3F3B49	cinit	var=0xCBBE n=2
+3F3B4E	5	cinit_3F3B4E	cinit	var=0xCDBE n=2
+3F3B53	5	cinit_3F3B53	cinit	var=0xCFBA n=2
+3F3B58	4	cinit_3F3B58	cinit	var=0xCBB2 n=1
+3F3B5C	4	cinit_3F3B5C	cinit	var=0xCBC1 n=1
+3F3B60	4	cinit_3F3B60	cinit	var=0xCFBD n=1
+3F3B64	2	cinit_end	cinit	two 0 words the linker writes after the records (--rom_model)
+3F3B66	256	PieVectTableInit	pievect	128 vectors, copied into the PIE vector table by main's init
+3F3C66	256	auchCRCHi	const	Modbus CRC table, one byte per word
+3F3D66	256	auchCRCLo	const	Modbus CRC table, one byte per word
+3F3E66	18	rating_preset_tbl	fptrs	9 code addresses, indexed by the rating code in rating_apply
+3F3E78	16	arm_page_tbl	fptrs	8 code addresses, indexed by the page number in task5_arm_link
+3F3E88	68	sw_arm_page0	switch	34 entries; dispatch at 0x3EAD3F
+3F3ECC	60	sw_arm_page2	switch	30 entries; dispatch at 0x3EB197
+3F3F08	42	sw_arm_page4	switch	21 entries; dispatch at 0x3EB4C6
+3F3F32	34	sw_arm_page7	switch	17 entries; dispatch at 0x3EB9D5
+3F3FFC	1	app_valid	const	0xAA: the boot loader starts the application
+3F7F80	118	csm_rsvd	csm	CSM reserved words, all 0; section=csm_rsvd
+3F7FF8	8	CsmPwl	csm	CSM password locations; section=csmpasswds

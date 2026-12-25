@@ -7,7 +7,7 @@ compiler and linker turn back into the shipped firmware image, byte for byte. I 
 understand how the equipment works, in particular how the inverter treats its battery.
 
 The repository holds the Hybrid Gen3 LV inverter's ARM and DSP firmware at versions 316
-and 319, the Hybrid Gen2 inverter's at version 922, plus the LV battery BMS at versions 3020, 3022, 4009, 4010 and 4011. Each target has its own source and proof.
+and 319, the Hybrid Gen2 inverter's at version 922, the Hybrid Gen1 inverter's at versions 187 and 451/452, plus the LV battery BMS at versions 3020, 3022, 4009, 4010 and 4011. Each target has its own source and proof.
 Inverter version 318 is pinned and surveyed, without a source reconstruction.
 
 ## Status
@@ -20,6 +20,10 @@ Inverter version 318 is pinned and surveyed, without a source reconstruction.
 | [Gen3 LV inverter, DSP D319](inverters/gen3-lv/d319/README.md) | TMS320F2806x (C28x with FPU) | TI CGT 16.9.6, 15.12.3 runtime library | yes: native and Windows linker builds | 48,714 of 65,536 words; runtime, initialization terminator and erased-flash fill account for the rest | 0 | yes: subsystem files, named interfaces and comments |
 | [Gen2 inverter, ARM A922](inverters/gen2-lv/a922/README.md) | STM32F105/107 (Cortex-M3) | Keil armcc 5.06, MDK 5.16 library | yes: BIN and HEX, including a licensed whole-image link | 124,738 of 126,204 payload bytes; runtime, region table, compressed initial RAM and alignment account for the rest | 0 | yes: subsystem files, named interfaces and comments |
 | [Gen2 inverter, DSP D922](inverters/gen2-lv/d922/README.md) | TMS320F2806x (C28x with FPU) | TI CGT 16.9.6, 15.12.3 runtime library | yes: native and Windows linker builds | 48,427 of 65,536 words; runtime, initialization terminator and erased-flash fill account for the rest | 0 | yes: subsystem files, named interfaces and comments |
+| [Gen1 inverter, ARM A187](inverters/gen1/a187/README.md) | STM32F105/107 (Cortex-M3) | Keil armcc 5.06, MDK 5.16 library | yes: BIN and HEX, including a licensed whole-image link | 109,352 of 110,824 payload bytes; runtime, region table, compressed initial RAM and alignment account for the rest | 0 | yes: subsystem files, named interfaces and comments |
+| [Gen1 inverter, DSP D187](inverters/gen1/d187/README.md) | TMS320F2806x (C28x with FPU) | TI CGT 16.9.6, 15.12.3 runtime library | yes: native and Windows linker builds | 48,984 of 65,536 words; runtime, initialization terminator and erased-flash fill account for the rest | 0 | yes: subsystem files, named interfaces and comments |
+| [Gen1 inverter, ARM A451](inverters/gen1/a451/README.md) | STM32F105/107 (Cortex-M3) | Keil armcc 5.06, MDK 5.16 library | yes: BIN and HEX, including a licensed whole-image link | 100,018 of 101,492 payload bytes; runtime, region table, compressed initial RAM and alignment account for the rest | 0 | yes: subsystem files, named interfaces and comments |
+| [Gen1 inverter, DSP D452](inverters/gen1/d452/README.md) | TMS320F2806x (C28x with FPU) | TI CGT 16.9.6 and its own runtime library | yes: native and Windows linker builds | 43,096 of 65,536 words; runtime, initialization terminator and erased-flash fill account for the rest | 0 | yes: subsystem files, named interfaces and comments |
 | [LV battery BMS 3020](batteries/lv/bms-3020/README.md) | Cortex-M3 | Keil armcc 5.06 / armasm | yes: BIN and HEX, including a licensed whole-image link | 112,628 of 118,790 bytes; the rest is Keil's C library, the region table and padding | 0 | yes: names, headers, comments |
 | [LV battery BMS 3022](batteries/lv/bms-3022/README.md) | Cortex-M3 | Keil armcc 5.06 / armasm | yes: BIN and HEX, including a licensed whole-image link | 113,720 of 119,814 bytes; the rest is Keil's C library, the region table and padding | 0 | yes: names, headers, comments |
 | [LV battery BMS 4009](batteries/lv/bms-4009/README.md) | Cortex-M3 | Keil armcc 5.06u3 (MDK 5.21) | BIN identical, supplied HEX identical | 150,264 of 157,702 bytes | 0 | Named sources and headers |
@@ -80,6 +84,8 @@ remain the 316 examples; choose a target explicitly before fetching or rebuildin
       a319/, d319/                    the version 319 reconstructions and proof manifests
       docs/                           version survey, 319 handover and source guide
     inverters/gen2-lv/a922/, d922/    the Hybrid Gen2 inverter, version 922
+    inverters/gen1/a187/, d187/       the Hybrid Gen1 inverter, version 187 (later units)
+                   a451/, d452/       the Hybrid Gen1 inverter, version 451/452 (older units)
     batteries/lv/bms-3020/, bms-3022/  Gen 2 LV battery sources and documentation
                  bms-4009/, bms-4010/, bms-4011/  Gen 3 LV battery sources and documentation
 
@@ -137,7 +143,8 @@ to prove that the source is right, and that is all I have tested. See [SECURITY.
 
 The repository holds no firmware images and no toolchain files. The images come from the public
 archive [DJBenson/giv-firmware](https://github.com/DJBenson/giv-firmware);
-`tools/fetch_firmware.py` downloads them and checks them against `firmware/manifest.toml`. The
+`tools/fetch_firmware.py` downloads them and checks them against `firmware/manifest.toml`. The Gen1
+images are not in the manifest: see [inverters/gen1](inverters/gen1/README.md). The
 compilers come from Keil (Arm) and TI, from their public download servers.
 
 ## Links

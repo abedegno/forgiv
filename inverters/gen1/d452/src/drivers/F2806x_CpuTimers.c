@@ -1,0 +1,51 @@
+// cflags: -Ooff
+/* F2806x_CpuTimers.c: TI's timer support. */
+#include "F2806x_Device.h"
+#include "F2806x_CpuTimers.h"
+
+/* ebss-begin */
+struct CPUTIMER_VARS CpuTimer0;
+struct CPUTIMER_VARS CpuTimer1;
+struct CPUTIMER_VARS CpuTimer2;
+/* ebss-end */
+
+/* TI's: stops the three CPU timers and gives them the longest period. */
+void InitCpuTimers(void)
+{
+    CpuTimer0.RegsAddr = &CpuTimer0Regs;
+    CpuTimer0Regs.PRD.all = 0xFFFFFFFF;
+    CpuTimer0Regs.TPR.all = 0;
+    CpuTimer0Regs.TPRH.all = 0;
+    CpuTimer0Regs.TCR.bit.TSS = 1;
+    CpuTimer0Regs.TCR.bit.TRB = 1;
+    CpuTimer1.RegsAddr = &CpuTimer1Regs;
+    CpuTimer2.RegsAddr = &CpuTimer2Regs;
+    CpuTimer1Regs.PRD.all = 0xFFFFFFFF;
+    CpuTimer2Regs.PRD.all = 0xFFFFFFFF;
+    CpuTimer1Regs.TPR.all = 0;
+    CpuTimer1Regs.TPRH.all = 0;
+    CpuTimer2Regs.TPR.all = 0;
+    CpuTimer2Regs.TPRH.all = 0;
+    CpuTimer1Regs.TCR.bit.TSS = 1;
+    CpuTimer2Regs.TCR.bit.TSS = 1;
+    CpuTimer1Regs.TCR.bit.TRB = 1;
+    CpuTimer2Regs.TCR.bit.TRB = 1;
+}
+
+/* TI's: sets a timer's period (Freq in MHz x Period in us) and its interrupt; it stays stopped. */
+void ConfigCpuTimer(struct CPUTIMER_VARS *Timer, float Freq, float Period)
+{
+    unsigned long PeriodInClocks;
+    Timer->CPUFreqInMHz = Freq;
+    Timer->PeriodInUSec = Period;
+    PeriodInClocks = (long)(Freq * Period);
+    Timer->RegsAddr->PRD.all = PeriodInClocks - 1;
+    Timer->RegsAddr->TPR.all = 0;
+    Timer->RegsAddr->TPRH.all = 0;
+    Timer->RegsAddr->TCR.bit.TSS = 1;
+    Timer->RegsAddr->TCR.bit.TRB = 1;
+    Timer->RegsAddr->TCR.bit.SOFT = 0;
+    Timer->RegsAddr->TCR.bit.FREE = 0;
+    Timer->RegsAddr->TCR.bit.TIE = 1;
+    Timer->InterruptCount = 0;
+}
