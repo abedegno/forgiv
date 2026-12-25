@@ -9,8 +9,8 @@ void app_vars_init(void)
     pv1_boost_on = 0;
     pv2_boost_on = 0;
     ecap_valid_count = 0;
-    dsp_settings.battery_type = 0;
-    dsp_settings.pv_input_mode = 0;
+    dsp_settings.battery_type = BATT_NO_BMS;
+    dsp_settings.pv_input_mode = PV_IN_NONE;
     bms.hr19_status.all &= 65532; /* clear the two HR19_REPORTS_M bits */
     dcdc_ref.soft_duty = 1;
     dc_meas.bus_v_ref_prev = 3800.0f;

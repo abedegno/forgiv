@@ -5,6 +5,35 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* The auto test of grid code 4: autotest.state (page 1 byte 42 starts it), the result of the
+   running item, and the item (autotest_step), from autotest_run. The limits "in" are HR71 to
+   HR78, "out" HR63 to HR70. */
+#define AT_OFF       0
+#define AT_REQUESTED 1 /* by the ARM */
+#define AT_RUNNING   2
+
+#define AT_NO_RESULT  0
+#define AT_TESTING    1 /* the test value is moving */
+#define AT_PASSED     2 /* the trip came within 27 ms of the set time */
+#define AT_NOT_TESTED 3 /* a trip before the value moved, or no return to the grid in time */
+#define AT_FAILED     4 /* no trip, or at the wrong time */
+#define AT_FINISHED   5 /* after the last item */
+
+#define AT_V_HIGH_OUT 1
+#define AT_V_LOW_IN   2
+#define AT_F_HIGH_OUT 3
+#define AT_F_LOW_OUT  4
+#define AT_V_HIGH_IN  5
+#define AT_V_LOW_OUT  6
+#define AT_F_HIGH_IN  7
+#define AT_F_LOW_IN   8
+
+/* Where the frequency is for the over-frequency response of grid code 4 (ofr_it_zone, 0 while it
+   is off), from ofr_power_limit */
+#define OFR_IT_ABOVE   1 /* over the start frequency, below f_ac_high_out */
+#define OFR_IT_BETWEEN 2 /* below the start frequency, over f_ac_low_out */
+#define OFR_IT_OUTSIDE 3
+
 struct rocof_det_t {
     float x;
     float n;

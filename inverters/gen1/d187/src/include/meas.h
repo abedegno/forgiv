@@ -6,6 +6,16 @@
 #include "util.h"
 #include "control.h"
 
+/* mppt.rescan: PV control starts again. Task 3 acts on a request and clears it when the bus is
+   back, from meas_task.c */
+#define RESCAN_NO      0
+#define RESCAN_REQUEST 1
+#define RESCAN_WAIT    2
+
+/* pv_detect_state: 0 until pv_input_detect has settled on an input mode. The code also tests for
+   2, which nothing sets. */
+#define PV_DETECTED 1
+
 struct dc_acc_t {
     unsigned int n;
     unsigned int x01;
@@ -207,7 +217,7 @@ extern unsigned int pv_back_count;
 extern unsigned int bus_ov_count;
 extern unsigned int pv_low_wait_count;
 extern unsigned int pv_low_count;
-extern unsigned int pv_limit_mode;
+extern unsigned int pv_detect_state;
 extern unsigned int pv1_present;
 extern unsigned int pv2_present;
 extern unsigned int iso_fail_count;

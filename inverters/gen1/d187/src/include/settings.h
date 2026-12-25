@@ -5,6 +5,50 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* The one grid code that is named: the auto test and the 10-minute voltage mean are those of
+   CEI 0-21. The other codes stay numbers; nothing here says which country they are. */
+#define GRID_CODE_ITALY 4
+
+/* How the reactive power is set (cfg.q_mode, HR122), from reactive_power_update */
+#define QM_OFF             0 /* none */
+#define QM_FIXED_PF        1 /* power_factor_set (HR52) */
+#define QM_COSPHI_P        2 /* power factor falls with the load above 50 % */
+#define QM_PF_CURVE        3 /* four points, HR130 to HR137 */
+#define QM_PERCENT_POS     4 /* reactive_power_rate (HR51), positive */
+#define QM_PERCENT_NEG     5 /* the same, negative */
+#define QM_Q_OF_U          6 /* by the grid voltage, HR138 to HR141 */
+#define QM_ZERO_7          7 /* none; differs from 0 only in grid_power_pf_calc */
+#define QM_FIXED_CURVE_POS 8 /* a fixed voltage curve, positive */
+#define QM_FIXED_CURVE_NEG 9 /* the same, negative */
+
+/* What the battery does (batt_force_mode, frame byte 4), from batt_power_setpoint */
+#define BATT_FOLLOW          0 /* battery power from the meter reading */
+#define BATT_FORCE_CHARGE    1
+#define BATT_FORCE_DISCHARGE 2
+
+/* cfg2.sched_window (HR318), from batt_current_limits and soc_floor */
+#define SCHED_NO_CHARGE    1
+#define SCHED_NO_DISCHARGE 2
+#define SCHED_BATT_OFF     3 /* a battery fault stands */
+
+/* Which frequency limits trip (cfg2.freq_stage_sel, HR121), from grid_freq_protect */
+#define FREQ_STAGES_OUTER 0 /* only the "out" limits, for grid code 4 */
+#define FREQ_STAGES_BOTH  3
+
+/* The PV inputs in use (pv_input_mode), from pv_input_detect; 3 does not occur */
+#define PV_IN_NONE     0
+#define PV_IN_ONE      1 /* input 1 only */
+#define PV_IN_TWO      2 /* input 2 only */
+#define PV_IN_PARALLEL 4 /* both on one source: PV2 takes PV1's reference */
+#define PV_IN_SEPARATE 5 /* both, each with its tracker */
+
+/* battery_type (HR54): not 0 is a battery with a BMS */
+#define BATT_NO_BMS 0
+
+/* bms_full_poll (HR109): which BMS holding registers are read */
+#define BMS_POLL_SHORT 0 /* HR17 to HR25 */
+#define BMS_POLL_FULL  1 /* HR0 to HR27 */
+
 struct rating_params_t {
     float rated_power;
     float grid_v_nominal;

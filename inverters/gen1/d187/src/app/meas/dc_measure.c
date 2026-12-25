@@ -8,7 +8,7 @@ unsigned int pv1_plim_count = 0;
 unsigned int heatsink_temp_count = 0;
 unsigned int dc_unused;
 unsigned int pv_low_count = 0;
-unsigned int pv_limit_mode = 0;
+unsigned int pv_detect_state = 0;
 unsigned int iso_fail_count = 0;
 unsigned int pv_detect_retry = 0;
 unsigned int pv1_present;
@@ -116,7 +116,7 @@ void pv_iso_check(void)
     }
     iso_bus_v = dc_meas.bus_v * 0.1f;
     iso_sample = iso_level;
-    if (0 == run_status.bit.iso_test_done && op_state == 1) {
+    if (0 == run_status.bit.iso_test_done && op_state == OP_START) {
         iso_step++;
         if (iso_step == 150) {
             GpioDataRegs.GPASET.bit.GPIO20 = 1;
@@ -202,27 +202,27 @@ void pv_input_detect(void)
     }
     if (pv1_present == 1 && pv2_present == 0) {
         if (dsp_settings.pv_input_mode >= 3) {
-            mppt.rescan = 1;
+            mppt.rescan = RESCAN_REQUEST;
         }
-        dsp_settings.pv_input_mode = 1;
-        pv_limit_mode = 1;
+        dsp_settings.pv_input_mode = PV_IN_ONE;
+        pv_detect_state = PV_DETECTED;
         pv_detect_retry = 0;
     } else if (pv1_present == 0 && pv2_present == 1) {
         if (dsp_settings.pv_input_mode >= 3) {
-            mppt.rescan = 1;
+            mppt.rescan = RESCAN_REQUEST;
         }
-        dsp_settings.pv_input_mode = 2;
-        pv_limit_mode = 1;
+        dsp_settings.pv_input_mode = PV_IN_TWO;
+        pv_detect_state = PV_DETECTED;
         pv_detect_retry = 0;
     } else if (pv1_present == 0 && pv2_present == 0) {
-        mppt.rescan = 1;
-        dsp_settings.pv_input_mode = 0;
-        pv_limit_mode = 1;
+        mppt.rescan = RESCAN_REQUEST;
+        dsp_settings.pv_input_mode = PV_IN_NONE;
+        pv_detect_state = PV_DETECTED;
         pv_detect_retry = 0;
     } else {
         if (dsp_settings.pv_input_mode < 3) {
-            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1) {
-                mppt.rescan = 1;
+            if (op_state == OP_GRID_PV || op_state == OP_EPS_PV || mppt_flags.flags.bit.pv_trial == 1) {
+                mppt.rescan = RESCAN_REQUEST;
             }
             pv_detect_retry++;
             if (pv_detect_retry < 3) {
@@ -231,11 +231,11 @@ void pv_input_detect(void)
             pv_detect_retry = 0;
         }
         if (cfg.pv_mode_cfg == 1) {
-            dsp_settings.pv_input_mode = 4;
-            pv_limit_mode = 1;
+            dsp_settings.pv_input_mode = PV_IN_PARALLEL;
+            pv_detect_state = PV_DETECTED;
         } else {
-            dsp_settings.pv_input_mode = 5;
-            pv_limit_mode = 1;
+            dsp_settings.pv_input_mode = PV_IN_SEPARATE;
+            pv_detect_state = PV_DETECTED;
         }
     }
 }
@@ -243,7 +243,7 @@ void pv_input_detect(void)
 /* Runs the PV input detection in the PV run modes. */
 void pv_input_detect_run(void)
 {
-    if (dsp_settings.run_mode_req == 5 || dsp_settings.run_mode_req == 7 || mppt_flags.flags.bit.pv_trial == 1) {
+    if (dsp_settings.run_mode_req == OP_GRID_PV || dsp_settings.run_mode_req == OP_EPS_PV || mppt_flags.flags.bit.pv_trial == 1) {
         pv_input_detect();
     }
 }
@@ -259,8 +259,8 @@ void pv_boost_select(void)
     boost1 = 0;
     boost2 = 0;
     v_ref = dc_meas.bus_v_ref;
-    if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1) {
-        if (dsp_settings.pv_input_mode == 1) {
+    if (op_state == OP_GRID_PV || op_state == OP_EPS_PV || mppt_flags.flags.bit.pv_trial == 1) {
+        if (dsp_settings.pv_input_mode == PV_IN_ONE) {
             if (pv1_boost_on == 0) {
                 if (mppt.pv1_ref >= dc_meas.bus_v_ref - 200.0f) {
                     v_ref = mppt.pv1_ref;
@@ -278,7 +278,7 @@ void pv_boost_select(void)
                 boost1 = 0;
             }
             boost2 = 0;
-        } else if (dsp_settings.pv_input_mode == 2) {
+        } else if (dsp_settings.pv_input_mode == PV_IN_TWO) {
             if (pv2_boost_on == 0) {
                 if (mppt.pv2_ref >= dc_meas.bus_v_ref - 200.0f) {
                     boost2 = 0;
@@ -296,7 +296,7 @@ void pv_boost_select(void)
                 boost2 = 0;
             }
             boost1 = 0;
-        } else if (dsp_settings.pv_input_mode == 4) {
+        } else if (dsp_settings.pv_input_mode == PV_IN_PARALLEL) {
             if (pv1_boost_on == 0 && pv2_boost_on == 0) {
                 if (mppt.pv1_ref >= dc_meas.bus_v_ref - 200.0f) {
                     v_ref = mppt.pv1_ref;
@@ -317,7 +317,7 @@ void pv_boost_select(void)
                 boost1 = 0;
                 boost2 = 0;
             }
-        } else if (dsp_settings.pv_input_mode == 5 && (pv_limit_mode == 1 || pv_limit_mode == 2)) {
+        } else if (dsp_settings.pv_input_mode == PV_IN_SEPARATE && (pv_detect_state == PV_DETECTED || pv_detect_state == 2)) {
             if (pv1_boost_on == 0 && pv2_boost_on == 0) {
                 if (mppt.pv1_ref >= mppt.pv2_ref) {
                     if (mppt.pv1_ref < dc_meas.bus_v_ref - 200.0f) {
@@ -359,29 +359,29 @@ void pv_boost_select(void)
                 }
                 boost1 = 1;
             }
-            if (op_state == 7 && 0.0f == ac.batt_max_charge_current) {
+            if (op_state == OP_EPS_PV && 0.0f == ac.batt_max_charge_current) {
                 boost1 = 0;
                 boost2 = 0;
             }
         }
         pv1_boost_on = boost1;
         pv2_boost_on = boost2;
-    } else if (dsp_settings.pv_input_mode == 1) {
+    } else if (dsp_settings.pv_input_mode == PV_IN_ONE) {
         if (mppt.pv1_ref >= v_ref) {
             v_ref = mppt.pv1_ref;
         }
-    } else if (dsp_settings.pv_input_mode == 2) {
+    } else if (dsp_settings.pv_input_mode == PV_IN_TWO) {
         if (mppt.pv2_ref >= v_ref) {
             v_ref = mppt.pv2_ref;
         }
-    } else if (dsp_settings.pv_input_mode == 5) {
+    } else if (dsp_settings.pv_input_mode == PV_IN_SEPARATE) {
         if (mppt.pv1_ref >= v_ref) {
             v_ref = mppt.pv1_ref;
         }
         if (mppt.pv2_ref >= v_ref) {
             v_ref = mppt.pv2_ref;
         }
-    } else if (dsp_settings.pv_input_mode == 4) {
+    } else if (dsp_settings.pv_input_mode == PV_IN_PARALLEL) {
         if (mppt.pv1_ref >= v_ref) {
             v_ref = mppt.pv1_ref;
         }
@@ -389,7 +389,7 @@ void pv_boost_select(void)
         v_ref = max3f(v_ref, mppt.pv1_ref, mppt.pv2_ref);
     }
     DINT;
-    if (dsp_settings.run_mode_req == 5 || dsp_settings.run_mode_req == 7) {
+    if (dsp_settings.run_mode_req == OP_GRID_PV || dsp_settings.run_mode_req == OP_EPS_PV) {
         grid_ictl_blk.bus_v_ref = v_ref;
     } else {
         grid_ictl_blk.bus_v_ref = dc_meas.bus_v_ref;
@@ -424,10 +424,10 @@ void pv_voltage_check(void)
     } else {
         pv_ov_clear_count = 0;
     }
-    if (batt_cal_stage != 0 && dsp_settings.batt_force_mode == 2) {
+    if (batt_cal_stage != 0 && dsp_settings.batt_force_mode == BATT_FORCE_DISCHARGE) {
         fault_words.fault_pv.bit.no_pv = 1;
     } else if (0 == fault_words.fault_pv.bit.no_pv) {
-        if (op_state == 5 || op_state == 7) {
+        if (op_state == OP_GRID_PV || op_state == OP_EPS_PV) {
             v_start = 1050;
         }
         if (dc_meas.pv1_v < (float)v_start && dc_meas.pv2_v < (float)v_start) {
@@ -450,7 +450,7 @@ void pv_voltage_check(void)
         pv_restart_count = 0;
         if (!(mppt_flags.flags.all & PV_TRIAL_M)) {
             if (dc_meas.pv1_v >= (float)cfg.pv_start_voltage || dc_meas.pv2_v >= (float)cfg.pv_start_voltage) {
-                if (op_state == 6) {
+                if (op_state == OP_GRID_BATT) {
                     pv_back_count++;
                     if (pv_back_count > 50) {
                         mppt_flags.flags.bit.restart = 1;
@@ -465,7 +465,7 @@ void pv_voltage_check(void)
                     }
                 }
             }
-        } else if (op_state == 6) {
+        } else if (op_state == OP_GRID_BATT) {
             if (dc_meas.pv1_v >= 1050.0f || dc_meas.pv2_v >= 1050.0f) {
                 pv_low_wait_count++;
                 if (pv_low_wait_count > 3000) {
@@ -496,7 +496,7 @@ void pv_voltage_check(void)
    below its reference. */
 void bus_voltage_check(void)
 {
-    if (op_state >= 5) {
+    if (op_state >= OP_GRID_PV) {
         if (dc_meas.bus_v > dsp_settings.bus_ov_limit + 200.0f) {
             bus_ov_count++;
             if (bus_ov_count >= 5) {
@@ -521,13 +521,13 @@ void bus_voltage_check(void)
             fault_words.fault_grid1.bit.b3 = 0;
         }
     }
-    if (op_state == 5 || op_state == 6) {
+    if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
         if (dc_meas.bus_v + 300.0f < dc_meas.bus_v_ref) {
             if (bus_low_count < 50) {
                 bus_low_count++;
             } else {
                 bus_low_count = 0;
-                os_post(0, 4);
+                os_post(TASK_STATE, EV0_STOP);
             }
         } else {
             bus_low_count = 0;
@@ -699,7 +699,7 @@ void pv_short_check(void)
 /* Flags for the MPPT when the PV power is over its limit (mppt_flags b0 and b1). */
 void pv_power_limit_flags(void)
 {
-    if (op_state >= 5) {
+    if (op_state >= OP_GRID_PV) {
         if (0 == mppt_flags.flags.bit.pv1_limited) {
             if (dc_meas.pv_p > rating_params.pv_power_limit) {
                 pv1_plim_count++;
@@ -924,7 +924,7 @@ void eps_bus_voltage_check(void)
 {
     float v_peak;
     v_peak = 0.0f;
-    if (op_state == 7 || op_state == 8) {
+    if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
         v_peak = 1.4142135f * rating_params.grid_v_nominal;
         if (dc_meas.bus_v < v_peak * 0.79f) {
             eps_bus_uv_slow_count++;

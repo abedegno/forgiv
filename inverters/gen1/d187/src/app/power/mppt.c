@@ -27,26 +27,26 @@ unsigned int mppt_start_delay = 0;
 void mppt_po_pv1(void)
 {
     if (mppt.pv1_p_sum > mppt.pv1_p_prev + mppt.p_hyst) {
-        if (pv1_po_state == 3 || pv1_po_state == 2) {
+        if (pv1_po_state == PO_TURN || pv1_po_state == PO_DROPPED) {
             pv1_po_state_prev = pv1_po_state;
-            pv1_po_state = 1;
+            pv1_po_state = PO_RECOVERED;
         } else {
             pv1_po_state_prev = pv1_po_state;
-            pv1_po_state = 0;
+            pv1_po_state = PO_RISING;
         }
-        if (pv1_po_state == 0) {
+        if (pv1_po_state == PO_RISING) {
             mppt.pv1_p_prev = mppt.pv1_p_sum;
         }
         pv1_po_flat_count = 0;
     } else if (mppt.pv1_p_sum + mppt.p_hyst < mppt.pv1_p_prev) {
-        if (mppt.pv1_p_sum + 90000.0f < mppt.pv1_p_prev || pv1_po_state == 3 || pv1_po_state == 2) {
+        if (mppt.pv1_p_sum + 90000.0f < mppt.pv1_p_prev || pv1_po_state == PO_TURN || pv1_po_state == PO_DROPPED) {
             pv1_po_state_prev = pv1_po_state;
-            pv1_po_state = 3;
-        } else if (pv1_po_state == 0 || pv1_po_state == 1) {
+            pv1_po_state = PO_TURN;
+        } else if (pv1_po_state == PO_RISING || pv1_po_state == PO_RECOVERED) {
             pv1_po_state_prev = pv1_po_state;
-            pv1_po_state = 2;
+            pv1_po_state = PO_DROPPED;
         }
-        if (pv1_po_state == 3) {
+        if (pv1_po_state == PO_TURN) {
             mppt.pv1_p_prev = mppt.pv1_p_sum;
         }
         pv1_po_flat_count = 0;
@@ -54,16 +54,16 @@ void mppt_po_pv1(void)
         pv1_po_flat_count++;
         if (pv1_po_flat_count == 5) {
             pv1_po_state_prev = pv1_po_state;
-            pv1_po_state = 0;
+            pv1_po_state = PO_RISING;
             mppt.pv1_p_prev = mppt.pv1_p_sum;
         } else if (pv1_po_flat_count > 50) {
             pv1_po_flat_count = 0;
             pv1_po_state_prev = pv1_po_state;
-            pv1_po_state = 3;
+            pv1_po_state = PO_TURN;
             mppt.pv1_p_prev = mppt.pv1_p_sum;
         }
     }
-    if (pv1_po_state == 3) {
+    if (pv1_po_state == PO_TURN) {
         if (mppt.pv1_ref <= mppt.pv1_ref_prev) {
             mppt.pv1_ref_prev = mppt.pv1_ref;
             if (mppt.pv1_ref < pv1_ref_max - mppt.v_step) {
@@ -79,7 +79,7 @@ void mppt_po_pv1(void)
                 mppt.pv1_ref += mppt.v_step * 0.5f;
             }
         }
-    } else if (pv1_po_state == 0) {
+    } else if (pv1_po_state == PO_RISING) {
         if (pv1_po_state == (unsigned long)pv1_po_state_prev) {
             if (mppt.pv1_ref < mppt.pv1_ref_prev) {
                 mppt.pv1_ref_prev = mppt.pv1_ref;
@@ -118,26 +118,26 @@ void mppt_po_pv1(void)
 void mppt_po_pv2(void)
 {
     if (mppt.pv2_p_sum > mppt.pv2_p_prev + mppt.p_hyst) {
-        if (pv2_po_state == 3 || pv2_po_state == 2) {
+        if (pv2_po_state == PO_TURN || pv2_po_state == PO_DROPPED) {
             pv2_po_state_prev = pv2_po_state;
-            pv2_po_state = 1;
+            pv2_po_state = PO_RECOVERED;
         } else {
             pv2_po_state_prev = pv2_po_state;
-            pv2_po_state = 0;
+            pv2_po_state = PO_RISING;
         }
-        if (pv2_po_state == 0) {
+        if (pv2_po_state == PO_RISING) {
             mppt.pv2_p_prev = mppt.pv2_p_sum;
         }
         pv2_po_flat_count = 0;
     } else if (mppt.pv2_p_sum + mppt.p_hyst < mppt.pv2_p_prev) {
-        if (mppt.pv2_p_sum + 90000.0f < mppt.pv2_p_prev || pv2_po_state == 3 || pv2_po_state == 2) {
+        if (mppt.pv2_p_sum + 90000.0f < mppt.pv2_p_prev || pv2_po_state == PO_TURN || pv2_po_state == PO_DROPPED) {
             pv2_po_state_prev = pv2_po_state;
-            pv2_po_state = 3;
-        } else if (pv2_po_state == 0 || pv2_po_state == 1) {
+            pv2_po_state = PO_TURN;
+        } else if (pv2_po_state == PO_RISING || pv2_po_state == PO_RECOVERED) {
             pv2_po_state_prev = pv2_po_state;
-            pv2_po_state = 2;
+            pv2_po_state = PO_DROPPED;
         }
-        if (pv2_po_state == 3) {
+        if (pv2_po_state == PO_TURN) {
             mppt.pv2_p_prev = mppt.pv2_p_sum;
         }
         pv2_po_flat_count = 0;
@@ -145,16 +145,16 @@ void mppt_po_pv2(void)
         pv2_po_flat_count++;
         if (pv2_po_flat_count == 5) {
             pv2_po_state_prev = pv2_po_state;
-            pv2_po_state = 0;
+            pv2_po_state = PO_RISING;
             mppt.pv2_p_prev = mppt.pv2_p_sum;
         } else if (pv2_po_flat_count > 50) {
             pv2_po_flat_count = 0;
             pv2_po_state_prev = pv2_po_state;
-            pv2_po_state = 3;
+            pv2_po_state = PO_TURN;
             mppt.pv2_p_prev = mppt.pv2_p_sum;
         }
     }
-    if (pv2_po_state == 3) {
+    if (pv2_po_state == PO_TURN) {
         if (mppt.pv2_ref <= mppt.pv2_ref_prev) {
             mppt.pv2_ref_prev = mppt.pv2_ref;
             if (mppt.pv2_ref < pv2_ref_max - mppt.v_step) {
@@ -170,7 +170,7 @@ void mppt_po_pv2(void)
                 mppt.pv2_ref += mppt.v_step * 0.5f;
             }
         }
-    } else if (pv2_po_state == 0) {
+    } else if (pv2_po_state == PO_RISING) {
         if (pv2_po_state == (unsigned long)pv2_po_state_prev) {
             if (mppt.pv2_ref < mppt.pv2_ref_prev) {
                 mppt.pv2_ref_prev = mppt.pv2_ref;
@@ -214,9 +214,9 @@ void mppt_pv1(void)
     float p_low;
     p_mean = 0.0f;
     p_low = 0.0f;
-    if (pv_limit_mode == 1 || pv_limit_mode == 2) {
+    if (pv_detect_state == PV_DETECTED || pv_detect_state == 2) {
         if (!(mppt_flags.flags.all & PV1_TRACKING_M)) {
-            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1) {
+            if (op_state == OP_GRID_PV || op_state == OP_EPS_PV || mppt_flags.flags.bit.pv_trial == 1) {
 if (pv1_start_count++ > 30) {
                     mppt_flags.flags.bit.pv1_tracking = 1;
                     pv1_start_count = 0;
@@ -243,7 +243,7 @@ if (pv1_start_count++ > 30) {
                 if (mppt.pv1_p_count < 100) {
                     mppt.pv1_p_count++;
                     if (mppt.pv1_p_count > 50) {
-                        if (dsp_settings.pv_input_mode == 4) {
+                        if (dsp_settings.pv_input_mode == PV_IN_PARALLEL) {
                             mppt.pv1_p_sum += dc_meas.pv_p;
                         } else {
                             mppt.pv1_p_sum += dc_meas.pv1_p;
@@ -251,7 +251,7 @@ if (pv1_start_count++ > 30) {
                     }
                 } else {
                     p_mean = mppt.pv1_p_sum * 0.02f;
-                    if (dsp_settings.pv_input_mode == 4) {
+                    if (dsp_settings.pv_input_mode == PV_IN_PARALLEL) {
                         p_low = 60000.0f;
                     } else {
                         p_low = 20000.0f;
@@ -262,7 +262,7 @@ if (pv1_start_count++ > 30) {
                         pv1_low_power_count = 0;
                     }
                     if (pv1_low_power_count > 160) {
-                        mppt.rescan = 1;
+                        mppt.rescan = RESCAN_REQUEST;
                         pv1_low_power_count = 0;
                     }
                     if (mppt_flags.flags.bit.pv1_sweep == 1) {
@@ -318,9 +318,9 @@ void mppt_pv2(void)
     float p_mean;
     unsigned int spare1;
     float p_low;
-    if (pv_limit_mode == 1 || pv_limit_mode == 2) {
+    if (pv_detect_state == PV_DETECTED || pv_detect_state == 2) {
         if (!(mppt_flags.flags.all & PV2_TRACKING_M)) {
-            if (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1) {
+            if (op_state == OP_GRID_PV || op_state == OP_EPS_PV || mppt_flags.flags.bit.pv_trial == 1) {
                 pv2_start_count++;
                 if (pv2_start_count > 30) {
                     mppt_flags.flags.bit.pv2_tracking = 1;
@@ -336,7 +336,7 @@ void mppt_pv2(void)
                 }
             }
         } else {
-            if (dsp_settings.pv_input_mode != 4) {
+            if (dsp_settings.pv_input_mode != PV_IN_PARALLEL) {
                 if (mppt_flags.flags.bit.pv2_limited == 1) {
                     mppt.pv2_ref_prev = mppt.pv2_ref;
                     pv2_limited_count++;
@@ -357,7 +357,7 @@ void mppt_pv2(void)
                         if (p_mean < p_low) {
                             pv2_low_power_count++;
                             if (pv2_low_power_count > 160) {
-                                mppt.rescan = 1;
+                                mppt.rescan = RESCAN_REQUEST;
                                 pv2_low_power_count = 0;
                             }
                         } else {

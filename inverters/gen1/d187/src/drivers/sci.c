@@ -122,7 +122,7 @@ void sci_rx(unsigned int port)
                             r->count++;
                         r->empty = 0;
                         if (r->count == 45)
-                            os_post_isr(TASK_ARM_LINK, 8);
+                            os_post_isr(TASK_ARM_LINK, EV5_ARM_FRAME);
                     } else {
                         r->wr = 0;
                         sci_rx_buf[0][0] = 0;

@@ -7,28 +7,28 @@ void task0_state_machine(void)
     state_init();
     for (;;) {
         switch (op_state) {
-        case 0:
+        case OP_IDLE:
             state0_idle();
             break;
-        case 1:
+        case OP_START:
             state1_start();
             break;
-        case 5:
+        case OP_GRID_PV:
             state5_grid_pv();
             break;
-        case 6:
+        case OP_GRID_BATT:
             state6_grid_batt();
             break;
-        case 7:
+        case OP_EPS_PV:
             state7_eps_pv();
             break;
-        case 8:
+        case OP_EPS_BATT:
             state8_eps_batt();
             break;
-        case 3:
+        case OP_FAULT:
             state3_fault();
             break;
-        case 4:
+        case OP_UPDATE:
             state4_update();
             break;
         default:

@@ -5,6 +5,14 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* The frames in both directions (task5_arm_link; A187 dsp_link.c has the same layout) */
+#define ARM_FRAME_LEN      45
+#define ARM_FRAME_CRC      43 /* place of the CRC, high byte first; the bytes before it are summed */
+#define ARM_FRAME_FROM_ARM 67 /* 'C' */
+#define ARM_FRAME_TO_ARM   68 /* 'D' */
+#define ARM_TX_LAST_PAGE   6 /* telemetry pages 0 to 6 */
+#define ARM_RX_LAST_PAGE   7 /* settings pages 0 to 7 */
+
 /* The fault word of the ARM frame, bytes 3 to 6. arm_fault_word_build writes the whole word on every
    tick and names the high half. Bits 6 to 11 stay 0: they are the ARM's own (A187 task_dsp_rx). */
 union arm_fault_word_u {

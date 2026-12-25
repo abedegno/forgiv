@@ -72,7 +72,7 @@ void rcmu_watch_step(void)
     }
     if (task4_pass_count < 500) {
         rcmu.c.arm = 0;
-    } else if (op_state == 5 || op_state == 6) {
+    } else if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
         rcmu.c.arm = rcmu.b.passed;
     }
     rcmu.c.jump_check_on = dsp_settings.rcmu_step_check_off != 0 == 0;

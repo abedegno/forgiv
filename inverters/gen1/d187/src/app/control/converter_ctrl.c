@@ -334,11 +334,11 @@ void tz_trip_isr(void)
     EPwm3Regs.AQCSFRC.bit.CSFB = 2;
     EPwm1Regs.AQCSFRC.bit.CSFA = 1;
     EPwm1Regs.AQCSFRC.bit.CSFB = 1;
-    soft_start_phase = 0;
-    conv_mode = 0;
-    soft_start_state = 0;
+    soft_start_phase = SSP_OFF;
+    conv_mode = CONV_OFF;
+    soft_start_state = SS_OFF;
     inv_off();
-    mppt.rescan = 1;
+    mppt.rescan = RESCAN_REQUEST;
     fault_words.fault_grid1.bit.tz_trip = 1;
     tz_trip_count++;
     EALLOW;
@@ -441,10 +441,10 @@ void q_loop_run(void)
    request only ePWM7 runs. */
 void iso_dcdc_pwm(void)
 {
-    if (soft_start_phase == 4 || (soft_start_phase & 50) == 50) {
+    if (soft_start_phase == SSP_RAMP || (soft_start_phase & 50) == 50) {
         EPwm7Regs.CMPA.half.CMPA = dcdc_ref.soft_duty;
-        EPwm7Regs.CMPB = 1666 - dcdc_ref.soft_duty;
-        EPwm8Regs.CMPA.half.CMPA = 1666 - dcdc_ref.soft_duty;
+        EPwm7Regs.CMPB = ISO_PWM_PERIOD - dcdc_ref.soft_duty;
+        EPwm8Regs.CMPA.half.CMPA = ISO_PWM_PERIOD - dcdc_ref.soft_duty;
         EPwm8Regs.CMPB = dcdc_ref.soft_duty;
         if (batt_cal_request != 0) {
             EPwm8Regs.AQCSFRC.bit.CSFA = 1;
@@ -454,12 +454,12 @@ void iso_dcdc_pwm(void)
         } else {
             pwm78_release();
         }
-    } else if (EPwm8Regs.TBCTR > 766 && EPwm8Regs.TBCTR < 866) {
+    } else if (EPwm8Regs.TBCTR > ISO_DUTY_FULL && EPwm8Regs.TBCTR < ISO_DUTY_FULL + 100) {
         pwm78_force_low();
         dcdc_ref.soft_duty = 1;
         EPwm7Regs.CMPA.half.CMPA = dcdc_ref.soft_duty;
-        EPwm7Regs.CMPB = 1666 - dcdc_ref.soft_duty;
-        EPwm8Regs.CMPA.half.CMPA = 1666 - dcdc_ref.soft_duty;
+        EPwm7Regs.CMPB = ISO_PWM_PERIOD - dcdc_ref.soft_duty;
+        EPwm8Regs.CMPA.half.CMPA = ISO_PWM_PERIOD - dcdc_ref.soft_duty;
         EPwm8Regs.CMPB = dcdc_ref.soft_duty;
     }
 }
@@ -470,12 +470,12 @@ void converter_mode(void)
 {
     float duty;
     duty = 0.0f;
-    if (conv_mode == 5 || conv_mode == 6) {
-        dcdc_cc.mode = 1;
-    } else if (conv_mode == 7 || conv_mode == 8) {
-        dcdc_cc.mode = 2;
+    if (conv_mode == OP_GRID_PV || conv_mode == OP_GRID_BATT) {
+        dcdc_cc.mode = DCDC_GRID;
+    } else if (conv_mode == OP_EPS_PV || conv_mode == OP_EPS_BATT) {
+        dcdc_cc.mode = DCDC_EPS;
     } else {
-        dcdc_cc.mode = 0;
+        dcdc_cc.mode = DCDC_OFF;
     }
     dcdc_cc.i_limit = dcdc_ref.i_limit;
     dcdc_cc.i_cmd_max = dcdc_ref.i_cmd_max;
@@ -495,7 +495,7 @@ void converter_mode(void)
     dcdc_cc.slot = grid_ictl_blk.slot;
     dcdc_cc.bms_mode = dsp_settings.battery_type;
     dcdc_start_ok_i = dcdc_cc.start_ok;
-    if (dcdc_cc.mode != 0 && low_batt_wake == 0) {
+    if (dcdc_cc.mode != DCDC_OFF && low_batt_wake == 0) {
         dcdc_ref.wake_batt_pi.e1 = 0.0f;
         dcdc_ref.wake_batt_pi.i = 0.0f;
         dcdc_ref.wake_batt_pi.u = 0.0f;
@@ -514,7 +514,7 @@ void converter_mode(void)
         dcdc_duty = (unsigned int)(dcdc_cc.duty + 0.5f);
         EPwm5Regs.CMPA.half.CMPA = *(volatile unsigned int *)&dcdc_duty;
         pwm5_release();
-    } else if (low_batt_wake == 1 && dcdc_ref.soft_duty == 766 && power_limits.precharge_step == 2) {
+    } else if (low_batt_wake == 1 && dcdc_ref.soft_duty == ISO_DUTY_FULL && power_limits.precharge_step == PRECHARGE_READY) {
         if (dcdc_ref.wake_batt_pi.u > 2.0f) {
             EPwm5Regs.AQCSFRC.bit.CSFA = 0;
             EPwm5Regs.AQCSFRC.bit.CSFB = 2;
@@ -670,7 +670,7 @@ void eps_rms_accum(void)
         ac_sums_isr.eps_i_sq = 0.0f;
         ac_sums_isr.n_eps = 0;
         eps_cycle_done = 0;
-        os_post_isr(1, 2);
+        os_post_isr(TASK_AC_MEAS, EV1_EPS_PERIOD);
     }
 }
 
@@ -731,7 +731,7 @@ void dc_acc_step(void)
         dc_acc_isr.pv2_i = 0.0f;
         dc_acc_isr.aux = 0.0f;
         dc_acc_isr.iso = 0.0f;
-        os_post_isr(3, 1);
+        os_post_isr(TASK_MEASURE, EV3_DC_SUMS);
     }
 }
 
@@ -781,30 +781,30 @@ void grid_ictl_clear(void)
    GPIO21, C on GPIO53. */
 void relay_drive(void)
 {
-    if (relay_ctl.relay_a == 1) {
+    if (relay_ctl.relay_a == RELAY_ON) {
         if (grid_pll.n == (unsigned long)relay_sync_a || grid_pll.n == (unsigned long)relay_sync_b) {
             GpioDataRegs.GPASET.bit.GPIO31 = 1;
         }
         relay_ctl.relay_a_count++;
         if (grid_cycle_samples * 50 < relay_ctl.relay_a_count) {
-            relay_ctl.relay_a = 2;
+            relay_ctl.relay_a = RELAY_PULSED;
             relay_ctl.relay_a_count = 0;
         }
-    } else if (relay_ctl.relay_a == 2) {
+    } else if (relay_ctl.relay_a == RELAY_PULSED) {
         GpioDataRegs.GPATOGGLE.bit.GPIO31 = 1;
     } else {
         GpioDataRegs.GPACLEAR.bit.GPIO31 = 1;
     }
-    if (relay_ctl.relay_b == 1) {
+    if (relay_ctl.relay_b == RELAY_ON) {
         GpioDataRegs.GPASET.bit.GPIO21 = 1;
-    } else if (relay_ctl.relay_b == 2) {
+    } else if (relay_ctl.relay_b == RELAY_PULSED) {
         GpioDataRegs.GPATOGGLE.bit.GPIO21 = 1;
     } else {
         GpioDataRegs.GPACLEAR.bit.GPIO21 = 1;
     }
-    if (relay_ctl.relay_c == 1) {
+    if (relay_ctl.relay_c == RELAY_ON) {
         GpioDataRegs.GPBSET.bit.GPIO53 = 1;
-    } else if (relay_ctl.relay_c == 2) {
+    } else if (relay_ctl.relay_c == RELAY_PULSED) {
         GpioDataRegs.GPBTOGGLE.bit.GPIO53 = 1;
     } else {
         GpioDataRegs.GPBCLEAR.bit.GPIO53 = 1;
@@ -816,12 +816,12 @@ void relay_drive(void)
 void island_detect_run(void)
 {
     if (grid_pll.n == 100) {
-        if ((op_state == 5 || op_state == 6) && grid_func.bit.island_detect_on == 1) {
+        if ((op_state == OP_GRID_PV || op_state == OP_GRID_BATT) && grid_func.bit.island_detect_on == 1) {
             island_det.in = grid_pll.w * 1000.0f;
             island_detect(&island_det);
             if (island_det.flag == 1) {
                 inv_off();
-                mppt.rescan = 1;
+                mppt.rescan = RESCAN_REQUEST;
             }
         } else {
             island_det.in = grid_pll.w * 1000.0f;
@@ -842,9 +842,9 @@ void pv_bus_limit(void)
     float margin;
     if (grid_ictl_blk.slot == 6) {
         if (pv1_boost_on == 1 || pv2_boost_on == 1) {
-            if (op_state == 7) {
+            if (op_state == OP_EPS_PV) {
                 margin = 100.0f;
-            } else if (op_state == 5 || mppt_flags.flags.bit.pv_trial == 1) {
+            } else if (op_state == OP_GRID_PV || mppt_flags.flags.bit.pv_trial == 1) {
                 margin = 200.0f;
             }
             pv_bus_pi.e = grid_ictl_blk.bus_v_ref + margin - meas_avg.bus_v;
@@ -964,7 +964,7 @@ void pv2_ctrl(void)
             }
             pv_phase[1].i_ref = pv_phase[1].v_loop_out;
         }
-        if (dsp_settings.pv_input_mode == 4) {
+        if (dsp_settings.pv_input_mode == PV_IN_PARALLEL) {
             pv_phase[1].i_ref = pv_phase[0].i_ref;
         }
         if (pv_phase[1].i_ref > pv_bus_pi.u) {
@@ -1033,7 +1033,7 @@ void meas_avg8(void)
 void fast_fault_check(void)
 {
     if (fabsf(meas_fast.grid_v) > 3960.0f) {
-        fast_trip_code = 1;
+        fast_trip_code = FT_GRID_PEAK;
         grid_vpk_count++;
         if (grid_vpk_count > 76) {
             grid_vpk_count = 0;
@@ -1042,50 +1042,50 @@ void fast_fault_check(void)
     } else {
         grid_vpk_count = 0;
     }
-    if (fabsf(meas_fast.inv_i) > 350.0f && op_state >= 5) {
-        fast_trip_code = 2;
+    if (fabsf(meas_fast.inv_i) > 350.0f && op_state >= OP_GRID_PV) {
+        fast_trip_code = FT_INV_CURRENT;
         EPwm1Regs.AQCSFRC.bit.CSFA = 1;
         EPwm1Regs.AQCSFRC.bit.CSFB = 1;
         inv_on = 0;
-        mppt.rescan = 1;
+        mppt.rescan = RESCAN_REQUEST;
         pv_ctrl_reset();
     }
     if (meas_avg.bus_v > dsp_settings.bus_ov_limit) {
-        fast_trip_code = 3;
-        soft_start_phase = 0;
-        conv_mode = 0;
+        fast_trip_code = FT_BUS_OV;
+        soft_start_phase = SSP_OFF;
+        conv_mode = CONV_OFF;
         low_batt_wake = 0;
         EALLOW;
         EPwm5Regs.TZFRC.bit.OST = 1;
         EDIS;
         pv_stop_all();
         inv_off();
-        os_post_isr(0, 4);
+        os_post_isr(TASK_STATE, EV0_STOP);
     }
     if (fabsf(meas_fast.hv_i) > 2000.0f) {
         low_batt_wake = 0;
-        fast_trip_code = 4;
+        fast_trip_code = FT_DCDC_CURRENT;
         hv_oc_count++;
         if (hv_oc_count >= 2) {
             hv_oc_count = 0;
-            soft_start_phase = 0;
-            conv_mode = 0;
+            soft_start_phase = SSP_OFF;
+            conv_mode = CONV_OFF;
             EALLOW;
             EPwm5Regs.TZFRC.bit.OST = 1;
             EDIS;
-            os_post_isr(0, 4);
+            os_post_isr(TASK_STATE, EV0_STOP);
         }
     } else if (fabsf(meas_fast.hv_i) < 1000.0f) {
         hv_oc_count = 0;
     }
     if (meas_fast.hv_v > 4000.0f) {
         low_batt_wake = 0;
-        fast_trip_code = 5;
+        fast_trip_code = FT_HV_OV;
         hv_ov_count++;
         if (hv_ov_count >= 5) {
             hv_ov_count = 0;
-            soft_start_phase = 0;
-            conv_mode = 0;
+            soft_start_phase = SSP_OFF;
+            conv_mode = CONV_OFF;
             EALLOW;
             EPwm5Regs.TZFRC.bit.OST = 1;
             EDIS;
@@ -1101,10 +1101,10 @@ void fast_fault_check(void)
         rcmu_fast_check();
     }
     if (has_batt_fault() == 1 && low_batt_wake == 0) {
-        fast_trip_code = 6;
-        soft_start_phase = 0;
-        conv_mode = 0;
-        soft_start_state = 0;
+        fast_trip_code = FT_BATT_FAULT;
+        soft_start_phase = SSP_OFF;
+        conv_mode = CONV_OFF;
+        soft_start_state = SS_OFF;
     }
 }
 
@@ -1156,7 +1156,7 @@ void grid_period_isr(void)
             ecap_period = ecap_delta;
         }
         GpioDataRegs.GPATOGGLE.bit.GPIO10 = 1;
-        os_post_isr(1, 1);
+        os_post_isr(TASK_AC_MEAS, EV1_GRID_PERIOD);
     }
     ECap1Regs.ECCLR.bit.CTROVF = 1;
     ECap1Regs.ECCLR.bit.INT = 1;
@@ -1187,7 +1187,7 @@ void control_isr(void)
     converter_mode();
     grid_angle_update();
     if (inv_on == 1 || state_flags.bit.bridge_test == 1) {
-        if (op_state == 5 || op_state == 6) {
+        if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
             eps_vctl_clear();
             grid_ictl_run();
             inv_duty = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
@@ -1198,7 +1198,7 @@ void control_isr(void)
             inv_duty = (int)(grid_ictl_blk.v_cmd * grid_ictl_blk.mod_gain);
             inv_pwm_update();
             pwm34_release();
-        } else if (op_state == 7 || op_state == 8) {
+        } else if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
             grid_ictl_clear();
             eps_vctl_run();
             inv_duty = (int)(eps_vctl_blk.duty * eps_vctl_blk.mod_gain);
@@ -1217,10 +1217,10 @@ void control_isr(void)
     grid_rms_accum();
     relay_drive();
     q_loop_run();
-    if ((meas_avg.bus_v + 100.0f > dc_meas.bus_v_ref || power_limits.precharge_step == 2) && op_state >= 5) {
-        power_limits.precharge_step = 3;
+    if ((meas_avg.bus_v + 100.0f > dc_meas.bus_v_ref || power_limits.precharge_step == PRECHARGE_READY) && op_state >= OP_GRID_PV) {
+        power_limits.precharge_step = PRECHARGE_RUN;
     }
-    if (power_limits.precharge_step == 2 && op_state == 1 && grid_ictl_blk.slot == 2) {
+    if (power_limits.precharge_step == PRECHARGE_READY && op_state == OP_START && grid_ictl_blk.slot == 2) {
         if (pv1_boost_on == 1) {
             pv_phase[0].pi_precharge.e = grid_ictl_blk.bus_v_ref - meas_avg.bus_v_filt;
             if (pv_phase[0].pi_precharge.e >= 200.0f) {
@@ -1244,7 +1244,7 @@ void control_isr(void)
             pv_phase[1].cmp_pending = 1;
         }
     }
-    if (power_limits.precharge_step == 3 && (op_state == 5 || op_state == 7 || mppt_flags.flags.bit.pv_trial == 1)) {
+    if (power_limits.precharge_step == PRECHARGE_RUN && (op_state == OP_GRID_PV || op_state == OP_EPS_PV || mppt_flags.flags.bit.pv_trial == 1)) {
         meas_avg.pv1_v_ref = mppt.pv1_ref;
         meas_avg.pv2_v_ref = mppt.pv2_ref;
         meas_avg.pv_ramp_tick++;

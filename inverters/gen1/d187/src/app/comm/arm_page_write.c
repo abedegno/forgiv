@@ -125,7 +125,7 @@ void arm_page7(unsigned int start)
     case 10:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        if (v <= 2500 && op_state < 4) {
+        if (v <= 2500 && op_state < OP_UPDATE) {
             rating_params.grid_v_nominal = (float)v;
         }
         break;

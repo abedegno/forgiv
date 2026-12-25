@@ -972,7 +972,7 @@ addr	size	name	kind	notes
 00CFC5	1	pv_low_wait_count	var	cinit; refs=5
 00CFC6	1	pv_low_count	var	cinit; refs=7
 00CFC7	1	dc_unused	var	no reference; a one-word gap between two variables
-00CFC8	1	pv_limit_mode	var	cinit; refs=12
+00CFC8	1	pv_detect_state	var	cinit; refs=12
 00CFC9	1	pv1_present	var	refs=5
 00CFCA	1	pv2_present	var	refs=5
 00CFCB	1	iso_fail_count	var	cinit; refs=2

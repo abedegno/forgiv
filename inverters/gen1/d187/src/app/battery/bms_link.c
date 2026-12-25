@@ -50,9 +50,9 @@ void bms_parse_hr(void * buf, unsigned int len, unsigned int port)
     unsigned int i;
     base = 0;
     i = 0;
-    if (dsp_settings.bms_full_poll == 0) {
+    if (dsp_settings.bms_full_poll == BMS_POLL_SHORT) {
         base = 0;
-    } else if (dsp_settings.bms_full_poll == 1) {
+    } else if (dsp_settings.bms_full_poll == BMS_POLL_FULL) {
         base = 34;
         dsp_settings.bms_hr0 = (bms_rx_buf[3] << 8) + bms_rx_buf[4];
         for (i = 0; i < 10; i++) {
@@ -71,7 +71,7 @@ void bms_parse_hr(void * buf, unsigned int len, unsigned int port)
         bms_reply_count++;
         fault_words.fault_batt.bit.bms_lost = 0;
         if (batt_cal_request != 0) {
-            os_post(0, 4);
+            os_post(TASK_STATE, EV0_STOP);
         }
     }
     bms_hr17 = (bms_rx_buf[base + 3] << 8) + bms_rx_buf[base + 4];
@@ -190,7 +190,7 @@ void task6_bms_link(void)
                         if (bms_rx_len == (unsigned long)bms_rx_expect) {
                             bms_crc = CRC16(&bms_rx_buf, bms_rx_expect - 2);
                             if (bms_crc >> 8 == (unsigned long)bms_rx_buf[bms_rx_expect - 1] && (bms_crc & 255) == (unsigned long)bms_rx_buf[bms_rx_expect - 2]) {
-                                bms_tx_state = 0;
+                                bms_tx_state = BMS_TX_IDLE;
                                 bms_present = 1;
                                 if (bms_rx_buf[1] == 4) {
                                     bms_fc4_reply();
@@ -211,7 +211,7 @@ void task6_bms_link(void)
                     break;
                 }
             }
-            if (ev & 0x1) {
+            if (ev & EVM_TICK) {
                 if (bms_relay_active == 0) {
                     bms_lost_count++;
                     if (bms_lost_count >= 750) {
@@ -225,10 +225,10 @@ void task6_bms_link(void)
                         bms_poll_div = 0;
                         bms_rx_len = 0;
                         ring_reset(1, 60);
-                        if (dsp_settings.bms_full_poll == 0) {
+                        if (dsp_settings.bms_full_poll == BMS_POLL_SHORT) {
                             bms_poll_start = 17;
                             bms_poll_count = 9;
-                        } else if (dsp_settings.bms_full_poll == 1) {
+                        } else if (dsp_settings.bms_full_poll == BMS_POLL_FULL) {
                             bms_poll_start = 0;
                             bms_poll_count = 28;
                         }
@@ -286,7 +286,7 @@ void task6_bms_link(void)
                                     bms_wake_off = 1;
                                     bms_wake_on = 0;
                                     fault_words.fault_batt.bit.cal_end = 1;
-                                    os_post(0, 4);
+                                    os_post(TASK_STATE, EV0_STOP);
                                 }
                                 batt_cal_request_prev = batt_cal_request;
                                 if (bms_hr2_request != 0 && bms_hr2_count++ >= 10) {
@@ -339,11 +339,11 @@ void task6_bms_link(void)
                     }
                 }
                 batt_warning_update();
-                if (bms_tx_state == 1) {
-                    bms_tx_state = 2;
+                if (bms_tx_state == BMS_TX_SENT) {
+                    bms_tx_state = BMS_TX_GAP;
                     GpioDataRegs.GPBCLEAR.bit.GPIO57 = 1;
-                } else if (bms_tx_state == 2) {
-                    bms_tx_state = 0;
+                } else if (bms_tx_state == BMS_TX_GAP) {
+                    bms_tx_state = BMS_TX_IDLE;
                 }
             }
         }
@@ -367,7 +367,7 @@ void bms_lost(void)
     bms_reply_count = 0;
     dsp_settings.bms_soc_raw = 0;
     bms.soc = 0;
-    if (dsp_settings.battery_type != 0) {
+    if (dsp_settings.battery_type != BATT_NO_BMS) {
         fault_words.fault_batt.bit.bms_lost = 1;
     } else {
         fault_words.fault_batt.bit.bms_lost = 0;

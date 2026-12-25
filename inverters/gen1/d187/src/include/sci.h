@@ -7,6 +7,11 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* The BMS request being sent (bms_tx_state), from sci_tx and task6_bms_link */
+#define BMS_TX_IDLE 0
+#define BMS_TX_SENT 1 /* the last byte is written */
+#define BMS_TX_GAP  2 /* one pass later: GPIO57 is low again */
+
 typedef struct {
     unsigned int empty; /* 1 = nothing to read */
     unsigned int count; /* bytes held */

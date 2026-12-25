@@ -52,7 +52,7 @@ void task2_control(void)
     unsigned long ev;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x1) {
+        if (ev & EVM_TICK) {
             status_led_and_reset();
             hv_current_max_set();
             ctl_voltage_limits_set();
@@ -92,7 +92,7 @@ void soft_start_permit(void)
 float batt_power_blocks(float p)
 {
     unsigned int spare1;
-    if ((fault_words.batt_blocks.bit.force_charge == 1 || dsp_settings.battery_type != 0 && !(bms.hr19_status.all & HR19_CHARGE_OK_M) && batt_cal_stage == 0) && p <= 3000.0f) {
+    if ((fault_words.batt_blocks.bit.force_charge == 1 || dsp_settings.battery_type != BATT_NO_BMS && !(bms.hr19_status.all & HR19_CHARGE_OK_M) && batt_cal_stage == 0) && p <= 3000.0f) {
         p = 3000.0f;
     } else if (fault_words.batt_blocks.bit.no_discharge == 1 && p < 0.0f) {
         p = 0.0f;
@@ -168,7 +168,7 @@ void current_limit_tapers(float v)
     dis_i = 0.0f;
     dis_limit = 0.0f;
     over = 0.0f;
-    if (dsp_settings.battery_type != 0) {
+    if (dsp_settings.battery_type != BATT_NO_BMS) {
         bms.x18 = 0;
         bms.max_charge_current_copy = (unsigned int)ac.batt_max_charge_current;
         ac.batt_max_discharge_current = 1500.0f + ac.batt_max_charge_current;
@@ -237,13 +237,13 @@ over = (over = over >= 100.0f ? 100.0f : over) <= 0.0f ? 0.0f : over;
         bms.chg_plim_bus = rating_params.batt_chg_power_max;
         bms.dis_plim_bus = rating_params.batt_dis_power_max;
     }
-    if (dsp_settings.battery_type == 0) {
+    if (dsp_settings.battery_type == BATT_NO_BMS) {
         bms.chg_plim_soc = rating_params.batt_chg_power_max;
         bms.dis_plim_soc = rating_params.batt_dis_power_max;
     } else if ((bms.hr19_status.all & HR19_REPORTS_M) != 0 && bms.pack_voltage != 0) {
         soc_power_limits();
     }
-    if (dsp_settings.batt_force_mode == 0 || dsp_settings.batt_force_mode == 2) {
+    if (dsp_settings.batt_force_mode == BATT_FOLLOW || dsp_settings.batt_force_mode == BATT_FORCE_DISCHARGE) {
         ac.pvi_pi.e = (dc_meas.pv_p - rating_params.pv_power_rated) * 0.01f;
         ac.pvi_pi.kp = 0.3125f;
         ac.pvi_pi.ki = 0.1f;
@@ -272,9 +272,9 @@ over = (over = over >= 100.0f ? 100.0f : over) <= 0.0f ? 0.0f : over;
     }
     chg_i = chg_p * 10.0f / v;
     dis_i = dis_p * 10.0f / v;
-    if (cfg2.sched_window == 1) {
+    if (cfg2.sched_window == SCHED_NO_CHARGE) {
         chg_i = 1.0f;
-    } else if (cfg2.sched_window == 2) {
+    } else if (cfg2.sched_window == SCHED_NO_DISCHARGE) {
         dis_i = -1.0f;
     }
     if (bms.hr19_status.bit.force_discharge == 1 && batt_cal_stage == 0) {
@@ -307,13 +307,13 @@ void batt_power_setpoint(void)
     float v;
     v = 0.0f;
     if (batt_cal_request != 0) {
-        dsp_settings.batt_force_mode = 1;
-    } else if (dsp_settings.batt_force_mode == 1 && cfg2.enable_charge_target == 1 && has_pv_fault() == 1 && bms.soc > cfg2.charge_target_soc) {
-        dsp_settings.batt_force_mode = 0;
+        dsp_settings.batt_force_mode = BATT_FORCE_CHARGE;
+    } else if (dsp_settings.batt_force_mode == BATT_FORCE_CHARGE && cfg2.enable_charge_target == 1 && has_pv_fault() == 1 && bms.soc > cfg2.charge_target_soc) {
+        dsp_settings.batt_force_mode = BATT_FOLLOW;
     }
-    if (conv_mode >= 5) {
-        if ((conv_mode == 5 && op_state == 5 || conv_mode == 6 && op_state == 6) && has_batt_fault() == 0) {
-            if (dsp_settings.batt_force_mode == 0) {
+    if (conv_mode >= OP_GRID_PV) {
+        if ((conv_mode == OP_GRID_PV && op_state == OP_GRID_PV || conv_mode == OP_GRID_BATT && op_state == OP_GRID_BATT) && has_batt_fault() == 0) {
+            if (dsp_settings.batt_force_mode == BATT_FOLLOW) {
                 if (arm_setpoint_prev != rating_params.arm_batt_setpoint) {
                     batt_power_cmd = -dc_meas.batt_power - rating_params.arm_batt_setpoint * 0.5f;
                 }
@@ -327,13 +327,13 @@ void batt_power_setpoint(void)
                 if (batt_power_cmd <= -rating_params.batt_chg_power_max) {
                     batt_power_cmd = -rating_params.batt_chg_power_max;
                 }
-            } else if (dsp_settings.batt_force_mode == 1) {
+            } else if (dsp_settings.batt_force_mode == BATT_FORCE_CHARGE) {
                 batt_power_cmd = rating_params.batt_chg_power_max * rating_params.force_charge_pct * 0.01f;
                 force_chg_cap = (float)dsp_settings.batt_capacity_ah * (float)dsp_settings.batt_charge_limit_pct * dc_meas.batt_v * 0.01f;
                 if (batt_power_cmd > force_chg_cap) {
                     batt_power_cmd = force_chg_cap;
                 }
-                if (dsp_settings.battery_type != 0 && bms.soc >= dsp_settings.charge_target_soc_now) {
+                if (dsp_settings.battery_type != BATT_NO_BMS && bms.soc >= dsp_settings.charge_target_soc_now) {
                     if (batt_cal_stage != 0) {
                         batt_power_cmd = 10000.0f;
                     } else if (!(bms_hr15.all & HR15_CHARGE_PAST_FULL_M)) {
@@ -346,7 +346,7 @@ void batt_power_setpoint(void)
                 if (batt_power_cmd < force_dis_cap) {
                     batt_power_cmd = force_dis_cap;
                 }
-                if (dsp_settings.battery_type != 0 && bms.soc <= dsp_settings.discharge_min_soc) {
+                if (dsp_settings.battery_type != BATT_NO_BMS && bms.soc <= dsp_settings.discharge_min_soc) {
                     if (batt_cal_stage != 0) {
                         if (bms.soc < 4) {
                             batt_power_cmd = -10000.0f;
@@ -388,7 +388,7 @@ void batt_power_setpoint(void)
    also the BMS alarm fault bits and the latch in soc_flags bit 3. */
 void soc_floor(void)
 {
-    if (dsp_settings.battery_type != 0) {
+    if (dsp_settings.battery_type != BATT_NO_BMS) {
         if ((bms.hr19_status.all & HR19_REPORTS_M) != 0 && bms.pack_voltage != 0) {
             bms.charge_voltage_copy = bms.charge_voltage;
             bms.bms_charge_limit_copy = bms.bms_charge_limit;
@@ -410,7 +410,7 @@ void soc_floor(void)
             if (bms_hr15.bit.charge_past_full == 1 && batt_cal_stage == 0) {
                 fault_words.batt_blocks.bit.batt_full = 0;
             }
-            if (dsp_settings.run_mode_req == 5 || dsp_settings.run_mode_req == 6) {
+            if (dsp_settings.run_mode_req == OP_GRID_PV || dsp_settings.run_mode_req == OP_GRID_BATT) {
                 if (dsp_settings.discharge_min_soc > dsp_settings.soc_reserve) {
                     dsp_settings.soc_reserve = dsp_settings.discharge_min_soc;
                 }
@@ -475,7 +475,7 @@ void soc_floor(void)
         fault_words.batt_blocks.bit.batt_full = 0;
         fault_words.batt_blocks.bit.force_charge = 0;
     }
-    if (cfg2.sched_window == 3 || bms.hr19_status.bit.batt_fault == 1) {
+    if (cfg2.sched_window == SCHED_BATT_OFF || bms.hr19_status.bit.batt_fault == 1) {
         fault_words.fault_batt.bit.hr19_or_window = 1;
     } else {
         fault_words.fault_batt.bit.hr19_or_window = 0;
@@ -505,7 +505,7 @@ void soc_floor(void)
    holds the pack at zero current. */
 void full_current_trim(void)
 {
-    if (dsp_settings.battery_type != 0) {
+    if (dsp_settings.battery_type != BATT_NO_BMS) {
         if (fault_words.batt_blocks.bit.batt_full == 1) {
             full_trim_div++;
             if (full_trim_div > 10) {
@@ -550,7 +550,7 @@ void batt_voltage_monitor(void)
 {
     float v_max;
     v_max = 0.0f;
-    if (dsp_settings.battery_type != 0) {
+    if (dsp_settings.battery_type != BATT_NO_BMS) {
         if ((bms.hr19_status.all & HR19_REPORTS_M) != 0 && dsp_settings.batt_min_voltage - 20 < bms.pack_voltage) {
             start_permit_count++;
             if (start_permit_count >= 500) {
@@ -594,7 +594,7 @@ void batt_voltage_monitor(void)
         bms.start_permit = 1;
     }
     if (dc_meas.batt_v < (float)dsp_settings.batt_min_voltage) {
-        if (dsp_settings.battery_type == 0 || dsp_settings.battery_type != 0 && (bms.hr19_status.all & HR19_REPORTS_M) != 0) {
+        if (dsp_settings.battery_type == BATT_NO_BMS || dsp_settings.battery_type != BATT_NO_BMS && (bms.hr19_status.all & HR19_REPORTS_M) != 0) {
             uv_set_count++;
             if (uv_set_count >= 5) {
                 fault_words.fault_batt.bit.under_v = 1;
@@ -619,7 +619,7 @@ void batt_voltage_monitor(void)
         uv_clear_count = 0;
         fault_words.fault_batt.bit.under_v = 1;
     }
-    if (dsp_settings.battery_type != 0) {
+    if (dsp_settings.battery_type != BATT_NO_BMS) {
         v_max = (float)dsp_settings.batt_max_voltage;
     } else {
         v_max = 560.0f;
@@ -649,7 +649,7 @@ void batt_voltage_monitor(void)
             fault_words.fault_batt.bit.dcdc_ratio = 0;
             dcdc_ratio_clear_count = 0;
         }
-    } else if (conv_mode == 5) {
+    } else if (conv_mode == OP_GRID_PV) {
         if (dc_meas.hv_v <= dc_meas.batt_v * 5.5f - 500.0f || dc_meas.hv_v >= dc_meas.batt_v * 5.5f + 500.0f) {
             dcdc_ratio_count++;
             if (dcdc_ratio_count >= 50) {
@@ -688,7 +688,7 @@ void hv_current_max_set(void)
    change, the end of a firmware update, a latched stop fault or a stalled BMS relay. */
 void status_led_and_reset(void)
 {
-    if (dsp_settings.battery_type != 0) {
+    if (dsp_settings.battery_type != BATT_NO_BMS) {
         led_count++;
         if (led_count >= 15) {
             led_count = 0;

@@ -88,7 +88,7 @@ void rating_apply(void)
     limitu(&dsp_settings.preset_index, 6, 1);
     if (run_status.bit.grid_tripped == 1 && cfg.pv_bus_mode == 0) {
         dsp_settings.connect_countdown = cfg.inverter_restart_delay * 50;
-        if (autotest.state != 0) {
+        if (autotest.state != AT_OFF) {
             dsp_settings.connect_countdown = 1500;
         }
     } else {

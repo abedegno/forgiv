@@ -53,7 +53,7 @@ void task1_ac_measure(void)
     init_ac_meas();
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x2) {
+        if (ev & EVM1_GRID_PERIOD) {
             if (ac_sums.n_grid != 0) {
                 ac_sums.inv_n_grid = 1.0f / (float)ac_sums.n_grid;
             }
@@ -70,7 +70,7 @@ void task1_ac_measure(void)
             grid_freq_detect(grid_freq);
             grid_loss_watchdog_kick();
         }
-        if (ev & 0x4) {
+        if (ev & EVM1_EPS_PERIOD) {
             if (ac_sums.n_eps != 0) {
                 ac_sums.inv_n_eps = 1.0f / (float)ac_sums.n_eps;
             }
@@ -80,7 +80,7 @@ void task1_ac_measure(void)
             eps_power_calc();
             eps_voltage_control();
         }
-        if (ev & 0x1) {
+        if (ev & EVM_TICK) {
             grid_power_filter();
             eps_dc_offset_trim();
             bus_voltage_ref_update();
@@ -102,21 +102,21 @@ void arm_power_check(void)
     float fast_limit;
     slow_limit = 0.0f;
     fast_limit = 0.0f;
-    if (dsp_settings.batt_force_mode == 1) {
+    if (dsp_settings.batt_force_mode == BATT_FORCE_CHARGE) {
         slow_limit = rating_params.rated_power * 0.9f;
         fast_limit = rating_params.rated_power * 1.5f;
     } else {
         slow_limit = rating_params.rated_power * 1.1f;
         fast_limit = rating_params.rated_power * 1.5f;
     }
-    if (op_state != 7 && op_state != 8) {
+    if (op_state != OP_EPS_PV && op_state != OP_EPS_BATT) {
         if (ac.arm_power > fast_limit) {
             fault_words.batt_blocks.bit.overload = 1;
             arm_power_slow_count++;
             arm_power_fast_count++;
             if (arm_power_fast_count >= 25) {
                 arm_power_fast_count = 0;
-                relay_ctl.relay_c = 1;
+                relay_ctl.relay_c = RELAY_ON;
                 arm_fault_word.bit.overload = 1;
             }
         } else if (ac.arm_power > slow_limit) {
@@ -125,7 +125,7 @@ void arm_power_check(void)
             arm_power_slow_count++;
             if (arm_power_slow_count >= 500) {
                 arm_power_slow_count = 0;
-                relay_ctl.relay_c = 1;
+                relay_ctl.relay_c = RELAY_ON;
                 arm_fault_word.bit.overload = 1;
             }
         } else {
@@ -138,18 +138,18 @@ void arm_power_check(void)
                 arm_power_fast_count = 0;
             }
         }
-        if (relay_ctl.relay_c == 1) {
+        if (relay_ctl.relay_c == RELAY_ON) {
             arm_power_trip_timer += 1;
             if (arm_power_trip_timer > 1500) {
                 if (arm_power_trips < 2) {
                     arm_power_trips++;
                     arm_power_trip_timer = 0;
-                    relay_ctl.relay_c = 0;
+                    relay_ctl.relay_c = RELAY_OFF;
                     arm_fault_word.bit.overload = 0;
                 } else if (arm_power_trip_timer > 180000) {
                     arm_power_trips = 0;
                     arm_power_trip_timer = 0;
-                    relay_ctl.relay_c = 0;
+                    relay_ctl.relay_c = RELAY_OFF;
                     arm_fault_word.bit.overload = 0;
                 }
             }
@@ -167,30 +167,30 @@ void arm_power_check(void)
    battery, 7 EPS with PV, 8 EPS with battery, 3 fault, 0 stand-by. */
 void select_state(void)
 {
-    if (dsp_settings.arm_run_mode == 4) {
+    if (dsp_settings.arm_run_mode == OP_UPDATE) {
         dsp_settings.run_mode_req = dsp_settings.arm_run_mode;
     } else if (dsp_settings.inverter_enable == 0 || dsp_settings.cfg_changed_flags != 0 || bms_hr2_request != 0) {
-        dsp_settings.run_mode_req = 0;
+        dsp_settings.run_mode_req = OP_IDLE;
     } else if (fault_words.fault_stop1.byte.lo == 0 && 0 == fault_words.fault_stop1.byte.hi && fault_words.fault_stop2.byte.lo == 0 && 0 == fault_words.fault_stop2.byte.hi) {
         if (low_batt_wake == 1 && fault_words.fault_pv.byte.lo == 0 && 0 == fault_words.fault_pv.byte.hi) {
-            dsp_settings.run_mode_req = 7;
+            dsp_settings.run_mode_req = OP_EPS_PV;
         } else if (0 == fault_words.fault_grid1.byte.hi && fault_words.fault_grid2.byte.lo == 0 && 0 == fault_words.fault_grid2.byte.hi && fault_words.fault_eps.byte.lo == 0 && fault_words.fault_pv.byte.lo == 0 && 0 == fault_words.fault_pv.byte.hi) {
-            dsp_settings.run_mode_req = 5;
+            dsp_settings.run_mode_req = OP_GRID_PV;
         } else if (0 == fault_words.fault_grid1.byte.hi && fault_words.fault_grid2.byte.lo == 0 && 0 == fault_words.fault_grid2.byte.hi && fault_words.fault_eps.byte.lo == 0 && fault_words.fault_batt.byte.lo == 0 && 0 == fault_words.fault_batt.byte.hi && (fault_words.fault_pv.byte.lo != 0 || 0 != fault_words.fault_pv.byte.hi)) {
-            dsp_settings.run_mode_req = 6;
+            dsp_settings.run_mode_req = OP_GRID_BATT;
         } else if ((0 != fault_words.fault_grid1.byte.hi || fault_words.fault_grid2.byte.lo != 0 || 0 != fault_words.fault_grid2.byte.hi || fault_words.fault_eps.byte.lo != 0) && 0 == fault_words.fault_eps.byte.hi && fault_words.fault_batt.byte.lo == 0 && 0 == fault_words.fault_batt.byte.hi && fault_words.fault_pv.byte.lo == 0 && 0 == fault_words.fault_pv.byte.hi) {
-            dsp_settings.run_mode_req = 7;
+            dsp_settings.run_mode_req = OP_EPS_PV;
         } else if ((0 != fault_words.fault_grid1.byte.hi || fault_words.fault_grid2.byte.lo != 0 || 0 != fault_words.fault_grid2.byte.hi || fault_words.fault_eps.byte.lo != 0) && 0 == fault_words.fault_eps.byte.hi && fault_words.fault_batt.byte.lo == 0 && 0 == fault_words.fault_batt.byte.hi && (fault_words.fault_pv.byte.lo != 0 || 0 != fault_words.fault_pv.byte.hi)) {
             if (0 == eps_cfg.bit.eps_allowed) {
-                dsp_settings.run_mode_req = 0;
+                dsp_settings.run_mode_req = OP_IDLE;
             } else {
-                dsp_settings.run_mode_req = 8;
+                dsp_settings.run_mode_req = OP_EPS_BATT;
             }
         } else {
-            dsp_settings.run_mode_req = 0;
+            dsp_settings.run_mode_req = OP_IDLE;
         }
     } else {
-        dsp_settings.run_mode_req = 3;
+        dsp_settings.run_mode_req = OP_FAULT;
     }
 }
 
@@ -218,7 +218,7 @@ void eps_power_calc(void)
 {
     ac.eps_p = ac_sums.eps_p * ac_sums.inv_n_eps * 0.1f;
     ac.eps_s = ac.eps_v * ac.eps_i * 0.1f;
-    if (op_state != 7 && op_state != 8) {
+    if (op_state != OP_EPS_PV && op_state != OP_EPS_BATT) {
         ac.eps_i = 0.0f;
         ac.eps_p = 0.0f;
         ac.eps_s = 0.0f;
@@ -298,7 +298,7 @@ void current2_rms(void)
    reactive power; else zero. */
 void grid_power_filter(void)
 {
-    if (op_state >= 5) {
+    if (op_state >= OP_GRID_PV) {
         ac.apparent_p_filt = ac.apparent_p_filt * 0.7f + ac.apparent_p * 0.3f;
         ac.active_p_filt = ac.active_p_filt * 0.7f + ac.active_p * 0.3f;
         if (rating_params.rated_ac_power != 0.0f) {
@@ -332,7 +332,7 @@ void eps_output_check(void)
     v_low2 = 0;
     n_low = 0;
     n_low2 = 0;
-    if ((op_state == 7 || op_state == 8) && eps_cfg.bit.eps_allowed == 1) {
+    if ((op_state == OP_EPS_PV || op_state == OP_EPS_BATT) && eps_cfg.bit.eps_allowed == 1) {
         v_low = (unsigned int)(rating_params.grid_v_nominal * 0.85f);
         v_low2 = (unsigned int)(rating_params.grid_v_nominal * 0.8f);
         n_low = 50;
@@ -401,7 +401,7 @@ void eps_output_check(void)
             }
         }
     }
-    if (op_state == 5 || op_state == 6) {
+    if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
         eps_trip_count = 0;
         run_status.bit.eps_locked_out = 0;
     }
@@ -469,7 +469,7 @@ void eps_output_check(void)
    used. */
 void eps_dc_offset_trim(void)
 {
-    if (op_state == 7 || op_state == 8) {
+    if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
         eps_dc_trim_delay++;
         if (eps_dc_trim_delay > 500) {
             eps_dc_trim_delay = 500;
@@ -506,7 +506,7 @@ void bus_voltage_ref_update(void)
     if (cfg.pv_bus_mode != 0) {
         dc_meas.bus_v_ref = v;
     }
-    if (dsp_settings.run_mode_req >= 7 || op_state == 7 || op_state == 8) {
+    if (dsp_settings.run_mode_req >= OP_EPS_PV || op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
         dc_meas.bus_v_ref = 4000.0f;
     }
     rate_limit(&dc_meas.bus_v_ref, dc_meas.bus_v_ref_prev, 50.0f, -50.0f);
@@ -558,7 +558,7 @@ void relay_test_check(void)
                     relay_fail_count = 0;
                     fault_words.fault_stop1.bit.relay_test = 1;
                 } else {
-                    os_post(0, 4);
+                    os_post(TASK_STATE, EV0_STOP);
                 }
             }
         } else {
@@ -577,7 +577,7 @@ void relay_test_check(void)
                     relay_fail_count = 0;
                     fault_words.fault_stop1.bit.relay_test = 1;
                 } else {
-                    os_post(0, 4);
+                    os_post(TASK_STATE, EV0_STOP);
                 }
             }
         } else {
@@ -607,7 +607,7 @@ void grid_loss_watchdog(unsigned int limit)
     if (ac.grid_loss_count > limit) {
         ac.grid_loss_count = 0;
         state_flags.bit.grid_lost = 1;
-        os_post(0, 2);
+        os_post(TASK_STATE, EV0_GRID_FAULT);
     }
     if (state_flags.bit.grid_lost == 1) {
         ac.grid_v_raw = 0.0f;
@@ -647,7 +647,7 @@ void grid_power_pf_calc(void)
         ac.active_p = ac.active_p_raw * (float)cfg.cal_power * 0.0009765625f;
     }
     active_power = ac.active_p;
-    if (cfg.q_mode <= 3) {
+    if (cfg.q_mode <= QM_PF_CURVE) {
         pf_denom = (float)(int)ac.pf_code;
         pf_denom = fabsf(1000.0f - pf_denom * 0.1f);
         if (0.0f != pf_denom) {
@@ -682,7 +682,7 @@ void grid_power_pf_calc(void)
    amplitude upwards. */
 void eps_voltage_control(void)
 {
-    if (inv_on == 1 && (op_state == 8 || op_state == 7) || op_state == 6 || op_state == 5) {
+    if (inv_on == 1 && (op_state == OP_EPS_BATT || op_state == OP_EPS_PV) || op_state == OP_GRID_BATT || op_state == OP_GRID_PV) {
         eps_v_ramp += 100.0f;
         if (eps_v_ramp >= rating_params.grid_v_nominal) {
             eps_v_ramp = rating_params.grid_v_nominal;
@@ -695,7 +695,7 @@ void eps_voltage_control(void)
         ac.eps_pi.u = 0.0f;
     }
     ac.eps_v_ref = eps_v_ramp;
-    if ((op_state == 7 || op_state == 8) && eps_vctl_blk.ramp_done == 1) {
+    if ((op_state == OP_EPS_PV || op_state == OP_EPS_BATT) && eps_vctl_blk.ramp_done == 1) {
         eps_vctl_delay++;
         if (eps_vctl_delay > 50) {
             eps_vctl_delay = 50;
@@ -729,7 +729,7 @@ void eps_voltage_control(void)
 /* The PI that holds the active power at out_power_limit in the grid states. */
 void grid_power_limit_pi(void)
 {
-    if (op_state == 5 || op_state == 6) {
+    if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
         grid_pi_delay++;
         if (grid_pi_delay >= 150) {
             grid_pi_delay = 150;

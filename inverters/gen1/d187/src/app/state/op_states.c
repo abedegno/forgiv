@@ -31,30 +31,30 @@ void state0_idle(void)
     ac.xA1 = 0;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
-            op_state = 4;
+        if (ev & EVM0_UPDATE) {
+            op_state = OP_UPDATE;
             break;
-        } else if (ev & 0x2) {
-            op_state = 3;
+        } else if (ev & EVM0_STOP_FAULT) {
+            op_state = OP_FAULT;
             break;
-        } else if (ev & 0x1) {
+        } else if (ev & EVM_TICK) {
             hw_version_pins = GpioDataRegs.GPBDAT.bit.GPIO32 + (GpioDataRegs.GPBDAT.bit.GPIO33 << 1) + (GpioDataRegs.GPBDAT.bit.GPIO33 << 2);
-            if (dsp_settings.run_mode_req == 4) {
-                op_state = 4;
+            if (dsp_settings.run_mode_req == OP_UPDATE) {
+                op_state = OP_UPDATE;
                 break;
-            } else if (dsp_settings.run_mode_req != 0) {
+            } else if (dsp_settings.run_mode_req != OP_IDLE) {
                 rating_apply();
-                if (dsp_settings.run_mode_req == 5 || dsp_settings.run_mode_req == 6) {
+                if (dsp_settings.run_mode_req == OP_GRID_PV || dsp_settings.run_mode_req == OP_GRID_BATT) {
                     idle_wait_count++;
                     if (idle_wait_count > 500) {
                         idle_wait_count = 0;
                         if (dsp_settings.rcmu_enable == 1) {
                             if (run_status.bit.rcmu_ok == 1) {
-                                op_state = 1;
+                                op_state = OP_START;
                                 break;
                             }
                         } else {
-                            op_state = 1;
+                            op_state = OP_START;
                             break;
                         }
                     }
@@ -66,11 +66,11 @@ void state0_idle(void)
                             break;
                         }
                         idle_cal_wait_count = 0;
-                        op_state = 1;
+                        op_state = OP_START;
                         break;
                     } else {
                         idle_cal_wait_count = 0;
-                        op_state = 1;
+                        op_state = OP_START;
                         break;
                     }
                 }
@@ -86,45 +86,45 @@ void state1_start(void)
 {
     unsigned long ev;
     unsigned int next;
-    next = 1;
+    next = OP_START;
     run_status.bit.iso_test_done = 0;
     epwm_trip_clear();
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
-            op_state = 4;
+        if (ev & EVM0_UPDATE) {
+            op_state = OP_UPDATE;
             break;
-        } else if (ev & 0x2) {
-            op_state = 3;
+        } else if (ev & EVM0_STOP_FAULT) {
+            op_state = OP_FAULT;
             break;
-        } else if (ev & 0x10) {
-            op_state = 0;
+        } else if (ev & EVM0_STOP) {
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x1) {
+        } else if (ev & EVM_TICK) {
             switch (dsp_settings.run_mode_req) {
-            case 0:
-                next = 0;
+            case OP_IDLE:
+                next = OP_IDLE;
                 break;
-            case 5:
+            case OP_GRID_PV:
                 next = start_grid_pv();
                 break;
-            case 6:
+            case OP_GRID_BATT:
                 next = start_grid_batt();
                 break;
-            case 7:
+            case OP_EPS_PV:
                 next = start_eps_pv();
                 break;
-            case 8:
+            case OP_EPS_BATT:
                 next = start_eps_batt();
                 break;
-            case 3:
-                next = 3;
+            case OP_FAULT:
+                next = OP_FAULT;
                 break;
             default:
-                next = 1;
+                next = OP_START;
                 break;
             }
-            if (next != 1) {
+            if (next != OP_START) {
                 op_state = next;
                 break;
             }
@@ -138,51 +138,51 @@ void state5_grid_pv(void)
     unsigned long ev;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
+        if (ev & EVM0_UPDATE) {
             state_trace = 61;
-            op_state = 4;
+            op_state = OP_UPDATE;
             break;
-        } else if (ev & 0x2) {
+        } else if (ev & EVM0_STOP_FAULT) {
             state_trace = 62;
-            op_state = 3;
+            op_state = OP_FAULT;
             break;
-        } else if (ev & 0x10) {
+        } else if (ev & EVM0_STOP) {
             state_trace = 63;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x4) {
+        } else if (ev & EVM0_GRID_FAULT) {
             state_trace = 64;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x8) {
+        } else if (ev & EVM0_PV_FAULT) {
             state_trace = 65;
             DINT;
             pv_ctrl_reset();
             EINT;
             break;
-        } else if (ev & 0x1) {
+        } else if (ev & EVM_TICK) {
             if (bms.soft_start_enable == 1) {
                 if (soft_start() == 1) {
-                    conv_mode = 5;
+                    conv_mode = OP_GRID_PV;
                     if (dcdc_cc.start_ok == 0) {
                         dcdc_cc.start_ok = 1;
                     }
                 } else {
-                    conv_mode = 0;
+                    conv_mode = CONV_OFF;
                 }
             }
-            if (dsp_settings.run_mode_req != 5) {
-                if (dsp_settings.run_mode_req == 6) {
+            if (dsp_settings.run_mode_req != OP_GRID_PV) {
+                if (dsp_settings.run_mode_req == OP_GRID_BATT) {
                     state_trace = 66;
                     DINT;
                     pv_ctrl_reset();
                     EINT;
-                    op_state = 6;
-                    conv_mode = 6;
+                    op_state = OP_GRID_BATT;
+                    conv_mode = OP_GRID_BATT;
                     break;
                 } else {
                     state_trace = 67;
-                    op_state = 0;
+                    op_state = OP_IDLE;
                     break;
                 }
             }
@@ -196,33 +196,33 @@ void state6_grid_batt(void)
     unsigned long ev;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x2) {
+        if (ev & EVM0_STOP_FAULT) {
             state_trace = 71;
-            op_state = 3;
+            op_state = OP_FAULT;
             break;
-        } else if (ev & 0x10) {
+        } else if (ev & EVM0_STOP) {
             state_trace = 72;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x4) {
+        } else if (ev & EVM0_GRID_FAULT) {
             state_trace = 73;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x40) {
+        } else if (ev & EVM0_UPDATE) {
             state_trace = 74;
-            op_state = 4;
+            op_state = OP_UPDATE;
             break;
-        } else if (ev & 0x1) {
+        } else if (ev & EVM_TICK) {
             if (bms.soft_start_enable == 1) {
                 if (soft_start() == 1) {
-                    conv_mode = 6;
+                    conv_mode = OP_GRID_BATT;
                 } else {
-                    conv_mode = 0;
+                    conv_mode = CONV_OFF;
                 }
             }
-            if (dsp_settings.run_mode_req != 6) {
+            if (dsp_settings.run_mode_req != OP_GRID_BATT) {
                 state_trace = 75;
-                op_state = 0;
+                op_state = OP_IDLE;
                 break;
             }
         }
@@ -235,34 +235,34 @@ void state7_eps_pv(void)
     unsigned long ev;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
+        if (ev & EVM0_UPDATE) {
             state_trace = 51;
-            op_state = 4;
+            op_state = OP_UPDATE;
             break;
-        } else if (ev & 0x2) {
+        } else if (ev & EVM0_STOP_FAULT) {
             state_trace = 52;
-            op_state = 3;
+            op_state = OP_FAULT;
             break;
-        } else if (ev & 0x10) {
+        } else if (ev & EVM0_STOP) {
             state_trace = 53;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x8) {
+        } else if (ev & EVM0_PV_FAULT) {
             state_trace = 54;
-            op_state = 8;
+            op_state = OP_EPS_BATT;
             break;
-        } else if (ev & 0x20) {
+        } else if (ev & EVM0_EPS_FAULT) {
             state_trace = 55;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x1 && dsp_settings.run_mode_req != 7) {
-            if (dsp_settings.run_mode_req == 8) {
+        } else if (ev & EVM_TICK && dsp_settings.run_mode_req != OP_EPS_PV) {
+            if (dsp_settings.run_mode_req == OP_EPS_BATT) {
                 state_trace = 56;
-                op_state = 8;
+                op_state = OP_EPS_BATT;
                 break;
             } else {
                 state_trace = 57;
-                op_state = 0;
+                op_state = OP_IDLE;
                 break;
             }
         }
@@ -275,30 +275,30 @@ void state8_eps_batt(void)
     unsigned long ev;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
+        if (ev & EVM0_UPDATE) {
             state_trace = 81;
-            op_state = 4;
+            op_state = OP_UPDATE;
             break;
-        } else if (ev & 0x2) {
+        } else if (ev & EVM0_STOP_FAULT) {
             state_trace = 82;
-            op_state = 3;
+            op_state = OP_FAULT;
             break;
-        } else if (ev & 0x10) {
+        } else if (ev & EVM0_STOP) {
             state_trace = 83;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x20) {
+        } else if (ev & EVM0_EPS_FAULT) {
             state_trace = 84;
-            op_state = 0;
+            op_state = OP_IDLE;
             break;
-        } else if (ev & 0x1 && dsp_settings.run_mode_req != 8) {
-            if (dsp_settings.run_mode_req == 7) {
+        } else if (ev & EVM_TICK && dsp_settings.run_mode_req != OP_EPS_BATT) {
+            if (dsp_settings.run_mode_req == OP_EPS_PV) {
                 state_trace = 85;
-                op_state = 7;
+                op_state = OP_EPS_PV;
                 break;
             } else {
                 state_trace = 86;
-                op_state = 0;
+                op_state = OP_IDLE;
                 break;
             }
         }
@@ -320,12 +320,12 @@ void state3_fault(void)
     converters_stop();
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
-            op_state = 4;
+        if (ev & EVM0_UPDATE) {
+            op_state = OP_UPDATE;
             break;
-        } else if (ev & 0x1) {
-            if (dsp_settings.run_mode_req != 3 && has_stop_fault() == 0) {
-                op_state = 0;
+        } else if (ev & EVM_TICK) {
+            if (dsp_settings.run_mode_req != OP_FAULT && has_stop_fault() == 0) {
+                op_state = OP_IDLE;
                 break;
             }
         }
@@ -350,16 +350,16 @@ void state4_update(void)
     converters_stop();
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x80) {
+        if (ev & EVM0_BOOT) {
             DINT;
             boot_update();
             EINT;
         }
-        if (ev & 0x1) {
+        if (ev & EVM_TICK) {
             ticks = 1 + ticks;
             if (ticks > 100) {
                 ticks = 0;
-                os_post(0, 7);
+                os_post(TASK_STATE, EV0_BOOT);
             }
         }
     }
@@ -372,8 +372,8 @@ void converters_stop(void)
     inv_off();
     pv_stop_all();
     relay_test_abort();
-    relay_ctl.relay_b = 0;
-    relay_ctl.relay_c = 0;
+    relay_ctl.relay_b = RELAY_OFF;
+    relay_ctl.relay_c = RELAY_OFF;
     EINT;
     mppt_flags.flags.bit.pv1_tracking = 0;
     mppt_flags.flags.bit.pv2_tracking = 0;
@@ -381,9 +381,9 @@ void converters_stop(void)
     ac.pf_code = ac.pf_x1000 * 10 + 10000;
     run_status.bit.ramp_done = 0;
     state_flags.bit.bridge_test = 0;
-    soft_start_state = 0;
-    soft_start_phase = 0;
-    conv_mode = 0;
+    soft_start_state = SS_OFF;
+    soft_start_phase = SSP_OFF;
+    conv_mode = CONV_OFF;
 }
 
 /* The start on grid with PV: raises the bus, tests the relays, counts connect_countdown down;
@@ -393,29 +393,29 @@ unsigned int start_grid_pv(void)
     unsigned long ev;
     dsp_settings.relay_test_pass = 0;
     dsp_settings.start_fault_entry = has_batt_fault();
-    power_limits.precharge_step = 0;
+    power_limits.precharge_step = PRECHARGE_START;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
+        if (ev & EVM0_UPDATE) {
             state_trace = 11;
-            return 4;
-        } else if (ev & 0x2) {
+            return OP_UPDATE;
+        } else if (ev & EVM0_STOP_FAULT) {
             state_trace = 12;
-            return 3;
-        } else if (ev & 0x10) {
+            return OP_FAULT;
+        } else if (ev & EVM0_STOP) {
             state_trace = 13;
-            return 0;
-        } else if (ev & 0x8) {
+            return OP_IDLE;
+        } else if (ev & EVM0_PV_FAULT) {
             state_trace = 14;
-            return 0;
-        } else if (ev & 0x4) {
+            return OP_IDLE;
+        } else if (ev & EVM0_GRID_FAULT) {
             state_trace = 15;
-            return 0;
-        } else if (ev & 0x1) {
+            return OP_IDLE;
+        } else if (ev & EVM_TICK) {
             dsp_settings.start_fault_now = has_batt_fault();
-            if (dsp_settings.run_mode_req != 5 || dsp_settings.start_fault_now != (unsigned long)dsp_settings.start_fault_entry) {
+            if (dsp_settings.run_mode_req != OP_GRID_PV || dsp_settings.start_fault_now != (unsigned long)dsp_settings.start_fault_entry) {
                 state_trace = 16;
-                return 0;
+                return OP_IDLE;
             } else if (dsp_settings.connect_countdown != 0) {
                 if (grid_in_range() == 1 && (bms.soft_start_enable == 1 || dsp_settings.start_fault_now == 1)) {
                     dsp_settings.connect_countdown--;
@@ -424,12 +424,12 @@ unsigned int start_grid_pv(void)
                     if (dsp_settings.start_fault_now == 1) {
                         pv_boost_precharge();
                     } else if (soft_start() == 1) {
-                        conv_mode = 5;
+                        conv_mode = OP_GRID_PV;
                     } else {
-                        conv_mode = 0;
+                        conv_mode = CONV_OFF;
                     }
                 }
-                if (dsp_settings.connect_countdown < 750 && (dc_meas.bus_v + 150.0f > dc_meas.bus_v_ref && dsp_settings.start_fault_now == 1 || conv_mode == 5 && dsp_settings.start_fault_now == 0) && grid_freq_detected == 1 && grid_pll.locked == 1 && 0 == fault_words.fault_pv.bit.no_pv) {
+                if (dsp_settings.connect_countdown < 750 && (dc_meas.bus_v + 150.0f > dc_meas.bus_v_ref && dsp_settings.start_fault_now == 1 || conv_mode == OP_GRID_PV && dsp_settings.start_fault_now == 0) && grid_freq_detected == 1 && grid_pll.locked == 1 && 0 == fault_words.fault_pv.bit.no_pv) {
                     if ((dsp_settings.iso_check_enable == 1 && run_status.bit.iso_test_done == 1 || dsp_settings.iso_check_enable == 0) && 0 == state_flags.bit.relay_test_done) {
                         relay_test_step();
                     }
@@ -437,13 +437,13 @@ unsigned int start_grid_pv(void)
                         power_limits.grid_start_done = 1;
                         mppt_flags.flags.bit.restart = 1;
                         rating_params.rated_ac_power = rating_params.grid_power_max_pv;
-                        return 5;
+                        return OP_GRID_PV;
                     }
                 }
             } else {
                 state_trace = 17;
                 grid_freq_detected = 0;
-                return 0;
+                return OP_IDLE;
             }
         }
     }
@@ -456,33 +456,33 @@ unsigned int start_grid_batt(void)
     dsp_settings.relay_test_pass = 0;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
+        if (ev & EVM0_UPDATE) {
             state_trace = 21;
-            return 4;
-        } else if (ev & 0x2) {
+            return OP_UPDATE;
+        } else if (ev & EVM0_STOP_FAULT) {
             state_trace = 22;
-            return 3;
-        } else if (ev & 0x10) {
+            return OP_FAULT;
+        } else if (ev & EVM0_STOP) {
             state_trace = 23;
-            return 0;
-        } else if (ev & 0x4) {
+            return OP_IDLE;
+        } else if (ev & EVM0_GRID_FAULT) {
             state_trace = 24;
-            return 0;
-        } else if (ev & 0x1) {
-            if (dsp_settings.run_mode_req != 6) {
+            return OP_IDLE;
+        } else if (ev & EVM_TICK) {
+            if (dsp_settings.run_mode_req != OP_GRID_BATT) {
                 state_trace = 25;
-                return 0;
+                return OP_IDLE;
             } else {
                 if (bms.soft_start_enable == 1) {
                     if (soft_start() == 1) {
-                        conv_mode = 6;
+                        conv_mode = OP_GRID_BATT;
                     } else {
-                        conv_mode = 0;
+                        conv_mode = CONV_OFF;
                     }
                 }
                 if (dsp_settings.connect_countdown != 0) {
                     if (dc_meas.bus_v + 200.0f > dc_meas.bus_v_ref) {
-                        if (grid_in_range() == 1 && conv_mode != 0) {
+                        if (grid_in_range() == 1 && conv_mode != CONV_OFF) {
                             dsp_settings.connect_countdown--;
                         }
                         if (dsp_settings.connect_countdown < 750 && grid_freq_detected == 1 && grid_pll.locked == 1) {
@@ -493,14 +493,14 @@ unsigned int start_grid_batt(void)
                                 power_limits.grid_start_done = 1;
                                 state_flags.bit.bridge_start_grid = 1;
                                 rating_params.rated_ac_power = rating_params.batt_chg_power_max;
-                                return 6;
+                                return OP_GRID_BATT;
                             }
                         }
                     }
                 } else {
                     state_trace = 26;
                     grid_freq_detected = 0;
-                    return 0;
+                    return OP_IDLE;
                 }
             }
         }
@@ -513,34 +513,34 @@ unsigned int start_eps_pv(void)
     unsigned long ev;
     if (low_batt_wake == 1) {
         dsp_settings.connect_countdown = 15000;
-        power_limits.precharge_step = 0;
+        power_limits.precharge_step = PRECHARGE_START;
     } else {
         dsp_settings.connect_countdown = 1500;
     }
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
+        if (ev & EVM0_UPDATE) {
             state_trace = 31;
-            return 4;
-        } else if (ev & 0x2) {
+            return OP_UPDATE;
+        } else if (ev & EVM0_STOP_FAULT) {
             state_trace = 32;
-            return 3;
-        } else if (ev & 0x10) {
+            return OP_FAULT;
+        } else if (ev & EVM0_STOP) {
             state_trace = 33;
-            return 0;
-        } else if (ev & 0x8) {
+            return OP_IDLE;
+        } else if (ev & EVM0_PV_FAULT) {
             state_trace = 34;
-            return 0;
-        } else if (ev & 0x1) {
-            if (dsp_settings.run_mode_req != 7) {
+            return OP_IDLE;
+        } else if (ev & EVM_TICK) {
+            if (dsp_settings.run_mode_req != OP_EPS_PV) {
                 state_trace = 35;
-                return 0;
+                return OP_IDLE;
             } else {
                 if (bms.soft_start_enable == 1 || low_batt_wake == 1) {
                     if (soft_start() == 1) {
-                        conv_mode = 7;
+                        conv_mode = OP_EPS_PV;
                     } else {
-                        conv_mode = 0;
+                        conv_mode = CONV_OFF;
                     }
                 }
                 if (low_batt_wake == 1) {
@@ -553,24 +553,24 @@ unsigned int start_eps_pv(void)
                     }
                     if (dsp_settings.connect_countdown == 0) {
                         state_trace = 36;
-                        return 0;
+                        return OP_IDLE;
                     } else if (state_flags.bit.grid_fault == 1 || low_batt_wake == 1) {
-                        if (has_eps_fault() == 0 && has_batt_fault() == 0 && dc_meas.bus_v > 3200.0f && conv_mode == 7 && dcdc_cc.start_ok == 1) {
-                            relay_ctl.relay_b = 1;
-                            relay_ctl.relay_c = 1;
+                        if (has_eps_fault() == 0 && has_batt_fault() == 0 && dc_meas.bus_v > 3200.0f && conv_mode == OP_EPS_PV && dcdc_cc.start_ok == 1) {
+                            relay_ctl.relay_b = RELAY_ON;
+                            relay_ctl.relay_c = RELAY_ON;
                             DSP28x_usDelay(89999);
                             DSP28x_usDelay(53998);
                             state_flags.bit.bridge_start_eps = 1;
                             mppt_flags.flags.bit.restart = 1;
-                            return 7;
+                            return OP_EPS_PV;
                         }
                     } else {
                         state_trace = 37;
-                        return 0;
+                        return OP_IDLE;
                     }
                 } else {
                     state_trace = 38;
-                    return 0;
+                    return OP_IDLE;
                 }
             }
         }
@@ -584,25 +584,25 @@ unsigned int start_eps_batt(void)
     dsp_settings.connect_countdown = 1500;
     for (;;) {
         ev = os_wait(0);
-        if (ev & 0x40) {
+        if (ev & EVM0_UPDATE) {
             state_trace = 41;
-            return 4;
-        } else if (ev & 0x2) {
+            return OP_UPDATE;
+        } else if (ev & EVM0_STOP_FAULT) {
             state_trace = 42;
-            return 3;
-        } else if (ev & 0x10) {
+            return OP_FAULT;
+        } else if (ev & EVM0_STOP) {
             state_trace = 43;
-            return 0;
-        } else if (ev & 0x1) {
-            if (dsp_settings.run_mode_req != 8) {
+            return OP_IDLE;
+        } else if (ev & EVM_TICK) {
+            if (dsp_settings.run_mode_req != OP_EPS_BATT) {
                 state_trace = 44;
-                return 0;
+                return OP_IDLE;
             } else {
                 if (bms.soft_start_enable == 1) {
                     if (soft_start() == 1) {
-                        conv_mode = 8;
+                        conv_mode = OP_EPS_BATT;
                     } else {
-                        conv_mode = 0;
+                        conv_mode = CONV_OFF;
                     }
                 }
                 relay_test_abort();
@@ -612,18 +612,18 @@ unsigned int start_eps_batt(void)
                     }
                     if (dsp_settings.connect_countdown == 0) {
                         state_trace = 45;
-                        return 0;
-                    } else if (has_eps_fault() == 0 && has_batt_fault() == 0 && dc_meas.bus_v + 200.0f > dc_meas.bus_v_ref && conv_mode == 8 && dcdc_cc.start_ok == 1) {
-                        relay_ctl.relay_b = 1;
-                        relay_ctl.relay_c = 1;
+                        return OP_IDLE;
+                    } else if (has_eps_fault() == 0 && has_batt_fault() == 0 && dc_meas.bus_v + 200.0f > dc_meas.bus_v_ref && conv_mode == OP_EPS_BATT && dcdc_cc.start_ok == 1) {
+                        relay_ctl.relay_b = RELAY_ON;
+                        relay_ctl.relay_c = RELAY_ON;
                         DSP28x_usDelay(89999);
                         DSP28x_usDelay(89999);
                         state_flags.bit.bridge_start_eps = 1;
-                        return 8;
+                        return OP_EPS_BATT;
                     }
                 } else {
                     state_trace = 46;
-                    return 0;
+                    return OP_IDLE;
                 }
             }
         }
@@ -647,9 +647,9 @@ void state_init(void)
     fault_words.fault_batt.bit.under_v = 1;
     eps_cfg.bit.eps_allowed = 1;
     eps_cfg.bit.grid_charge_allowed = 1;
-    op_state = 0;
-    dsp_settings.run_mode_req = 0;
-    dsp_settings.run_mode_req = 0;
+    op_state = OP_IDLE;
+    dsp_settings.run_mode_req = OP_IDLE;
+    dsp_settings.run_mode_req = OP_IDLE;
     cfg.x01 = 0;
     cfg.x02 = 0;
     cfg.pv_bus_mode = 0;
@@ -664,12 +664,12 @@ void relay_test_step(void)
     }
     switch (dsp_settings.relay_test_pass) {
     case 5:
-        relay_ctl.relay_b = 0;
-        relay_ctl.relay_c = 0;
+        relay_ctl.relay_b = RELAY_OFF;
+        relay_ctl.relay_c = RELAY_OFF;
         relay_test_abort();
         break;
     case 25:
-        relay_ctl.relay_a = 1;
+        relay_ctl.relay_a = RELAY_ON;
         break;
     case 75:
         if (dsp_settings.relay_test_enable == 1) {
@@ -677,7 +677,7 @@ void relay_test_step(void)
         }
         break;
     case 100:
-        relay_ctl.relay_a = 0;
+        relay_ctl.relay_a = RELAY_OFF;
         state_flags.bit.check_relay_open = 0;
         break;
     case 150:
@@ -693,7 +693,7 @@ void relay_test_step(void)
         state_flags.bit.check_relay_open = 0;
         break;
     case 300:
-        relay_ctl.relay_a = 1;
+        relay_ctl.relay_a = RELAY_ON;
         break;
     case 301:
         state_flags.bit.bridge_test = 0;
@@ -716,12 +716,12 @@ void relay_test_step(void)
 void pv_boost_precharge(void)
 {
     if (dc_meas.bus_v < dc_meas.bus_v_ref) {
-        if (dsp_settings.pv_input_mode == 4 || dsp_settings.pv_input_mode == 5) {
+        if (dsp_settings.pv_input_mode == PV_IN_PARALLEL || dsp_settings.pv_input_mode == PV_IN_SEPARATE) {
             pv1_boost_on = 1;
             pv2_boost_on = 1;
-        } else if (dsp_settings.pv_input_mode == 2) {
+        } else if (dsp_settings.pv_input_mode == PV_IN_TWO) {
             pv2_boost_on = 1;
-        } else if (dsp_settings.pv_input_mode == 1) {
+        } else if (dsp_settings.pv_input_mode == PV_IN_ONE) {
             pv1_boost_on = 1;
         } else {
             pv1_boost_on = 0;
@@ -732,15 +732,15 @@ void pv_boost_precharge(void)
         pv2_boost_on = 0;
     }
     switch (power_limits.precharge_step) {
-    case 0:
+    case PRECHARGE_START:
         precharge_cmp = 0;
         if (dc_meas.bus_v < dc_meas.bus_v_ref - 150.0f) {
-            power_limits.precharge_step = 1;
+            power_limits.precharge_step = PRECHARGE_BOOST;
         } else {
-            power_limits.precharge_step = 2;
+            power_limits.precharge_step = PRECHARGE_READY;
         }
         break;
-    case 1:
+    case PRECHARGE_BOOST:
         if (dc_meas.pv1_v > 1200.0f || dc_meas.pv2_v > 1200.0f) {
             if (precharge_cmp < 600) {
                 precharge_cmp += 2;
@@ -764,10 +764,10 @@ void pv_boost_precharge(void)
         }
         if (dc_meas.bus_v >= dc_meas.bus_v_ref - 100.0f) {
             precharge_cmp = 0;
-            power_limits.precharge_step = 2;
+            power_limits.precharge_step = PRECHARGE_READY;
         }
         break;
-    case 2:
+    case PRECHARGE_READY:
         precharge_cmp = 0;
         break;
     }
@@ -777,7 +777,7 @@ void pv_boost_precharge(void)
    codes only. */
 unsigned int grid_in_range(void)
 {
-    if (autotest.state == 0 && (grid_code == 4 || grid_code == 7 || grid_code == 1 || grid_code == 3 || grid_code == 12 || grid_code == 8 || grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11)) {
+    if (autotest.state == AT_OFF && (grid_code == GRID_CODE_ITALY || grid_code == 7 || grid_code == 1 || grid_code == 3 || grid_code == 12 || grid_code == 8 || grid_code == 2 || grid_code == 13 || grid_code == 9 || grid_code == 11)) {
         if (ac.grid_v > (float)cfg.v_ac_high_c || ac.grid_v < (float)cfg.v_ac_low_c || grid_freq > cfg.f_ac_high_c || grid_freq < cfg.f_ac_low_c) {
             return 0;
         } else {
@@ -867,22 +867,22 @@ unsigned int soft_start(void)
     unsigned int done;
     done = 0;
     if (bms.start_permit == 1 && has_batt_fault() == 0 || low_batt_wake == 1) {
-        if (soft_start_state == 0) {
-            soft_start_state = 1;
-            soft_start_phase = 0;
+        if (soft_start_state == SS_OFF) {
+            soft_start_state = SS_ARMED;
+            soft_start_phase = SSP_OFF;
             soft_start_timeout = 0;
             soft_start_duty = 0;
             done = 0;
             soft_start_step = 1;
-        } else if (soft_start_state == 1) {
-            soft_start_phase = 2;
-            soft_start_state = 2;
-        } else if (soft_start_state == 2) {
-            soft_start_phase = 4;
-            if (soft_start_phase == 4) {
+        } else if (soft_start_state == SS_ARMED) {
+            soft_start_phase = SSP_ARMED;
+            soft_start_state = SS_RAMP;
+        } else if (soft_start_state == SS_RAMP) {
+            soft_start_phase = SSP_RAMP;
+            if (soft_start_phase == SSP_RAMP) {
                 soft_start_duty += soft_start_step;
-                if (soft_start_duty >= 766) {
-                    soft_start_duty = 766;
+                if (soft_start_duty >= ISO_DUTY_FULL) {
+                    soft_start_duty = ISO_DUTY_FULL;
                 } else if (soft_start_duty == 0) {
                     soft_start_duty = 1;
                 }
@@ -892,21 +892,21 @@ unsigned int soft_start(void)
             }
             if (dc_meas.hv_v >= dc_meas.batt_v * 5.5f - 100.0f && dc_meas.hv_v <= dc_meas.batt_v * 5.5f + 100.0f && low_batt_wake == 0) {
                 soft_start_step = 50;
-                if (dcdc_ref.soft_duty >= 766) {
+                if (dcdc_ref.soft_duty >= ISO_DUTY_FULL) {
                     DINT;
-                    dcdc_ref.soft_duty = 766;
-                    soft_start_phase = 50;
-                    soft_start_state = 3;
+                    dcdc_ref.soft_duty = ISO_DUTY_FULL;
+                    soft_start_phase = SSP_DONE;
+                    soft_start_state = SS_DONE;
                     EINT;
                 }
             } else {
                 soft_start_step = 1;
             }
-        } else if (soft_start_state == 3) {
+        } else if (soft_start_state == SS_DONE) {
             done = 1;
             soft_start_duty = 0;
         }
-        if (soft_start_state != 3) {
+        if (soft_start_state != SS_DONE) {
             if (low_batt_wake == 1) {
                 soft_start_timeout = 0;
             } else {
@@ -921,11 +921,11 @@ unsigned int soft_start(void)
             soft_start_timeout = 0;
         }
     } else {
-        soft_start_phase = 0;
+        soft_start_phase = SSP_OFF;
         soft_start_timeout = 0;
         soft_start_duty = 0;
         done = 0;
-        soft_start_state = 0;
+        soft_start_state = SS_OFF;
     }
     return done;
 }
@@ -933,7 +933,7 @@ unsigned int soft_start(void)
 /* Relay A open and the test flags cleared. */
 void relay_test_abort(void)
 {
-    relay_ctl.relay_a = 0;
+    relay_ctl.relay_a = RELAY_OFF;
     run_status.bit.output_permitted = 0;
     state_flags.bit.relay_test_done = 0;
     state_flags.bit.check_relay_closed = 0;

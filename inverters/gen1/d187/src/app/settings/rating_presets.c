@@ -173,7 +173,7 @@ void init_defaults(void)
     dsp_settings.batt_discharge_limit_pct = 50;
     dsp_settings.batt_charge_limit_pct = 50;
     dsp_settings.x04 = 10;
-    dsp_settings.batt_force_mode = 0;
+    dsp_settings.batt_force_mode = BATT_FOLLOW;
     dsp_settings.batt_capacity_ah = 120;
     dsp_settings.batt_min_voltage = 420;
     dsp_settings.batt_max_voltage = 560;

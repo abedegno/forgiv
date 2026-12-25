@@ -437,7 +437,7 @@ addr	name	evidence
 00CFC5	pv_low_wait_count	role read from its use in pv_voltage_check
 00CFC6	pv_low_count	role read from its use in pv_voltage_check
 00CFC7	dc_unused	no reference in the image; the name says only that
-00CFC8	pv_limit_mode	role read from its use in pv_input_detect, soft_start_ramp, pv_mppt_step, pv_boost_select and 2 more
+00CFC8	pv_detect_state	role read from its use in pv_input_detect, soft_start_ramp, pv_mppt_step, pv_boost_select and 2 more
 00CFC9	pv1_present	role read from its use in pv_input_detect
 00CFCA	pv2_present	role read from its use in pv_input_detect
 00CFCB	iso_fail_count	role read from its use in pv_iso_check

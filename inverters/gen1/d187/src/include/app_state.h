@@ -5,6 +5,36 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* The operating states (op_state), from task0_state_machine, which calls one function for each.
+   There is no state 2. The same numbers are the run mode asked for (run_mode_req, select_state)
+   and the ARM's run command 4 (arm_run_command); conv_mode holds one of the last four, or 0. */
+#define OP_IDLE      0
+#define OP_START     1 /* the start sequence of the mode asked for */
+#define OP_FAULT     3
+#define OP_UPDATE    4 /* firmware update: ends in the boot loader */
+#define OP_GRID_PV   5 /* on the grid, with PV */
+#define OP_GRID_BATT 6 /* on the grid, battery only */
+#define OP_EPS_PV    7 /* off the grid, with PV */
+#define OP_EPS_BATT  8 /* off the grid, battery only */
+#define CONV_OFF     0 /* conv_mode: the DC/DC stage is off */
+
+/* The battery soft start (soft_start_state), from soft_start; and soft_start_phase, which tells
+   iso_dcdc_pwm to drive the isolated stage: it does so in SSP_RAMP and SSP_DONE. */
+#define SS_OFF    0
+#define SS_ARMED  1
+#define SS_RAMP   2 /* the duty rises until hv_v is near 5.5 x batt_v */
+#define SS_DONE   3
+#define SSP_OFF   0
+#define SSP_ARMED 2
+#define SSP_RAMP  4
+#define SSP_DONE  50
+
+/* The bus rise from PV (power_limits.precharge_step), from pv_boost_precharge and control_isr */
+#define PRECHARGE_START 0
+#define PRECHARGE_BOOST 1 /* the boost duty rises */
+#define PRECHARGE_READY 2 /* bus voltage near its reference */
+#define PRECHARGE_RUN   3 /* control_isr has taken over: pv1_ctrl and pv2_ctrl run */
+
 struct power_limits_t {
     unsigned int precharge_step;
     unsigned int grid_start_done;

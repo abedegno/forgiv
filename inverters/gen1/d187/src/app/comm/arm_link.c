@@ -18,7 +18,7 @@ unsigned int arm_rx_fail_cnt = 0;
 unsigned int arm_tx_halted;
 union arm_fault_word_u arm_fault_word = {0};
 unsigned int bms_serial[10] = {0};
-unsigned int arm_tx_frame[45];
+unsigned int arm_tx_frame[ARM_FRAME_LEN];
 /* ebss-end */
 
 /* The ARM link task: receives the 45 byte frame (first byte 67, CRC in the last two), sets stop
@@ -42,20 +42,20 @@ void task5_arm_link(void)
     for (;;) {
         ev = os_wait(0);
         if (bms_relay_active == 0) {
-            if (ev & 0x100) {
+            if (ev & EVM5_ARM_FRAME) {
                 while (ring_read(0, &c) == 0) {
                     if (arm_rx_len == 0) {
-                        if (c == 67) {
+                        if (c == ARM_FRAME_FROM_ARM) {
                             arm_rx_frame[0] = c;
                             arm_rx_len++;
                         }
-                    } else if (arm_rx_len < 45) {
+                    } else if (arm_rx_len < ARM_FRAME_LEN) {
                         arm_rx_frame[arm_rx_len] = c;
                         arm_rx_len++;
                     }
                 }
-                rx_crc = (arm_rx_frame[43] << 8) + arm_rx_frame[44];
-                if (rx_crc == (unsigned long)CRC16(arm_rx_frame, 43)) {
+                rx_crc = (arm_rx_frame[ARM_FRAME_CRC] << 8) + arm_rx_frame[ARM_FRAME_CRC + 1];
+                if (rx_crc == (unsigned long)CRC16(arm_rx_frame, ARM_FRAME_CRC)) {
                     arm_frame_parse();
                     arm_rx_fail_cnt = 0;
                     arm_rx_ok_cnt++;
@@ -100,7 +100,7 @@ void task5_arm_link(void)
                     }
                 }
             }
-            if (ev & 0x1) {
+            if (ev & EVM_TICK) {
                 arm_tx_tick++;
                 if (arm_tx_tick > 3) {
                     arm_tx_tick = 0;
@@ -109,11 +109,11 @@ void task5_arm_link(void)
                             arm_tx_halted = 1;
                             continue;
                         } else {
-                            for (i = 0; i < 45; i++) {
+                            for (i = 0; i < ARM_FRAME_LEN; i++) {
                                 arm_tx_frame[i] = 0;
                             }
                             n = 0;
-                            arm_tx_frame[n++] = 68;
+                            arm_tx_frame[n++] = ARM_FRAME_TO_ARM;
                             arm_tx_frame[n++] = arm_run_mode();
                             arm_tx_frame[n++] = arm_charge_status();
                             arm_tx_frame[n++] = (unsigned int)(arm_fault_word.all >> 24) & 255;
@@ -128,15 +128,15 @@ void task5_arm_link(void)
                             arm_tx_frame[n++] = v & 255;
                             arm_link_frame(arm_tx_frame, n, page);
                             page++;
-                            if (page > 6) {
+                            if (page > ARM_TX_LAST_PAGE) {
                                 page = 0;
                             }
-                            crc = CRC16(arm_tx_frame, 43);
-                            arm_tx_frame[43] = crc >> 8;
-                            arm_tx_frame[44] = crc & 255;
-                            if (sci_send(0, 45, arm_tx_buf, arm_tx_frame) == 0) {
+                            crc = CRC16(arm_tx_frame, ARM_FRAME_CRC);
+                            arm_tx_frame[ARM_FRAME_CRC] = crc >> 8;
+                            arm_tx_frame[ARM_FRAME_CRC + 1] = crc & 255;
+                            if (sci_send(0, ARM_FRAME_LEN, arm_tx_buf, arm_tx_frame) == 0) {
                                 sci_tx_done = 0;
-                                if (op_state == 4) {
+                                if (op_state == OP_UPDATE) {
                                     arm_tx_stop = 1;
                                 }
                             }
@@ -221,11 +221,11 @@ void arm_fault_word_build(void)
 unsigned int arm_run_mode(void)
 {
     unsigned int mode;
-    if (op_state == 0 || op_state == 1) {
+    if (op_state == OP_IDLE || op_state == OP_START) {
         mode = 0;
-    } else if (op_state == 3) {
+    } else if (op_state == OP_FAULT) {
         mode = 3;
-    } else if (op_state == 4) {
+    } else if (op_state == OP_UPDATE) {
         mode = 4;
     } else {
         mode = 1;
@@ -242,7 +242,7 @@ unsigned int arm_charge_status(void)
         status = 7;
     } else if (batt_warning.all != 0) {
         status = 6;
-    } else if (conv_mode == 0) {
+    } else if (conv_mode == CONV_OFF) {
         status = 0;
     } else if (dcdc_cc.i_ref < 0.0f) {
         status = 5;
@@ -301,7 +301,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             v = ac.load_percent;
             arm_tx_frame[n++] = v >> 8;
             arm_tx_frame[n++] = v & 255;
-            if (op_state == 7 || op_state == 8) {
+            if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
                 v = (int)(ac.eps_s * 0.1f);
             } else {
                 v = (int)(ac.active_p_filt * 0.1f);
@@ -313,7 +313,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             v = (unsigned int)(dc_meas.batt_v * 10.0f);
             arm_tx_frame[n++] = v >> 8;
             arm_tx_frame[n++] = v & 255;
-            if (op_state == 7 || op_state == 8 || op_state == 5 || op_state == 6) {
+            if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT || op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
                 if (dc_meas.batt_v != 0.0f) {
                     v = (int)(dc_meas.batt_power * 100.0f / dc_meas.batt_v);
                 }
@@ -334,7 +334,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             arm_tx_frame[n++] = v & 255;
         } else if (page == 1) {
             n = 13;
-            if (op_state == 7 || op_state == 8) {
+            if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
                 v = (unsigned int)ac.eps_i * 10;
             } else {
                 v = (unsigned int)ac.grid_i * 10;
@@ -369,7 +369,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             v = (unsigned int)dc_meas.hv_v;
             arm_tx_frame[n++] = v >> 8;
             arm_tx_frame[n++] = v & 255;
-            if (op_state == 7 || op_state == 8) {
+            if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
                 v = (unsigned int)ac.eps_v;
             } else if (!(fault_words.fault_grid2.all & FG2_GRID_LOST_M)) {
                 v = (unsigned int)ac.grid_v;
@@ -378,7 +378,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             }
             arm_tx_frame[n++] = v >> 8;
             arm_tx_frame[n++] = v & 255;
-            if (op_state == 7 || op_state == 8) {
+            if (op_state == OP_EPS_PV || op_state == OP_EPS_BATT) {
                 v = (unsigned int)rating_params.grid_f_nominal;
             } else if (!(fault_words.fault_grid2.all & FG2_GRID_LOST_M)) {
                 v = grid_freq;
@@ -399,7 +399,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             arm_tx_frame[n++] = ((unsigned long)rating_params.grid_power_max_pv & 0xff0000) >> 16;
             arm_tx_frame[n++] = (unsigned int)(((unsigned long)rating_params.grid_power_max_pv & 0xff00) >> 8);
             arm_tx_frame[n++] = (unsigned long)rating_params.grid_power_max_pv & 255;
-            if (dsp_settings.battery_type == 1 && dsp_settings.bms_full_poll != 0) {
+            if (dsp_settings.battery_type == 1 && dsp_settings.bms_full_poll != BMS_POLL_SHORT) {
                 arm_tx_frame[n++] = dsp_settings.bms_capacity >> 8;
                 arm_tx_frame[n++] = dsp_settings.bms_capacity & 255;
             } else {
@@ -468,7 +468,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             arm_tx_frame[n++] = bms_serial[9] & 255;
         } else if (page == 4) {
             n = 13;
-            if (autotest.state != 0) {
+            if (autotest.state != AT_OFF) {
                 arm_tx_frame[n++] = autotest.state;
                 arm_tx_frame[n++] = autotest_step;
                 arm_tx_frame[n++] = autotest.count >> 8;
@@ -485,15 +485,15 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
                 arm_tx_frame[n++] = autotest.time_limit >> 8;
                 arm_tx_frame[n++] = autotest.time_limit & 255;
             }
-            if (autotest.result == 5) {
+            if (autotest.result == AT_FINISHED) {
                 autotest_done_cnt++;
                 if (autotest_done_cnt > 2) {
                     autotest_done_cnt = 0;
-                    autotest.state = 0;
+                    autotest.state = AT_OFF;
                 }
-            } else if (autotest.result == 3 || autotest.result == 4) {
+            } else if (autotest.result == AT_NOT_TESTED || autotest.result == AT_FAILED) {
                 fault_words.fault_stop1.bit.autotest_failed = 1;
-                autotest.state = 0;
+                autotest.state = AT_OFF;
             }
             n = 28;
             if (dsp_settings.bms_hr14 == 1) {
@@ -578,7 +578,7 @@ void arm_frame_parse(void)
     pos = 0;
     v = 0;
     w = 0;
-    for (i = 1; i < 43; i++) {
+    for (i = 1; i < ARM_FRAME_CRC; i++) {
         pos = i;
         v = arm_rx_frame[pos] & 255;
         switch (pos) {
@@ -621,7 +621,7 @@ void arm_frame_parse(void)
             if (v < 8) {
                 dsp_settings.arm_page_no = v;
             } else {
-                dsp_settings.arm_page_no = 7;
+                dsp_settings.arm_page_no = ARM_RX_LAST_PAGE;
             }
             break;
         }
@@ -639,15 +639,15 @@ void arm_run_command(unsigned int cmd)
     unsigned int mode;
     mode = 0;
     mode = cmd;
-    if (cmd == 3) {
-        if (op_state!= 3) {
+    if (cmd == OP_FAULT) {
+        if (op_state!= OP_FAULT) {
         }
-    } else if (cmd == 4) {
+    } else if (cmd == OP_UPDATE) {
         run_cmd4_cnt++;
         if (run_cmd4_cnt > 5) {
             run_cmd4_cnt = 0;
-            if (op_state != 4) {
-                os_post(0, 6);
+            if (op_state != OP_UPDATE) {
+                os_post(TASK_STATE, EV0_UPDATE);
             }
         }
     }
@@ -791,7 +791,7 @@ void arm_page0(unsigned int start)
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         dsp_settings.batt_capacity_ah = v;
-        if (dsp_settings.battery_type == 1 && dsp_settings.bms_full_poll != 0 && bms_reply_count >= 50) {
+        if (dsp_settings.battery_type == 1 && dsp_settings.bms_full_poll != BMS_POLL_SHORT && bms_reply_count >= 50) {
             dsp_settings.batt_capacity_ah = dsp_settings.bms_capacity;
         }
         break;
@@ -925,7 +925,7 @@ void arm_page1(unsigned int start)
         break;
     case 42:
         v = arm_rx_frame[pos] & 255;
-        if (autotest.state == 0) {
+        if (autotest.state == AT_OFF) {
             autotest.state = v;
         }
         break;
@@ -1031,7 +1031,7 @@ void arm_page2(unsigned int start)
         break;
     case 37:
         v = arm_rx_frame[pos] & 255;
-        if (v < 2 && op_state < 4) {
+        if (v < 2 && op_state < OP_UPDATE) {
             if (v == 0) {
                 rating_params.grid_f_nominal = 5000.0f;
             } else {

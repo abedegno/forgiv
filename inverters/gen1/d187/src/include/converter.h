@@ -6,6 +6,29 @@
 #include "util.h"
 #include "control.h"
 
+/* The isolated DC/DC stage (ePWM7 and ePWM8), from device_init.c and iso_dcdc_pwm */
+#define ISO_PWM_PERIOD 1666 /* TBPRD */
+#define ISO_DUTY_FULL  766 /* the end of the soft start */
+
+/* The mode of the battery current controller (dcdc_cc.mode), from converter_mode */
+#define DCDC_OFF  0
+#define DCDC_GRID 1 /* conv_mode OP_GRID_PV or OP_GRID_BATT */
+#define DCDC_EPS  2 /* conv_mode OP_EPS_PV or OP_EPS_BATT */
+
+/* The relay outputs (relay_ctl), from relay_drive */
+#define RELAY_OFF    0
+#define RELAY_ON     1 /* relay A only at a set point of the cycle, and for 50 cycles */
+#define RELAY_PULSED 2 /* the pin is toggled on every sample; only relay A gets here */
+
+/* What stopped the converter last (fast_trip_code), from fast_fault_check; nothing reads it */
+#define FT_NONE         0
+#define FT_GRID_PEAK    1 /* grid voltage peak */
+#define FT_INV_CURRENT  2 /* inv_i over 35.0 A */
+#define FT_BUS_OV       3 /* bus over bus_ov_limit */
+#define FT_DCDC_CURRENT 4 /* hv_i over 20.00 A */
+#define FT_HV_OV        5 /* hv_v over 400.0 V */
+#define FT_BATT_FAULT   6 /* has_batt_fault */
+
 /* one ADC channel's averaged reading less its offset */
 typedef struct {
     int v;
