@@ -5,15 +5,17 @@
 For every package in firmware/manifest.toml: download it (url, then fallback_url), or read a
 local copy given with --zip ID=PATH; check each member named there against its sha256 and write
 it to firmware/<dest>; then make the derived files (the A316 Intel HEX file) and check those too.
+A download is tried again when the server says it is busy (HTTP 429 or 5xx).
 A file already in place with the right sha256 is left alone unless --force.
 
 Nothing is written outside firmware/, and nothing is written that fails its check. Python 3.11
 or later; no other packages. Exit status 0 when every file is in place and checked.
 """
-import hashlib, io, os, sys, tomllib, urllib.request, zipfile
+import hashlib, io, os, sys, time, tomllib, urllib.error, urllib.request, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STORE = os.path.join(REPO, 'firmware')
+WAITS = (5, 15, 30)     # seconds before each new try when the server is busy
 
 
 def sha256(b):
@@ -22,8 +24,14 @@ def sha256(b):
 
 def download(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'fetch_firmware.py'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+    for wait in WAITS + (None,):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if wait is None or (e.code != 429 and e.code < 500): raise
+            print(f'{url}: {e}; trying again in {wait} s', flush=True)
+            time.sleep(wait)
 
 
 def ihex(data, base, entry=None, width=16, end='\r\n'):
