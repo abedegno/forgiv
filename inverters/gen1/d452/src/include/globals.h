@@ -2,7 +2,7 @@
 #define GLOBALS_H
 #include "util.h"
 
-extern int var_A678;
+extern unsigned int var_A678;
 extern unsigned int var_A679;
 extern unsigned int var_A67A;
 extern unsigned int var_A67B;
@@ -504,7 +504,7 @@ extern long var_A890;
 extern long var_A892;
 extern unsigned long var_A894;
 extern long var_A896;
-extern long var_A898;
+extern unsigned long var_A898;
 extern long var_A89A;
 extern long var_A89C;
 extern unsigned long var_A89E;
@@ -543,7 +543,7 @@ extern unsigned int var_A8E2[];
 extern long var_A8EC;
 extern long var_A900[];
 extern unsigned int var_A940[];
-extern int var_A980[];
+extern unsigned int var_A980[];
 extern unsigned int var_A9C0[];
 extern unsigned int var_AA40[];
 extern unsigned int var_AB42[];
@@ -976,7 +976,7 @@ void sub_3EEBC4(void);
 void sub_3EED87(void);
 void sub_3EEEBC(void);
 void sub_3EEF5E(void);
-unsigned int sub_3EF0F4(unsigned int a1, unsigned int *a2);
+unsigned int sub_3EF0F4(unsigned int len, unsigned int *p);
 void sub_3EF119(unsigned int a1, unsigned int a2);
 void sub_3EF5D9(void);
 void sub_3EF6A6(unsigned int a1);

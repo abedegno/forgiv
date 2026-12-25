@@ -19,33 +19,28 @@
 #include "globals.h"
 
 // ebss-begin
+unsigned int var_A67E;
 unsigned int var_A67A;
-int var_A678;
+unsigned int var_A67D;
+unsigned int var_A678;
 unsigned int var_A679;
 unsigned int var_A67F;
-unsigned int var_A67D;
-unsigned int var_A67E;
 unsigned int var_A67B;
 unsigned int var_A67C;
 // ebss-end
 
 
-unsigned int sub_3EF0F4(unsigned int a1, unsigned int *a2)
+unsigned int sub_3EF0F4(unsigned int len, unsigned int *p)
 {
-    int s4;
-    unsigned int s5;
-    unsigned int s6;
-    s4 = 255;
-    s5 = 255;
-    a1 = a1 - 1;
-    while (a1 != 0) {
-        a2 = a2;
-        s6 = s5 ^ *XAR4++;
-        s5 = s4 ^ auchCRCHi[s6];
-        s4 = auchCRCLo[s6];
-        a1 = a1 - 1;
+    unsigned int lo = 0xFF;
+    unsigned int hi = 0xFF;
+    unsigned int i;
+    while (len--) {
+        i = hi ^ *p++;
+        hi = lo ^ auchCRCHi[i];
+        lo = auchCRCLo[i];
     }
-    return s5 | (s4 << 8);
+    return lo << 8 | hi;
 }
 
 void sub_3EF119(unsigned int a1, unsigned int a2)
@@ -57,9 +52,9 @@ void sub_3EF119(unsigned int a1, unsigned int a2)
         var_A940[a1++] = var_A7D7 & 255;
         var_A940[a1++] = (var_A799 & 0xFF00) >> 8;
         var_A940[a1++] = var_A799 & 255;
-        var_A940[a1++] = (unsigned int)(var_A88E >> 24) & 255;
+        var_A940[a1++] = (var_A88E >> 24) & 255;
         var_A940[a1++] = (var_A88E >> 16) & 255;
-        var_A940[a1++] = (unsigned int)(var_A88E >> 8) & 255;
+        var_A940[a1++] = (var_A88E >> 8) & 255;
         var_A940[a1++] = var_A88E & 255;
         var_A940[a1++] = (var_A7AE & 0xFF00) >> 8;
         var_A940[a1++] = var_A7AE & 255;
@@ -97,9 +92,9 @@ void sub_3EF119(unsigned int a1, unsigned int a2)
         var_A940[a1++] = var_A89A & 255;
         var_A940[a1++] = (var_A79A & 0xFF00) >> 8;
         var_A940[a1++] = var_A79A & 255;
-        var_A940[a1++] = (unsigned int)((unsigned long)var_A898 >> 24) & 255;
+        var_A940[a1++] = (var_A898 >> 24) & 255;
         var_A940[a1++] = (var_A898 >> 16) & 255;
-        var_A940[a1++] = (unsigned int)((unsigned long)var_A898 >> 8) & 255;
+        var_A940[a1++] = (var_A898 >> 8) & 255;
         var_A940[a1++] = var_A898 & 255;
         var_A940[a1++] = 1;
         var_A940[a1++] = 194;
@@ -112,9 +107,9 @@ void sub_3EF119(unsigned int a1, unsigned int a2)
         var_A940[a1++] = var_A786 & 255;
     } else if (var_A837 == 2) {
         var_A940[a1++] = var_A6CF;
-        var_A940[a1++] = (unsigned int)(var_A894 >> 24) & 255;
+        var_A940[a1++] = (var_A894 >> 24) & 255;
         var_A940[a1++] = (var_A894 >> 16) & 255;
-        var_A940[a1++] = (unsigned int)(var_A894 >> 8) & 255;
+        var_A940[a1++] = (var_A894 >> 8) & 255;
         var_A940[a1++] = var_A894 & 255;
         var_A940[a1++] = (int)(var_A85E >> 24) & 255;
         var_A940[a1++] = (int)(var_A85E >> 16) & 255;
@@ -132,9 +127,9 @@ void sub_3EF119(unsigned int a1, unsigned int a2)
         var_A940[a1++] = (var_A811 & 0xFF00) >> 8;
         var_A940[a1++] = var_A811 & 255;
         var_A940[a1++] = var_A76A;
-        var_A940[a1++] = (unsigned int)(var_A89E >> 24) & 255;
+        var_A940[a1++] = (var_A89E >> 24) & 255;
         var_A940[a1++] = (var_A89E >> 16) & 255;
-        var_A940[a1++] = (unsigned int)(var_A89E >> 8) & 255;
+        var_A940[a1++] = (var_A89E >> 8) & 255;
         var_A940[a1++] = var_A89E & 255;
         var_A940[a1++] = (var_A70E & 0xFF00) >> 8;
         var_A940[a1++] = var_A70E & 255;
@@ -299,19 +294,19 @@ void sub_3EF6A6(unsigned int a1)
         a1++;
         var_A7D2 = var_A980[a1];
         a1++;
-        var_A7E3 = (var_A980[a1 + 1] + (var_A980[a1] << 8)) << 1;
+        var_A7E3 = ((var_A980[a1] << 8) + var_A980[a1 + 1]) << 1;
         a1 += 2;
-        var_A839 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A839 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A797 = var_A980[a1];
         a1++;
-        var_A7D1 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7D1 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A7C3 = var_A980[a1];
         a1++;
         var_A7C6 = var_A980[a1];
         a1++;
-        var_A7C1 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7C1 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A6F5 = var_A980[a1];
         a1++;
@@ -335,7 +330,7 @@ void sub_3EF6A6(unsigned int a1)
         a1++;
         var_A78F = var_A980[a1];
         a1++;
-        var_A7E2 = (var_A980[a1 + 1] + (var_A980[a1] << 8)) << 1;
+        var_A7E2 = ((var_A980[a1] << 8) + var_A980[a1 + 1]) << 1;
         a1 += 2;
         var_A7BC = var_A980[a1];
         a1++;
@@ -344,25 +339,25 @@ void sub_3EF6A6(unsigned int a1)
         a1++;
         var_A769 = var_A980[a1];
         a1++;
-        var_A76C = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A76C = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         if (var_A769 == 1 && var_A70A != 0 && var_A71C >= 5) {
             var_A76C = var_A712;
         }
-        var_A818 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A818 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A81B = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A81B = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A81A = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A81A = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A838 |= 1;
     } else if (var_A980[a1] == 1) {
         a1++;
-        var_A8A4 = ACC{(long)(var_A980[a1 + 1] + (var_A980[a1] << 8)) << 16 >> 16:(var_A980[a1 + 1] + (var_A980[a1] << 8)) << 16 & 0} + (var_A980[a1 + 3] + (var_A980[a1 + 2] << 8));
+        var_A8A4 = ((unsigned long)((var_A980[a1] << 8) + var_A980[a1 + 1]) << 16 & 0xFFFF0000) + ((var_A980[a1 + 2] << 8) + var_A980[a1 + 3]);
         a1 += 4;
-        var_A748 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A748 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A772 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A772 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         var_A771 = (unsigned long)var_A772 * 96 / 100;
         a1 += 2;
         var_A773 = var_A772;
@@ -370,31 +365,31 @@ void sub_3EF6A6(unsigned int a1)
             var_A772 = (unsigned long)var_A772 * 105 / 100;
             var_A748 = (unsigned long)var_A748 * 86 / 100;
         }
-        var_A824 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A824 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A827 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A827 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A826 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A826 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A821 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A821 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A820 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A820 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A823 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A823 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A822 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A822 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A80D = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A80D = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A78B = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A78B = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A790 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A790 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A80C = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A80C = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A80F = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A80F = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A80E = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A80E = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         if (var_A834 == 0) {
             var_A834 = var_A980[a1];
@@ -405,19 +400,19 @@ void sub_3EF6A6(unsigned int a1)
         var_A838 |= 2;
     } else if (var_A980[a1] == 2) {
         a1++;
-        var_A809 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A809 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A808 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A808 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A80B = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A80B = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A80A = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A80A = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A815 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A815 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A78D = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A78D = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A796 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A796 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A7D6 = var_A980[a1];
         a1++;
@@ -427,7 +422,7 @@ void sub_3EF6A6(unsigned int a1)
         a1++;
         var_A7C9 = var_A980[a1];
         a1++;
-        var_A7BB = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7BB = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A7BF = var_A980[a1];
         a1++;
@@ -435,11 +430,11 @@ void sub_3EF6A6(unsigned int a1)
         a1++;
         var_A7B5 = var_A980[a1];
         a1++;
-        var_A7B3 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7B3 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7B8 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7B8 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A744 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A744 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A7B0 = var_A980[a1];
         a1++;
@@ -457,38 +452,38 @@ void sub_3EF6A6(unsigned int a1)
         var_A838 |= 4;
     } else if (var_A980[a1] == 3) {
         a1++;
-        var_A7C5 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7C5 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7CD = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7CD = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7C2 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7C2 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7C8 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7C8 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7CB = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7CB = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7C7 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7C7 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7CA = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7CA = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7CC = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7CC = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7B7 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7B7 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7B6 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7B6 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7B9 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7B9 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7B4 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7B4 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A7F6 = var_A980[a1];
         a1++;
         a1 += 2;
-        var_A6FE = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A6FE = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        if (var_A6FE < -32768) {
+        if (var_A6FE < 0x8000) {
             var_A6FE = 0x8000;
-        } else if (var_A6FE > -16384) {
+        } else if (var_A6FE > 0xC000) {
             var_A6FE = 0xC000;
         }
         var_A67F = var_A980[a1];
@@ -502,11 +497,11 @@ void sub_3EF6A6(unsigned int a1)
         a1++;
         var_A7AC = var_A980[a1];
         a1++;
-        var_A7F1 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7F1 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7F5 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7F5 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7F4 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7F4 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A778 = var_A980[a1];
         a1++;
@@ -522,7 +517,7 @@ void sub_3EF6A6(unsigned int a1)
         a1++;
         var_A6AB = var_A980[a1];
         a1++;
-        var_A709 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A709 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A8DC.x0 = var_A980[a1];
         a1++;
@@ -537,48 +532,48 @@ void sub_3EF6A6(unsigned int a1)
         var_A838 |= 16;
     } else if (var_A980[a1] == 5) {
         a1++;
-        var_A831 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A831 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A832 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A832 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A830 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A830 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A82E = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A82E = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A82F = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A82F = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A841 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A841 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A840 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A840 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A83F = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A83F = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7FD = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7FD = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7FC = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7FC = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7FF = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7FF = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7FE = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7FE = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A67F = var_A980[a1];
         a1++;
-        var_A72B = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A72B = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         var_A838 |= 32;
     } else if (var_A980[a1] == 6) {
         a1++;
-        var_A7F9 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7F9 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A7F8 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A7F8 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A805 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A805 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A804 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A804 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A807 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A807 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
-        var_A806 = var_A980[a1 + 1] + (var_A980[a1] << 8);
+        var_A806 = (var_A980[a1] << 8) + var_A980[a1 + 1];
         a1 += 2;
         s2 = var_A980[a1];
         a1++;
@@ -614,26 +609,22 @@ void task5(void)
             os_tcb[5].count = 0;
             os_tcb[5].period = 60;
         } else {
-            s3 = 0;
-            if (s3 < 45) {
-                do {
-                    var_A940[s3] = 0;
-                    s3++;
-                } while (s3 < 45);
+            for (s3 = 0; s3 < 45; s3++) {
+                var_A940[s3] = 0;
             }
             if (SciaRegs.SCIHBAUD != 2) {
                 var_A940[0] = 68;
                 var_A940[1] = var_A7D4;
                 var_A940[2] = var_A7CF;
-                var_A940[3] = (unsigned int)(var_A874 >> 24) & 255;
+                var_A940[3] = (var_A874 >> 24) & 255;
                 var_A940[4] = (var_A874 >> 16) & 255;
-                var_A940[5] = (unsigned int)(var_A874 >> 8) & 255;
+                var_A940[5] = (var_A874 >> 8) & 255;
                 var_A940[6] = var_A874 & 255;
                 s4 = (var_A74C & 255) | (var_A768 << 8);
                 var_A940[7] = (s4 >> 8) & 255;
                 var_A940[8] = s4 & 255;
                 var_A940[9] = var_A751;
-                var_A701 = *var_A6FE;
+                var_A701 = *(int *)var_A6FE;
                 var_A940[10] = (var_A701 >> 8) & 255;
                 var_A940[11] = var_A701 & 255;
                 sub_3EF119(12, var_A837);
@@ -645,7 +636,7 @@ void task5(void)
                         var_A837 = 0;
                     }
                 }
-                s2 = sub_3EF0F4(43, 43328);
+                s2 = sub_3EF0F4(43, (unsigned int *)&var_A940);
                 var_A940[43] = s2 >> 8;
                 var_A940[44] = s2 & 255;
                 var_A7A2 = 0;
@@ -674,10 +665,9 @@ void task4(void)
             sub_3F1E1B(0x200000);
         } else {
             if ((s1 & 8)) {
-                goto L_3EFCA1;
-                do {
+                while ((s2 = ring_read(0, &s3)) == 0) {
                     if (var_A7A5 == 0) {
-                        if (s3 == 67) {
+                        if (s3 == 'C') {
                             var_A980[0] = s3;
                             if (var_A7A5 < 200) {
                                 var_A7A5++;
@@ -689,24 +679,22 @@ void task4(void)
                         var_A980[var_A7A5] = s3;
                         var_A7A5++;
                     }
-                    L_3EFCA1:;
-                    s2 = ring_read(0, &s3);
-                } while (s2 == 0);
-                s4 = var_A980[44] + (var_A980[43] << 8);
-                if (s4 == (long)sub_3EF0F4(43, 43392)) {
+                }
+                s4 = (var_A980[43] << 8) + var_A980[44];
+                if (s4 == (long)sub_3EF0F4(43, var_A980)) {
                     if (var_A67C != (long)s4) {
                         var_A67C = s4;
                         if (var_A980[1] == 4) {
                             sub_3F22A0();
                         }
-                        var_A874 = ACC{var_A874 >> 16:(unsigned int)var_A874 & 61503} + (var_A980[2] << 4);
+                        var_A874 = (var_A874 & 0xFFFFF03F) + (var_A980[2] << 4);
                         if (sub_3F1E38() != 0) {
                             sub_3F2249(3);
                             if (sub_3F1E6A() == 0) {
                                 sub_3EFDAE(0);
                             }
                         }
-                        var_A846 = ACC{(long)(var_A980[4] + (var_A980[3] << 8)) << 16 >> 16:(var_A980[4] + (var_A980[3] << 8)) << 16 & 0} + (var_A980[6] + (var_A980[5] << 8));
+                        var_A846 = ((unsigned long)((var_A980[3] << 8) + var_A980[4]) << 16 & 0xFFFF0000) + ((var_A980[5] << 8) + var_A980[6]);
                         if (var_A721 == 1 && var_A72A == 1) {
                             sub_3F2249(0);
                             sub_3EFDAE(0);
