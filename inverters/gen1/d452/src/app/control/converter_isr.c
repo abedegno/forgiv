@@ -5,6 +5,7 @@
    and the remainder is carried to the next step. */
 #include "globals.h"
 
+/* match: these callers take an unsigned int; util.c defines both with a long */
 extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
@@ -139,7 +140,12 @@ unsigned int freq_shift_hits = 0;
 long dcdc_i_sum = 0;
 // ebss-end
 
-/* change-over to off-grid running when the grid voltage dips */
+/* The change-over to off-grid running, called from epwm3_isr. It starts when ups.enable is 1 and
+   the grid voltage goes from good to bad with more than 200.0 V on the high side of the battery
+   converter, or by ups_force. It blocks the bridge, clears the inverter's loops, puts the battery
+   converter into discharge, moves the relays to off grid and sets the state to running off grid;
+   epwm3_isr goes on from there. When the inverter already runs off grid it checks every 21 passes
+   whether the battery must help (ups_force) or can be charged. match: "dead" is never used. */
 void ups_transfer(void)
 {
     long long dead;
@@ -253,7 +259,7 @@ void ups_transfer(void)
     }
 }
 
-/* three empty loops */
+/* Three empty loops: a pause of some cycles between two switch settings. */
 void short_delay(void)
 {
     unsigned int i = 0;
@@ -261,7 +267,13 @@ void short_delay(void)
     }
 }
 
-/* ECAP1: grid period, PWM period and active frequency shift */
+/* ECAP1, once per grid period: measures the period (90 MHz counts), hands the period's sums to
+   task1 and sets pwm_period to 1/768 of it (x 1365 / 2^20, 1674 to 2930): the counters run up and
+   down, so a grid period has 384 PWM periods. While running it shifts the PWM period by 12 counts,
+   24 with freq_shift_on, 15 periods one way and 15 the other: when the grid period follows by more
+   than 5000 counts 4 times in a row, the inverter is alone (island_found) and the converters
+   restart. match: the first ECCLR line only reads the flag, and both arms of the test on
+   freq_shift_hits are the same. */
 interrupt void grid_period_isr(void)
 {
     unsigned long period;
@@ -419,7 +431,7 @@ interrupt void grid_period_isr(void)
     PieCtrlRegs.PIEACK.all = 8;
 }
 
-/* ECAP2: off-grid period */
+/* ECAP2: the period of the off-grid voltage. Toggles GPIO10 at each edge. */
 interrupt void ecap2_isr(void)
 {
     unsigned long period;
@@ -444,7 +456,11 @@ interrupt void ecap2_isr(void)
     PieCtrlRegs.PIEACK.all = 8;
 }
 
-/* inverter current loop */
+/* Once per PWM period, 384 times per grid period: the inverter bridge (EPWM3 and EPWM4). In order:
+   the change-over, the relay pulses, the ADC zeros after start, the samples, the current reference,
+   the current loop and the duty, and the sums for the measurements. The reference comes from the
+   bus voltage loop (once per half period) and the reactive share on grid, and from the voltage loop
+   off grid. */
 interrupt void epwm3_isr(void)
 {
     if (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0) {
@@ -464,6 +480,7 @@ interrupt void epwm3_isr(void)
     if (grid_connected == 0) {
         ct_step_mode1 = CT_STEP_OFF;
     }
+    /* bridge off: outputs forced low */
     if (inv_state == INV_OFF) {
         inv_pwm_on = 0;
         i_sign = 1;
@@ -481,6 +498,7 @@ interrupt void epwm3_isr(void)
         pwm3_low_on = 0;
         inv_duty = 0;
     }
+    /* the change-over: 340 passes (18 ms at 50 Hz) with the bridge off, then off-grid running */
     if (ups.active == 1) {
         if (ups_pass_cnt < 340) {
             ups_pass_cnt++;
@@ -575,6 +593,7 @@ interrupt void epwm3_isr(void)
         ups_pass_cnt = 0;
         var_A726 = 1;
     }
+    /* the output relay: on for 2 passes of 3 */
     if (relay_pulse_cnt >= 10) {
         if (relay_pulse_div < 2) {
             relay_pulse_div++;
@@ -586,6 +605,7 @@ interrupt void epwm3_isr(void)
     } else {
         relay_pulse_div = 0;
     }
+    /* running: start the PV stage and the battery converter */
     if (connect_countdown == 0 && connect_step == 0) {
         if (pv_ok == 1) {
             pv_stage_on = 1;
@@ -598,6 +618,7 @@ interrupt void epwm3_isr(void)
             }
         }
     }
+    /* the samples */
     while (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0);
     AdcRegs.ADCINTFLGCLR.bit.ADCINT1 = 1;
     pv1_i_smp = AdcResult.ADCRESULT2;
@@ -610,6 +631,7 @@ interrupt void epwm3_isr(void)
     grid_v_smp = AdcResult.ADCRESULT10;
     eps_v_smp = AdcResult.ADCRESULT11;
     dcdc_i_smp = AdcResult.ADCRESULT15;
+    /* 4 s after the settings arrive: 768 samples for the zero of each sensor */
     if (adc_zero_wait < 0x12C00 && arm_pages_seen == ARM_PAGES_ALL) {
         adc_zero_wait += 1;
     }
@@ -640,6 +662,7 @@ interrupt void epwm3_isr(void)
     dci_smp -= dci_zero;
     inv_i_avg = (inv_i_smp2 + inv_i_smp) >> 1;
     if (run_mode == RUN_ON) {
+        /* dci_trim: one count every 3 s of running while dci_mean is beyond 150 */
         if (dci_trim_div < 57616) {
             dci_trim_div += 1;
         }
@@ -661,6 +684,7 @@ interrupt void epwm3_isr(void)
         dci_trim = 0;
         dci_trim_div = 0;
     }
+    /* to 0.1 V and 0.01 A; two readings above 400.0 V, or 42.00 A on grid, restart the converters */
     grid_v_adc = (long)grid_v_smp * 2104 >> 10;
     eps_v_adc = (long)eps_v_smp * 2104 >> 10;
     relay_v_adc = (long)relay_v_smp * 2104 >> 10;
@@ -696,11 +720,13 @@ interrupt void epwm3_isr(void)
     } else {
         inv_i_high_cnt = 0;
     }
+    /* the current reference */
     inv_cmp_pos = 0;
     inv_cmp_neg = 0;
     if (inv_state != INV_OFF) {
         if (inv_state == INV_GRID) {
             if (inv_phase == 0 || inv_phase == PHASE_HALF) {
+                /* the peak current: by the power in a PV_BUS_RAMP mode, else a PI loop on the bus voltage */
                 if (pv1_boost_on == 0 && pv2_boost_on == 0 && pv_bus_mode_now > 10) {
                     if (inv_p_now < power_limit) {
                         if (inv_i_peak < inv_i_limit) {
@@ -746,6 +772,7 @@ interrupt void epwm3_isr(void)
                 } else {
                     i_sign = 0xFFFF;
                 }
+                /* the gains by the size of the current, in ADC counts */
                 if (fabs((float)inv_i_peak) < 300 || enable_60hz == 1) {
                     if ((hr176 & HR176_LOW_GAIN)) {
                         inv_kp = 36180;
@@ -770,6 +797,7 @@ interrupt void epwm3_isr(void)
                     inv_ki = 29490;
                 }
             }
+            /* the active part follows the sine of inv_phase, the reactive part that of inv_phase_q */
             inv_i_active = (int)((long)inv_i_peak * sine_tbl[inv_phase] >> 14) - dci_trim;
             if (inv_phase == 0) {
                 react_peak_last = react_peak;
@@ -819,6 +847,7 @@ interrupt void epwm3_isr(void)
             inv_i_ref = inv_i_active + ct_sign * inv_i_react;
         } else if (inv_state == INV_EPS) {
             i_sign = 1;
+            /* off grid: PI loop on the output voltage; during the relay steps it follows the grid */
             eps_v_err_last = eps_v_err;
             if (connect_step == 0) {
                 if (bus_v_adc < bus_v_min_ref - 150) {
@@ -858,6 +887,7 @@ interrupt void epwm3_isr(void)
         } else {
             inv_i_ref = 0;
         }
+        /* the current loop, 14 fraction bits; on grid the grid voltage is added to its result */
         inv_i_err_last2 = inv_i_err_last;
         inv_i_err_last = inv_i_err;
         inv_i_err = inv_i_ref - inv_i_avg;
@@ -892,6 +922,7 @@ interrupt void epwm3_isr(void)
             inv_duty = inv_i_out;
         }
         inv_duty = (long)inv_duty * bus_scale >> 12;
+        /* 26 passes in a row at full duty restart the converters */
         if (inv_duty > pwm_period || inv_duty < -pwm_period) {
             duty_sat_cnt++;
             if (duty_sat_cnt > 25) {
@@ -933,6 +964,7 @@ interrupt void epwm3_isr(void)
                 inv_duty = 0;
             }
         }
+        /* one leg by the sign of the duty; the first pulse of a half wave is shortened */
         if (inv_duty > 0 || (inv_duty == 0 && inv_phase_plain >= 0 && inv_phase_plain < PHASE_HALF)) {
             inv_cmp_pos = inv_duty;
             inv_cmp_neg = 0;
@@ -979,6 +1011,7 @@ interrupt void epwm3_isr(void)
             }
         }
     }
+    /* the sums for task1 */
     EPwm4Regs.CMPA.half.CMPA = inv_cmp_pos;
     EPwm3Regs.CMPA.half.CMPA = inv_cmp_neg;
     leak_sum += (long)leak_adc;
@@ -1025,7 +1058,10 @@ interrupt void epwm3_isr(void)
     PieCtrlRegs.PIEACK.all = 4;
 }
 
-/* PV boost and battery converter loops */
+/* EPWM4, once per PWM period: counts the phase, then the two PV boosts (EPWM1 A and B) and the
+   battery converter (EPWM5 on the high side, EPWM7 and EPWM8 on the battery side). Each has an
+   outer voltage loop, run once per half period, and an inner current loop, run every time. Also the
+   fast bus voltage checks, and the DC voltage sums for task3. */
 interrupt void control_isr(void)
 {
     int err;
@@ -1046,6 +1082,7 @@ interrupt void control_isr(void)
         EPwm1Regs.AQCSFRC.bit.CSFB = 0;
     }
     bus_v_ref_now = bus_v_ref;
+    /* the phase: 0 to 383, set to 1 at each zero crossing, held at 0 when it is ahead */
     if (grid_sync == 0 && grid_phase == 0 && grid_present == 1) {
         grid_phase = 0;
     } else {
@@ -1055,6 +1092,7 @@ interrupt void control_isr(void)
             grid_sync = 0;
         }
     }
+    /* without a grid the period is fixed, and the sums are handed over here */
     if (grid_phase == PHASE_STEPS) {
         grid_phase = 0;
         if (grid_present == 0) {
@@ -1098,6 +1136,7 @@ interrupt void control_isr(void)
             os_post_isr(1, EV_NO_GRID);
         }
     }
+    /* just after a zero crossing: the inverter bridge may start */
     if (grid_phase == 2 && bus_ramp_state == BUS_RAMP_DONE && inv_state == INV_OFF && trip_timer == 0) {
         if (((mppt_running == 1 && pv_ok == 1) || pv_ok == 0) && relay_v_rms > 1600 && output_relay_en == 1 && grid_connected == 1) {
             inv_state = INV_GRID;
@@ -1106,6 +1145,7 @@ interrupt void control_isr(void)
             inv_state = INV_EPS;
         }
     }
+    /* the phase of the current: turned by phase_offset, moved by phase_lead */
     inv_phase_plain = grid_phase + phase_offset;
     if (inv_phase_plain >= PHASE_STEPS) {
         inv_phase_plain -= PHASE_STEPS;
@@ -1117,6 +1157,7 @@ interrupt void control_isr(void)
     if (inv_phase >= PHASE_STEPS) {
         inv_phase -= PHASE_STEPS;
     }
+    /* the bus reference comes down from the voltage at the start, 3.0 V every 100 half periods */
     if ((inv_phase == 0 || inv_phase == PHASE_HALF) && run_mode == RUN_ON) {
         if (grid_connected == 1) {
             if (pv1_boost_on == 1 || pv2_boost_on == 1) {
@@ -1178,6 +1219,7 @@ interrupt void control_isr(void)
         }
     }
     if (inv_phase == 0 || inv_phase == PHASE_HALF) {
+        /* the bus voltage error, or that of the PV input that feeds the bus directly */
         bus_v_err_last = bus_v_err;
         if (pv_direct == 1) {
             bus_v_err = bus_v_ref_now - pv1_v;
@@ -1211,6 +1253,7 @@ interrupt void control_isr(void)
     if (grid_phase_q >= PHASE_STEPS) {
         grid_phase_q -= PHASE_STEPS;
     }
+    /* the samples */
     while (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0);
     AdcRegs.ADCINTFLGCLR.bit.ADCINT1 = 1;
     pv1_v_smp = AdcResult.ADCRESULT0;
@@ -1251,6 +1294,7 @@ interrupt void control_isr(void)
     pv2_i_adc = (long)pv2_i_avg * 827 >> 10;
     dcdc_i_adc = (long)dcdc_i_avg * 980 >> 10;
     bus_v_adc = (unsigned long)bus_v_smp * 1516 >> 10;
+    /* bus over-voltage; bus_high cuts the boosts and the discharge in this pass */
     if (bus_v_adc > 1000) {
         if (bus_v_adc > bus_v_limit + 100 && bus_ov_wait >= 5) {
             fault_set(FAULT_BUS_V);
@@ -1267,6 +1311,7 @@ interrupt void control_isr(void)
             bus_high = 0;
         }
     }
+    /* a sagging bus: 35.0 V under the floor at once, 15.0 V for 48000 passes (2.5 s) */
     if (grid_connected == 1 && inv_state != INV_OFF) {
         if (((pv_stage_on == 1 && mppt_running == 1) || (pv_stage_on == 0 && dcdc_running == 1)) && (batt_cal_request == 0 || (batt_cal_request == 1 && dcdc_running == 1))) {
             if (bus_v_floor > bus_v_adc + 350) {
@@ -1291,12 +1336,14 @@ interrupt void control_isr(void)
             }
         }
     }
+    /* battery above 60.00 V: converter reset; above 62.00 V: warning */
     if (batt_v_adc > 6000) {
         dcdc_reset = 1;
     }
     if (batt_v_adc > 6200) {
         warning_set(WARN_BATT_V);
     }
+    /* PV1: voltage loop once per half period, then the current loop */
     if (pv_stage_on == 1 && mppt_running == 1) {
         if (pv1_boost_on == 1) {
             if (inv_phase == 0 || inv_phase == PHASE_HALF) {
@@ -1533,6 +1580,7 @@ interrupt void control_isr(void)
         }
         EPwm1Regs.CMPB = pwm_period - pv2_duty;
     }
+    /* the battery converter, charge: first the battery side duty rises, then the loops run */
     if (dcdc_mode == DCDC_CHARGE && dcdc_reset == 0 && bus_v_adc > bus_v_floor - 400 && trip_timer == 0 && ups.active != 1) {
         discharge_ramp_div = 0;
         discharge_ctrl_clear();
@@ -1551,6 +1599,7 @@ interrupt void control_isr(void)
             dcdc_running = 1;
             if (inv_phase == 0 || inv_phase == PHASE_HALF) {
                 if (grid_connected == 0) {
+                    /* off grid the bus voltage limits the charge current; on grid -10000 leaves it free */
                     if (charge_bus_i == -10000) {
                         charge_bus_i = 0;
                     }
@@ -1585,6 +1634,7 @@ interrupt void control_isr(void)
                         charge_i_ref = 0;
                     }
                 }
+                /* the battery voltage loop; the weaker of the two currents counts */
                 charge_batt_i_last = charge_batt_i;
                 charge_v_err_last = charge_v_err;
                 if (battery_type == BATT_TYPE_LEAD) {
@@ -1667,8 +1717,11 @@ interrupt void control_isr(void)
     } else if ((dcdc_mode == DCDC_DISCHARGE && dcdc_reset == 0 && trip_timer == 0) || ups.active == 1 || (hv_v <= 2400 && dcdc_reset == 0 && trip_timer == 0 && ups.active == 0 && ups.enable == 1)) {
         charge_ramp_div = 0;
         charge_ctrl_clear();
+        /* discharge, also in a change-over and to keep the high side up when ups.enable is 1; off grid
+           the high side is first charged from the bus (GPIO41 toggles meanwhile) */
         if (grid_connected == 0 && dcdc_reset == 0 && bus_v_adc > 2900 && trip_timer == 0 && hv_v_adc < 2800 && hv_precharge_done == 0) {
             discharge_ctrl_clear();
+            /* match: only this arm can run, because of the test above */
             if (hv_v_adc < 2800) {
                 hv_precharge_down_div = 0;
                 hv_precharge_up_div++;
@@ -1843,6 +1896,7 @@ interrupt void control_isr(void)
         EPwm8Regs.CMPB = 0;
         EPwm5Regs.CMPB = pwm_period;
     }
+    /* the DC sums, for task3 at the quarter and three quarters of the period */
     pv1_v_sum += (long)pv1_v_adc;
     pv2_v_sum += (long)pv2_v_adc;
     bus_v_sum += (long)bus_v_adc;

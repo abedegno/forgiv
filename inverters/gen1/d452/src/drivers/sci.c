@@ -1,4 +1,6 @@
 // cflags: -Ooff
+/* sci.c: the two serial ports, 0 to the ARM and 1 to the BMS: receive rings, transmission, and the pass-through
+   of a BMS update. */
 #include "F2806x_Device.h"
 #include "F2806x_Sci.h"
 #include "os.h"
@@ -11,6 +13,7 @@ SCI_TX sci_tx_state[SCI_PORTS];
 SCI_RX sci_rx_ring[SCI_PORTS];
 /* ebss-end */
 
+/* Empties the receive ring of a port and gives it its size. */
 void ring_reset(unsigned int port, unsigned int size)
 {
     SCI_RX *r;
@@ -27,6 +30,11 @@ void ring_reset(unsigned int port, unsigned int size)
     sci_tx_state[port].busy = 0;
 }
 
+/* A byte received on port 0 (ARM) or 1 (BMS). A receive error resets the port first. Normally the
+   byte goes to the ring; for the ARM only once the first byte is 'C', and the 45th wakes task4
+   (EVM_ARM_FRAME). During a BMS update the bytes pass straight through: a block from the ARM starts
+   with "BMS" and one more byte and is 1034 bytes long; the bytes from the fifth on go to the BMS,
+   and update_tail keeps the fifth to the seventh. */
 void sci_rx(unsigned int port)
 {
     SCI_RX *r;
@@ -131,6 +139,8 @@ void sci_rx(unsigned int port)
     }
 }
 
+/* Sends the next byte of arm_tx_frame or bms_tx_buf, or stops the transmit interrupt after the
+   last. */
 void sci_tx(unsigned int port)
 {
     if (port == 0) {
@@ -156,6 +166,7 @@ void sci_tx(unsigned int port)
     }
 }
 
+/* Takes a byte out of the ring; returns 1 when it is empty. */
 unsigned int ring_read(unsigned int port, unsigned int *out)
 {
     SCI_RX *r;
@@ -176,6 +187,7 @@ unsigned int ring_read(unsigned int port, unsigned int *out)
     return 0;
 }
 
+/* Queues a buffer for a port; returns 1 when it is busy. match: it starts port 0 whatever port is. */
 unsigned int sci_send(unsigned int port, unsigned int len, unsigned int *buf)
 {
     SCI_TX *t;
@@ -190,6 +202,7 @@ unsigned int sci_send(unsigned int port, unsigned int len, unsigned int *buf)
     return 0;
 }
 
+/* 0 when a byte has arrived, 1 otherwise. */
 unsigned int sci_rx_ready(unsigned int port)
 {
     if (port == 0) {
@@ -205,6 +218,7 @@ unsigned int sci_rx_ready(unsigned int port)
     }
 }
 
+/* 0 when the port can take a byte, 1 otherwise. */
 unsigned int sci_tx_ready(unsigned int port)
 {
     if (port == 0) {
@@ -220,6 +234,7 @@ unsigned int sci_tx_ready(unsigned int port)
     }
 }
 
+/* Sends one byte. */
 void sci_putc(unsigned int port, unsigned int c)
 {
     if (port == 0) {
@@ -231,6 +246,7 @@ void sci_putc(unsigned int port, unsigned int c)
     }
 }
 
+/* Reads the byte received. */
 unsigned int sci_getc(unsigned int port)
 {
     if (port == 0)

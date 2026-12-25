@@ -12,6 +12,7 @@ const unsigned int version = 0x01C4;    /* 452 */
 const unsigned int app_valid = 0x00AA;
 
 #pragma CODE_SECTION(app_entry, "app_entry")
+/* The boot loader's jump into the application. */
 void app_entry(void)
 {
     start();

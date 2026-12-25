@@ -180,7 +180,8 @@ extern unsigned int pv1_idle_cnt;            /* 1200 passes set pv1_boost_idle *
 extern unsigned int relay_pulse_div;         /* passes between edges */
 extern unsigned int half_wave;               /* 1 in the positive half */
 extern unsigned int inv_pwm_on;              /* 0 loads the PWM force at once */
-/* hv_precharge_up_div: control_isr: divider of the rising precharge duty; it is tested for not 0, so every pass counts */
+/* hv_precharge_up_div: control_isr: divider of the rising precharge duty; it is tested for not 0, so
+   every pass counts */
 extern unsigned int hv_precharge_up_div;
 /* hv_precharge_down_div: control_isr: divider of the falling precharge duty, as hv_precharge_up_div */
 extern unsigned int hv_precharge_down_div;

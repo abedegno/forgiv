@@ -34,17 +34,18 @@ unsigned int bus_sag_cnt = 0;
 unsigned int precharge_mode_last = 0;
 // ebss-end
 
-/* empty in this version */
+/* Empty in this version: nothing switches for the insulation test of PV1. */
 void iso_relay1_set(unsigned int level)
 {
 }
 
-/* empty in this version */
+/* Empty in this version: nothing switches for the insulation test of PV2. */
 void iso_relay2_set(unsigned int level)
 {
 }
 
-/* insulation test, PV input 1 */
+/* 1 when iso_adc is between iso_low and iso_high thousandths of the PV1 voltage. 5 bad readings in
+   a row set FAULT_ISOLATION; 5 good ones, with slightly tighter limits, clear it. */
 unsigned int iso_test_pv1(void)
 {
     if (iso_pv1_cnt < 5) {
@@ -75,7 +76,7 @@ unsigned int iso_test_pv1(void)
     return iso_pv1_ok;
 }
 
-/* insulation test, PV input 2 */
+/* As iso_test_pv1, for PV2. */
 unsigned int iso_test_pv2(void)
 {
     if (iso_pv2_cnt < 5) {
@@ -106,7 +107,10 @@ unsigned int iso_test_pv2(void)
     return iso_pv2_ok;
 }
 
-/* runs the insulation tests before a start */
+/* The insulation test before a start: 200 passes to settle, then 600 for PV1 and 600 for PV2, of
+   which the last 100 count. iso_low depends on the PV voltage and the grid, and adds both inputs'
+   parts; iso_high is 390 on grid and 480 off. Skipped (iso_ok 1) with MODH_NO_ISO and when both
+   inputs are in use more than 150.0 V apart. */
 void iso_check(void)
 {
     iso_pv1_ratio = (unsigned long)iso_adc * 1000 / pv1_v;
@@ -251,7 +255,8 @@ void iso_check(void)
     }
 }
 
-/* fault 0x10000000 */
+/* FAULT_PV_V after 4 passes with an input above bus_v_limit, cleared after 250 passes 2.0 V below
+   it. */
 void pv_over_v_check(void)
 {
     if (pv1_v > bus_v_limit || pv2_v > bus_v_limit) {
@@ -283,7 +288,9 @@ void pv_over_v_check(void)
     }
 }
 
-/* fault 0x400000, and overload when the bus sags off grid */
+/* FAULT_BUS_V after 3 passes more than 20.0 V above bus_v_limit, cleared after 250 passes 10.0 V
+   below it. A bus more than 60.0 V under bus_v_floor for 5 passes is an overload when the battery
+   feeds it off grid, and otherwise stops the inverter. */
 void bus_v_check(void)
 {
     if (bus_v > bus_v_limit + 200) {
@@ -328,7 +335,8 @@ void bus_v_check(void)
     }
 }
 
-/* open-loop boost duty that lifts the bus */
+/* While precharge_on: raises the duty of the boost of the higher input step by step, to at most
+   700, as long as the bus is below bus_v_ref and the input is less than 12.0 V above the bus. */
 void boost_precharge(void)
 {
     if (precharge_on == 0) {
@@ -396,7 +404,10 @@ void boost_precharge(void)
     }
 }
 
-/* every half grid period: DC side */
+/* Every half grid period (EVM_DC_SUMS): the DC voltages, the PV power, the ADC zeros once after
+   start, then the checks, the insulation test, the precharge and the trackers. pv_ok needs 300
+   passes (3 s at 50 Hz) above pv_start_v, 30000 after the PV voltage fell away while a boost ran
+   before the start. After a request to the BMS it also turns the RS485 driver off again. */
 void task3(void)
 {
     unsigned int events;

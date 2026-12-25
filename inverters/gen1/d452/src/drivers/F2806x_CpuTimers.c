@@ -1,4 +1,5 @@
 // cflags: -Ooff
+/* F2806x_CpuTimers.c: TI's timer support. */
 #include "F2806x_Device.h"
 #include "F2806x_CpuTimers.h"
 
@@ -8,6 +9,7 @@ struct CPUTIMER_VARS CpuTimer1;
 struct CPUTIMER_VARS CpuTimer2;
 /* ebss-end */
 
+/* TI's: stops the three CPU timers and gives them the longest period. */
 void InitCpuTimers(void)
 {
     CpuTimer0.RegsAddr = &CpuTimer0Regs;
@@ -30,6 +32,7 @@ void InitCpuTimers(void)
     CpuTimer2Regs.TCR.bit.TRB = 1;
 }
 
+/* TI's: sets a timer's period (Freq in MHz x Period in us) and its interrupt; it stays stopped. */
 void ConfigCpuTimer(struct CPUTIMER_VARS *Timer, float Freq, float Period)
 {
     unsigned long PeriodInClocks;

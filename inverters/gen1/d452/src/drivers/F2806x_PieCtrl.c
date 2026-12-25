@@ -1,7 +1,9 @@
 // cflags: -Ooff
+/* F2806x_PieCtrl.c: TI's interrupt controller support. */
 #include "F2806x_Device.h"
 #include "F2806x_PieCtrl.h"
 
+/* TI's: disables all PIE interrupts and clears their flags. */
 void InitPieCtrl(void)
 {
     DINT;
@@ -32,6 +34,7 @@ void InitPieCtrl(void)
     PieCtrlRegs.PIEIFR12.all = 0;
 }
 
+/* TI's: turns the PIE on and accepts all groups. No caller in the image. */
 void EnableInterrupts(void)
 {
     PieCtrlRegs.PIECTRL.bit.ENPIE = 1;

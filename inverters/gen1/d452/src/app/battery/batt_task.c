@@ -1,8 +1,9 @@
 // cflags: -Ooff
-/* batt_task.c: task2: the battery. batt_mode is 0 idle, 1 to 3 charge, 4 float, 5 discharge, 6 fault,
-   7 no battery; task2 also sets the current limits and watches for overload. */
+/* batt_task.c: task2: the battery. The modes are in battery.h. task2 also sets the current limits and
+   watches for overload. */
 #include "globals.h"
 
+/* match: these callers take an unsigned int; util.c defines both with a long */
 extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
@@ -36,14 +37,19 @@ unsigned long batt_i_calc = 0;
 unsigned long full_time = 0;
 // ebss-end
 
-/* clears dcdc_mode and the DC converter's loops */
+/* Turns the battery converter off: clears dcdc_mode, and its loops through dcdc_ctrl_clear. */
 void dcdc_off(void)
 {
     dcdc_mode = DCDC_OFF;
     dcdc_ctrl_clear();
 }
 
-/* the only setter with the BMS alarm rules */
+/* Changes batt_mode and turns the converter off, so that the new mode starts from zero. A BMS alarm
+   refuses a mode: BMS_ALARM_NO_DISCHARGE the discharge (not in a forced charge),
+   BMS_ALARM_NO_CHARGE the charge modes and, in a forced charge, the discharge. The call then
+   changes nothing. Without a battery the mode becomes BATT_ABSENT. While the inverter does not run,
+   a change also restarts the connection countdown, unless PV on grid is ready and HR176_RESTART_WAIT is
+   clear. The charge steps and ups_transfer write batt_mode directly. */
 void set_batt_mode(unsigned int mode)
 {
     if ((bms_alarm & BMS_ALARM_NO_DISCHARGE) && mode == BATT_DISCHARGE && charge_active != 1) {
@@ -59,7 +65,7 @@ void set_batt_mode(unsigned int mode)
             ;
         }
     }
-    if (run_mode != RUN_ON && batt_mode != (long)mode && (pv_ok != 1 || run_enable != 1 || grid_connected != 1 || (hr176 & HR176_NO_WAIT))) {
+    if (run_mode != RUN_ON && batt_mode != (long)mode && (pv_ok != 1 || run_enable != 1 || grid_connected != 1 || (hr176 & HR176_RESTART_WAIT))) {
         connect_restart();
     }
     if (batt_ok == 1) {
@@ -70,7 +76,11 @@ void set_batt_mode(unsigned int mode)
     dcdc_off();
 }
 
-/* chooses charge, discharge or idle */
+/* Chooses charge, discharge or idle, only without a fault or a warning. In this order: calibration
+   (charge), off grid (discharge if the battery has enough, else charge from PV), charge_active,
+   discharge_active, PV present, pv_power_override above 300, and last batt_power_mode 1
+   (discharge). "Enough" is a voltage above the low limit plus batt_low_v_raise and, for lithium, a
+   state of charge above soc_low_latch. */
 void batt_mode_select(void)
 {
     if (fault_any() == 0 && warning_any() == 0) {
@@ -160,7 +170,7 @@ void batt_mode_select(void)
     }
 }
 
-/* batt_mode 0 */
+/* BATT_IDLE: keeps the converter off; a warning moves to BATT_STOPPED. */
 void batt_mode0_idle(void)
 {
     if (warning_any() != 0) {
@@ -171,7 +181,8 @@ void batt_mode0_idle(void)
     dcdc_off();
 }
 
-/* batt_mode 1 */
+/* BATT_CHARGE_START: sets the voltage target; at 80 % of the charge voltage goes to
+   BATT_CHARGE_MAIN. */
 void batt_mode1_charge(void)
 {
     if (warning_any() != 0) {
@@ -186,7 +197,8 @@ void batt_mode1_charge(void)
     }
 }
 
-/* batt_mode 2 */
+/* BATT_CHARGE_MAIN: at the charge voltage, or at 100 % for lithium, goes to BATT_CHARGE_END and
+   sets the target 0.10 V above the voltage of that moment. */
 void batt_mode2_charge(void)
 {
     if (warning_any() != 0) {
@@ -201,7 +213,10 @@ void batt_mode2_charge(void)
     }
 }
 
-/* batt_mode 3 */
+/* BATT_CHARGE_END: lithium is full after 30000 passes (10 minutes) at 100 %. The charge also ends
+   after 15000 passes (5 minutes) in which the voltage loop asks for less than 100 counts (about 1 A
+   at the converter's high side) and at least 50 less than charge_i_ref: lithium is then full,
+   lead-acid goes to BATT_FLOAT. */
 void batt_mode3_charge(void)
 {
     if (warning_any() != 0) {
@@ -238,7 +253,7 @@ void batt_mode3_charge(void)
     }
 }
 
-/* batt_mode 4 */
+/* BATT_FLOAT: full after 30000 passes, 10 minutes. */
 void batt_mode4_float(void)
 {
     if (warning_any() != 0) {
@@ -254,7 +269,9 @@ void batt_mode4_float(void)
     }
 }
 
-/* batt_mode 5 */
+/* BATT_DISCHARGE: while running, stops at soc_min (lithium) or below batt_low_v_limit. A stop by
+   voltage makes the next discharge harder: soc_low_latch becomes the state of charge, kept between
+   soc_min and soc_min + 3, and batt_low_v_raise grows by 1.00 V, up to 3.00 V. */
 void batt_mode5_discharge(void)
 {
     if (warning_any() != 0) {
@@ -286,7 +303,7 @@ void batt_mode5_discharge(void)
     }
 }
 
-/* batt_mode 6 */
+/* BATT_STOPPED, and any unknown mode: converter off until every warning is gone, then BATT_IDLE. */
 void batt_mode6_fault(void)
 {
     if (warning_any() == 0) {
@@ -295,7 +312,15 @@ void batt_mode6_fault(void)
     dcdc_off();
 }
 
-/* follows ct_power while charging */
+/* Moves charge_i_ref one step, every 20 ms while charging. It is negative, in ADC counts of about
+   0.01 A on the high side of the converter:
+   - back by 5 when the inverter takes more from the grid than power_limit,
+   - 1 further towards dcdc_i_max in a forced charge or a calibration on grid,
+   - otherwise one step for each new meter reading, 5, 10, 20 or 50 by the size of ct_power (limits
+     100, 200 and 500 W): towards more charge on export, towards less on import. With CT_STEP_OFF
+     and batt_power_mode 1 it moves by 1.
+   At charge_p_max or batt_i_limit it goes back by 1; off grid it then asks the PV trackers to hold
+   back (pv_curtail). */
 void charge_i_ref_step(void)
 {
     discharge_i_ref = 0;
@@ -393,7 +418,10 @@ void charge_i_ref_step(void)
     }
 }
 
-/* follows ct_power while discharging */
+/* Moves discharge_i_ref one step, every 20 ms while discharging, in the same counts: back by 5
+   within 150 W of power_limit; one step of 5, 10, 20 or 50 for each new meter reading, up on import
+   (ct_power negative) and down on export; back by 1 at discharge_p_max or batt_i_limit. Off grid it
+   is dcdc_i_max: the bus voltage loop in control_isr then chooses the current. */
 void discharge_i_ref_step(void)
 {
     charge_i_ref = 0;
@@ -449,7 +477,7 @@ void discharge_i_ref_step(void)
     }
 }
 
-/* zeroes the discharge loops */
+/* Zeroes the discharge loops of control_isr. */
 void discharge_ctrl_clear(void)
 {
     discharge_bus_err = 0;
@@ -467,7 +495,7 @@ void discharge_ctrl_clear(void)
     discharge_lv_duty = 0;
 }
 
-/* zeroes the charge loops */
+/* Zeroes the charge loops of control_isr, and the high-side precharge unless discharging. */
 void charge_ctrl_clear(void)
 {
     charge_v_err = 0;
@@ -494,7 +522,8 @@ void charge_ctrl_clear(void)
     }
 }
 
-/* zeroes both */
+/* Zeroes both directions and both current references, and asks control_isr for a reset
+   (dcdc_reset). */
 void dcdc_ctrl_clear(void)
 {
     charge_i_ref = 0;
@@ -505,21 +534,22 @@ void dcdc_ctrl_clear(void)
     charge_ctrl_clear();
 }
 
-/* dcdc_mode 1 */
+/* Clears the loops and starts the converter in the charge direction. */
 void dcdc_start_charge(void)
 {
     dcdc_ctrl_clear();
     dcdc_mode = DCDC_CHARGE;
 }
 
-/* dcdc_mode 2 */
+/* Clears the loops and starts the converter in the discharge direction. */
 void dcdc_start_discharge(void)
 {
     dcdc_ctrl_clear();
     dcdc_mode = DCDC_DISCHARGE;
 }
 
-/* warning bit 1 */
+/* WARN_BATT_V after 3 passes above batt_high_v_set; cleared after 250 passes (5 s) more than 1.00 V
+   below it. batt_high_v_set is the limit before the 5 % that soc_force_adjust adds. */
 void batt_over_v_check(void)
 {
     if (batt_v > batt_high_v_set) {
@@ -542,7 +572,7 @@ void batt_over_v_check(void)
     }
 }
 
-/* warning bit 7 */
+/* WARN_CHARGER_TEMP after 20 passes above 80.0 C, cleared after 20 below 75.0 C. */
 void charger_temp_check(void)
 {
     if (charger_temp > 800) {
@@ -560,7 +590,8 @@ void charger_temp_check(void)
     }
 }
 
-/* warning bit 6; the limit is 5.0 C higher for lithium */
+/* WARN_BATT_TEMP after 20 passes above 50.0 C (lithium 55.0 C), cleared after 20 more than 3.0 C
+   below that. MODH_NO_BATT_TEMP switches it off. */
 void batt_temp_check(void)
 {
     if ((module_h & MODH_NO_BATT_TEMP)) {
@@ -580,7 +611,7 @@ void batt_temp_check(void)
     }
 }
 
-/* clears the BMS readings and latches */
+/* Forgets the BMS readings, the full and empty latches and the voltage raise. */
 void batt_vars_clear(void)
 {
     bms_hr17 = 0;
@@ -603,7 +634,13 @@ void batt_vars_clear(void)
     pv_curtail = 0;
 }
 
-/* every 20 ticks: the battery */
+/* Every 20 ms: the battery. batt_ok after 250 passes (5 s) above 20.00 V. Then the mode and its
+   function, the current reference step, the warnings, the limits and the overload test.
+   - batt_i_limit is batt_capacity times discharge_limit or charge_limit, at most 50.00 A; outside
+     discharge it is 10.00 A up to 48.00 V and from 56.50 V. bms_hr25 lowers it only for lithium
+     with bms_full_poll 1 (charge) or 2 (both).
+   - FAULT_OVERLOAD above 200 % for 5 passes, 150 % for 250 or 110 % for 500; it holds for 40, 20 or
+     10 s. The fifth overload stays: only 10 minutes of running without one clear the count. */
 void task2(void)
 {
     unsigned int events;

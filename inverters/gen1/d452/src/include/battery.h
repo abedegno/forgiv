@@ -4,7 +4,7 @@
 
 /* batt_mode (telemetry byte 2), named after the batt_modeN function that runs in each */
 #define BATT_IDLE         0
-#define BATT_CHARGE_START 1 /* DC converter current at most 1.90 A, until 80 % of the charge voltage */
+#define BATT_CHARGE_START 1 /* converter current at most 190 counts, until 80 % of the charge voltage */
 #define BATT_CHARGE_MAIN  2 /* until the charge voltage, or 100 % */
 #define BATT_CHARGE_END   3 /* until the current falls, or 10 minutes at 100 % */
 #define BATT_FLOAT        4 /* lead-acid only: 96 % of the charge voltage for 10 minutes */

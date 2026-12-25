@@ -5,10 +5,12 @@
 #include "F2806x_GlobalPrototypes.h"
 #include "globals.h"
 
+/* TI's: empty. */
 void InitECap(void)
 {
 }
 
+/* TI's: the capture pins. */
 void InitECapGpio(void)
 {
     InitECap1Gpio();
@@ -16,6 +18,7 @@ void InitECapGpio(void)
     InitECap3Gpio();
 }
 
+/* TI's: the pin of capture unit 1. */
 void InitECap1Gpio(void)
 {
     EALLOW;
@@ -25,6 +28,7 @@ void InitECap1Gpio(void)
     EDIS;
 }
 
+/* TI's: the pin of capture unit 2. */
 void InitECap2Gpio(void)
 {
     EALLOW;
@@ -34,6 +38,7 @@ void InitECap2Gpio(void)
     EDIS;
 }
 
+/* TI's: the pin of capture unit 3. */
 void InitECap3Gpio(void)
 {
     EALLOW;

@@ -12,7 +12,8 @@ int temp_cal_slope = 0;
 unsigned int temp_cal_offset = 0;
 // ebss-end
 
-/* called from main before the tasks start */
+/* Clocks, interrupt vectors, the RAM code, the peripherals and the first loop gains. Called from
+   main before the tasks start. match: "dead" is never used. */
 void init_system(void)
 {
     long dead;
@@ -72,7 +73,7 @@ void init_system(void)
     ERTM;
 }
 
-/* ADC start-of-conversion setup */
+/* The 16 conversions, SOC n on channel n; ADCINT1 at the end of the last. */
 void adc_setup(void)
 {
     InitAdc();
@@ -117,7 +118,7 @@ void adc_setup(void)
     EDIS;
 }
 
-/* output pins */
+/* The pins of the serial ports and capture units, and the eight output pins, all low. */
 void gpio_setup(void)
 {
     InitSciaGpio();
@@ -162,7 +163,7 @@ void gpio_setup(void)
     EDIS;
 }
 
-/* GPIO57: set before a BMS request, cleared after it */
+/* GPIO57, RS485 direction: set before a request to the BMS, cleared by task3 after the last byte. */
 void rs485_dir_set(unsigned int level)
 {
     if (level == PIN_CLEAR) {
@@ -174,7 +175,7 @@ void rs485_dir_set(unsigned int level)
     }
 }
 
-/* GPIO31: pulsed while the output is on */
+/* GPIO31, output relay: pulsed while the output is on (epwm3_isr). */
 void relay_drive_set(unsigned int level)
 {
     if (level == PIN_CLEAR) {
@@ -186,7 +187,7 @@ void relay_drive_set(unsigned int level)
     }
 }
 
-/* GPIO21: set by the off-grid start */
+/* GPIO21: set by the off-grid start and the change-over, cleared on grid. */
 void eps_relay_a_set(unsigned int level)
 {
     if (level == PIN_CLEAR) {
@@ -198,7 +199,7 @@ void eps_relay_a_set(unsigned int level)
     }
 }
 
-/* GPIO53: set by the off-grid start */
+/* GPIO53: as GPIO21, one step later in the off-grid start. */
 void eps_relay_b_set(unsigned int level)
 {
     if (level == PIN_CLEAR) {
@@ -210,7 +211,7 @@ void eps_relay_b_set(unsigned int level)
     }
 }
 
-/* GPIO52: on for part of the leakage self test */
+/* GPIO52: the test current of the leakage self test. */
 void leak_test_set(unsigned int level)
 {
     if (level == PIN_CLEAR) {
@@ -222,7 +223,9 @@ void leak_test_set(unsigned int level)
     }
 }
 
-/* GPIO27: set only after everything is stopped (update, lost link, power gone); what it drives is not visible here */
+/* GPIO27: set only when the program wants to be restarted (update finished, link to the ARM lost,
+   power gone, cfg_changed_flags 3), after 100000 rounds of stopping everything. What the pin drives
+   is not visible here. */
 void restart_pin_set(unsigned int level)
 {
     unsigned long pass;
@@ -242,7 +245,7 @@ void restart_pin_set(unsigned int level)
     }
 }
 
-/* GPIO22: toggled by the battery task */
+/* GPIO22: toggled by task2, every 0.3 s for lithium and every 1 s for lead-acid. */
 void led_set(unsigned int level)
 {
     if (level == PIN_CLEAR) {
@@ -254,7 +257,7 @@ void led_set(unsigned int level)
     }
 }
 
-/* GPIO10: toggled by ecap2_isr */
+/* GPIO10: toggled by ecap2_isr. */
 void eps_zero_set(unsigned int level)
 {
     if (level == PIN_CLEAR) {
@@ -266,7 +269,7 @@ void eps_zero_set(unsigned int level)
     }
 }
 
-/* both SCI ports at 9600 baud */
+/* SCI-A (ARM) and SCI-B (BMS): 9600 baud, 8 bits, no parity. */
 void sci_setup(void)
 {
     SciaRegs.SCICCR.all = 7;
@@ -285,6 +288,7 @@ void sci_setup(void)
     ScibRegs.SCICTL1.all = 35;
 }
 
+/* CPU timer 2 at 1 ms (90 MHz x 1000 us): the RTOS tick. */
 void timer2_init(void)
 {
     InitCpuTimers();
@@ -292,7 +296,7 @@ void timer2_init(void)
     CpuTimer2Regs.TCR.bit.TSS = 0;
 }
 
-/* capture units 1 and 2 */
+/* Capture units 1 (grid) and 2 (off-grid output), free running, an interrupt at each capture. */
 void ecap_setup(void)
 {
     ECap1Regs.ECEINT.all = 0;
@@ -339,7 +343,7 @@ void ecap_setup(void)
     ECap2Regs.ECEINT.bit.CEVT1 = 1;
 }
 
-/* PWM units */
+/* The PWM units: 1 the PV boosts, 3 and 4 the inverter bridge, 5, 7 and 8 the battery converter. */
 void pwm_setup(void)
 {
     EALLOW;
@@ -495,7 +499,7 @@ void pwm_setup(void)
     InitEPwm8Gpio();
 }
 
-/* one-shot trips */
+/* On grid: the trip input stops EPWM1, 3, 4 and 5 until task0 clears it (one-shot). */
 void trip_setup_grid(void)
 {
     EALLOW;
@@ -536,7 +540,7 @@ void trip_setup_grid(void)
     trip_timer = 0;
 }
 
-/* cycle-by-cycle trips */
+/* Off grid: the trip input stops them for the rest of the PWM period only (cycle by cycle). */
 void trip_setup_eps(void)
 {
     trip_timer = 0;
@@ -570,7 +574,7 @@ void trip_setup_eps(void)
     EDIS;
 }
 
-/* two-point calibration; no caller in the image */
+/* Slope and offset for temp_sensor_read from ADC channels 14 and 15. No caller in the image. */
 void temp_sensor_cal(void)
 {
     long span;
@@ -597,7 +601,7 @@ void temp_sensor_cal(void)
     temp_cal_offset = (low << 1) - high;
 }
 
-/* uses that calibration; no caller in the image */
+/* A raw reading corrected by them, 0 to 4096. No caller in the image. */
 int temp_sensor_read(unsigned int raw)
 {
     int v;

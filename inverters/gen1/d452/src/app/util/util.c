@@ -13,7 +13,7 @@ unsigned long eps_period_hist[3] = {
 unsigned int freq_hist[10] = {0};
 // ebss-end
 
-/* least of thirteen */
+/* The least of thirteen. */
 long min13(long first, long v2, long v3, long v4, long v5, long v6, long v7, long v8, long v9, long v10, long v11, long v12, long v13)
 {
     long least;
@@ -58,7 +58,7 @@ long min13(long first, long v2, long v3, long v4, long v5, long v6, long v7, lon
     return least;
 }
 
-/* largest of three */
+/* The largest of three. */
 int max3(int a, int b, int c)
 {
     if (a >= b && a >= c) {
@@ -70,7 +70,7 @@ int max3(int a, int b, int c)
     }
 }
 
-/* middle of three */
+/* The middle one of three. */
 unsigned long median3(unsigned long a, unsigned long b, unsigned long c)
 {
     if ((a >= b && a <= c) || (a <= b && a >= c)) {
@@ -82,7 +82,7 @@ unsigned long median3(unsigned long a, unsigned long b, unsigned long c)
     }
 }
 
-/* low, value, high */
+/* value, kept between low and high. */
 unsigned int clamp(int low, unsigned int value, int high)
 {
     int v;
@@ -97,7 +97,7 @@ unsigned int clamp(int low, unsigned int value, int high)
     return v;
 }
 
-/* 1024 unless 512 to 1536; no caller in the image */
+/* gain, or 1024 (a gain of 1) outside 512 to 1536. No caller in the image. */
 unsigned int cal_gain_check(unsigned int gain)
 {
     if (gain < 512 || gain > 1536) {
@@ -107,7 +107,7 @@ unsigned int cal_gain_check(unsigned int gain)
     }
 }
 
-/* gain over 1024 plus offset, unsigned */
+/* (value * gain + offset) / 1024: the offset is divided too, so callers scale it up. */
 unsigned int cal_apply(long offset, int value, unsigned int gain)
 {
     unsigned int v;
@@ -116,7 +116,7 @@ unsigned int cal_apply(long offset, int value, unsigned int gain)
     return v;
 }
 
-/* gain over 1024 plus offset, long */
+/* value * gain / 1024 + offset: here the offset is not divided. */
 long cal_apply_l(long value, unsigned int gain, long offset)
 {
     long v;
@@ -125,7 +125,8 @@ long cal_apply_l(long value, unsigned int gain, long offset)
     return v;
 }
 
-/* median of three periods */
+/* grid_freq (0.01 Hz) from the median of the last three periods; under 38.00 Hz it is 0.
+   PERIOD_LOST is put in for a period that does not come. */
 void grid_freq_update(void)
 {
     grid_period_idx++;
@@ -145,7 +146,7 @@ void grid_freq_update(void)
     grid_period = PERIOD_LOST;
 }
 
-/* median of three periods */
+/* eps_freq, the same way from the off-grid period. */
 void eps_freq_update(void)
 {
     eps_period_idx++;
@@ -165,7 +166,8 @@ void eps_freq_update(void)
     eps_period = PERIOD_LOST;
 }
 
-/* frequency spread above 0.12 Hz */
+/* Turns freq_shift_on on when the last 10 frequencies spread by more than 0.12 Hz, after 250 passes
+   of running on grid. */
 void freq_jump_check(void)
 {
     unsigned int i;
@@ -209,7 +211,7 @@ void freq_jump_check(void)
     }
 }
 
-/* square root of a mean */
+/* The square root of sum / count: five Newton steps from an estimate by size. */
 unsigned int rms32(unsigned long sum, unsigned int count)
 {
     unsigned long root;
@@ -236,7 +238,7 @@ unsigned int rms32(unsigned long sum, unsigned int count)
     }
 }
 
-/* square root of a 64-bit mean */
+/* The same for a 64-bit sum. */
 unsigned int rms64(unsigned long long sum, unsigned int count)
 {
     unsigned long root;
@@ -258,7 +260,7 @@ unsigned int rms64(unsigned long long sum, unsigned int count)
     return root;
 }
 
-/* sum over count */
+/* sum / count, 0 for a count of 0. */
 unsigned int mean_u(unsigned long sum, unsigned int count)
 {
     if (count == 0) {
@@ -268,7 +270,7 @@ unsigned int mean_u(unsigned long sum, unsigned int count)
     }
 }
 
-/* signed sum over count */
+/* The same for a signed sum. */
 unsigned int mean_i(long sum, unsigned int count)
 {
     if (count == 0) {
@@ -278,7 +280,7 @@ unsigned int mean_i(long sum, unsigned int count)
     }
 }
 
-/* no caller in the image */
+/* adc x ref / 2^13 x gain / 1000. No caller in the image. */
 unsigned int scale_adc(unsigned int adc, unsigned int gain, unsigned int ref)
 {
     long v;
@@ -288,7 +290,7 @@ unsigned int scale_adc(unsigned int adc, unsigned int gain, unsigned int ref)
     return adc;
 }
 
-/* no caller in the image */
+/* sum / n x ref / 2^13 x gain / 10000. No caller in the image. */
 long scale_adc_mean(long sum, unsigned int n, unsigned int gain, unsigned int ref)
 {
     long v;
@@ -304,7 +306,7 @@ long scale_adc_mean(long sum, unsigned int n, unsigned int gain, unsigned int re
     }
 }
 
-/* sets fault_word bits and stops */
+/* Sets bits of fault_word and stops the inverter and the battery (unless a warning already did). */
 void fault_set(unsigned long bits)
 {
     DINT;
@@ -320,7 +322,7 @@ void fault_set(unsigned long bits)
     EINT;
 }
 
-/* clears fault_word bits unless HR176 bit 0 is set */
+/* Clears bits of fault_word; does nothing with HR176_KEEP_FAULTS. */
 void fault_clear(unsigned long bits)
 {
     DINT;
@@ -330,7 +332,7 @@ void fault_clear(unsigned long bits)
     EINT;
 }
 
-/* tests fault_word bits */
+/* 1 when one of the bits is set. */
 unsigned int fault_test(unsigned long bits)
 {
     if ((fault_word & bits) != 0) {
@@ -340,7 +342,7 @@ unsigned int fault_test(unsigned long bits)
     }
 }
 
-/* any fault */
+/* 1 with any fault. */
 unsigned int fault_any(void)
 {
     if (fault_word == 0) {
@@ -350,7 +352,7 @@ unsigned int fault_any(void)
     }
 }
 
-/* sets batt_warning bits and batt_mode 6 */
+/* Sets bits of batt_warning and enters BATT_STOPPED. */
 void warning_set(long bits)
 {
     DINT;
@@ -359,7 +361,7 @@ void warning_set(long bits)
     EINT;
 }
 
-/* clears batt_warning bits unless HR176 bit 0 is set */
+/* Clears bits of batt_warning; does nothing with HR176_KEEP_FAULTS. */
 void warning_clear(long bits)
 {
     DINT;
@@ -369,7 +371,7 @@ void warning_clear(long bits)
     EINT;
 }
 
-/* tests batt_warning bits */
+/* 1 when one of the bits is set. */
 unsigned int warning_test(long bits)
 {
     if ((bits & (long)batt_warning) != 0) {
@@ -379,7 +381,7 @@ unsigned int warning_test(long bits)
     }
 }
 
-/* any warning */
+/* 1 with any warning. */
 unsigned int warning_any(void)
 {
     if (batt_warning == 0) {
@@ -389,7 +391,7 @@ unsigned int warning_any(void)
     }
 }
 
-/* zeroes the inverter's loops */
+/* Zeroes the inverter's loops and the bus ramp, and turns the bridge off. */
 void inv_ctrl_clear(void)
 {
     inv_i_active = 0;
@@ -405,7 +407,7 @@ void inv_ctrl_clear(void)
     current_loop_clear();
 }
 
-/* duty 0 */
+/* PV1 boost: duty 0. */
 void pv1_boost_off(void)
 {
     pv1_duty = 0;
@@ -413,7 +415,7 @@ void pv1_boost_off(void)
     EPwm1Regs.CMPA.half.CMPA = pwm_period << 1;
 }
 
-/* duty 0 */
+/* PV2 boost: duty 0. */
 void pv2_boost_off(void)
 {
     pv2_duty = 0;
@@ -421,7 +423,7 @@ void pv2_boost_off(void)
     EPwm1Regs.CMPB = pwm_period << 1;
 }
 
-/* zeroes both PV inputs' loops */
+/* Zeroes both PV inputs' loops and turns the boosts off. */
 void pv_ctrl_clear(void)
 {
     pv1_duty = 0;
@@ -443,14 +445,14 @@ void pv_ctrl_clear(void)
     EPwm1Regs.CMPA.half.CMPA = pwm_period << 1;
 }
 
-/* drops relay_drive_set */
+/* Drops the output relay. */
 void output_relay_off(void)
 {
     relay_pulse_cnt = 0;
     relay_drive_set(0);
 }
 
-/* ten pulses, then epwm3_isr keeps it going */
+/* Turns the output relay on at its phase for ten grid periods; then epwm3_isr goes on pulsing it. */
 void output_relay_on(void)
 {
     if ((mppt_running == 1 && pv_ok == 1) || pv_ok == 0) {
@@ -463,7 +465,9 @@ void output_relay_on(void)
     }
 }
 
-/* restarts connect_countdown */
+/* Starts the connection countdown again, in units of 0.5 s: start_delay before the first run,
+   restart_delay after it, 1200 (600 s) with low_power_starts at 3 (nothing in the image raises it),
+   2 off grid. */
 void connect_restart(void)
 {
     connect_step = 0;
@@ -485,7 +489,8 @@ void connect_restart(void)
     }
 }
 
-/* no caller in the image */
+/* Writes value x 10^exponent as decimal digits, one character a word, and returns the length. No
+   caller in the image. */
 unsigned int num_to_ascii(unsigned int value, int exponent, unsigned int *out)
 {
     unsigned long rest;
@@ -531,7 +536,9 @@ unsigned int num_to_ascii(unsigned int value, int exponent, unsigned int *out)
     return len;
 }
 
-/* voltage after the relays against the step; fault 0x20000 */
+/* Compares the voltage behind the relays with what the step expects: above 160.0 V closed, below it
+   open; an off-grid side under 100.0 V is wrong too. Five wrong results set FAULT_RELAY, each one
+   before that stops the start. */
 void relay_weld_check(unsigned int closed)
 {
     if ((module_h & MODH_NO_RELAY)) {
@@ -548,7 +555,7 @@ void relay_weld_check(unsigned int closed)
     }
 }
 
-/* clears the change-over detector */
+/* Clears the change-over detector, ups.enable as well. */
 void ups_clear(void)
 {
     ups.unused = 0;

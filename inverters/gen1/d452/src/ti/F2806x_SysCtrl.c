@@ -21,6 +21,7 @@ void InitFlash(void)
     asm(" RPT #7 || NOP");
 }
 
+/* TI's: watchdog off, oscillator, PLL and peripheral clocks. */
 void InitSysCtrl(void)
 {
     DisableDog();
@@ -34,6 +35,7 @@ void InitSysCtrl(void)
     InitPeripheralClocks();
 }
 
+/* TI's: feeds the watchdog. */
 void ServiceDog(void)
 {
     EALLOW;
@@ -42,6 +44,7 @@ void ServiceDog(void)
     EDIS;
 }
 
+/* TI's: turns the watchdog off. */
 void DisableDog(void)
 {
     EALLOW;
@@ -49,6 +52,7 @@ void DisableDog(void)
     EDIS;
 }
 
+/* TI's: sets the PLL multiplier and divider and waits for the lock. */
 void InitPll(unsigned int val, unsigned int divsel)
 {
     if (SysCtrlRegs.PLLSTS.bit.MCLKSTS) {
@@ -87,6 +91,7 @@ void InitPll(unsigned int val, unsigned int divsel)
     }
 }
 
+/* TI's: the same for the second PLL. */
 void InitPll2(unsigned int clksrc, unsigned int pllmult, unsigned int clkdiv)
 {
     EALLOW;
@@ -102,6 +107,7 @@ void InitPll2(unsigned int clksrc, unsigned int pllmult, unsigned int clkdiv)
     EDIS;
 }
 
+/* TI's: turns the peripheral clocks on. */
 void InitPeripheralClocks(void)
 {
     EALLOW;
@@ -147,6 +153,7 @@ void InitPeripheralClocks(void)
     EDIS;
 }
 
+/* TI's: clock from internal oscillator 1. */
 void IntOsc1Sel(void)
 {
     EALLOW;
@@ -158,6 +165,7 @@ void IntOsc1Sel(void)
     EDIS;
 }
 
+/* TI's: clock from internal oscillator 2. */
 void IntOsc2Sel(void)
 {
     EALLOW;
@@ -171,6 +179,7 @@ void IntOsc2Sel(void)
     EDIS;
 }
 
+/* TI's: clock from the crystal. */
 void XtalOscSel(void)
 {
     EALLOW;
@@ -184,6 +193,7 @@ void XtalOscSel(void)
     EDIS;
 }
 
+/* TI's: clock from an external oscillator. */
 void ExtOscSel(void)
 {
     EALLOW;

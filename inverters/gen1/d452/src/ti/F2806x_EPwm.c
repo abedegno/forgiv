@@ -2,10 +2,12 @@
 /* F2806x_EPwm.c: TI's PWM file: the pin functions. */
 #include "globals.h"
 
+/* TI's: empty. */
 void InitEPwm(void)
 {
 }
 
+/* TI's: the pins of the PWM units. */
 void InitEPwmGpio(void)
 {
     InitEPwm1Gpio();
@@ -18,6 +20,7 @@ void InitEPwmGpio(void)
     InitEPwm8Gpio();
 }
 
+/* TI's: the pins of EPWM1. */
 void InitEPwm1Gpio(void)
 {
     EALLOW;
@@ -28,6 +31,7 @@ void InitEPwm1Gpio(void)
     EDIS;
 }
 
+/* TI's: the pins of EPWM2. */
 void InitEPwm2Gpio(void)
 {
     EALLOW;
@@ -38,6 +42,7 @@ void InitEPwm2Gpio(void)
     EDIS;
 }
 
+/* TI's: the pins of EPWM3. */
 void InitEPwm3Gpio(void)
 {
     EALLOW;
@@ -48,6 +53,7 @@ void InitEPwm3Gpio(void)
     EDIS;
 }
 
+/* TI's: the pins of EPWM4. */
 void InitEPwm4Gpio(void)
 {
     EALLOW;
@@ -58,6 +64,7 @@ void InitEPwm4Gpio(void)
     EDIS;
 }
 
+/* TI's: the pins of EPWM5. */
 void InitEPwm5Gpio(void)
 {
     EALLOW;
@@ -68,6 +75,7 @@ void InitEPwm5Gpio(void)
     EDIS;
 }
 
+/* TI's: the pins of EPWM6. */
 void InitEPwm6Gpio(void)
 {
     EALLOW;
@@ -78,6 +86,7 @@ void InitEPwm6Gpio(void)
     EDIS;
 }
 
+/* TI's: the pins of EPWM7. */
 void InitEPwm7Gpio(void)
 {
     EALLOW;
@@ -88,6 +97,7 @@ void InitEPwm7Gpio(void)
     EDIS;
 }
 
+/* TI's: the pins of EPWM8. */
 void InitEPwm8Gpio(void)
 {
     EALLOW;
@@ -98,6 +108,7 @@ void InitEPwm8Gpio(void)
     EDIS;
 }
 
+/* TI's: the PWM synchronisation pins. */
 void InitEPwmSyncGpio(void)
 {
     GpioCtrlRegs.GPBPUD.bit.GPIO32 = 0;
@@ -107,6 +118,7 @@ void InitEPwmSyncGpio(void)
     GpioCtrlRegs.GPBMUX1.bit.GPIO33 = 2;
 }
 
+/* TI's: the trip input pins. */
 void InitTzGpio(void)
 {
     EALLOW;

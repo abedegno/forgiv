@@ -49,7 +49,8 @@
 
 extern unsigned int anti_island_off;         /* 1 stops the frequency shift */
 extern unsigned int freq_shift_on;           /* active frequency shift */
-/* freq_check_wait: freq_jump_check: counts 250 passes on grid before the frequency spread is judged; restarted when the grid is lost or a shift test ends */
+/* freq_check_wait: freq_jump_check: counts 250 passes on grid before the frequency spread is judged;
+   restarted when the grid is lost or a shift test ends */
 extern unsigned int freq_check_wait;
 extern unsigned int grid_present;            /* 1 while ECAP1 sees whole periods */
 extern unsigned int grid_v_derate_start;     /* grid voltage at the connection */
@@ -70,11 +71,13 @@ extern unsigned int restart_after_fault;     /* starts the ramp */
 extern unsigned int limit_low_out;           /* limit in use */
 extern unsigned int limit_high_out;          /* limit in use */
 extern unsigned int pf_word;                 /* telemetry page 1 */
-/* grid_v_hyst: grid_voltage_check: distance inside the limits that clears FAULT_GRID_V, 0.1 V: 20, or 100 after a 10-minute trip */
+/* grid_v_hyst: grid_voltage_check: distance inside the limits that clears FAULT_GRID_V, 0.1 V: 20, or
+   100 after a 10-minute trip */
 extern unsigned int grid_v_hyst;
 extern unsigned int var_A7A9;                /* only cleared; nothing reads it */
 extern int pf_index;                         /* 0 to 250 in pf_react_tbl */
-/* grid_f_hyst: grid_freq_check: distance inside the limits that clears FAULT_GRID_F, 0.01 Hz: 0, 2 after a trip */
+/* grid_f_hyst: grid_freq_check: distance inside the limits that clears FAULT_GRID_F, 0.01 Hz: 0, 2
+   after a trip */
 extern unsigned int grid_f_hyst;
 extern int pf_curve_word;                    /* result of pf_curve_point */
 extern int pf_x1000;                         /* telemetry page 1 sends 10000 - 10 times this */
@@ -82,7 +85,8 @@ extern unsigned int freq_shift_step;         /* 0 to 30 */
 extern unsigned int grid_cycle_cnt;          /* up to 101 */
 extern unsigned int dci_fault_timer;         /* forgets them after 1200 ticks */
 extern unsigned int dci_fault_cnt;           /* three set fault 0x100000 */
-/* leak_gain: leak_check: gain over 1024 for both leakage readings, chosen by the size and sign of the reading */
+/* leak_gain: leak_check: gain over 1024 for both leakage readings, chosen by the size and sign of the
+   reading */
 extern int leak_gain;
 extern unsigned int auto_test_set_limit;     /* telemetry page 4 */
 extern unsigned int auto_test_result;        /* telemetry page 4 */
@@ -109,7 +113,8 @@ extern long limit_grid_v;                    /* grid voltage limit */
 extern long limit_bus_v;                     /* bus voltage limit */
 /* f_out_side: grid_freq_check, outer limits: 0 above, 1 inside, 2 below; a change of side restarts the count */
 extern unsigned int f_out_side;
-/* v_in_cnt: grid_voltage_check: passes outside the inner limits (HR71, 72), and inside them while the fault clears */
+/* v_in_cnt: grid_voltage_check: passes outside the inner limits (HR71, 72), and inside them while the
+   fault clears */
 extern unsigned int v_in_cnt;
 extern unsigned int f_out_cnt;               /* grid_freq_check: passes outside the outer limits (HR65, 66) */
 extern unsigned int f_in_side;               /* grid_freq_check, inner limits: 0 above, 1 inside, 2 below */
@@ -122,7 +127,8 @@ extern unsigned int var_AC48;                /* only cleared */
 /* freq_high_cnt: freq_watt_update, grid code 4: passes above 50.30 Hz, 5 start the derating */
 extern unsigned int freq_high_cnt;
 extern unsigned int auto_test_expect_ms;     /* auto_test_run: trip time wanted, limit time x 20 */
-/* f_in_cnt: grid_freq_check: passes outside the inner limits (HR73, 74), and inside them while the fault clears */
+/* f_in_cnt: grid_freq_check: passes outside the inner limits (HR73, 74), and inside them while the
+   fault clears */
 extern unsigned int f_in_cnt;
 extern unsigned int auto_test_idle_cnt;      /* auto_test_run: passes of the test without running on grid */
 extern unsigned int auto_test_tol_ms;        /* auto_test_run: accepted distance from auto_test_expect_ms, 27 */
@@ -141,7 +147,8 @@ extern unsigned int dci_clear_cnt;           /* dci_check: passes after a DC inj
 extern unsigned int sensor_bad_cnt;          /* dci_check: passes with a zero of the current sensors out of range */
 extern unsigned int dci_cnt;                 /* dci_check: passes above dci_limit */
 extern unsigned int dci_cnt_b;               /* dci_check: passes above dci_limit_b */
-/* bus_min_restored: bus_floor_update: 1 when bus_v_min_ref was put back to bus_v_floor after both PV inputs settled */
+/* bus_min_restored: bus_floor_update: 1 when bus_v_min_ref was put back to bus_v_floor after both PV
+   inputs settled */
 extern unsigned int bus_min_restored;
 extern unsigned int bus_v_ref_idle;          /* bus_floor_update: the bus reference while the trackers do not run */
 /* leak_idx: leak_check: place in the rings of three; in the self test the count of wrong readings */
@@ -154,7 +161,8 @@ extern unsigned int leak_zero_cnt;           /* leak_check: readings in the zero
 extern unsigned int leak_high_cnt;           /* leak_check: passes in a row above 2500, more than 6 are a fault */
 extern unsigned int leak_rms_zero;           /* mean of the self test */
 extern unsigned int leak_mean_zero;          /* mean of the self test */
-/* leak_step250_cnt: leak_check: passes in a row with a step above 250, 11 are a fault; also moves the reference back in the history */
+/* leak_step250_cnt: leak_check: passes in a row with a step above 250, 11 are a fault; also moves the
+   reference back in the history */
 extern unsigned int leak_step250_cnt;
 extern unsigned int leak_ok_cnt;             /* leak_check: quiet passes, 250 clear FAULT_LEAK */
 extern unsigned int grid_v_hist_idx;         /* grid_voltage_check: place in grid_v_hist */
@@ -175,7 +183,8 @@ extern unsigned int grid_v_avg;              /* eight readings */
 extern unsigned int volt_var_cnt;            /* volt_var_ctrl: passes in volt_var_v_sum, 8 for a mean */
 /* volt_var_off_cnt: reactive_mode_update: passes below HR143, more than 25 switch volt_var_on off */
 extern unsigned int volt_var_off_cnt;
-/* grid_v_derate_pct: grid_v_derate: place of the grid voltage between the start of the derating and HR72, per cent */
+/* grid_v_derate_pct: grid_v_derate: place of the grid voltage between the start of the derating and
+   HR72, per cent */
 extern unsigned int grid_v_derate_pct;
 extern unsigned int volt_var_on;             /* reactive_mode_update: 1 from a load above HR142 until it stays below HR143 */
 extern long fault_word_last;                 /* restart_ramp_update: fault_word of the pass before */

@@ -4,6 +4,7 @@
    voltage reference, run by task3 (pv_task.c). */
 #include "globals.h"
 
+/* match: these callers take an unsigned int; util.c defines both with a long */
 extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
@@ -60,7 +61,11 @@ long pv2_p_copy = 0;
 long pv1_p_sum = 0;
 // ebss-end
 
-/* after each grid period */
+/* After each grid period (EVM_GRID_PERIOD), or each 384 steps without a grid (EVM_NO_GRID): RMS
+   values and powers from the interrupts' sums, then the leakage, frequency, DC injection and grid
+   checks and the power limits. The 50 periods of an average are 1 s. The battery current is worked
+   out from the converter's power, x 0.97 for charge and x 1.14 for discharge. A plain tick (25 ms
+   without an event) means that the grid is gone. */
 void task1(void)
 {
     unsigned int events;
@@ -248,7 +253,8 @@ void task1(void)
     }
 }
 
-/* starts the PV current references at the measured current */
+/* Starts the PV current references and caps at the measured current, so that the boosts start
+   smoothly. */
 void pv_i_ref_preload(void)
 {
     if (pv_input_mode == PV_IN_PARALLEL) {
@@ -266,7 +272,11 @@ void pv_i_ref_preload(void)
     pv2_i_ref_last = pv2_i_ref;
 }
 
-/* perturb and observe step */
+/* One perturb and observe step for PV1. pv1_score falls while the power rises and climbs while it
+   falls: at 0 the reference goes on in the same direction, at 3, or after four flat steps, it turns
+   round, with a step 3 times as large when it turned the other way the time before. pv1_move is 1
+   to 4 for the four cases. Near the open voltage with little current it starts downwards with a
+   step of 3.0 V. */
 void pv1_mppt_step(void)
 {
     pv1_p_copy = pv1_p_sum;
@@ -388,7 +398,7 @@ void pv1_mppt_step(void)
     }
 }
 
-/* perturb and observe step */
+/* As pv1_mppt_step, for PV2. */
 void pv2_mppt_step(void)
 {
     pv2_p_copy = pv2_p_sum;
@@ -510,7 +520,7 @@ void pv2_mppt_step(void)
     }
 }
 
-/* clears the tracker state */
+/* Clears the tracker's sums and score. */
 void pv1_mppt_clear(void)
 {
     pv1_mppt_div = 0;
@@ -520,7 +530,7 @@ void pv1_mppt_clear(void)
     pv1_move = 0;
 }
 
-/* clears the tracker state */
+/* Clears the tracker's sums and score. */
 void pv2_mppt_clear(void)
 {
     pv2_mppt_div = 0;
@@ -530,7 +540,11 @@ void pv2_mppt_clear(void)
     pv2_move = 0;
 }
 
-/* power averaging, curtailment, then pv1_mppt_step */
+/* The tracker of PV1, once per half grid period. Over a limit (PV current, bus voltage,
+   power_limit, the rating, or pv_curtail) the voltage reference goes up, away from the maximum
+   power point; when that ends it goes back one step. Otherwise the power of the last 8 of 16 passes
+   goes to pv1_mppt_step. The step falls with time, 5.0 to 1.5 V. With parallel inputs the power is
+   that of both. */
 void pv1_mppt(void)
 {
     int margin;
@@ -620,7 +634,7 @@ void pv1_mppt(void)
     }
 }
 
-/* power averaging, curtailment, then pv2_mppt_step */
+/* As pv1_mppt, for PV2. */
 void pv2_mppt(void)
 {
     int margin;
@@ -710,7 +724,10 @@ void pv2_mppt(void)
     }
 }
 
-/* bus reference from the PV references */
+/* The bus reference. Off grid: 10.0 V above the higher PV reference, at least bus_v_min_ref. On
+   grid: the PV reference itself when it is high enough, and then the input feeds the bus without
+   its boost; else bus_v_min_ref plus bus_margin, which starts at up to 20.0 V and falls by 0.3 V a
+   pass. Never above bus_v_limit. */
 void bus_v_ref_update(void)
 {
     if (grid_connected == 0 && run_mode == RUN_ON) {
@@ -929,7 +946,9 @@ void bus_v_ref_update(void)
     }
 }
 
-/* boost on or bypassed by PV and bus reference */
+/* Turns the boost of each input on when its reference is below the bus reference, and off
+   otherwise; pv_direct or pvN_bypass then says which input sets the bus voltage. More than 7
+   changes within 6000 passes switch bus_v_extra between 0 and 15.0 V. */
 void boost_select(void)
 {
     if (boost_sel_time < 6000) {
@@ -1106,7 +1125,9 @@ void boost_select(void)
     }
 }
 
-/* chooses pv_input_mode from the two PV voltages */
+/* Chooses pv_input_mode from the two PV voltages. With both inputs up it waits: the inputs become
+   separate when the difference of the voltages moves more than 9.0 V from pv_v_diff0 for 10 passes,
+   and parallel otherwise. Parallel inputs become separate at 15.0 V for 20 passes. */
 void pv_input_mode_update(void)
 {
     if (pv1_v > pv_v_min - 100 && pv2_v > pv_v_min - 100) {
@@ -1182,7 +1203,8 @@ void pv_input_mode_update(void)
     }
 }
 
-/* ramps inv_i_max and the PV current caps */
+/* Raises inv_i_max by 5 a pass to inv_i_limit after a start, and the caps of the PV current slowly
+   to their limits. */
 void current_ramp_update(void)
 {
     unsigned int wait1;
@@ -1246,7 +1268,10 @@ void current_ramp_update(void)
     }
 }
 
-/* start and run of the trackers */
+/* Starts the trackers after MPPT_RESTART (10 passes of rest, then references 5.0 V below the open
+   voltage) and runs those that pv_input_mode asks for, then the bus reference and the boosts. The
+   references move by 1.0 V in a back-off, 0.5 V below 700 W. match: pv_lead_input is always 2; the
+   choice before it is overwritten. */
 void mppt_run(void)
 {
     if (pv_stage_on == 0) {

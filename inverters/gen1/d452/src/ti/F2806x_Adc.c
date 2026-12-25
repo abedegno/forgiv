@@ -4,6 +4,7 @@
 
 #define Device_cal (void (*)(void))0x3D7C80
 
+/* TI's: powers the ADC up and loads the factory calibration. */
 void InitAdc(void)
 {
     EALLOW;
@@ -24,6 +25,7 @@ void InitAdc(void)
     DSP28x_usDelay(17998);
 }
 
+/* TI's: makes the analogue pins inputs of the ADC. */
 void InitAdcAio(void)
 {
     EALLOW;
@@ -36,6 +38,7 @@ void InitAdcAio(void)
     EDIS;
 }
 
+/* TI's: measures the ADC's offset on its own ground and sets the offset trim. */
 void AdcOffsetSelfCal(void)
 {
     unsigned int AdcConvMean;
@@ -50,6 +53,7 @@ void AdcOffsetSelfCal(void)
     EDIS;
 }
 
+/* TI's: puts all 16 conversions on one channel. */
 void AdcChanSelect(unsigned int ch_no)
 {
     AdcRegs.ADCSOC0CTL.bit.CHSEL = ch_no;
@@ -70,6 +74,7 @@ void AdcChanSelect(unsigned int ch_no)
     AdcRegs.ADCSOC15CTL.bit.CHSEL = ch_no;
 }
 
+/* TI's: the mean of 256 conversions, two sets of 8 in turn. */
 unsigned int AdcConversion(void)
 {
     unsigned long Sum;

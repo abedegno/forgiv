@@ -4,6 +4,7 @@
    checks, DC injection and leakage current. task1 (pv/meas_mppt.c) calls them. */
 #include "globals.h"
 
+/* match: these callers take an unsigned int; util.c defines both with a long */
 extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
@@ -108,7 +109,10 @@ unsigned int grid_v_hist[200] = {
     2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300};
 // ebss-end
 
-/* interpolates between two points of the HR130 to HR137 curve */
+/* The power factor code at load x on the line from (x0, y0) to (x1, y1). Codes 8000 to 10000 are
+   0.8 to 1 on one side, 18000 to 20000 on the other, so 10000 and 20000 are both 1. A line between
+   the sides goes through that point and is worked out in two parts. Codes up to 2000 are taken as
+   10000 - y. */
 unsigned int pf_curve_point(int x, int x0, int y0, int x1, int y1)
 {
     unsigned int y;
@@ -147,7 +151,9 @@ unsigned int pf_curve_point(int x, int x0, int y0, int x1, int y1)
     return y;
 }
 
-/* reactive power from the grid voltage, HR138 to HR141 */
+/* Reactive current by the mean grid voltage of 8 passes: none between HR140 and HR138, rising to
+   492/1024 of the rating at HR139 above and at HR141 below, with the opposite sign. react_peak
+   moves by at most 5 ADC counts a pass. */
 void volt_var_ctrl(void)
 {
     int q_max;
@@ -231,7 +237,10 @@ void volt_var_ctrl(void)
     }
 }
 
-/* chooses pf_x1000 by HR122 */
+/* Sets reactive_on and pf_x1000 (power factor x 1000, its sign the direction) by pf_mode. PFM_FIXED
+   works for grid codes 4 and 7 only, PFM_LOAD for 4 and 7 with the power factor falling to 0.90,
+   0.92 or 0.95 at full load, PFM_VOLT_VAR for 4 only. PFM_LOAD and PFM_CURVE wait for the grid
+   voltage HR144 in Italy and stop below HR145. */
 void reactive_mode_update(void)
 {
     unsigned long s_ratio;
@@ -395,7 +404,8 @@ void reactive_mode_update(void)
     }
 }
 
-/* limits from HR50, phase_power_limit and the power factor */
+/* limit_active_rate from HR50, limit_phase from phase_power_limit (plus 20.0 W) and limit_pf from
+   the power factor. match: "dead" is set and never used. */
 void rated_limits_update(void)
 {
     long p_pf;
@@ -425,7 +435,8 @@ void rated_limits_update(void)
     }
 }
 
-/* halves the limit as the bus nears its maximum */
+/* limit_bus_v: from the full rating at bus_v_derate_start down to half of it at bus_v_limit. "cut"
+   is in thousandths of the rating. */
 void bus_v_derate(void)
 {
     unsigned long cut;
@@ -444,7 +455,10 @@ void bus_v_derate(void)
     }
 }
 
-/* lowers the limit near the grid voltage limit */
+/* limit_grid_v: works above the voltage at which the inverter connected (at most 1.0 V below HR71).
+   Between 50 and 80 % of the way to HR71 it holds the present power, above that it lowers it by
+   20.0 W a pass for 50 passes, and then lets go. For grid code 3 a second limit falls from full
+   power at 250.0 V by 5.4 % per volt. */
 void grid_v_derate(void)
 {
     if (grid_v_derate_start > v_high_in - 10) {
@@ -502,7 +516,9 @@ void grid_v_derate(void)
     }
 }
 
-/* export limit HR26 against ct_power */
+/* limit_export: with meter_link_state 1 it is HR26 itself. Otherwise each new meter reading moves
+   it, by 15 to 400 W down when the export is above HR26 and half of that up when it is below.
+   ct_power is in 0.1 W, HR26 in W. */
 void export_limit_update(void)
 {
     int step;
@@ -563,7 +579,8 @@ void export_limit_update(void)
     }
 }
 
-/* derating above 70.0 C, fault above 80.0 C */
+/* limit_temp falls above 70.0 C, from 100/120 of the rating to 0 at 80.0 C. FAULT_HEATSINK after 20
+   passes above 80.0 C, cleared after 20 below 75.0 C. */
 void heatsink_protect(void)
 {
     if (heatsink_temp > 700) {
@@ -596,7 +613,8 @@ void heatsink_protect(void)
     limit_temp = temp_p;
 }
 
-/* power ramp after a fault for grid code 2 */
+/* limit_restart: for grid code 2, a rise of 1/6000 of the rating every 6 passes after a fault. The
+   full rating for the others. */
 void restart_ramp_update(void)
 {
     long step;
@@ -634,7 +652,7 @@ void restart_ramp_update(void)
     limit_restart = restart_p;
 }
 
-/* sets the limit to the rating */
+/* limit_spare: always the rating. match: "dead" is set and never used. */
 void spare_limit_update(void)
 {
     long dead;
@@ -642,7 +660,15 @@ void spare_limit_update(void)
     limit_spare = rated_power;
 }
 
-/* over-frequency derating for grid codes 4, 7 and 8 */
+/* limit_freq and limit_ramp, with HR125 = 1 and grid code 4, 7 or 8; the rating otherwise. The
+   derating is worked out in one pass of 5 (100 ms).
+   - Code 4: above 50.30 Hz, from the power at that moment, by HR123. Back after 300 s inside the
+     band, in 1/3200 steps of that power.
+   - Code 7: above 50.20 Hz, 40 % per Hz; above 51.50 Hz this branch does not apply.
+   - Code 8: above 50.40 Hz; 20 % per Hz for models up to 46, for the others by HR123.
+   limit_ramp then rises again after a return, or after a fault: 1/3200 (code 4) or 1/6400 (code 7)
+   of the rating every 100 ms, for code 8 at once. grid_freq * 20 + 30472 is (grid_freq - 5030) * 20
+   in 16 bits; 30672 is the same for 5020. */
 void freq_watt_update(void)
 {
     unsigned long step;
@@ -901,7 +927,8 @@ void freq_watt_update(void)
     }
 }
 
-/* limit from the grid voltage and the rated current */
+/* limit_current: grid voltage x rated_i, at most the rating. Half the rating when the peak voltage
+   is more than 50.0 V above that of a sine. */
 void current_limit_update(void)
 {
     long p_i;
@@ -923,7 +950,8 @@ void current_limit_update(void)
     }
 }
 
-/* calls the limit functions and takes the least */
+/* Works out the limits and takes the least of the rating and the twelve as power_limit; at least
+   20.0 W. */
 void power_limit_update(void)
 {
     bus_v_derate();
@@ -941,7 +969,8 @@ void power_limit_update(void)
     }
 }
 
-/* moves the test limit */
+/* Moves the limit under test one step towards the measured value: 2.0 V (5.0 V for AT_V_LOW_OUT) or
+   0.05 Hz. */
 void auto_test_step(void)
 {
     switch (auto_test_item) {
@@ -972,7 +1001,10 @@ void auto_test_step(void)
     }
 }
 
-/* Italian auto test; called for grid code 4 only */
+/* The auto test of CEI 0-21, called for GRID_CODE_ITALY. For each item: 250 passes of running on
+   grid, then one step of the limit every 50 passes until the inverter trips. The item passes when
+   the trip time (ms) is within 27 of the setting, whose unit is 20 ms; it fails when the limit has
+   moved 300 times without a trip. */
 void auto_test_run(void)
 {
     if (auto_test_state == AT_OFF) {
@@ -1101,7 +1133,9 @@ void auto_test_run(void)
     }
 }
 
-/* sets fault 0x40000000 */
+/* FAULT_GRID_F: the frequency outside the inner limits (HR73, HR74) or the outer ones (HR65, HR66)
+   for as many passes as the setting of each says; cleared after 250 passes inside all four. Runs
+   with HR128 or in an auto test, which puts its moving limit in place of one of the four. */
 void grid_freq_check(void)
 {
     if (grid_lost == 1) {
@@ -1248,7 +1282,11 @@ void grid_freq_check(void)
     }
 }
 
-/* sets fault 0x20000000 and clears grid_connected */
+/* The grid is lost (grid_lost, grid_connected 0) after 22 passes without a grid period.
+   FAULT_GRID_V: the voltage outside the inner limits (HR71, HR72) or the outer ones (HR63, HR64)
+   for as many passes as the setting says, with HR128 = 1, or the 10-minute mean above HR83,
+   whatever HR128 is. The mean is of 200 entries of 150 passes each (125 for code 4). An auto test
+   puts its moving limit in place of one of the four. */
 void grid_voltage_check(void)
 {
     long sum;
@@ -1461,7 +1499,11 @@ void grid_voltage_check(void)
     }
 }
 
-/* DC injection against the HR limits of page 4 */
+/* FAULT_DCI: DC injection above dci_limit or dci_limit_b for the passes of grid_code_byte_a or _b,
+   once the inverter has run 1200 passes above 150 W; cleared after 100 passes of not running. Three
+   of them within 10 minutes give FAULT_SENSOR, and so does a current sensor zero far from 2048
+   before a start. On grid dci_mean is always 0 (grid_period_isr), so only the zero test has
+   something to work with. */
 void dci_check(void)
 {
     if ((module_h & MODH_NO_DCI)) {
@@ -1532,7 +1574,12 @@ void dci_check(void)
     }
 }
 
-/* leakage current: self test, 2.5 limits and steps */
+/* The leakage current. Before a start the self test: zeros from passes 301 to 400 (1800 to 2200
+   wanted), then the test current on GPIO52, with a reading of 100 to 700 expected from pass 421 to
+   479. While running, FAULT_LEAK after 7 passes above 2500 or by a step against the history: above
+   1300 at once, above 500 for 6 passes, above 250 for 11. The unit is not visible here. The code
+   that clears FAULT_LEAK after 250 quiet passes runs only in RUN_ON, which the fault itself has
+   ended. match: var_AC62 is only cleared. */
 void leak_check(void)
 {
     unsigned int i;
@@ -1728,7 +1775,10 @@ void leak_check(void)
     }
 }
 
-/* lowest bus voltage from the grid peak */
+/* The lowest bus voltage, from the mean of 50 passes: the grid's peak, or 1.42 x its RMS value,
+   plus 30.0 V, at least 360.0 V and at most bus_v_limit (bus_v_floor). bus_v_min_ref adds
+   bus_v_extra to it. With both PV inputs new it stays 10.0 V above the higher input. While the
+   trackers do not run it also sets bus_v_ref. */
 void bus_floor_update(void)
 {
     unsigned int pv_high;
@@ -1805,7 +1855,8 @@ void bus_floor_update(void)
     }
 }
 
-/* phase lead by load */
+/* phase_lead, in steps of 1/384 period: 30 at the start, then one step in 3 passes towards a value
+   by load, 65 at low load and 3 at full. */
 void phase_lead_update(void)
 {
     if (run_mode == RUN_ON && grid_connected == 1) {
@@ -1861,7 +1912,8 @@ void phase_lead_update(void)
     }
 }
 
-/* no caller in the image */
+/* Would move grid_ff_gain to 200 above 73 % load and to 400 below. No caller in the image: the gain
+   stays at the 550 of init_system. */
 void grid_ff_gain_update(void)
 {
     if (load_percent_5k > 73) {
@@ -1879,7 +1931,7 @@ void grid_ff_gain_update(void)
     }
 }
 
-/* zeroes the power measurements */
+/* Zeroes the power measurements and the load. */
 void power_meas_clear(void)
 {
     inv_s_now = 0;

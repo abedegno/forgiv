@@ -30,12 +30,12 @@
 #define MODH_NO_DCI       4   /* dci_check: DC injection and the sensor zeros */
 #define MODH_NO_RELAY     8   /* relay_weld_check */
 #define MODH_NO_BATT_TEMP 16  /* batt_temp_check */
-#define MODH_WIDE_GRID    128 /* 10-minute limit 8.0 V higher, 50 Hz band 0.20 Hz wide instead of 0.10 */
+#define MODH_WIDE_GRID    128 /* 10-minute limit 8.0 V higher, band around 50 Hz +-0.20 Hz, not 0.10 */
 
 /* bits of hr176, named after what the DSP does with them */
 #define HR176_KEEP_FAULTS 1 /* fault_clear and warning_clear do nothing */
 #define HR176_LOW_GAIN    2 /* lower gains in the inverter's current loop */
-#define HR176_NO_WAIT     4 /* set_batt_mode restarts the connection countdown even with PV on grid */
+#define HR176_RESTART_WAIT 4 /* set_batt_mode restarts the connection countdown even with PV on grid */
 
 /* bms_full_poll (HR109): which BMS registers task6 reads */
 #define BMS_POLL_SHORT 0 /* HR17 to HR25 */

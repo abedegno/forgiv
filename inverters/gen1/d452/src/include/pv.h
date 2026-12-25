@@ -28,7 +28,8 @@
 extern unsigned int pv_both;                 /* 4 when both inputs are up */
 extern unsigned int bus_v_extra;             /* 0 or 15.0 V after boost toggles too often */
 extern unsigned int pv_both_time;            /* ticks, up to 20 */
-/* pv_wait_long: task3: set when the PV voltage falls below the start voltage while a boost is on before the start; the next pv_ok then takes 30000 passes, not 300 */
+/* pv_wait_long: task3: set when the PV voltage falls below the start voltage while a boost is on before
+   the start; the next pv_ok then takes 30000 passes, not 300 */
 extern unsigned int pv_wait_long;
 extern unsigned int pv_input_mode;           /* telemetry page 2 byte 1 */
 extern unsigned int pv_lead_input;           /* which input is tracked when both are in parallel */
@@ -63,9 +64,11 @@ extern unsigned int bus_v_ref_eps;           /* bus_v_ref_update: the bus refere
 /* bus_margin_max: bus_v_ref_update: room between bus_v_min_ref and bus_v_limit, at most 200 */
 extern unsigned int bus_margin_max;
 extern unsigned int boost_sel1_cnt;          /* boost_select: changes of the PV1 boost, more than 7 toggle bus_v_extra */
-/* boost_sel1_last: boost_select: pv1_boost_on of the pass before; with separate inputs 1 when both boosts are on */
+/* boost_sel1_last: boost_select: pv1_boost_on of the pass before; with separate inputs 1 when both
+   boosts are on */
 extern unsigned int boost_sel1_last;
-/* bus_margin_on: bus_v_ref_update: 1 after the PV reference fell below the lowest bus voltage; bus_margin is then in use */
+/* bus_margin_on: bus_v_ref_update: 1 after the PV reference fell below the lowest bus voltage;
+   bus_margin is then in use */
 extern unsigned int bus_margin_on;
 extern unsigned int pv2_flat_cnt;            /* four flat results move the reference */
 extern unsigned int pv_input_mode_last;      /* bus_v_ref_update: pv_input_mode of the pass before */
@@ -73,7 +76,8 @@ extern unsigned int pv2_i_cap_div;           /* current_ramp_update: passes sinc
 extern unsigned int pv1_i_cap_div;           /* current_ramp_update: passes since pv1_i_cap was raised */
 extern unsigned int pv_v_diff0_set;          /* mppt_run: 1 when pv_v_diff0 has been taken */
 extern unsigned int mppt_start_cnt;          /* mppt_run: 10 passes before a start */
-/* boost_sel2_last: boost_select: pv2_boost_on of the pass before; with separate inputs the last boost_sel1_last */
+/* boost_sel2_last: boost_select: pv2_boost_on of the pass before; with separate inputs the last
+   boost_sel1_last */
 extern unsigned int boost_sel2_last;
 extern unsigned int bus_margin;              /* bus_v_ref_update: voltage above bus_v_min_ref, falls by 3 a pass */
 extern unsigned int boost_sel_time;          /* boost_select: 6000 passes, then both change counts restart */

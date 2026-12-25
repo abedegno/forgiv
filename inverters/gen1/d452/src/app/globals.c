@@ -1,4 +1,6 @@
 // cflags: -Ooff
+/* globals.c: the variables that several files share; the headers of src/include say what each is.
+   tools/ebss_solve.py keeps their order. */
 #include "globals.h"
 
 // ebss-begin

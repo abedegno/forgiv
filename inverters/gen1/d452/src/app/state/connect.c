@@ -11,7 +11,10 @@ unsigned int link_loss_cnt = 0;
 unsigned int power_check_wait = 0;
 // ebss-end
 
-/* countdown and choice of start */
+/* Every 500 ms: the countdown to a start. It starts again when the grid is outside the connection
+   window (HR79 to HR82) for 4 passes. At 2 it lets the bus precharge from PV or from the battery,
+   and when the bus is up, the insulation and the leakage test are passed, it runs the start
+   sequence, one step a pass. */
 void connect_tick(void)
 {
     if (trip_timer != 0 && trip_timer < 100) {
@@ -128,7 +131,7 @@ void connect_tick(void)
     }
 }
 
-/* 1 to 32, 0 for none */
+/* The number of the lowest set bit, 1 to 32; 0 for none. */
 unsigned int lowest_bit(long word)
 {
     long mask;
@@ -149,7 +152,8 @@ unsigned int lowest_bit(long word)
     }
 }
 
-/* resets after END or 600 ticks of a BMS update */
+/* Restarts after a BMS update: 11 passes after "END" in the relayed data, or after 600 passes (300
+   s) without a byte from the BMS, since sci_rx clears the timer. */
 void update_watch(void)
 {
     if (update_tail[0] == 69 && update_tail[1] == 78 && update_tail[2] == 68) {
@@ -173,7 +177,7 @@ void update_watch(void)
     }
 }
 
-/* resets after a lost ARM link */
+/* Restarts after 120 passes (60 s) of FAULT_ARM_LINK. */
 void link_loss_watch(void)
 {
     if (fault_test(FAULT_ARM_LINK) != 0) {
@@ -188,7 +192,8 @@ void link_loss_watch(void)
     }
 }
 
-/* connection countdown and watchdogs */
+/* Every 500 ms: watchdogs, the mean PV power and the connection countdown. match: fault_code is
+   written only while the PV stage is off. */
 void task7(void)
 {
     unsigned int events;

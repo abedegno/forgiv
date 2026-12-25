@@ -72,7 +72,8 @@ const unsigned int auchCRCLo[256] = {
     0x88, 0x48, 0x49, 0x89, 0x4B, 0x8B, 0x8A, 0x4A, 0x4E, 0x8E, 0x8F, 0x4F, 0x8D, 0x4D, 0x4C, 0x8C,
     0x44, 0x84, 0x85, 0x45, 0x87, 0x47, 0x46, 0x86, 0x82, 0x42, 0x43, 0x83, 0x41, 0x81, 0x80, 0x40};
 
-/* arccosine-like curve: reactive share for a power factor below 1, Q10 */
+/* reactive current per active current for a power factor of 1 - n/1000, Q10:
+   1024 * sqrt(1 / pf^2 - 1) */
 const unsigned int pf_react_tbl[251] = {
     0, 46, 65, 79, 92, 103, 113, 122, 130, 138, 146, 153,
     160, 167, 173, 179, 185, 191, 197, 203, 208, 213, 218, 223,
@@ -96,7 +97,8 @@ const unsigned int pf_react_tbl[251] = {
     843, 846, 849, 851, 854, 857, 859, 862, 865, 868, 870, 873,
     876, 878, 881, 884, 887, 889, 892, 895, 898, 900, 903};
 
-/* gain correction, Q12: 409600 / (100 + n) */
+/* the duty correction by the bus voltage, Q12: 4096 * 3600 / (3600 + 32 * n), n in steps of 3.2 V
+   above 360.0 V */
 const unsigned int bus_scale_tbl[76] = {
     4096, 4060, 4024, 3990, 3955, 3922, 3889, 3856, 3824, 3793, 3762, 3731,
     3701, 3672, 3643, 3614, 3586, 3558, 3531, 3504, 3478, 3452, 3426, 3401,
@@ -106,7 +108,7 @@ const unsigned int bus_scale_tbl[76] = {
     2671, 2656, 2641, 2626, 2611, 2596, 2581, 2567, 2553, 2539, 2525, 2511,
     2497, 2484, 2471, 2457};
 
-/* gain correction for one side, Q12 */
+/* grid_ff_scale for a grid voltage n volts under 230.0 V, Q12: 4096 * 230 / (230 - n) */
 const unsigned int grid_ff_low_tbl[51] = {
     4096, 4114, 4132, 4150, 4169, 4187, 4206, 4225, 4244, 4263, 4282, 4302,
     4322, 4341, 4362, 4382, 4402, 4423, 4444, 4465, 4486, 4508, 4529, 4551,
@@ -114,7 +116,7 @@ const unsigned int grid_ff_low_tbl[51] = {
     4856, 4881, 4907, 4932, 4958, 4985, 5011, 5038, 5065, 5092, 5120, 5148,
     5176, 5205, 5234};
 
-/* gain correction for the other side, Q12 */
+/* grid_ff_scale for a grid voltage n volts above 230.0 V, Q12: 4096 * 230 / (230 + n) */
 const unsigned int grid_ff_high_tbl[51] = {
     4096, 4078, 4061, 4043, 4026, 4009, 3992, 3975, 3958, 3942, 3925, 3909,
     3893, 3877, 3861, 3845, 3830, 3814, 3799, 3784, 3768, 3753, 3738, 3724,

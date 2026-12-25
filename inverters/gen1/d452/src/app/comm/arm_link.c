@@ -16,7 +16,7 @@ unsigned int arm_rx_idle_cnt = 0;
 unsigned int arm_last_crc = 0;
 // ebss-end
 
-/* Modbus CRC16 with tables */
+/* The Modbus CRC-16 of len bytes, by table. The low byte of the result goes first on a Modbus line. */
 unsigned int crc16(unsigned int *p, unsigned int len)
 {
     unsigned int lo = 0xFF;
@@ -30,7 +30,7 @@ unsigned int crc16(unsigned int *p, unsigned int len)
     return lo << 8 | hi;
 }
 
-/* telemetry pages 0 to 5 */
+/* Fills the frame from place off with telemetry page 0 to 5. dsp_link.c of A451 has the reader. */
 void arm_tx_build(unsigned int off, unsigned int page)
 {
     arm_tx_frame[off++] = arm_tx_page & 255;
@@ -204,7 +204,9 @@ void arm_tx_build(unsigned int off, unsigned int page)
     }
 }
 
-/* ratings by model_code */
+/* Ratings by model_code: 36, 46 and 50 are 3.6, 4.6 and 5 kW, any other gets 3.6 kW. Bus limit
+   580.0 V, PV current 11.00 A. Then puts the state back to that of a start. Called once, when all
+   settings pages are in. The other modulation mode gets ratings of 1; nothing selects it. */
 void model_limits_set(void)
 {
     if (modulation_mode == 0) {
@@ -273,7 +275,10 @@ void model_limits_set(void)
     }
 }
 
-/* settings pages 0 to 6 */
+/* Takes one settings page out of the frame; off is the place of its number, 0 to 6. Pages 0 to 6 as
+   in dsp_link.c of A451. Changes on the way: a forced charge or discharge counts only on grid; the
+   start and restart delays are doubled, to units of 0.5 s; unused_mode_byte is always 1; with
+   soc_force_adjust the charge voltage is 5 % higher and the low limit 86 %. */
 void arm_rx_parse(unsigned int off)
 {
     unsigned int relay_flag;
@@ -586,7 +591,8 @@ void arm_rx_parse(unsigned int off)
     }
 }
 
-/* sends a telemetry frame every 60 ticks */
+/* Every 60 ms: sends the next telemetry page, 0 to 5 in turn, with the state and the faults in
+   front. */
 void task5(void)
 {
     unsigned int events;
@@ -641,7 +647,11 @@ void task5(void)
     }
 }
 
-/* receives settings frames; fault FAULT_ARM_LINK after a silence */
+/* Runs for each frame from the ARM (EVM_ARM_FRAME), and every 200 ms without one. A good frame that
+   differs from the last brings the ARM's fault bits, the meter power and one settings page; byte 1
+   equal to RUN_UPDATE starts the firmware update. FAULT_ARM_LINK comes after 53 passes without a
+   frame, about 11 s (153 passes from the start), and goes after 6 good frames. match: "empty" is
+   only set. */
 void task4(void)
 {
     unsigned int events;

@@ -5,16 +5,19 @@
 #include "F2806x_GlobalPrototypes.h"
 #include "globals.h"
 
+/* TI's: empty. */
 void InitSci(void)
 {
 }
 
+/* TI's: the pins of both serial ports. */
 void InitSciGpio(void)
 {
     InitSciaGpio();
     InitScibGpio();
 }
 
+/* TI's: the pins of SCI-A. */
 void InitSciaGpio(void)
 {
     EALLOW;
@@ -26,6 +29,7 @@ void InitSciaGpio(void)
     EDIS;
 }
 
+/* TI's: the pins of SCI-B. */
 void InitScibGpio(void)
 {
     EALLOW;

@@ -27,7 +27,8 @@
 #define WARN_BATT_TEMP     64  /* batt_temp_check */
 #define WARN_CHARGER_TEMP  128 /* charger_temp_check */
 
-/* bits of stop_trace (telemetry), named after the place that sets each */
+/* bits of stop_trace, named after the place that sets each. No telemetry page has it; the ARM can
+   read it with peek_addr. */
 #define STOP_CAL_CHANGE    1      /* task2: batt_cal_request changed */
 #define STOP_FAULT         2      /* fault_set */
 #define STOP_BUS_HIGH      8      /* control_isr: bus voltage high in a forced charge */

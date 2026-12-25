@@ -13,7 +13,7 @@ unsigned long ups_warmup = 0;
 unsigned long ups_settle = 0;
 // ebss-end
 
-/* a second copy of rms32 */
+/* A second copy of rms32, so that the interrupt code has its own. */
 unsigned int ups_rms32(unsigned long sum, unsigned int count)
 {
     unsigned long root;
@@ -40,7 +40,10 @@ unsigned int ups_rms32(unsigned long sum, unsigned int count)
     }
 }
 
-/* grid voltage amplitude from two samples */
+/* The amplitude of the grid voltage from each sample and the one before. ups_v_q is the part a
+   quarter period away: (sum of both x 4032 - v x 3969) / 4096. The state is bad at an average of
+   1000 or less, or 4000 or more, and good from 2500 to 3500 (0.1 V). Starts after 0x1C200 + 0x17700
+   samples, 11 s at 50 Hz. */
 void ups_v_detect(struct ups_t *p)
 {
     long long acc;

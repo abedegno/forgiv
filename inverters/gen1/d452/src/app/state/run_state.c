@@ -1,5 +1,6 @@
 // cflags: -Ooff
-/* run_state.c: task0: run_mode 0 waiting, 1 running, 3 fault, 4 update; and the start sequences of the relays. */
+/* run_state.c: task0: the operating state (run_mode, run_state.h) and the start sequences of the
+   relays. */
 #include "globals.h"
 
 // ebss-begin
@@ -12,7 +13,9 @@ unsigned int run_grid_last = 10;
 unsigned int run_pv_ok_last = 0;
 // ebss-end
 
-/* every pass: conditions to run, then the run_mode functions */
+/* Every 20 ms: a change of battery, PV or grid stops the inverter; then the conditions to run, and
+   the function of run_mode. It also sets the PWM trips for on or off grid. match: the last two
+   tests on ups.active say the same. */
 void task0(void)
 {
     while (arm_pages_seen != ARM_PAGES_ALL) {
@@ -82,7 +85,7 @@ void task0(void)
     }
 }
 
-/* run_mode 0 */
+/* RUN_WAIT: a fault moves to RUN_FAULT. The start itself comes from connect_tick. */
 void run_mode0_wait(void)
 {
     if (fault_any() != 0) {
@@ -96,6 +99,7 @@ void run_mode0_wait(void)
     }
 }
 
+/* Zeroes the voltage and current loops of PV1. */
 void pv1_loop_clear(void)
 {
     pv1_v_err = 0;
@@ -113,6 +117,7 @@ void pv1_loop_clear(void)
     pv1_share_trim = 0;
 }
 
+/* Zeroes the voltage and current loops of PV2. */
 void pv2_loop_clear(void)
 {
     pv2_v_err = 0;
@@ -130,6 +135,7 @@ void pv2_loop_clear(void)
     pv2_share_trim = 0;
 }
 
+/* Zeroes the bus voltage loop. */
 void bus_loop_clear(void)
 {
     bus_v_err = 0;
@@ -139,6 +145,7 @@ void bus_loop_clear(void)
     inv_i_peak_last = 0;
 }
 
+/* Zeroes the off-grid voltage loop. */
 void eps_loop_clear(void)
 {
     eps_v_err = 0;
@@ -148,6 +155,7 @@ void eps_loop_clear(void)
     eps_i_ref_last = 0;
 }
 
+/* Zeroes the inverter's current loop. */
 void current_loop_clear(void)
 {
     inv_i_err = 0;
@@ -165,7 +173,7 @@ void current_loop_clear(void)
     react_peak_last = 0;
 }
 
-/* stops the PV converters */
+/* Stops the PV converters and the precharge. */
 void pv_stage_stop(void)
 {
     pv_ctrl_clear();
@@ -177,7 +185,7 @@ void pv_stage_stop(void)
     power_backoff = 0;
 }
 
-/* stops the inverter and drops the relays */
+/* Clears the inverter's loops and drops the output and off-grid relays. */
 void inv_stage_stop(void)
 {
     inv_ctrl_clear();
@@ -188,7 +196,7 @@ void inv_stage_stop(void)
     eps_relay_b_set(0);
 }
 
-/* clears loops for a new start */
+/* Clears the PV loops, and the inverter's as well on grid without the battery converter. */
 void pv_stage_restart(void)
 {
     if (grid_connected == 1 && dcdc_running == 0) {
@@ -197,7 +205,8 @@ void pv_stage_restart(void)
     pv_ctrl_clear();
 }
 
-/* run_mode 1 */
+/* RUN_ON: a fault moves to RUN_FAULT; a new pv_bus_mode restarts the converters, and so does a
+   power of more than 1200/1024 of the rating. */
 void run_mode1_run(void)
 {
     if (fault_any() != 0) {
@@ -216,7 +225,9 @@ void run_mode1_run(void)
     }
 }
 
-/* stops everything and enters a mode */
+/* Enters a mode: stops the PV and inverter stages, restarts the connection countdown and sets the
+   power limits back to the rating. RUN_FAULT also asks for the slow return of power
+   (reconnect_ramp). */
 void set_run_mode(unsigned int mode)
 {
     run_mode = mode;
@@ -244,7 +255,7 @@ void set_run_mode(unsigned int mode)
     }
 }
 
-/* run_mode 3 */
+/* RUN_FAULT, and any unknown mode: back to RUN_WAIT when no fault is left. */
 void run_mode3_fault(void)
 {
     if (fault_any() == 0) {
@@ -253,7 +264,8 @@ void run_mode3_fault(void)
     }
 }
 
-/* stops, then calls the boot loader at 0x3F5000 */
+/* The ARM's firmware update: 100000 rounds of stopping everything, then the boot loader at
+   0x3F5000, which is not in this image. */
 void enter_update(void)
 {
     unsigned long pass;
@@ -268,7 +280,8 @@ void enter_update(void)
     EINT;
 }
 
-/* resets when PV, bus and battery are all gone */
+/* Restarts when PV and bus are under pv_v_off, the battery under 20.00 V and the grid gone, for 4
+   passes. */
 void power_down_check(void)
 {
     if (pv1_v < pv_v_off && pv2_v < pv_v_off && bus_v < pv_v_off && batt_v < 2000 && grid_present == 0) {
@@ -282,7 +295,8 @@ void power_down_check(void)
     }
 }
 
-/* relay sequence on grid */
+/* The start on grid, one step each 500 ms: the relays are tested open (2, 4), closed (6), open (28)
+   and closed again (30), then run_start. A calibration goes straight to the end from step 6. */
 void connect_grid_step(unsigned int step)
 {
     if (connect_step != 0 && connect_step < 30) {
@@ -325,7 +339,7 @@ void connect_grid_step(unsigned int step)
     }
 }
 
-/* run_mode 1 */
+/* Enters RUN_ON with the loops cleared. A reconnect_ramp of 1 becomes RAMP_ON here. */
 void run_start(void)
 {
     run_mode = RUN_ON;
@@ -343,7 +357,7 @@ void run_start(void)
     inv_ctrl_clear();
 }
 
-/* relay sequence off grid */
+/* The start off grid: the two off-grid relays (2, 3), then run_start (4) if the bus is high enough. */
 void connect_eps_step(unsigned int step)
 {
     if (connect_step != 0 && connect_step < 30) {

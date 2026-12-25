@@ -6,6 +6,7 @@
 #include "F2806x_SysCtrl.h"
 #include "globals.h"
 
+/* The first state, and the PV voltage limits (120.0 and 100.0 V) before the settings arrive. */
 void app_init(void)
 {
     set_run_mode(RUN_WAIT);

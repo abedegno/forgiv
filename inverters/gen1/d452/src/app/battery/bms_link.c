@@ -25,7 +25,11 @@ unsigned int bms_hr3_div = 0;
 unsigned int bms_good_run = 0;
 // ebss-end
 
-/* reads the BMS holding registers out of the reply */
+/* Takes the BMS holding registers out of a good reply. HR17 to HR25 come in every poll; off is the
+   place of HR17 less 3. BMS_POLL_FULL also gives HR0, the serial number, the capacity (at most
+   10000), the version and the update request; BMS_POLL_SPLIT gives the capacity / 100 (at most 600)
+   and HR28 to HR31, or in the round that starts at HR1 the identity registers alone. match: the
+   parameters are not used. */
 void bms_parse_hr(unsigned int len, unsigned int dev, unsigned int *buf)
 {
     unsigned int off;
@@ -97,7 +101,8 @@ void bms_parse_hr(unsigned int len, unsigned int dev, unsigned int *buf)
     bms_hr25 = (bms_rx_buf[off + 19] << 8) + bms_rx_buf[off + 20];
 }
 
-/* keeps the reply for telemetry page 5 */
+/* Copies the first 100 bytes of the reply for telemetry page 5, unless the last one is still
+   waiting. */
 void bms_relay_reply(void)
 {
     unsigned int i;
@@ -112,7 +117,13 @@ void bms_relay_reply(void)
     }
 }
 
-/* every 40 ticks: BMS requests and replies */
+/* Every 40 ms: the Modbus link to the BMS. Takes the bytes received since the last pass; a request
+   goes out every sixth pass (240 ms). For lithium the first of these that applies is sent:
+   calibration on (every 21st request) or off (5 times), HR201, the update request, HR200, the ARM's
+   own request, and otherwise the poll. With BMS_POLL_SPLIT the poll takes turns with a write of the
+   mode to HR19 when bits 8 and 9 of bms_status read 2. Lead-acid polls HR0 to HR25 and only sets
+   bms_present. After BMS_LOST_PASSES without a reply bms_present is 0; the values read before stay
+   as they are. match: "empty" is only set. */
 void task6(void)
 {
     unsigned int events;
