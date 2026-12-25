@@ -441,7 +441,7 @@ void arm_link_frame(void * buf, unsigned int n, unsigned int page)
             v = 0;
             arm_tx_frame[n++] = v >> 8;
             arm_tx_frame[n++] = v & 255;
-            v = (unsigned int)ac.i2;
+            v = (unsigned int)ac.leak_rms;
             arm_tx_frame[n++] = v >> 8;
             arm_tx_frame[n++] = v & 255;
             v = 0;
@@ -615,7 +615,7 @@ void arm_frame_parse(void)
         case 5:
             w = arm_rx_frame[pos++] << 8 & 0xff00;
             w |= arm_rx_frame[pos] & 255;
-            rating_params.arm_batt_setpoint = (float)((int)w * 10L);
+            rating_params.meter_import_power = (float)((int)w * 10L);
             break;
         case 7:
             if (v < 8) {
@@ -830,7 +830,7 @@ void arm_page1(unsigned int start)
         v32 = ((unsigned long)arm_rx_frame[pos++] << 16 & 0xff0000) + v32;
         v32 = ((unsigned long)arm_rx_frame[pos++] << 8 & 0xff00) + v32;
         v32 = ((unsigned long)arm_rx_frame[pos] & 255) + v32;
-        ac.arm_power = (float)v32;
+        ac.arm_eps_power = (float)v32;
         break;
     case 12:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -1306,7 +1306,7 @@ void arm_page5(unsigned int start)
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.cal_pv1_v = v;
-        limitu(&cfg.cal_pv1_v, 1178, 870);
+        limitu(&cfg.cal_pv1_v, CAL_MAX, CAL_MIN);
         break;
     case 10:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -1315,7 +1315,7 @@ void arm_page5(unsigned int start)
     case 12:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        limitu(&v, 1178, 870);
+        limitu(&v, CAL_MAX, CAL_MIN);
         cfg.cal_pv1_i = v;
         cfg.cal_pv1_p = cfg.cal_pv1_i;
         break;
@@ -1326,7 +1326,7 @@ void arm_page5(unsigned int start)
     case 16:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        limitu(&v, 1178, 870);
+        limitu(&v, CAL_MAX, CAL_MIN);
         cfg.cal_pv2_v = v;
         break;
     case 18:
@@ -1336,7 +1336,7 @@ void arm_page5(unsigned int start)
     case 20:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        limitu(&v, 1178, 870);
+        limitu(&v, CAL_MAX, CAL_MIN);
         cfg.cal_pv2_i = v;
         cfg.cal_pv2_p = cfg.cal_pv2_i;
         break;
@@ -1348,7 +1348,7 @@ void arm_page5(unsigned int start)
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.cal_bus_v = v;
-        limitu(&cfg.cal_bus_v, 1178, 870);
+        limitu(&cfg.cal_bus_v, CAL_MAX, CAL_MIN);
         break;
     case 26:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -1358,7 +1358,7 @@ void arm_page5(unsigned int start)
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.cal_grid_v = v;
-        limitu(&cfg.cal_grid_v, 1178, 870);
+        limitu(&cfg.cal_grid_v, CAL_MAX, CAL_MIN);
         break;
     case 30:
         v = arm_rx_frame[pos++] << 8 & 0xff00;

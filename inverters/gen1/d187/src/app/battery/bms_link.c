@@ -79,13 +79,13 @@ void bms_parse_hr(void * buf, unsigned int len, unsigned int port)
     bms.hr19_status.all = (bms_rx_buf[base + 7] << 8) + bms_rx_buf[base + 8];
     bms_alarm_masked = (bms_rx_buf[base + 9] << 8) + bms_rx_buf[base + 10];
     bms_alarm = bms_alarm_masked;
-    bms_alarm_masked &= 243;
-    if (bms_alarm & 0x4) {
+    bms_alarm_masked &= BMS_ALARM_SHOWN;
+    if (bms_alarm & BMS_ALARM_FULL) {
         bms.alarm_flags.bit.full = 1;
     } else {
         bms.alarm_flags.bit.full = 0;
     }
-    if (bms_alarm & 0x8) {
+    if (bms_alarm & BMS_ALARM_EMPTY) {
         bms.alarm_flags.bit.empty = 1;
     } else {
         bms.alarm_flags.bit.empty = 0;
@@ -148,7 +148,7 @@ void task6_bms_link(void)
             while (ring_read(1, &c) == 0) {
                 switch (bms_rx_len) {
                 case 0:
-                    if (c == 1 || c < 16) {
+                    if (c == BMS_ADDR || c < 16) {
                         bms_rx_buf[bms_rx_len] = c;
                         if (bms_rx_len < 100) {
                             bms_rx_len++;
@@ -160,7 +160,7 @@ void task6_bms_link(void)
                     }
                     break;
                 case 1:
-                    if (c == 3 || c == 4) {
+                    if (c == MB_READ_HOLDING || c == MB_READ_INPUT) {
                         bms_rx_buf[bms_rx_len] = c;
                         if (bms_rx_len < 100) {
                             bms_rx_len++;
@@ -172,10 +172,10 @@ void task6_bms_link(void)
                     }
                     break;
                 default:
-                    if (bms_rx_buf[1] == 3 || bms_rx_buf[1] == 4) {
-                        if (bms_rx_buf[1] == 3) {
+                    if (bms_rx_buf[1] == MB_READ_HOLDING || bms_rx_buf[1] == MB_READ_INPUT) {
+                        if (bms_rx_buf[1] == MB_READ_HOLDING) {
                             bms_rx_expect = (bms_poll_count << 1) + 5;
-                        } else if (bms_rx_buf[1] == 4) {
+                        } else if (bms_rx_buf[1] == MB_READ_INPUT) {
                             bms_rx_expect = (bms_fc4_count << 1) + 6;
                         }
                         if (bms_rx_len < bms_rx_expect) {
@@ -192,7 +192,7 @@ void task6_bms_link(void)
                             if (bms_crc >> 8 == (unsigned long)bms_rx_buf[bms_rx_expect - 1] && (bms_crc & 255) == (unsigned long)bms_rx_buf[bms_rx_expect - 2]) {
                                 bms_tx_state = BMS_TX_IDLE;
                                 bms_present = 1;
-                                if (bms_rx_buf[1] == 4) {
+                                if (bms_rx_buf[1] == MB_READ_INPUT) {
                                     bms_fc4_reply();
                                     bms_rx_len = 0;
                                 } else {
@@ -256,25 +256,25 @@ void task6_bms_link(void)
                             GpioDataRegs.GPBSET.bit.GPIO57 = 1;
                             if (bms_wake_count == 20) {
                                 bms_tx_len = 8;
-                                bms_tx_buf[0] = 1;
-                                bms_tx_buf[1] = 6;
+                                bms_tx_buf[0] = BMS_ADDR;
+                                bms_tx_buf[1] = MB_WRITE_ONE;
                                 bms_tx_buf[2] = 0;
-                                bms_tx_buf[3] = 1;
+                                bms_tx_buf[3] = BMS_HR_WAKE;
                                 bms_tx_buf[4] = 0;
                                 bms_tx_buf[5] = 1;
                             } else if (bms_wake_off_count == 2 || bms_wake_off_count == 4 || bms_wake_off_count == 6 || bms_wake_off_count == 8 || bms_wake_off_count == 10) {
                                 bms_tx_len = 8;
-                                bms_tx_buf[0] = 1;
-                                bms_tx_buf[1] = 6;
+                                bms_tx_buf[0] = BMS_ADDR;
+                                bms_tx_buf[1] = MB_WRITE_ONE;
                                 bms_tx_buf[2] = 0;
-                                bms_tx_buf[3] = 1;
+                                bms_tx_buf[3] = BMS_HR_WAKE;
                                 bms_tx_buf[4] = 0;
                                 bms_tx_buf[5] = 0;
                             } else if (bms_hr4_request == 1) {
-                                bms_tx_buf[0] = 1;
-                                bms_tx_buf[1] = 6;
+                                bms_tx_buf[0] = BMS_ADDR;
+                                bms_tx_buf[1] = MB_WRITE_ONE;
                                 bms_tx_buf[2] = 0;
-                                bms_tx_buf[3] = 4;
+                                bms_tx_buf[3] = BMS_HR_201;
                                 bms_tx_buf[4] = 0;
                                 bms_tx_buf[5] = 1;
                             } else {
@@ -292,19 +292,19 @@ void task6_bms_link(void)
                                 if (bms_hr2_request != 0 && bms_hr2_count++ >= 10) {
                                     bms_hr2_count = 0;
                                     bms_tx_len = 8;
-                                    bms_tx_buf[0] = 1;
-                                    bms_tx_buf[1] = 6;
+                                    bms_tx_buf[0] = BMS_ADDR;
+                                    bms_tx_buf[1] = MB_WRITE_ONE;
                                     bms_tx_buf[2] = 0;
-                                    bms_tx_buf[3] = 2;
+                                    bms_tx_buf[3] = BMS_HR_UPDATE;
                                     bms_tx_buf[4] = 0;
                                     bms_tx_buf[5] = bms_hr2_request;
                                 } else if (bms_hr3_request != 0 && bms_hr3_count++ > 20) {
                                     bms_hr3_count = 0;
                                     bms_tx_len = 8;
-                                    bms_tx_buf[0] = 1;
-                                    bms_tx_buf[1] = 6;
+                                    bms_tx_buf[0] = BMS_ADDR;
+                                    bms_tx_buf[1] = MB_WRITE_ONE;
                                     bms_tx_buf[2] = 0;
-                                    bms_tx_buf[3] = 3;
+                                    bms_tx_buf[3] = BMS_HR_200;
                                     bms_tx_buf[4] = 0;
                                     bms_tx_buf[5] = bms_hr3_request;
                                 } else if (bms_request.pending == 1) {
@@ -322,8 +322,8 @@ void task6_bms_link(void)
                                     }
                                 } else {
                                     bms_tx_len = 8;
-                                    bms_tx_buf[0] = 1;
-                                    bms_tx_buf[1] = 3;
+                                    bms_tx_buf[0] = BMS_ADDR;
+                                    bms_tx_buf[1] = MB_READ_HOLDING;
                                     bms_tx_buf[2] = 0;
                                     bms_tx_buf[3] = bms_poll_start;
                                     bms_tx_buf[4] = 0;

@@ -147,7 +147,7 @@ void init_defaults(void)
     rating_params.grid_f_nominal = 5000.0f;
     rating_params.grid_omega_step = 6.2831855f * rating_params.grid_f_nominal / 19200.0f / 100.0f;
     rating_params.grid_v_nominal = 2300.0f;
-    rating_params.x26 = rating_params.grid_v_nominal * 0.9f;
+    rating_params.grid_voltage_90_percent = rating_params.grid_v_nominal * 0.9f;
     rating_params.grid_voltage_87_percent = rating_params.grid_v_nominal * 0.87f;
     rating_params.rated_current = rating_params.rated_power * 10.0f / rating_params.grid_v_nominal;
     rating_params.pv_power_rated = 7500000.0f;
@@ -172,7 +172,7 @@ void init_defaults(void)
     dsp_settings.discharge_min_soc = 4;
     dsp_settings.batt_discharge_limit_pct = 50;
     dsp_settings.batt_charge_limit_pct = 50;
-    dsp_settings.x04 = 10;
+    dsp_settings.hr312 = 10;
     dsp_settings.batt_force_mode = BATT_FOLLOW;
     dsp_settings.batt_capacity_ah = 120;
     dsp_settings.batt_min_voltage = 420;

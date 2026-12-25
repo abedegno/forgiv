@@ -16,7 +16,7 @@ void task3_measure(void)
             meas_pv();
             meas_pv_power();
             meas_bus_voltage();
-            meas_aux_f16();
+            meas_leak_mean();
             pv_iso_offset();
             ntc_temp_check();
             pv_input_detect_run();

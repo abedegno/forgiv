@@ -16,8 +16,8 @@ addr	name	evidence
 00C006	ctl_unused1	no reference in the image; the name says only that
 00C007	ctl_unused2	no reference in the image; the name says only that
 00C008	ctl_unused3	no reference in the image; the name says only that
-00C009	leak_current_i	role read from its use in current2_rms
-00C00A	leak_mean_i	role read from its use in meas_aux_f16
+00C009	leak_current_i	role read from its use in leak_rms_calc
+00C00A	leak_mean_i	role read from its use in meas_leak_mean
 00C00B	pwm_period	role read from its use in inv_pwm_update, pv_stop_all, control_isr, pv_ctrl_init and 4 more
 00C00C	tz_trip_count	role read from its use in tz_trip_isr
 00C00D	inv_duty	role read from its use in inv_pwm_update, control_isr, grid_ctrl_init
@@ -484,7 +484,7 @@ addr	name	evidence
 00D010	dc_acc_isr.pv2_i	role read from its use in dc_acc_step
 00D012	dc_acc_isr.bus_v	role read from its use in dc_acc_step
 00D014	dc_acc_isr.iso	role read from its use in dc_acc_step
-00D016	dc_acc_isr.aux	role read from its use in dc_acc_step
+00D016	dc_acc_isr.leak_i	role read from its use in dc_acc_step
 00D01C	dc_acc	role read from its use in dc_acc_step, meas_pv, meas_init, meas_batt_dcdc and 5 more
 00D01E	dc_acc.inv_n	role read from its use in meas_pv, meas_batt_dcdc, task3_measure, pv_iso_offset and 3 more
 00D020	dc_acc.batt_v	role read from its use in meas_batt_dcdc, dc_acc_step
@@ -496,7 +496,7 @@ addr	name	evidence
 00D02C	dc_acc.pv2_i	role read from its use in meas_pv, dc_acc_step
 00D02E	dc_acc.bus_v	role read from its use in meas_bus_voltage, dc_acc_step
 00D030	dc_acc.iso	role read from its use in pv_iso_offset, dc_acc_step
-00D032	dc_acc.aux	role read from its use in meas_aux_f16, dc_acc_step
+00D032	dc_acc.leak_i	role read from its use in meas_leak_mean, dc_acc_step
 00D040	mppt	role read from its use in mppt_po_pv2, mppt_po_pv1, mppt_pv2, mppt_pv1 and 10 more
 00D042	mppt.pv1_ref	role read from its use in mppt_po_pv1, pv_boost_select, mppt_pv1, pv_mppt_step and 2 more
 00D044	mppt.pv2_ref	role read from its use in mppt_po_pv2, mppt_pv2, pv_boost_select, pv_mppt_step and 1 more
@@ -540,7 +540,7 @@ addr	name	evidence
 00D0AC	dc_meas.heatsink_temp	role read from its use in temp_derate_limit, temp_check, arm_page0
 00D0AE	dc_meas.charger_temp	role read from its use in temp_derate_limit, temp_check, current_limit_tapers, arm_page0
 00D0B0	dc_meas.batt_temp	role read from its use in temp_check, arm_page0
-00D0B2	dc_meas.aux_f16	role read from its use in meas_aux_f16
+00D0B2	dc_meas.leak_mean	role read from its use in meas_leak_mean
 00D0C0	pv_phase	role read from its use in pv2_ctrl, pv1_ctrl, pv_ctrl_reset, control_isr and 14 more
 00D16C	os_unmap_tbl	16 word table read by os_highest
 00D180	eps_ov_fast_count	role read from its use in eps_output_check
@@ -606,7 +606,7 @@ addr	name	evidence
 00D202	ac_sums.inv_n_eps	role read from its use in task1_ac_measure, eps_voltage_rms, eps_power_calc, eps_current_rms
 00D204	ac_sums.inv_v_sq	role read from its use in inv_voltage_rms, grid_period_isr
 00D206	ac_sums.grid_i_sq	role read from its use in grid_period_isr, grid_current_rms
-00D208	ac_sums.leak_i_sq	role read from its use in grid_period_isr, current2_rms
+00D208	ac_sums.leak_i_sq	role read from its use in grid_period_isr, leak_rms_calc
 00D20A	ac_sums.grid_v_sq	role read from its use in grid_voltage_rms, grid_period_isr
 00D210	ac_sums.eps_v_sq	role read from its use in eps_voltage_rms, eps_rms_accum
 00D212	ac_sums.eps_i_sq	role read from its use in eps_rms_accum, eps_current_rms
@@ -623,7 +623,7 @@ addr	name	evidence
 00D24C	ac.grid_v	role read from its use in reactive_power_update, grid_voltage_rms, power_limits_update, grid_freq_protect and 13 more
 00D24E	ac.inv_v	role read from its use in relay_test_check, inv_voltage_rms
 00D250	ac.grid_i	role read from its use in grid_loss_watchdog, grid_current_rms, arm_link_frame
-00D252	ac.i2	role read from its use in current2_rms, arm_link_frame
+00D252	ac.leak_rms	role read from its use in leak_rms_calc, arm_link_frame
 00D264	ac.zeroed_24	role read from its use in clear_d264
 00D266	ac.zeroed_26	role read from its use in clear_d266
 00D268	ac.eps_v	role read from its use in eps_output_check, eps_voltage_rms, relay_test_check, eps_power_calc and 1 more
@@ -645,13 +645,13 @@ addr	name	evidence
 00D28E	ac.active_p_filt	role read from its use in grid_power_filter, freq_response_it, q_fixed_pf, q_cosphi_p and 6 more
 00D290	ac.reactive_p	role read from its use in arm_link_frame, grid_power_filter, grid_loss_watchdog
 00D292	ac.rcmu_zero	role read from its use in rcmu_zero_step
-00D294	ac.arm_power	role read from its use in arm_power_check, arm_page1
+00D294	ac.arm_eps_power	role read from its use in arm_power_check, arm_page1
 00D2DE	ac.pf_x1000	role read from its use in grid_power_pf_calc, converters_stop, arm_link_frame
 00D2DF	ac.pf_code	role read from its use in grid_power_pf_calc, converters_stop
 00D2E0	ac.load_percent	role read from its use in q_pf_curve, grid_power_filter, q_of_u_lockin, q_fixed_pf and 2 more
 00D2E2	ac.grid_loss_count	role read from its use in grid_loss_watchdog, grid_loss_watchdog_kick
-00D2E4	ac.i2_k	role read from its use in rcmu_init, rcmu_zero_step, rcmu_watch_step, rcmu_selftest_step and 1 more
-00D2E6	ac.aux_f16_k	role read from its use in meas_aux_f16
+00D2E4	ac.leak_rms_k	role read from its use in rcmu_init, rcmu_zero_step, rcmu_watch_step, rcmu_selftest_step and 1 more
+00D2E6	ac.leak_mean_k	role read from its use in meas_leak_mean
 00D2E8	ac.leak_fast_k	role read from its use in fast_fault_check
 00D300	start_hold_count	role read from its use in soft_start_permit
 00D301	ov_clear_count	role read from its use in batt_voltage_monitor
@@ -693,7 +693,7 @@ addr	name	evidence
 00D330	force_dis_cap	role read from its use in batt_power_setpoint
 00D332	batt_current_cmd	role read from its use in batt_power_setpoint
 00D334	batt_power_cmd	role read from its use in batt_power_setpoint
-00D336	arm_setpoint_prev	role read from its use in batt_power_setpoint
+00D336	meter_import_prev	role read from its use in batt_power_setpoint
 00D340	bms	role read from its use in bms_parse_hr, current_limit_tapers, arm_link_frame, soc_floor and 18 more
 00D342	bms.charge_voltage_copy	role read from its use in soc_floor
 00D344	bms.chg_current_cap	role read from its use in current_limit_tapers
@@ -845,7 +845,7 @@ addr	name	evidence
 00D6F2	rating_params.heatsink_temp_limit	role read from its use in temp_check, preset_5kw, preset_4k6w, preset_3kw and 3 more
 00D6F4	rating_params.heatsink_temp_clear	role read from its use in temp_derate_limit, preset_5kw, preset_4k6w, preset_3kw and 3 more
 00D6F6	rating_params.grid_low_voltage_derate_threshold	role read from its use in volt_watt_limit_old, volt_watt_limit, preset_5kw, preset_4k6w and 4 more
-00D6F8	rating_params.arm_batt_setpoint	role read from its use in batt_power_setpoint, grid_import_current_limit, export_power_limit, arm_frame_parse
+00D6F8	rating_params.meter_import_power	role read from its use in batt_power_setpoint, grid_import_current_limit, export_power_limit, arm_frame_parse
 00D6FA	rating_params.grid_port_max_power	role read from its use in export_power_limit, arm_page2
 00D6FC	rating_params.export_target_unfiltered	role read from its use in export_power_limit
 00D6FE	rating_params.export_target_filtered	role read from its use in export_power_limit
@@ -1014,7 +1014,7 @@ addr	name	evidence
 3EC38F	pv_short_check	body read; the code matches the D922 function of this name at 100 %
 3EC3E6	pv_power_limit_flags	body read; the code matches the D922 function of this name at 92 %
 3EC436	pv_iso_offset	body read; named here from what it does
-3EC46B	meas_aux_f16	body read; the code matches the D922 function of this name at 89 %
+3EC46B	meas_leak_mean	body read; the code matches the D922 function of this name at 89 %
 3EC48E	meas_pv	body read; the code matches the D922 function of this name at 91 %
 3EC599	meas_pv_power	body read; the code matches the D922 function of this name at 94 %
 3EC622	meas_bus_voltage	body read; the code matches the D922 function of this name at 84 %
@@ -1069,7 +1069,7 @@ addr	name	evidence
 3EE071	inv_voltage_rms	body read; the code matches the D922 function of this name at 100 %
 3EE080	grid_current_rms	body read; the code matches the D922 function of this name at 100 %
 3EE08F	dc_component_calc	body read; the code matches the D922 function of this name at 100 %
-3EE09E	current2_rms	body read; the code matches the D922 function of this name at 86 %
+3EE09E	leak_rms_calc	body read; the code matches the D922 function of this name at 86 %
 3EE0C3	grid_power_filter	body read; the code matches the D922 function of this name at 98 %
 3EE15B	eps_output_check	body read; the code matches the D922 function of this name at 81 %
 3EE30F	eps_dc_offset_trim	body read; the code matches the D922 function of this name at 97 %

@@ -37,7 +37,7 @@ float force_dis_cap = 0;
 float force_chg_cap = 0;
 float batt_power_cmd = 0;
 float batt_current_cmd = 0;
-float arm_setpoint_prev = 0;
+float meter_import_prev = 0;
 float bus_ov_derate = 0;
 float chg_plim_pv_prev = 0;
 float dis_highv_taper = 0;
@@ -314,10 +314,10 @@ void batt_power_setpoint(void)
     if (conv_mode >= OP_GRID_PV) {
         if ((conv_mode == OP_GRID_PV && op_state == OP_GRID_PV || conv_mode == OP_GRID_BATT && op_state == OP_GRID_BATT) && has_batt_fault() == 0) {
             if (dsp_settings.batt_force_mode == BATT_FOLLOW) {
-                if (arm_setpoint_prev != rating_params.arm_batt_setpoint) {
-                    batt_power_cmd = -dc_meas.batt_power - rating_params.arm_batt_setpoint * 0.5f;
+                if (meter_import_prev != rating_params.meter_import_power) {
+                    batt_power_cmd = -dc_meas.batt_power - rating_params.meter_import_power * 0.5f;
                 }
-                arm_setpoint_prev = rating_params.arm_batt_setpoint;
+                meter_import_prev = rating_params.meter_import_power;
                 if (dsp_settings.batt_power_mode == 0 || fault_words.batt_blocks.bit.meter_lost == 1) {
                     batt_power_cmd = 0.0f;
                 }
@@ -358,7 +358,7 @@ void batt_power_setpoint(void)
             }
         } else {
             batt_power_cmd = 0.0f;
-            arm_setpoint_prev = rating_params.arm_batt_setpoint;
+            meter_import_prev = rating_params.meter_import_power;
         }
         if ((freq_resp.uf_active == 1 || freq_resp.ov_active == 1 || freq_resp.of_active == 1) && run_status.bit.ramp_done == 1) {
             batt_power_cmd = -freq_resp.resp_power;

@@ -56,7 +56,7 @@ extern float force_chg_cap;
 extern float force_dis_cap;
 extern float batt_current_cmd;
 extern float batt_power_cmd;
-extern float arm_setpoint_prev;
+extern float meter_import_prev;
 
 /* power_limits.c */
 void task2_control(void);

@@ -67,9 +67,9 @@ struct rcmu_watch_t {
 };
 
 struct rcmu_t {
-    struct rcmu_zero_t a;
-    struct rcmu_selftest_t b;
-    struct rcmu_watch_t c;
+    struct rcmu_zero_t zero;
+    struct rcmu_selftest_t test;
+    struct rcmu_watch_t watch;
 };
 extern struct rcmu_t rcmu; /* 0xD980, 70 words */
 

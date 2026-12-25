@@ -64,7 +64,7 @@ void task1_ac_measure(void)
             inv_voltage_rms();
             grid_current_rms();
             dc_component_calc();
-            current2_rms();
+            leak_rms_calc();
             grid_power_pf_calc();
             grid_power_limit_pi();
             grid_freq_detect(grid_freq);
@@ -110,7 +110,7 @@ void arm_power_check(void)
         fast_limit = rating_params.rated_power * 1.5f;
     }
     if (op_state != OP_EPS_PV && op_state != OP_EPS_BATT) {
-        if (ac.arm_power > fast_limit) {
+        if (ac.arm_eps_power > fast_limit) {
             fault_words.batt_blocks.bit.overload = 1;
             arm_power_slow_count++;
             arm_power_fast_count++;
@@ -119,7 +119,7 @@ void arm_power_check(void)
                 relay_ctl.relay_c = RELAY_ON;
                 arm_fault_word.bit.overload = 1;
             }
-        } else if (ac.arm_power > slow_limit) {
+        } else if (ac.arm_eps_power > slow_limit) {
             fault_words.batt_blocks.bit.overload = 1;
             arm_power_fast_count = 0;
             arm_power_slow_count++;
@@ -286,12 +286,12 @@ void dc_component_calc(void)
     ac.dc_component = ac_sums.dc_sum * dc_acc.inv_n;
 }
 
-/* The residual current RMS, also for the RCMU (ac.i2_k). */
-void current2_rms(void)
+/* The residual current RMS, also for the RCMU (ac.leak_rms_k). */
+void leak_rms_calc(void)
 {
-    ac.i2 = sqrt(ac_sums.leak_i_sq * ac_sums.inv_n_grid);
-    leak_current_i = (unsigned int)ac.i2;
-    ac.i2_k = ac.i2 * 0.001f;
+    ac.leak_rms = sqrt(ac_sums.leak_i_sq * ac_sums.inv_n_grid);
+    leak_current_i = (unsigned int)ac.leak_rms;
+    ac.leak_rms_k = ac.leak_rms * 0.001f;
 }
 
 /* In the running states, filtered active and apparent power, the load in percent and the

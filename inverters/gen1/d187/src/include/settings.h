@@ -49,6 +49,11 @@
 #define BMS_POLL_SHORT 0 /* HR17 to HR25 */
 #define BMS_POLL_FULL  1 /* HR0 to HR27 */
 
+/* The calibration words from the ARM (cfg.cal_*), from settings_defaults and arm_page5 */
+#define CAL_UNITY 1024 /* 1.0 */
+#define CAL_MIN   870  /* 0.85 */
+#define CAL_MAX   1178 /* 1.15 */
+
 struct rating_params_t {
     float rated_power;
     float grid_v_nominal;
@@ -69,7 +74,7 @@ struct rating_params_t {
     float x20;
     float pv_derate_voltage;
     float grid_voltage_87_percent;
-    float x26;
+    float grid_voltage_90_percent; /* set, never read */
     float pv_ov_limit;
     float batt_temp_limit;
     float batt_temp_clear;
@@ -78,7 +83,7 @@ struct rating_params_t {
     float heatsink_temp_limit;
     float heatsink_temp_clear;
     float grid_low_voltage_derate_threshold;
-    float arm_batt_setpoint;
+    float meter_import_power;
     float grid_port_max_power;
     float export_target_unfiltered;
     float export_target_filtered;
@@ -88,7 +93,7 @@ extern struct rating_params_t rating_params;
 struct dsp_settings_t {
     float inv_power_abs;
     float bus_ov_limit;
-    unsigned int x04;
+    unsigned int hr312; /* kept, never read */
     unsigned int batt_charge_limit_pct;
     unsigned int batt_discharge_limit_pct;
     unsigned int charge_target_soc_now;
@@ -154,13 +159,13 @@ struct cfg_t {
     unsigned int cal_pv1_p;
     unsigned int cal_pv2_p;
     unsigned int cal_grid_v;
-    unsigned int x11;
-    unsigned int x12;
+    unsigned int cal_x11; /* set to 1024 (1.0), never read */
+    unsigned int cal_x12; /* set to 1024 (1.0), never read */
     unsigned int cal_power;
-    unsigned int x14;
-    unsigned int x15;
-    unsigned int x16;
-    unsigned int x17;
+    unsigned int cal_x14; /* set to 1024 (1.0), never read */
+    unsigned int cal_x15; /* set to 1024 (1.0), never read */
+    unsigned int cal_x16; /* set to 1024 (1.0), never read */
+    unsigned int cal_x17; /* set to 1024 (1.0), never read */
     unsigned int cal_bus_v;
     unsigned int cal_d819;
     unsigned int inverter_start_time;

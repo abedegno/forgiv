@@ -29,7 +29,7 @@ struct dc_acc_t {
     float pv2_i;
     float bus_v;
     float iso;
-    float aux;
+    float leak_i;
     float x18;
     float x1A;
 }; /* 0xD000, 28 words */
@@ -86,7 +86,7 @@ struct dc_meas_t {
     float heatsink_temp;
     float charger_temp;
     float batt_temp;
-    float aux_f16;
+    float leak_mean; /* mA, like leak_rms */
     float x34;
     float x36;
     float x38;
@@ -129,7 +129,7 @@ struct ac_meas_t {
     float grid_v;
     float inv_v;
     float grid_i;
-    float i2;
+    float leak_rms;
     float x14;
     float x16;
     float x18;
@@ -162,7 +162,7 @@ struct ac_meas_t {
     float active_p_filt;
     float reactive_p;
     float rcmu_zero;
-    float arm_power;
+    float arm_eps_power; /* ARM page 1, bytes 8 to 11: p_eps_sample in A187, 0.1 W */
     PI_BLK eps_pi;
     PI_BLK grid_pi;
     PI_BLK pvp_pi;
@@ -173,8 +173,8 @@ struct ac_meas_t {
     unsigned int xA1;
     unsigned int grid_loss_count;
     unsigned int xA3;
-    float i2_k;
-    float aux_f16_k;
+    float leak_rms_k; /* A; these three follow each other: the RCMU reads them as src[0..2] */
+    float leak_mean_k;
     float leak_fast_k;
 }; /* 0xD240, 170 words */
 extern struct ac_meas_t ac;
@@ -308,7 +308,7 @@ void clear_d264(void);
 void inv_voltage_rms(void);
 void grid_current_rms(void);
 void dc_component_calc(void);
-void current2_rms(void);
+void leak_rms_calc(void);
 void grid_power_filter(void);
 void eps_output_check(void);
 void eps_dc_offset_trim(void);
@@ -338,7 +338,7 @@ void bus_voltage_filter(void);
 void pv_short_check(void);
 void pv_power_limit_flags(void);
 void pv_iso_offset(void);
-void meas_aux_f16(void);
+void meas_leak_mean(void);
 void meas_pv(void);
 void meas_pv_power(void);
 void meas_bus_voltage(void);

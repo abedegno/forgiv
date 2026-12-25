@@ -5,6 +5,21 @@
 #include "F2806x_Device.h"
 #include "util.h"
 
+/* Modbus to the BMS, from task6_bms_link; the register names from who asks for the write */
+#define BMS_ADDR         1
+#define MB_READ_HOLDING  3
+#define MB_READ_INPUT    4
+#define MB_WRITE_ONE     6
+#define BMS_HR_WAKE      1 /* 1 while batt_cal_request (HR175) stands, 0 five times after it */
+#define BMS_HR_UPDATE    2 /* the ARM's bms_update_pending (page 4 byte 26) */
+#define BMS_HR_200       3 /* the ARM's HR200 */
+#define BMS_HR_201       4 /* 1 while the ARM's HR201 request stands */
+
+/* BMS HR20 (bms_alarm), from bms_parse_hr */
+#define BMS_ALARM_FULL  0x4
+#define BMS_ALARM_EMPTY 0x8
+#define BMS_ALARM_SHOWN 243 /* without those two: bms_alarm_masked, which nothing reads */
+
 /* The warning byte of the ARM frame (byte 8), copied from the fault words by
    batt_warning_update. */
 union batt_warning_u {

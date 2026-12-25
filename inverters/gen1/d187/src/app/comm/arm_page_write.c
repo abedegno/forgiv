@@ -25,7 +25,7 @@ void arm_page6(unsigned int start)
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.cal_power = v;
-        limitu(&cfg.cal_power, 1178, 870);
+        limitu(&cfg.cal_power, CAL_MAX, CAL_MIN);
         break;
     case 14:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -56,7 +56,7 @@ void arm_page6(unsigned int start)
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
         cfg.cal_d819 = v;
-        limitu(&cfg.cal_d819, 1178, 870);
+        limitu(&cfg.cal_d819, CAL_MAX, CAL_MIN);
         break;
     case 30:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
@@ -157,7 +157,7 @@ void arm_page7(unsigned int start)
     case 18:
         v = arm_rx_frame[pos++] << 8 & 0xff00;
         v |= arm_rx_frame[pos] & 255;
-        dsp_settings.x04 = v;
+        dsp_settings.hr312 = v;
         break;
     case 20:
         v = arm_rx_frame[pos] & 255;

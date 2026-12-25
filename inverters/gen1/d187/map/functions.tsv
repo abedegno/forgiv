@@ -65,7 +65,7 @@ addr	size	name	kind	notes
 3EC38F	87	pv_short_check	c	
 3EC3E6	80	pv_power_limit_flags	c	
 3EC436	53	pv_iso_offset	c	
-3EC46B	35	meas_aux_f16	c	
+3EC46B	35	meas_leak_mean	c	
 3EC48E	267	meas_pv	c	
 3EC599	137	meas_pv_power	c	
 3EC622	57	meas_bus_voltage	c	
@@ -120,7 +120,7 @@ addr	size	name	kind	notes
 3EE071	15	inv_voltage_rms	c	
 3EE080	15	grid_current_rms	c	
 3EE08F	15	dc_component_calc	c	
-3EE09E	37	current2_rms	c	
+3EE09E	37	leak_rms_calc	c	
 3EE0C3	152	grid_power_filter	c	
 3EE15B	436	eps_output_check	c	
 3EE30F	98	eps_dc_offset_trim	c	

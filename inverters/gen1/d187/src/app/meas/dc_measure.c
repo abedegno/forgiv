@@ -65,12 +65,12 @@ void meas_batt_dcdc(void)
     dc_meas.hv_i = dc_acc.hv_i * dc_acc.inv_n;
     dc_meas.hv_v = dc_acc.hv_v * dc_acc.inv_n;
     dc_meas.batt_power = dc_meas.batt_power * 0.7f + dc_meas.hv_i * dc_meas.hv_v * 0.003f;
-    if (cfg.cal_batt_v >= 870 && cfg.cal_batt_v <= 1178) {
+    if (cfg.cal_batt_v >= CAL_MIN && cfg.cal_batt_v <= CAL_MAX) {
         k_v = (float)cfg.cal_batt_v * 0.0009765625f;
     } else {
         k_v = 1.0f;
     }
-    if (cfg.cal_hv_i >= 870 && cfg.cal_hv_i <= 1178) {
+    if (cfg.cal_hv_i >= CAL_MIN && cfg.cal_hv_i <= CAL_MAX) {
         k_i = (float)cfg.cal_hv_i * 0.0009765625f;
     } else {
         k_i = 1.0f;
@@ -745,12 +745,12 @@ void pv_iso_offset(void)
     }
 }
 
-/* The mean residual current, also for the RCMU (ac.aux_f16_k). */
-void meas_aux_f16(void)
+/* The mean residual current, also for the RCMU (ac.leak_mean_k). */
+void meas_leak_mean(void)
 {
-    dc_meas.aux_f16 = dc_acc.aux * dc_acc.inv_n;
-    leak_mean_i = (int)dc_meas.aux_f16;
-    ac.aux_f16_k = dc_meas.aux_f16 * 0.001f;
+    dc_meas.leak_mean = dc_acc.leak_i * dc_acc.inv_n;
+    leak_mean_i = (int)dc_meas.leak_mean;
+    ac.leak_mean_k = dc_meas.leak_mean * 0.001f;
 }
 
 /* PV voltages and currents from the DMA sums with their calibration words; small readings are
@@ -763,12 +763,12 @@ void meas_pv(void)
     k2 = 0.0f;
     dc_meas.pv1_v_raw = dc_acc.pv1_v * dc_acc.inv_n;
     dc_meas.pv2_v_raw = dc_acc.pv2_v * dc_acc.inv_n;
-    if (cfg.cal_pv1_v >= 870 && cfg.cal_pv1_v <= 1178) {
+    if (cfg.cal_pv1_v >= CAL_MIN && cfg.cal_pv1_v <= CAL_MAX) {
         k1 = (float)cfg.cal_pv1_v * 0.0009765625f;
     } else {
         k1 = 1.0f;
     }
-    if (cfg.cal_pv2_v >= 870 && cfg.cal_pv2_v <= 1178) {
+    if (cfg.cal_pv2_v >= CAL_MIN && cfg.cal_pv2_v <= CAL_MAX) {
         k2 = (float)cfg.cal_pv2_v * 0.0009765625f;
     } else {
         k2 = 1.0f;
@@ -783,9 +783,9 @@ void meas_pv(void)
     dc_meas.pv_v_min = dc_meas.pv1_v > dc_meas.pv2_v ? dc_meas.pv2_v : dc_meas.pv1_v;
     dc_meas.pv1_i_raw = dc_acc.pv1_i * dc_acc.inv_n;
     dc_meas.pv2_i_raw = dc_acc.pv2_i * dc_acc.inv_n;
-    limitu(&cfg.cal_pv1_i, 1178, 870);
+    limitu(&cfg.cal_pv1_i, CAL_MAX, CAL_MIN);
     dc_meas.pv1_i = (float)cfg.cal_pv1_i * dc_meas.pv1_i_raw * 0.0009765625f;
-    limitu(&cfg.cal_pv2_i, 1178, 870);
+    limitu(&cfg.cal_pv2_i, CAL_MAX, CAL_MIN);
     dc_meas.pv2_i = (float)cfg.cal_pv2_i * dc_meas.pv2_i_raw * 0.0009765625f;
     if (dc_meas.pv1_i_raw < 0.0f) {
         dc_meas.pv1_i_raw = 0.0f;
@@ -830,9 +830,9 @@ void meas_pv_power(void)
     dc_meas.pv2_p_filt = dc_meas.pv2_p_filt * 0.6f + p2_raw * 0.4f;
     p1 = dc_meas.pv1_p_filt * 0.0009765625f;
     p2 = dc_meas.pv2_p_filt * 0.0009765625f;
-    limitu(&cfg.cal_pv1_p, 1178, 870);
+    limitu(&cfg.cal_pv1_p, CAL_MAX, CAL_MIN);
     p1 = (float)cfg.cal_pv1_p * p1;
-    limitu(&cfg.cal_pv2_p, 1178, 870);
+    limitu(&cfg.cal_pv2_p, CAL_MAX, CAL_MIN);
     p2 = (float)cfg.cal_pv2_p * p2;
     dc_meas.pv1_p = p1;
     dc_meas.pv2_p = p2;
@@ -847,7 +847,7 @@ void meas_bus_voltage(void)
     v = 0.0f;
     k = 0.0f;
     v = dc_acc.bus_v * dc_acc.inv_n;
-    if (cfg.cal_bus_v >= 870 && cfg.cal_bus_v <= 1178) {
+    if (cfg.cal_bus_v >= CAL_MIN && cfg.cal_bus_v <= CAL_MAX) {
         k = (float)cfg.cal_bus_v * 0.0009765625f;
     } else {
         k = 1.0f;

@@ -143,7 +143,7 @@ struct adc_ch_t {
     adc_ch_t iso_raw;
     adc_ch_t bus_v_raw;
     adc_ch_t hv_v_raw;
-    adc_ch_t x15;
+    adc_ch_t adc13_raw; /* scaled like the voltages, never read */
     adc_ch_t batt_v_raw;
     adc_ch_t hv_i_raw;
     adc_ch_t inv_v_raw;

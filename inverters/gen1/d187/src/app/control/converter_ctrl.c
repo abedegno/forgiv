@@ -613,7 +613,7 @@ void adc_scale(void)
     adc_ch.grid_v_raw.v = (adc_dma_buf[10] + adc_dma_buf[26] >> 1) - 2048;
     adc_ch.eps_v_raw.v = (adc_dma_buf[11] + adc_dma_buf[27] >> 1) - 2048;
     adc_ch.hv_v_raw.v = adc_dma_buf[12] + adc_dma_buf[28] >> 1;
-    adc_ch.x15.v = (adc_dma_buf[13] + adc_dma_buf[29] >> 1) - 2048;
+    adc_ch.adc13_raw.v = (adc_dma_buf[13] + adc_dma_buf[29] >> 1) - 2048;
     adc_ch.batt_v_raw.v = (adc_dma_buf[14] + adc_dma_buf[30] >> 1) - 2048;
     adc_ch.hv_i_raw.v = (adc_dma_buf[15] + adc_dma_buf[31] >> 1) - adc_offsets.res15.offset;
     meas_fast.grid_v = (float)(int)adc_ch.grid_v_raw.v * 2.0546875f;
@@ -705,7 +705,7 @@ void dc_acc_step(void)
     dc_acc_isr.bus_v += meas_fast.bus_v;
     dc_acc_isr.pv1_i += meas_fast.pv1_i;
     dc_acc_isr.pv2_i += meas_fast.pv2_i;
-    dc_acc_isr.aux += meas_fast.leak_i_slow;
+    dc_acc_isr.leak_i += meas_fast.leak_i_slow;
     dc_acc_isr.iso += meas_fast.iso_v;
     dc_acc_isr.n++;
     if (dc_acc_isr.n >= grid_cycle_samples) {
@@ -718,7 +718,7 @@ void dc_acc_step(void)
         dc_acc.bus_v = dc_acc_isr.bus_v;
         dc_acc.pv1_i = dc_acc_isr.pv1_i;
         dc_acc.pv2_i = dc_acc_isr.pv2_i;
-        dc_acc.aux = dc_acc_isr.aux;
+        dc_acc.leak_i = dc_acc_isr.leak_i;
         dc_acc.iso = dc_acc_isr.iso;
         dc_acc_isr.n = 0;
         dc_acc_isr.batt_v = 0.0f;
@@ -729,7 +729,7 @@ void dc_acc_step(void)
         dc_acc_isr.bus_v = 0.0f;
         dc_acc_isr.pv1_i = 0.0f;
         dc_acc_isr.pv2_i = 0.0f;
-        dc_acc_isr.aux = 0.0f;
+        dc_acc_isr.leak_i = 0.0f;
         dc_acc_isr.iso = 0.0f;
         os_post_isr(TASK_MEASURE, EV3_DC_SUMS);
     }

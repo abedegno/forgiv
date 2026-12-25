@@ -856,7 +856,7 @@ float export_power_limit(void)
                 }
             } else {
                 dsp_settings.inv_power_abs = fabsf(ac.active_p_filt);
-                rating_params.export_target_unfiltered = dsp_settings.inv_power_abs + rating_params.arm_batt_setpoint + rating_params.grid_port_max_power;
+                rating_params.export_target_unfiltered = dsp_settings.inv_power_abs + rating_params.meter_import_power + rating_params.grid_port_max_power;
                 limitf(&rating_params.export_target_unfiltered, rating_params.rated_ac_power, 0.0f);
                 rating_params.export_target_filtered += (rating_params.export_target_unfiltered - rating_params.export_target_filtered) * 0.03f;
                 limitf(&rating_params.export_target_filtered, rating_params.rated_ac_power, 0.0f);
@@ -881,7 +881,7 @@ float grid_import_current_limit(void)
     if (op_state == OP_GRID_PV || op_state == OP_GRID_BATT) {
         if (eps_cfg.bit.import_limit_on == 1 && 0 == fault_words.batt_blocks.bit.meter_lost && batt_cal_stage == 0) {
             power = amps * ac.grid_v;
-            import_power_room = -(ac.active_p_filt + rating_params.arm_batt_setpoint - power);
+            import_power_room = -(ac.active_p_filt + rating_params.meter_import_power - power);
             limitf(&import_power_room, rating_params.rated_ac_power * 1.07f, 0.0f);
             import_power_filt += (import_power_room - import_power_filt) * 0.015f;
             limitf(&import_power_filt, rating_params.rated_ac_power * 1.07f, 0.0f);
