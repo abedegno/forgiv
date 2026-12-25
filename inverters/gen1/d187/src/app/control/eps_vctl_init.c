@@ -1,66 +1,46 @@
 // cflags: -Ooff
-#include <string.h>
-#include "F2806x_Device.h"
-#include "F2806x_SysCtrl.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_Sci.h"
-#include "F2806x_Adc.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_ECap.h"
-#include "F2806x_Dma.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "util.h"
-#include "os.h"
-#include "sci.h"
-#include "init.h"
-#include "boot.h"
-#include "ram.h"
-
-extern void eps_vctl_init(void);
+#include "app.h"
 
 /* 3F0199 */
 void eps_vctl_init(void)
 {
     unsigned int loc1;
-    var_CB50 = 0.0f;
-    var_CB60 = 0.0f;
-    var_CB5E = 0.0f;
-    var_CB5C = 0.0f;
-    var_CB72 = 0.0f;
-    var_CB70 = 0.0f;
-    var_CB6E = 0.0f;
-    var_CB7C = 0.0f;
-    var_C750 = 0.0f;
-    var_CB78 = 0.0f;
-    var_CB7A = 0.0f;
-    var_CB7E = 0.0f;
-    var_C760 = 0.78f;
-    var_C762 = 0.16f;
-    var_C75E = 0.5f;
-    var_C75A = 30.0f;
-    var_C75C = -30.0f;
-    var_CB52 = 0.4f;
-    var_CB54 = 0.0f;
-    var_CB56 = 0.0f;
-    var_CB64 = 1.9f;
-    var_CB66 = 0.0f;
-    var_CB68 = 0.0f;
-    var_CB58 = 370.0f;
-    var_CB5A = -370.0f;
-    var_C74C = 370.0f;
-    var_CB6A = 700.0f;
-    var_CB6C = -700.0f;
-    var_C754 = 0;
-    if (6000.0f == var_D6C4) {
-        var_CB80 = 320;
+    eps_vctl_blk.pi_v.e = 0.0f;
+    eps_vctl_blk.pi_v.u = 0.0f;
+    eps_vctl_blk.pi_v.i = 0.0f;
+    eps_vctl_blk.pi_v.e1 = 0.0f;
+    eps_vctl_blk.pi_i.u = 0.0f;
+    eps_vctl_blk.pi_i.i = 0.0f;
+    eps_vctl_blk.pi_i.e1 = 0.0f;
+    eps_vctl_blk.duty = 0.0f;
+    eps_vctl_blk.v_peak = 0.0f;
+    eps_vctl_blk.i_ref = 0.0f;
+    eps_vctl_blk.mod_gain = 0.0f;
+    eps_vctl_blk.theta = 0.0f;
+    eps_vctl_blk.res.b = 0.78f;
+    eps_vctl_blk.res.gain = 0.16f;
+    eps_vctl_blk.res.a = 0.5f;
+    eps_vctl_blk.res.max = 30.0f;
+    eps_vctl_blk.res.min = -30.0f;
+    eps_vctl_blk.pi_v.kp = 0.4f;
+    eps_vctl_blk.pi_v.ki = 0.0f;
+    eps_vctl_blk.pi_v.kd = 0.0f;
+    eps_vctl_blk.pi_i.kp = 1.9f;
+    eps_vctl_blk.pi_i.ki = 0.0f;
+    eps_vctl_blk.pi_i.kd = 0.0f;
+    eps_vctl_blk.pi_v.umax = 370.0f;
+    eps_vctl_blk.pi_v.umin = -370.0f;
+    eps_vctl_blk.i_limit = 370.0f;
+    eps_vctl_blk.pi_i.umax = 700.0f;
+    eps_vctl_blk.pi_i.umin = -700.0f;
+    eps_vctl_blk.ramp_done = 0;
+    if (6000.0f == rating_params.grid_f_nominal) {
+        eps_vctl_blk.len = 320;
     } else {
-        var_CB80 = 384;
+        eps_vctl_blk.len = 384;
     }
-    var_CB81 = 0;
+    eps_vctl_blk.n = 0;
     for (loc1 = 0; loc1 < 500; loc1++) {
-        var_C768[loc1] = 0.0f;
+        eps_vctl_blk.res.buf[loc1] = 0.0f;
     }
 }

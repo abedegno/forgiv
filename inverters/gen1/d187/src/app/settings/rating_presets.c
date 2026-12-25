@@ -1,160 +1,134 @@
 // cflags: -Ooff
-#include <string.h>
-#include "F2806x_Device.h"
-#include "F2806x_SysCtrl.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_Sci.h"
-#include "F2806x_Adc.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_ECap.h"
-#include "F2806x_Dma.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "util.h"
-#include "os.h"
-#include "sci.h"
-#include "init.h"
-#include "boot.h"
-#include "ram.h"
-
-extern void grid_freq_setup(unsigned int);
-extern void preset_2kw(void);
-extern void preset_3k6w(void);
-extern void preset_3kw(void);
-extern void preset_4k6w(void);
-extern void preset_5kw(void);
-extern void preset_none(void);
+#include "app.h"
 
 /* 3EFDC9 */
 void preset_5kw(void)
 {
-    var_D6CA = 50000.0f;
-    var_D6CC = 50000.0f;
-    var_D6CE = 2300.0f;
-    var_D6C0 = 25000.0f;
-    var_D6C8 = var_D6C0 * 10.0f / 2300.0f;
-    var_D6D0 = 500000.0f / var_D6CE;
-    var_D0C4 = 1350.0f;
-    var_D11A = 1350.0f;
-    var_D6DC = 7500000.0f;
-    var_D6DE = var_D6DC;
-    var_D6E0 = 3400.0f;
-    var_D6E8 = 5700.0f;
-    var_D702 = 5800.0f;
-    var_D6E2 = 5200.0f;
-    var_D6F2 = 880.0f;
-    var_D6F4 = 820.0f;
-    var_D6EE = 880.0f;
-    var_D6F0 = 820.0f;
-    var_D6EA = 1000.0f;
-    var_D6EC = 950.0f;
-    var_D6F6 = 2200.0f;
+    rating_params.rated_ac_power = 50000.0f;
+    rating_params.grid_power_max_pv = 50000.0f;
+    rating_params.grid_v_ref = 2300.0f;
+    rating_params.rated_power = 25000.0f;
+    rating_params.rated_current = rating_params.rated_power * 10.0f / 2300.0f;
+    rating_params.grid_current_max = 500000.0f / rating_params.grid_v_ref;
+    pv_phase[0].i_max = 1350.0f;
+    pv_phase[1].i_max = 1350.0f;
+    rating_params.pv_power_rated = 7500000.0f;
+    rating_params.pv_power_limit = rating_params.pv_power_rated;
+    rating_params.x20 = 3400.0f;
+    rating_params.pv_ov_limit = 5700.0f;
+    dsp_settings.bus_ov_limit = 5800.0f;
+    rating_params.pv_derate_voltage = 5200.0f;
+    rating_params.heatsink_temp_limit = 880.0f;
+    rating_params.heatsink_temp_clear = 820.0f;
+    rating_params.charger_temp_limit = 880.0f;
+    rating_params.charger_temp_derate = 820.0f;
+    rating_params.batt_temp_limit = 1000.0f;
+    rating_params.batt_temp_clear = 950.0f;
+    rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
 /* 3EFE52 */
 void preset_4k6w(void)
 {
-    var_D6CA = 46000.0f;
-    var_D6CC = 46000.0f;
-    var_D6CE = 2300.0f;
-    var_D6C0 = 25000.0f;
-    var_D6C8 = var_D6C0 * 10.0f / 2300.0f;
-    var_D6D0 = 460000.0f / var_D6CE;
-    var_D0C4 = 1350.0f;
-    var_D11A = 1350.0f;
-    var_D6DC = 6900000.0f;
-    var_D6DE = var_D6DC;
-    var_D6E0 = 3400.0f;
-    var_D6E8 = 5700.0f;
-    var_D702 = 5800.0f;
-    var_D6E2 = 5200.0f;
-    var_D6F2 = 880.0f;
-    var_D6F4 = 820.0f;
-    var_D6EE = 800.0f;
-    var_D6F0 = 750.0f;
-    var_D6EA = 1000.0f;
-    var_D6EC = 950.0f;
-    var_D6F6 = 2200.0f;
+    rating_params.rated_ac_power = 46000.0f;
+    rating_params.grid_power_max_pv = 46000.0f;
+    rating_params.grid_v_ref = 2300.0f;
+    rating_params.rated_power = 25000.0f;
+    rating_params.rated_current = rating_params.rated_power * 10.0f / 2300.0f;
+    rating_params.grid_current_max = 460000.0f / rating_params.grid_v_ref;
+    pv_phase[0].i_max = 1350.0f;
+    pv_phase[1].i_max = 1350.0f;
+    rating_params.pv_power_rated = 6900000.0f;
+    rating_params.pv_power_limit = rating_params.pv_power_rated;
+    rating_params.x20 = 3400.0f;
+    rating_params.pv_ov_limit = 5700.0f;
+    dsp_settings.bus_ov_limit = 5800.0f;
+    rating_params.pv_derate_voltage = 5200.0f;
+    rating_params.heatsink_temp_limit = 880.0f;
+    rating_params.heatsink_temp_clear = 820.0f;
+    rating_params.charger_temp_limit = 800.0f;
+    rating_params.charger_temp_derate = 750.0f;
+    rating_params.batt_temp_limit = 1000.0f;
+    rating_params.batt_temp_clear = 950.0f;
+    rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
 /* 3EFEDD */
 void preset_3k6w(void)
 {
-    var_D6CA = 36000.0f;
-    var_D6CC = 36000.0f;
-    var_D6CE = 2300.0f;
-    var_D6C0 = 25000.0f;
-    var_D6C8 = var_D6C0 * 10.0f / 2300.0f;
-    var_D6D0 = 360000.0f / var_D6CE;
-    var_D0C4 = 1350.0f;
-    var_D11A = 1350.0f;
-    var_D6DC = 5400000.0f;
-    var_D6DE = var_D6DC;
-    var_D6E0 = 3400.0f;
-    var_D6E8 = 5700.0f;
-    var_D702 = 5800.0f;
-    var_D6E2 = 5200.0f;
-    var_D6F2 = 880.0f;
-    var_D6F4 = 820.0f;
-    var_D6EE = 800.0f;
-    var_D6F0 = 750.0f;
-    var_D6EA = 1000.0f;
-    var_D6EC = 950.0f;
-    var_D6F6 = 2200.0f;
+    rating_params.rated_ac_power = 36000.0f;
+    rating_params.grid_power_max_pv = 36000.0f;
+    rating_params.grid_v_ref = 2300.0f;
+    rating_params.rated_power = 25000.0f;
+    rating_params.rated_current = rating_params.rated_power * 10.0f / 2300.0f;
+    rating_params.grid_current_max = 360000.0f / rating_params.grid_v_ref;
+    pv_phase[0].i_max = 1350.0f;
+    pv_phase[1].i_max = 1350.0f;
+    rating_params.pv_power_rated = 5400000.0f;
+    rating_params.pv_power_limit = rating_params.pv_power_rated;
+    rating_params.x20 = 3400.0f;
+    rating_params.pv_ov_limit = 5700.0f;
+    dsp_settings.bus_ov_limit = 5800.0f;
+    rating_params.pv_derate_voltage = 5200.0f;
+    rating_params.heatsink_temp_limit = 880.0f;
+    rating_params.heatsink_temp_clear = 820.0f;
+    rating_params.charger_temp_limit = 800.0f;
+    rating_params.charger_temp_derate = 750.0f;
+    rating_params.batt_temp_limit = 1000.0f;
+    rating_params.batt_temp_clear = 950.0f;
+    rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
 /* 3EFF68 */
 void preset_3kw(void)
 {
-    var_D6CA = 30000.0f;
-    var_D6CC = 30000.0f;
-    var_D6CE = 2300.0f;
-    var_D6C0 = 25000.0f;
-    var_D6C8 = var_D6C0 * 10.0f / 2300.0f;
-    var_D6D0 = 300000.0f / var_D6CE;
-    var_D0C4 = 1350.0f;
-    var_D11A = 1350.0f;
-    var_D6DC = 2300000.0f;
-    var_D6DE = var_D6DC;
-    var_D6E0 = 3400.0f;
-    var_D6E8 = 5700.0f;
-    var_D702 = 5800.0f;
-    var_D6E2 = 5200.0f;
-    var_D6F2 = 880.0f;
-    var_D6F4 = 820.0f;
-    var_D6EE = 800.0f;
-    var_D6F0 = 750.0f;
-    var_D6EA = 1000.0f;
-    var_D6EC = 950.0f;
-    var_D6F6 = 2200.0f;
+    rating_params.rated_ac_power = 30000.0f;
+    rating_params.grid_power_max_pv = 30000.0f;
+    rating_params.grid_v_ref = 2300.0f;
+    rating_params.rated_power = 25000.0f;
+    rating_params.rated_current = rating_params.rated_power * 10.0f / 2300.0f;
+    rating_params.grid_current_max = 300000.0f / rating_params.grid_v_ref;
+    pv_phase[0].i_max = 1350.0f;
+    pv_phase[1].i_max = 1350.0f;
+    rating_params.pv_power_rated = 2300000.0f;
+    rating_params.pv_power_limit = rating_params.pv_power_rated;
+    rating_params.x20 = 3400.0f;
+    rating_params.pv_ov_limit = 5700.0f;
+    dsp_settings.bus_ov_limit = 5800.0f;
+    rating_params.pv_derate_voltage = 5200.0f;
+    rating_params.heatsink_temp_limit = 880.0f;
+    rating_params.heatsink_temp_clear = 820.0f;
+    rating_params.charger_temp_limit = 800.0f;
+    rating_params.charger_temp_derate = 750.0f;
+    rating_params.batt_temp_limit = 1000.0f;
+    rating_params.batt_temp_clear = 950.0f;
+    rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
 /* 3EFFF3 */
 void preset_2kw(void)
 {
-    var_D6CA = 20000.0f;
-    var_D6CC = 20000.0f;
-    var_D6CE = 2300.0f;
-    var_D6C0 = 20000.0f;
-    var_D6C8 = var_D6C0 * 10.0f / 2300.0f;
-    var_D6D0 = 200000.0f / var_D6CE;
-    var_D0C4 = 1350.0f;
-    var_D11A = 1350.0f;
-    var_D6DC = 3000000.0f;
-    var_D6DE = var_D6DC;
-    var_D6E0 = 3400.0f;
-    var_D6E8 = 5700.0f;
-    var_D702 = 5800.0f;
-    var_D6E2 = 5200.0f;
-    var_D6F2 = 880.0f;
-    var_D6F4 = 820.0f;
-    var_D6EE = 800.0f;
-    var_D6F0 = 750.0f;
-    var_D6EA = 1000.0f;
-    var_D6EC = 950.0f;
-    var_D6F6 = 2200.0f;
+    rating_params.rated_ac_power = 20000.0f;
+    rating_params.grid_power_max_pv = 20000.0f;
+    rating_params.grid_v_ref = 2300.0f;
+    rating_params.rated_power = 20000.0f;
+    rating_params.rated_current = rating_params.rated_power * 10.0f / 2300.0f;
+    rating_params.grid_current_max = 200000.0f / rating_params.grid_v_ref;
+    pv_phase[0].i_max = 1350.0f;
+    pv_phase[1].i_max = 1350.0f;
+    rating_params.pv_power_rated = 3000000.0f;
+    rating_params.pv_power_limit = rating_params.pv_power_rated;
+    rating_params.x20 = 3400.0f;
+    rating_params.pv_ov_limit = 5700.0f;
+    dsp_settings.bus_ov_limit = 5800.0f;
+    rating_params.pv_derate_voltage = 5200.0f;
+    rating_params.heatsink_temp_limit = 880.0f;
+    rating_params.heatsink_temp_clear = 820.0f;
+    rating_params.charger_temp_limit = 800.0f;
+    rating_params.charger_temp_derate = 750.0f;
+    rating_params.batt_temp_limit = 1000.0f;
+    rating_params.batt_temp_clear = 950.0f;
+    rating_params.grid_low_voltage_derate_threshold = 2200.0f;
 }
 
 /* 3F007E */
@@ -166,44 +140,44 @@ void preset_none(void)
 /* 3F007F */
 void init_defaults(void)
 {
-    var_D6CA = 50000.0f;
-    var_D6CC = 50000.0f;
-    var_D6CE = 2300.0f;
-    var_D6C0 = 25000.0f;
-    var_D6C4 = 5000.0f;
-    var_D6C6 = 6.2831855f * var_D6C4 / 19200.0f / 100.0f;
-    var_D6C2 = 2300.0f;
-    var_D6E6 = var_D6C2 * 0.9f;
-    var_D6E4 = var_D6C2 * 0.87f;
-    var_D6C8 = var_D6C0 * 10.0f / var_D6C2;
-    var_D6DC = 7500000.0f;
-    var_D6DE = var_D6DC;
-    var_D6E0 = 3400.0f;
-    var_D6E8 = 5700.0f;
-    var_D702 = 5800.0f;
-    var_D6E2 = 5200.0f;
-    var_D6D0 = var_D6CA * 10.0f / var_D6CE;
-    var_D0C4 = 1350.0f;
-    var_D11A = 1350.0f;
-    var_D6F2 = 880.0f;
-    var_D6F4 = 820.0f;
-    var_D6EE = 800.0f;
-    var_D6F0 = 750.0f;
-    var_D6EA = 1000.0f;
-    var_D6EC = 950.0f;
+    rating_params.rated_ac_power = 50000.0f;
+    rating_params.grid_power_max_pv = 50000.0f;
+    rating_params.grid_v_ref = 2300.0f;
+    rating_params.rated_power = 25000.0f;
+    rating_params.grid_f_nominal = 5000.0f;
+    rating_params.grid_omega_step = 6.2831855f * rating_params.grid_f_nominal / 19200.0f / 100.0f;
+    rating_params.grid_v_nominal = 2300.0f;
+    rating_params.x26 = rating_params.grid_v_nominal * 0.9f;
+    rating_params.grid_voltage_87_percent = rating_params.grid_v_nominal * 0.87f;
+    rating_params.rated_current = rating_params.rated_power * 10.0f / rating_params.grid_v_nominal;
+    rating_params.pv_power_rated = 7500000.0f;
+    rating_params.pv_power_limit = rating_params.pv_power_rated;
+    rating_params.x20 = 3400.0f;
+    rating_params.pv_ov_limit = 5700.0f;
+    dsp_settings.bus_ov_limit = 5800.0f;
+    rating_params.pv_derate_voltage = 5200.0f;
+    rating_params.grid_current_max = rating_params.rated_ac_power * 10.0f / rating_params.grid_v_ref;
+    pv_phase[0].i_max = 1350.0f;
+    pv_phase[1].i_max = 1350.0f;
+    rating_params.heatsink_temp_limit = 880.0f;
+    rating_params.heatsink_temp_clear = 820.0f;
+    rating_params.charger_temp_limit = 800.0f;
+    rating_params.charger_temp_derate = 750.0f;
+    rating_params.batt_temp_limit = 1000.0f;
+    rating_params.batt_temp_clear = 950.0f;
     var_D600.bit.b9 = 1;
-    var_D72D = 0;
-    var_D6F6 = 2200.0f;
-    var_D707 = 100;
-    var_D709 = 4;
-    var_D706 = 50;
-    var_D705 = 50;
-    var_D704 = 10;
-    var_D70E = 0;
-    var_D720 = 120;
-    var_D71F = 420;
-    var_D71E = 560;
-    var_D6D2 = 25000.0f;
-    var_D6D4 = 25000.0f;
-    grid_freq_setup(var_D72D);
+    dsp_settings.grid_60hz = 0;
+    rating_params.grid_low_voltage_derate_threshold = 2200.0f;
+    dsp_settings.charge_target_soc_now = 100;
+    dsp_settings.discharge_min_soc = 4;
+    dsp_settings.batt_discharge_limit_pct = 50;
+    dsp_settings.batt_charge_limit_pct = 50;
+    dsp_settings.x04 = 10;
+    dsp_settings.batt_force_mode = 0;
+    dsp_settings.batt_capacity_ah = 120;
+    dsp_settings.batt_min_voltage = 420;
+    dsp_settings.batt_max_voltage = 560;
+    rating_params.batt_chg_power_max = 25000.0f;
+    rating_params.batt_dis_power_max = 25000.0f;
+    grid_freq_setup(dsp_settings.grid_60hz);
 }

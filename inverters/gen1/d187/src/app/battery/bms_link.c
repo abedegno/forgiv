@@ -1,34 +1,16 @@
 // cflags: -Ooff
-#include <string.h>
-#include "F2806x_Device.h"
-#include "F2806x_SysCtrl.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_Sci.h"
-#include "F2806x_Adc.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_ECap.h"
-#include "F2806x_Dma.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "util.h"
-#include "os.h"
-#include "sci.h"
-#include "init.h"
-#include "boot.h"
-#include "ram.h"
+#include "app.h"
 
 /* ebss-begin */
 unsigned int var_D759 = 0;
 unsigned int var_D75F = 0;
-unsigned int var_D75E = 0;
-unsigned int bms_tx_pos = 0;
+unsigned int var_D760 = 0;
 unsigned int var_D75B = 0;
 unsigned int var_D75A = 0;
 unsigned int bms_tx_len = 0;
-unsigned int var_D760 = 0;
 unsigned int var_D75C = 0;
+unsigned int var_D75E = 0;
+unsigned int bms_tx_pos = 0;
 unsigned int var_D748 = 0;
 unsigned int var_D74B = 0;
 unsigned int bms_tx_state = 0;
@@ -37,11 +19,11 @@ unsigned int var_D754 = 0;
 unsigned int var_D749 = 0;
 unsigned int var_D74A = 0;
 unsigned int bms_relay_idle = 0;
-unsigned int bms_relay_active = 0;
 unsigned int var_D742 = 1;
+unsigned int var_D744 = 0;
 unsigned int var_D745 = 0;
 union bits16_u var_D743 = {0};
-unsigned int var_D744 = 0;
+unsigned int bms_relay_active = 0;
 unsigned int var_D757 = 0;
 unsigned int var_D752 = 0;
 union bits16_u var_D753;
@@ -58,11 +40,6 @@ unsigned int var_D780[100] = {0};
 unsigned int bms_tx_buf[128] = {0};
 /* ebss-end */
 
-extern void batt_warning_update(void);
-extern void bms_fc4_reply(void);
-extern void bms_lost(void);
-extern void bms_parse_hr(void *, unsigned int, unsigned int);
-
 /* 3F05F8 */
 void bms_parse_hr(void * a3, unsigned int a2, unsigned int a1)
 {
@@ -70,71 +47,71 @@ void bms_parse_hr(void * a3, unsigned int a2, unsigned int a1)
     unsigned int loc0;
     loc1 = 0;
     loc0 = 0;
-    if (var_D722 == 0) {
+    if (dsp_settings.bms_full_poll == 0) {
         loc1 = 0;
-    } else if (var_D722 == 1) {
+    } else if (dsp_settings.bms_full_poll == 1) {
         loc1 = 34;
-        var_D723 = (var_D780[3] << 8) + var_D780[4];
+        dsp_settings.bms_hr0 = (var_D780[3] << 8) + var_D780[4];
         for (loc0 = 0; loc0 < 10; loc0++) {
             var_D910[loc0] = var_D780[loc0 + 13];
         }
-        var_D727 = (var_D780[25] << 8) + var_D780[26];
-        if (var_D727 > 10000) {
-            var_D727 = 10000;
+        dsp_settings.bms_capacity = (var_D780[25] << 8) + var_D780[26];
+        if (dsp_settings.bms_capacity > 10000) {
+            dsp_settings.bms_capacity = 10000;
         }
-        var_D724 = (var_D780[29] << 8) + var_D780[30];
-        var_D725 = (var_D780[31] << 8) + var_D780[32];
+        dsp_settings.bms_fw_version = (var_D780[29] << 8) + var_D780[30];
+        dsp_settings.bms_hr14 = (var_D780[31] << 8) + var_D780[32];
         var_D753.all = (var_D780[33] << 8) + var_D780[34];
         var_C010 = var_D753.all;
     }
     if (var_D75C < 50) {
         var_D75C++;
-        var_CF95.bit.b9 = 0;
+        fault_words.fault_batt.bit.b9 = 0;
         if (var_D749 != 0) {
             os_post(0, 4);
         }
     }
     var_D75E = (var_D780[loc1 + 3] << 8) + var_D780[loc1 + 4];
     var_D760 = (var_D780[loc1 + 5] << 8) + var_D780[loc1 + 6];
-    var_D34E.all = (var_D780[loc1 + 7] << 8) + var_D780[loc1 + 8];
+    bms.hr19_status.all = (var_D780[loc1 + 7] << 8) + var_D780[loc1 + 8];
     var_D75F = (var_D780[loc1 + 9] << 8) + var_D780[loc1 + 10];
     var_D748 = var_D75F;
     var_D75F &= 243;
     if (var_D748 & 0x4) {
-        var_D34D.bit.b1 = 1;
+        bms.alarm_flags.bit.b1 = 1;
     } else {
-        var_D34D.bit.b1 = 0;
+        bms.alarm_flags.bit.b1 = 0;
     }
     if (var_D748 & 0x8) {
-        var_D34D.bit.b2 = 1;
+        bms.alarm_flags.bit.b2 = 1;
     } else {
-        var_D34D.bit.b2 = 0;
+        bms.alarm_flags.bit.b2 = 0;
     }
-    var_D728 = var_D780[loc1 + 12];
-    var_D353 = var_D728;
+    dsp_settings.bms_soc_raw = var_D780[loc1 + 12];
+    bms.soc = dsp_settings.bms_soc_raw;
     if (var_D747 != 0) {
-        if (var_D709 + 1 > var_D353) {
-            var_D353 = var_D709 + 1;
-        } else if (var_D353 > 99) {
-            var_D353 = 99;
+        if (dsp_settings.discharge_min_soc + 1 > bms.soc) {
+            bms.soc = dsp_settings.discharge_min_soc + 1;
+        } else if (bms.soc > 99) {
+            bms.soc = 99;
         }
     }
-    var_D355 = (unsigned int)((float)(int)((var_D780[loc1 + 13] << 8) + var_D780[loc1 + 14]) * 0.1f);
-    var_D356 = (var_D780[loc1 + 15] << 8) + var_D780[loc1 + 16];
-    var_D357 = ((var_D780[loc1 + 17] << 8) + var_D780[loc1 + 18]) * 10;
-    if (var_D724 > 3010) {
-        var_D351 = (var_D780[loc1 + 21] << 8) + var_D780[loc1 + 22];
-        var_D352 = (var_D780[loc1 + 23] << 8) + var_D780[loc1 + 24];
+    bms.pack_voltage = (unsigned int)((float)(int)((var_D780[loc1 + 13] << 8) + var_D780[loc1 + 14]) * 0.1f);
+    bms.pack_current = (var_D780[loc1 + 15] << 8) + var_D780[loc1 + 16];
+    bms.pack_temp_x10 = ((var_D780[loc1 + 17] << 8) + var_D780[loc1 + 18]) * 10;
+    if (dsp_settings.bms_fw_version > 3010) {
+        bms.bms_charge_limit = (var_D780[loc1 + 21] << 8) + var_D780[loc1 + 22];
+        bms.bms_discharge_limit = (var_D780[loc1 + 23] << 8) + var_D780[loc1 + 24];
     } else {
-        var_D352 = (var_D780[loc1 + 19] << 8) + var_D780[loc1 + 20];
-        var_D351 = var_D352;
+        bms.bms_discharge_limit = (var_D780[loc1 + 19] << 8) + var_D780[loc1 + 20];
+        bms.bms_charge_limit = bms.bms_discharge_limit;
     }
     if (var_D747 != 0) {
-        if (var_D351 < 800) {
-            var_D351 = 800;
+        if (bms.bms_charge_limit < 800) {
+            bms.bms_charge_limit = 800;
         }
-        if (var_D352 < 800) {
-            var_D352 = 800;
+        if (bms.bms_discharge_limit < 800) {
+            bms.bms_discharge_limit = 800;
         }
     }
 }
@@ -158,7 +135,7 @@ void task6_bms_link(void)
     unsigned int loc3;
     unsigned int loc2;
     unsigned int loc1;
-    while (var_CF98.bit.b2 == 1) {
+    while (fault_words.fault_stop2.bit.b2 == 1) {
         os_wait(0);
     }
     for (;;) {
@@ -244,10 +221,10 @@ void task6_bms_link(void)
                         var_D756 = 0;
                         var_D759 = 0;
                         ring_reset(1, 60);
-                        if (var_D722 == 0) {
+                        if (dsp_settings.bms_full_poll == 0) {
                             var_D758 = 17;
                             var_D757 = 9;
-                        } else if (var_D722 == 1) {
+                        } else if (dsp_settings.bms_full_poll == 1) {
                             var_D758 = 0;
                             var_D757 = 28;
                         }
@@ -304,7 +281,7 @@ void task6_bms_link(void)
                                 if (var_D749 == 0 && var_D752 == 1) {
                                     var_D74D = 1;
                                     var_D74B = 0;
-                                    var_CF95.bit.b3 = 1;
+                                    fault_words.fault_batt.bit.b3 = 1;
                                     os_post(0, 4);
                                 }
                                 var_D752 = var_D749;
@@ -326,16 +303,16 @@ void task6_bms_link(void)
                                     bms_tx_buf[3] = 3;
                                     bms_tx_buf[4] = 0;
                                     bms_tx_buf[5] = var_D745;
-                                } else if (var_D45E == 1) {
+                                } else if (bms_request.pending == 1) {
                                     bms_tx_len = 8;
                                     bms_tx_buf[0] = var_D44A;
                                     bms_tx_buf[1] = var_D44B;
                                     bms_tx_buf[2] = var_D44C;
                                     bms_tx_buf[3] = var_D44D;
-                                    bms_tx_buf[4] = var_D44E;
-                                    bms_tx_buf[5] = var_D44F;
-                                    var_D45E = 0;
-                                    var_D75A = (var_D44E << 8) + var_D44F;
+                                    bms_tx_buf[4] = bms_request.x00;
+                                    bms_tx_buf[5] = bms_request.x01;
+                                    bms_request.pending = 0;
+                                    var_D75A = (bms_request.x00 << 8) + bms_request.x01;
                                     if (var_D75A >= 26) {
                                     var_D75A = 26;
                                     }
@@ -376,46 +353,46 @@ void bms_lost(void)
     var_D760 = 0;
     var_D75F = 0;
     var_D748 = 0;
-    var_D355 = 0;
-    var_D356 = 0;
-    var_D357 = 0;
-    var_D352 = 0;
-    var_D351 = 0;
+    bms.pack_voltage = 0;
+    bms.pack_current = 0;
+    bms.pack_temp_x10 = 0;
+    bms.bms_discharge_limit = 0;
+    bms.bms_charge_limit = 0;
     var_D742 = 0;
     var_D75C = 0;
-    var_D728 = 0;
-    var_D353 = 0;
-    if (var_D721 != 0) {
-        var_CF95.bit.b9 = 1;
+    dsp_settings.bms_soc_raw = 0;
+    bms.soc = 0;
+    if (dsp_settings.battery_type != 0) {
+        fault_words.fault_batt.bit.b9 = 1;
     } else {
-        var_CF95.bit.b9 = 0;
+        fault_words.fault_batt.bit.b9 = 0;
     }
 }
 
 /* 3F0998 */
 void batt_warning_update(void)
 {
-    if (var_CF95.bit.b6 == 1) {
+    if (fault_words.fault_batt.bit.b6 == 1) {
         var_D743.bit.b1 = 1;
     } else {
         var_D743.bit.b1 = 0;
     }
-    if (var_CF95.bit.b2 == 1) {
+    if (fault_words.fault_batt.bit.b2 == 1) {
         var_D743.bit.b2 = 1;
     } else {
         var_D743.bit.b2 = 0;
     }
-    if (var_CF95.bit.b5 == 1) {
+    if (fault_words.fault_batt.bit.b5 == 1) {
         var_D743.bit.b3 = 1;
     } else {
         var_D743.bit.b3 = 0;
     }
-    if (var_CF95.bit.b9 == 1) {
+    if (fault_words.fault_batt.bit.b9 == 1) {
         var_D743.bit.b5 = 1;
     } else {
         var_D743.bit.b5 = 0;
     }
-    if (var_CF97.bit.b6 == 1) {
+    if (fault_words.fault_stop1.bit.b6 == 1) {
         var_D743.bit.b7 = 1;
     } else {
         var_D743.bit.b7 = 0;

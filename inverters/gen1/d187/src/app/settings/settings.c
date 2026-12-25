@@ -1,103 +1,76 @@
 // cflags: -Ooff
-#include <string.h>
-#include "F2806x_Device.h"
-#include "F2806x_SysCtrl.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_Sci.h"
-#include "F2806x_Adc.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_ECap.h"
-#include "F2806x_Dma.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "util.h"
-#include "os.h"
-#include "sci.h"
-#include "init.h"
-#include "boot.h"
-#include "ram.h"
-
-extern void rating_apply(void);
+#include "app.h"
 
 /* 3EFCE2 */
 void settings_defaults(void)
 {
-    var_D643 = 1200;
-    var_D693 = 24;
-    var_D691 = 100;
-    var_D690 = 100;
-    var_D668 = 2520;
-    var_D685 = 255;
-    var_D689 = 20000;
-    var_D686 = 255;
-    var_D68A = 20000;
-    var_D687 = 255;
-    var_D68B = 20000;
-    var_D688 = 255;
-    var_D68C = 20000;
-    var_D699 = 2484;
-    var_D69A = 2530;
-    var_D697 = 2116;
-    var_D698 = 2070;
-    var_D648 = 1024;
-    var_D649 = 1024;
-    var_D64A = 1024;
-    var_D64B = 1024;
-    var_D64C = 1024;
-    var_D64D = 1024;
-    var_D64E = 1024;
-    var_D64F = 1024;
-    var_D650 = 1024;
-    var_D651 = 1024;
-    var_D652 = 1024;
-    var_D653 = 1024;
-    var_D659 = 1024;
-    var_D654 = 1024;
-    var_D655 = 1024;
-    var_D656 = 1024;
-    var_D657 = 1024;
-    var_D658 = 1024;
-    var_D644 = 0;
-    var_D669 = 1100;
-    var_D65C = 2620;
-    var_D65D = 1860;
-    var_D65E = 2640;
-    var_D65F = 1850;
-    var_D660 = 5151;
-    var_D661 = 4750;
-    var_D662 = 5200;
-    var_D663 = 4500;
-    var_D66B = 50;
-    var_D66C = 50;
-    var_D66D = 5;
-    var_D66E = 5;
-    var_D66F = 50;
-    var_D670 = 50;
-    var_D671 = 5;
-    var_D672 = 5;
-    var_D673 = 150;
-    var_D675 = 150;
-    var_D680 = 1000;
-    var_D694 = 1000;
-    var_D67B = 10;
-    var_D67A = 0;
-    var_D67C = 5010;
-    var_D684 = 150;
-    var_D646 = 438;
-    var_D695 = 1150;
-    var_D696 = 2760;
+    cfg.pv_start_voltage = 1200;
+    cfg2.ofr_it_param = 24;
+    cfg2.active_power_rate = 100;
+    cfg2.reactive_power_rate = 100;
+    cfg.v_10_min_protection = 2520;
+    cfg2.pf_curve_p1 = 255;
+    cfg2.pf_curve_pf1 = 20000;
+    cfg2.pf_curve_p2 = 255;
+    cfg2.pf_curve_pf2 = 20000;
+    cfg2.pf_curve_p3 = 255;
+    cfg2.pf_curve_pf3 = 20000;
+    cfg2.pf_curve_p4 = 255;
+    cfg2.pf_curve_pf4 = 20000;
+    cfg2.qu_v_high1 = 2484;
+    cfg2.qu_v_high2 = 2530;
+    cfg2.qu_v_low1 = 2116;
+    cfg2.qu_v_low2 = 2070;
+    cfg.cal_batt_v = 1024;
+    cfg.cal_hv_i = 1024;
+    cfg.cal_pv1_v = 1024;
+    cfg.cal_pv1_i = 1024;
+    cfg.cal_pv2_v = 1024;
+    cfg.cal_pv2_i = 1024;
+    cfg.cal_pv1_p = 1024;
+    cfg.cal_pv2_p = 1024;
+    cfg.cal_grid_v = 1024;
+    cfg.x11 = 1024;
+    cfg.x12 = 1024;
+    cfg.cal_power = 1024;
+    cfg.cal_d819 = 1024;
+    cfg.x14 = 1024;
+    cfg.x15 = 1024;
+    cfg.x16 = 1024;
+    cfg.x17 = 1024;
+    cfg.cal_bus_v = 1024;
+    cfg.pv_mode_cfg = 0;
+    cfg.dci_limit = 1100;
+    cfg.v_ac_high_out = 2620;
+    cfg.v_ac_low_out = 1860;
+    cfg.v_ac_high_in = 2640;
+    cfg.v_ac_low_in = 1850;
+    cfg.f_ac_high_out = 5151;
+    cfg.f_ac_low_out = 4750;
+    cfg.f_ac_high_in = 5200;
+    cfg.f_ac_low_in = 4500;
+    cfg.v_ac_high_out_time = 50;
+    cfg.v_ac_low_out_time = 50;
+    cfg.v_ac_high_in_time = 5;
+    cfg.v_ac_low_in_time = 5;
+    cfg.f_ac_high_out_time = 50;
+    cfg.f_ac_low_out_time = 50;
+    cfg.f_ac_high_in_time = 5;
+    cfg.f_ac_low_in_time = 5;
+    cfg.x33 = 150;
+    cfg.dci_trip_time = 150;
+    cfg2.power_ramp_rate_reconnect = 1000;
+    cfg2.power_ramp_rate = 1000;
+    cfg.ofr_delay = 10;
+    cfg.ofr_recover_delay = 0;
+    cfg.ofr_recover_freq = 5010;
+    cfg2.q_pt1_tau = 150;
+    cfg.qu_q_max = 438;
+    cfg2.fast_trip_v_low_set = 1150;
+    cfg2.fast_trip_v_high_set = 2760;
 }
 
-extern void preset_none(void);
-extern void preset_2kw(void);
-extern void preset_3kw(void);
-extern void preset_3k6w(void);
-extern void preset_4k6w(void);
-extern void preset_5kw(void);
-
-/* One preset for each rating code (var_D731); the codes with no rating share preset_none. */
+/* One preset for each rating code (dsp_settings.preset_index); the codes with no rating share preset_none. */
 void (*const rating_preset_tbl[9])(void) = {
     preset_none, preset_2kw, preset_3kw, preset_3k6w, preset_4k6w,
     preset_5kw, preset_none, preset_none, preset_none,
@@ -106,20 +79,20 @@ void (*const rating_preset_tbl[9])(void) = {
 /* 3EFD82 */
 void rating_apply(void)
 {
-    if (var_D731 != 0) {
-        var_CF97.bit.b10 = 0;
+    if (dsp_settings.preset_index != 0) {
+        fault_words.fault_stop1.bit.b10 = 0;
     } else {
-        var_CF97.bit.b10 = 1;
+        fault_words.fault_stop1.bit.b10 = 1;
     }
-    limitu(&var_D731, 6, 1);
-    if (var_D601.bit.b2 == 1 && var_D645 == 0) {
-        var_D70B = var_D65B * 50;
-        if (var_CE80 != 0) {
-            var_D70B = 1500;
+    limitu(&dsp_settings.preset_index, 6, 1);
+    if (var_D601.bit.b2 == 1 && cfg.pv_bus_mode == 0) {
+        dsp_settings.connect_countdown = cfg.inverter_restart_delay * 50;
+        if (autotest.x00 != 0) {
+            dsp_settings.connect_countdown = 1500;
         }
     } else {
-        var_D70B = var_D65A * 50;
+        dsp_settings.connect_countdown = cfg.inverter_start_time * 50;
     }
-    limitu(&var_D70B, 30000, 1500);
-    (*rating_preset_tbl[var_D731])();
+    limitu(&dsp_settings.connect_countdown, 30000, 1500);
+    (*rating_preset_tbl[dsp_settings.preset_index])();
 }

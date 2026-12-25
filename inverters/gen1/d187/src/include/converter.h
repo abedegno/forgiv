@@ -1,0 +1,251 @@
+/* converter.h: the converter: bridge, DC/DC stage and PV boost */
+#ifndef CONVERTER_H
+#define CONVERTER_H
+
+#include "F2806x_Device.h"
+#include "util.h"
+#include "control.h"
+
+/* one ADC channel's averaged reading less its offset */
+typedef struct {
+    int v;
+    int x1;
+    int x2;
+} adc_ch_t;
+
+struct leak_fast_acc_t {
+    unsigned int count;
+    float sum;
+}; /* 0xC028, 4 words */
+extern struct leak_fast_acc_t leak_fast_acc;
+
+struct relay_ctl_t {
+    unsigned int relay_a_count;
+    unsigned int x31[3];
+    unsigned int relay_a;
+    unsigned int relay_b;
+    unsigned int relay_c;
+}; /* 0xC02C, 7 words */
+extern struct relay_ctl_t relay_ctl;
+
+struct pv_bus_pi_t {
+    float e;
+    float kp;
+    float p;
+    float ki;
+    float i;
+    float u;
+    float x0C;
+}; /* 0xC040, 14 words */
+extern struct pv_bus_pi_t pv_bus_pi;
+
+struct grid_v_hist_t {
+    float v0;
+    unsigned int x02[4];
+    float v1;
+    unsigned int x08[4];
+    float v2;
+    unsigned int x0E[4];
+    float lead_prev;
+    unsigned int x14[4];
+    float lead;
+    unsigned int x1A[38];
+}; /* 0xC080, 64 words */
+extern struct grid_v_hist_t grid_v_hist;
+
+struct meas_fast_t {
+    float pv1_v;
+    float pv2_v;
+    float iso_v;
+    float bus_v;
+    float hv_v;
+    float batt_v;
+    float pv1_i;
+    float pv2_i;
+    float hv_i;
+    float leak_i_slow;
+    float dci_i;
+    float x16;
+    float leak_i;
+    float aux17;
+    float aux18;
+    float x1E;
+    float inv_v;
+    float x22;
+    float x24;
+    float eps_v;
+    float grid_v;
+    float inv_i;
+    unsigned int x2C[20];
+}; /* 0xC0C0, 64 words */
+extern struct meas_fast_t meas_fast;
+
+struct meas_avg_t {
+    float pv1_v_ref;
+    float pv2_v_ref;
+    float pv1_v_acc;
+    float pv2_v_acc;
+    float bus_v_acc;
+    float hv_v_acc;
+    float batt_v_acc;
+    float pv1_v;
+    float pv2_v;
+    float bus_v;
+    float bus_v_z1;
+    float bus_v_z2;
+    float hv_v;
+    float batt_v;
+    float bus_v_filt;
+    float bus_v_filt_z1;
+    float bus_v_filt_z2;
+    float pv1_i_acc;
+    float pv2_i_acc;
+    float pv1_i;
+    float pv2_i;
+    float pv1_v_k;
+    float pv2_v_k;
+    float x2E;
+    float x30;
+    float bus_v_k;
+    unsigned int pv_ramp_tick;
+    unsigned int x35[11];
+}; /* 0xC140, 64 words */
+extern struct meas_avg_t meas_avg;
+
+struct adc_ch_t {
+    adc_ch_t pv1_v_raw;
+    adc_ch_t pv2_v_raw;
+    adc_ch_t pv1_i_raw;
+    adc_ch_t pv2_i_raw;
+    adc_ch_t iso_raw;
+    adc_ch_t bus_v_raw;
+    adc_ch_t hv_v_raw;
+    adc_ch_t x15;
+    adc_ch_t batt_v_raw;
+    adc_ch_t hv_i_raw;
+    adc_ch_t inv_v_raw;
+    adc_ch_t c11;
+    adc_ch_t leak_i_raw;
+    adc_ch_t dci_i_raw;
+    adc_ch_t grid_v_raw;
+    adc_ch_t inv_i_raw;
+    adc_ch_t eps_v_raw;
+    adc_ch_t aux17_raw;
+    adc_ch_t aux18_raw;
+    adc_ch_t c19;
+}; /* 0xC1C0, 60 words */
+extern struct adc_ch_t adc_ch;
+
+struct dcdc_ref_t {
+    unsigned int x00[4];
+    float i_limit;
+    float i_offset;
+    float batt_v_max;
+    float batt_v_min;
+    unsigned int x0C[2];
+    float i_cmd_max;
+    float duty_ff;
+    float chg_bound;
+    float dis_bound;
+    float i_cmd;
+    PI_BLK wake_batt_pi;
+    PI_BLK wake_bus_pi;
+    unsigned int soft_duty;
+    unsigned int x3D[3];
+}; /* 0xC200, 64 words */
+extern struct dcdc_ref_t dcdc_ref;
+
+struct pv_phase_t {
+    float i_ceiling;
+    float i_limit;
+    float i_max;
+    float v_loop_out;
+    float i_ref;
+    float duty;
+    unsigned int cmp;
+    unsigned int cmp_pending;
+    PI_BLK pi_bus;
+    PI_BLK pi_precharge;
+    PI_BLK pi_v;
+    PI_BLK pi_i;
+}; /* 0xD0C0, 86 words each, 2 of them */
+extern struct pv_phase_t pv_phase[2];
+extern island_det_t island_det; /* 0xC04E, 22 words */
+extern PLL grid_pll; /* 0xC100, 48 words */
+extern q_loop_t q_loop; /* 0xC180, 54 words */
+extern dcdc_cc_t dcdc_cc; /* 0xC240, 168 words */
+extern grid_ictl_t grid_ictl_blk; /* 0xC300, 1084 words */
+extern eps_vctl_t eps_vctl_blk; /* 0xC740, 1090 words */
+
+extern unsigned int var_C000;
+extern unsigned int var_C001;
+extern unsigned int var_C002;
+extern unsigned int var_C003;
+extern int var_C004;
+extern int var_C005;
+extern unsigned int var_C009;
+extern unsigned int var_C00A;
+extern int var_C00B;
+extern unsigned int var_C00C;
+extern int var_C00D;
+extern unsigned int var_C00E;
+extern unsigned int var_C00F;
+extern unsigned int var_C010;
+extern unsigned int var_C011;
+extern unsigned int var_C012;
+extern unsigned int var_C013;
+extern unsigned int var_C014;
+extern unsigned int var_C015;
+extern unsigned int var_C016;
+extern unsigned int var_C017;
+extern unsigned int var_C018;
+extern unsigned int var_C019;
+extern unsigned int var_C01A;
+extern unsigned int var_C01B;
+extern unsigned int var_C01C;
+extern unsigned long var_C01E;
+extern unsigned long var_C020;
+extern unsigned long var_C022;
+extern float var_C024;
+extern float var_C026;
+
+/* converter_ctrl.c */
+void grid_freq_setup(unsigned int a1);
+void pv_ctrl_init(void);
+void pv_ctrl_reset(void);
+void grid_ctrl_init(void);
+void inv_off(void);
+void pv1_stop(void);
+void pv2_stop(void);
+void pv_stop_all(void);
+void dcdc_ctrl_init(void);
+void tz_trip_isr(void);
+void eps_vctl_run(void);
+void grid_ictl_run(void);
+void inv_pwm_update(void);
+void grid_pll_run(void);
+void q_loop_run(void);
+void iso_dcdc_pwm(void);
+void converter_mode(void);
+void dcdc_ctrl_run(void);
+void adc_scale(void);
+void eps_rms_accum(void);
+void grid_rms_accum(void);
+void dc_acc_step(void);
+void eps_vctl_clear(void);
+void grid_ictl_clear(void);
+void relay_drive(void);
+void island_detect_run(void);
+void pv_bus_limit(void);
+void pv1_ctrl(void);
+void pv2_ctrl(void);
+void meas_avg8(void);
+void fast_fault_check(void);
+void grid_angle_update(void);
+void grid_period_isr(void);
+void control_isr(void);
+
+/* eps_vctl_init.c */
+void eps_vctl_init(void);
+
+#endif

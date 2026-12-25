@@ -1,26 +1,5 @@
 // cflags: -Ooff
-#include <string.h>
-#include "F2806x_Device.h"
-#include "F2806x_SysCtrl.h"
-#include "F2806x_PieCtrl.h"
-#include "F2806x_PieVect.h"
-#include "F2806x_CpuTimers.h"
-#include "F2806x_Sci.h"
-#include "F2806x_Adc.h"
-#include "F2806x_Gpio.h"
-#include "F2806x_EPwm.h"
-#include "F2806x_ECap.h"
-#include "F2806x_Dma.h"
-#include "F2806x_GlobalPrototypes.h"
-#include "util.h"
-#include "os.h"
-#include "sci.h"
-#include "init.h"
-#include "boot.h"
-#include "ram.h"
-
-extern void arm_run_mode_set(unsigned int);
-extern unsigned int run_mode_req_get(void);
+#include "app.h"
 
 /* 3EFCBC */
 void app_vars_init(void)
@@ -30,11 +9,11 @@ void app_vars_init(void)
     var_C012 = 0;
     var_C013 = 0;
     var_C014 = 0;
-    var_D721 = 0;
-    var_D729 = 0;
-    var_D34E.all &= 65532;
-    var_C23C = 1;
-    var_D08E = 3800.0f;
+    dsp_settings.battery_type = 0;
+    dsp_settings.pv_input_mode = 0;
+    bms.hr19_status.all &= 65532;
+    dcdc_ref.soft_duty = 1;
+    dc_meas.bus_v_ref_prev = 3800.0f;
 }
 
 /* 3EFD75 */
@@ -51,11 +30,11 @@ void app_init(void)
 /* 3F016B */
 void arm_run_mode_set(unsigned int a1)
 {
-    var_D72B = a1;
+    dsp_settings.arm_run_mode = a1;
 }
 
 /* 3F0172 */
 unsigned int run_mode_req_get(void)
 {
-    return var_D72A;
+    return dsp_settings.run_mode_req;
 }
