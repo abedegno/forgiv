@@ -1,7 +1,7 @@
 # Gen 1 hybrid inverter: ARM firmware A451
 
-A451 is the ARM half of the Gen 1 hybrid inverter's firmware 451. The DSP half, D452, is not
-reconstructed here. A451 rebuilds byte for byte from C, two assembly files and Keil's own C library,
+A451 is the ARM half of the Gen 1 hybrid inverter's firmware 451. The DSP half, D452, is in
+[`../d452`](../d452). A451 rebuilds byte for byte from C, two assembly files and Keil's own C library,
 both piece by piece and in one armlink run. No original bytes are used as blobs. Nothing has been
 flashed.
 
