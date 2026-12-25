@@ -1239,10 +1239,10 @@ void arm_page3(unsigned int i) {
      12-13  dci_limit 30..1100, 1000 while rcmu_step_check_off (settings +0x69)
      14-15  dci_limit_b, the same (settings +0x6B)
      16     batt_cal_request (HR175). 0, or 1 while pv_voltage_max is below 1600, clears it and
-            low_batt_wake. Otherwise low_batt_wake follows batt_voltage (0.1 V units) with
-            200-frame debounces: from 1 to 0 after 200 frames above 460, from 0 to 1 after 200
-            frames between 400 and 460; with no BMS reply (CF15 bit 9) or below 400 it takes the
-            byte's value.
+            low_batt_wake. Otherwise low_batt_wake follows batt_voltage (0.1 V units): from 1 to 0
+            after more than 800 frames above 490 (49.0 V), from 0 to 1 after more than 200 frames
+            above 400 and up to 490. In every other case, such as no BMS reply (CF15 bit 9) or
+            400 and below, it takes the byte's value.
      17     enable_bms_read (HR109)
      18     bit 0 -> grid_func_flags bit 15, bit 1 -> bit 6, bit 2 -> bit 8 (HR176)
      19     battery_charge_limit 1..100 (HR111)

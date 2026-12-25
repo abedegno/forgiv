@@ -108,7 +108,7 @@ entry = 0x08014000
 sha256 = "0f3a2a513420bd4a4295be787257c39f4dee9549b608d11c8b004177392d3772"
 dest = "gen3-lv/A319.hex"
 
-# Gen 2 hybrid inverter, version 922. The DSP half has a matched source tree.
+# Gen 2 hybrid inverter, version 922. Both halves have matched source trees.
 [[package]]
 id = "gen2-lv-922"
 firmware = ["inverters/gen2-lv/a922", "inverters/gen2-lv/d922"]
