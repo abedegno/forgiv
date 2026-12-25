@@ -11,6 +11,7 @@
    next good frame (task_monitor for USART1, task_dsp_rx and dsp_parse_page for UART4) */
 #define FAULT_AUX_LINK 0x40
 #define FAULT_DSP_LINK 0x80
+#define FAULT_GRID_V_MISMATCH 0x100 /* dsp_link_settle_tick: the DSP and the ARM read the grid apart */
 
 /* data */
 extern uchar event_log[];   /* 50 records of 5 bytes, EEPROM block 3 */

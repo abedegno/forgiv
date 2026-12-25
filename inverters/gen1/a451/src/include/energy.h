@@ -8,8 +8,10 @@
 #include "firmware_types.h"
 #include "a451_types.h"
 
+#define ENERGY_UNIT 3600000 /* 0.1 kWh, with powers in 0.1 W and one second a unit (inference) */
+
 /* EEPROM block 4 (0x7D bytes at 0x20001AE3): energy counters. energy_accumulate adds power/2
-   every 0.5 s into each acc and moves whole units (3600000 = 0.1 kWh, inference) into day and
+   every 0.5 s into each acc and moves whole units (ENERGY_UNIT) into day and
    total; the day counters are cleared when last_day differs from the RTC day. Which counter is
    which comes from the input registers modbus_fc04_read_input serves from them */
 typedef __packed struct {
@@ -21,9 +23,9 @@ typedef __packed struct {
     ushort pv2_day;           /* +0x12 IR19 e_pv2_day */
     int pv2_total;            /* +0x14 */
     int pv_total;             /* +0x18 IR11/12 e_pv_total */
-    uint p2d17_acc;           /* +0x1C from dsp_p2_d17 (meaning not known) */
-    ushort p2d17_day;         /* +0x20 */
-    int p2d17_total;          /* +0x22 */
+    uint reactive_acc;           /* +0x1C from p_reactive_dsp, the DSP's reactive power; served nowhere */
+    ushort reactive_day;         /* +0x20 */
+    int reactive_total;          /* +0x22 */
     int inv_out_acc;          /* +0x26 */
     short inv_out_day;        /* +0x2A e_inverter_out */
     int inv_out_total;        /* +0x2C */
@@ -42,9 +44,9 @@ typedef __packed struct {
     int grid_in_acc;          /* +0x58 */
     short grid_in_day;        /* +0x5C e_grid_in */
     int grid_in_total;        /* +0x5E */
-    int calc6_acc;            /* +0x62 */
-    short calc6_day;          /* +0x66 from load_power_estimate (meaning not known) */
-    int calc6_total;          /* +0x68 */
+    int load_acc;            /* +0x62 */
+    short load_day;          /* +0x66 from load_power_estimate */
+    int load_total;          /* +0x68 */
     uchar last_day;           /* +0x6C the RTC day the day counters belong to */
     int meter2_import_start;  /* +0x6D meter 2 import counter at the start of the day */
     int meter2_export_start;  /* +0x71 */

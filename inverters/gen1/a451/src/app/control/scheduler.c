@@ -1,13 +1,12 @@
 // clang-format off
 /* at: crc32_table_init 0x08020720, crc32_update 0x0802075E, fault_lowest_bit 0x08020786, energy_accumulate 0x080207AC, max3_u32 0x08020CEA, sched_charge_slots_eval 0x08021052, sched_discharge_slots_eval 0x08021156, batt_night_recovery_charge 0x08021480, status_outputs_update 0x0802167E, scheduler_periodic_update 0x08021730, sched_charge_discharge_eval 0x08021960, batt_auto_judge_type 0x08021A3C, batt_line_resistance_check 0x08021AA8, task_schedule 0x08021B76 */
-/* at: energy_day_changed 0x20000108, rtc_ready 0x20000109, energy_save_ticks 0x20000110, sched_charge_hhmm 0x20000128, sched_discharge_hhmm 0x2000012A, discharge_slot_1_active 0x2000012C, discharge_slot_2_active 0x2000012D, sched_export_hhmm 0x2000012E, export_slot_1_active 0x20000130, export_slot_2_active 0x20000131, night_charge_active 0x20000133, night_charge_qual 0x2000013A, fault_recovery_ticks 0x2000013E, dsp_command_hold_ticks 0x2000013F, periodic_save_ticks 0x20000140, rtc_write_wait_ticks 0x20000142, usb_reset_wait_ticks 0x20000143, rtc_poll_phase 0x20000144, status_output_start_ticks 0x20000145, rtc_init_retries 0x20000149, bms_update_start_ticks 0x2000014A, hr200_request_ticks 0x2000014C, eeprom_load_ok 0x200001F5, save_req_pending 0x200001F6, rtc_init_finished 0x200001F8, inv_run_mode 0x200001FC, dsp_ignored_mode_byte 0x200001FE, p_apparent_dsp 0x2000020C, pv1_voltage 0x2000022C, pv2_voltage 0x2000022E, pv1_power 0x20000238, pv2_power 0x2000023C, fault_code 0x2000028A, eeprom_dirty 0x200002AC, p_inverter_dsp 0x200002B8, dsp_p2_d17 0x200002C8, fault_recover_window 0x200002D4, eeprom_busy 0x200002D8, eeprom_busy_2 0x200002D9, load_power_estimate 0x20000304, usb_reset_state 0x20000308, sys_mode 0x2000031A, charge_status 0x2000031D, charge_active 0x20000320, discharge_active 0x20000321, batt_voltage 0x20000324, p_battery_dsp 0x20000328, batt_soc 0x2000032A, batt_soc_dsp 0x2000032B, usb_device_inserted 0x20000336, usb_start_delay 0x2000034E, usb_class_code 0x20000352, rtc_set_pending 0x20000354, usb_cdc_timer 0x20000358, dsp_p3_b19 0x20000420, dsp_flash_mode 0x2000042A, dsp_p4_b16 0x2000042F, hr200_request 0x20000431, bms_present 0x20000434, battery_power_mode_now 0x2000043B, discharge_min_soc_now 0x20000438, crc32_table 0x20000A0C, cfg_settings 0x20001A02, energy_totals 0x20001AE3, task_tbl 0x20006488 */
+/* at: energy_day_changed 0x20000108, rtc_ready 0x20000109, energy_save_ticks 0x20000110, sched_charge_hhmm 0x20000128, sched_discharge_hhmm 0x2000012A, discharge_slot_1_active 0x2000012C, discharge_slot_2_active 0x2000012D, sched_export_hhmm 0x2000012E, export_slot_1_active 0x20000130, export_slot_2_active 0x20000131, night_charge_active 0x20000133, night_charge_qual 0x2000013A, fault_recovery_ticks 0x2000013E, dsp_command_hold_ticks 0x2000013F, periodic_save_ticks 0x20000140, rtc_write_wait_ticks 0x20000142, usb_reset_wait_ticks 0x20000143, rtc_poll_phase 0x20000144, status_output_start_ticks 0x20000145, rtc_init_retries 0x20000149, bms_update_start_ticks 0x2000014A, bms_hr3_request_ticks 0x2000014C, eeprom_load_ok 0x200001F5, save_req_pending 0x200001F6, rtc_init_finished 0x200001F8, inv_run_mode 0x200001FC, dsp_ignored_mode_byte 0x200001FE, p_apparent_dsp 0x2000020C, pv1_voltage 0x2000022C, pv2_voltage 0x2000022E, pv1_power 0x20000238, pv2_power 0x2000023C, fault_code 0x2000028A, eeprom_dirty 0x200002AC, p_inverter_dsp 0x200002B8, p_reactive_dsp 0x200002C8, fault_recover_window 0x200002D4, eeprom_busy 0x200002D8, eeprom_busy_2 0x200002D9, load_power_estimate 0x20000304, usb_reset_state 0x20000308, sys_mode 0x2000031A, charge_status 0x2000031D, charge_active 0x20000320, discharge_active 0x20000321, batt_voltage 0x20000324, p_battery_dsp 0x20000328, batt_soc 0x2000032A, batt_soc_dsp 0x2000032B, usb_device_inserted 0x20000336, usb_start_delay 0x2000034E, usb_class_code 0x20000352, rtc_set_pending 0x20000354, usb_cdc_timer 0x20000358, dcdc_running_dsp 0x20000420, dsp_flash_mode 0x2000042A, bms_relay_request 0x2000042F, bms_hr3_request 0x20000431, bms_present 0x20000434, battery_power_mode_now 0x2000043B, discharge_min_soc_now 0x20000438, crc32_table 0x20000A0C, cfg_settings 0x20001A02, energy_totals 0x20001AE3, task_tbl 0x20006488 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* scheduler.c: task_schedule, the 500 ms task: the clock, the charge and discharge decisions
-   the ARM sends to the DSP (time slots, the charge target, the
-   calibration, the night recovery charge, eco discharge), the three-phase balance limit, the battery
-   mode, the energy counters and the panel indicators. Also the rest
-   of the CRC-32 code and the integer helpers.
+   the ARM sends to the DSP (time slots, the charge target, the calibration, the night recovery
+   charge, eco discharge), the three-phase balance limit, the battery mode, the energy counters and
+   the panel indicators. Also the rest of the CRC-32 code and the integer helpers.
 
    Entry points: task_schedule (task 5); crc32_update (bms_fw_update_process); fault_lowest_bit
    (fault_code_update). Dead: crc32_table_init (so crc32_table stays all zero),
@@ -68,7 +67,7 @@ void crc32_table_init(int polynomial) {
     }
 }
 
-/* Table-driven CRC-32 update over n bytes. With crc32_table all zero (see crc32_table_init)
+/* Table-driven CRC-32 update over length bytes. With crc32_table all zero (see crc32_table_init)
    every step is crc >> 8, so after four bytes the value is 0 whatever the data. */
 void crc32_update(uint *crc, byte *data, int length) {
     uint index = 0;
@@ -104,12 +103,13 @@ int fault_lowest_bit(int flags) {
    (0.1 kWh with powers in 0.1 W, inference). At a new RTC date the day counters are cleared and
    each meter's readings become the day's start values.
    - grid import and export from ct_power (the CT power, or meter 1's while it answers) at all times;
-   - in run mode 1 (or with dsp_p3_b19 = 1): PV1 and PV2 at 96 % of the DSP's PV power, the
-     inverter in and out, battery charge and discharge (from the DSP's battery power x 10,
-     positive = discharge), dsp_p2_d17 and load_power_estimate, and the work time;
+   - in run mode 1 (or while the DSP says its battery converter runs, dcdc_running_dsp): PV1 and
+     PV2 at 96 % of the DSP's PV power, the
+     inverter in and out, battery charge and discharge (from the DSP's battery power in W x 10,
+     positive = discharge), p_reactive_dsp and load_power_estimate, and the work time;
    - block 4 is saved every 43200 calls (6 h) while running and when the inverter stops after
      running more than 60 s; a new day only marks it dirty, so the next periodic save writes it.
-   Day counters stop at 32700 (PV at 65530). */
+   Day counters stop at 32700 (PV and reactive at 65530). */
 void energy_accumulate() {
 
     if (energy_totals.last_day != rtc_time.date) {
@@ -118,14 +118,14 @@ void energy_accumulate() {
         energy_totals.last_day = rtc_time.date;
         energy_totals.inv_out_day = 0;
         energy_totals.inv_in_day = 0;
-        energy_totals.p2d17_day = 0;
+        energy_totals.reactive_day = 0;
         energy_totals.pv1_day = 0;
         energy_totals.pv2_day = 0;
         energy_totals.batt_charge_day = 0;
         energy_totals.batt_discharge_day = 0;
         energy_totals.grid_out_day = 0;
         energy_totals.grid_in_day = 0;
-        energy_totals.calc6_day = 0;
+        energy_totals.load_day = 0;
         energy_totals.meter2_import_start = meter2_e_import;
         energy_totals.meter2_export_start = meter2_e_export;
         energy_totals.meter1_import_start = meter1_e_import;
@@ -134,121 +134,121 @@ void energy_accumulate() {
     }
     if (ct_power >= 0) {
         energy_totals.grid_out_acc = energy_totals.grid_out_acc + ct_power / 2;
-        if (energy_totals.grid_out_acc >= 3600000) {
+        if (energy_totals.grid_out_acc >= ENERGY_UNIT) {
             energy_totals.grid_out_day = energy_totals.grid_out_day + 1;
             if (energy_totals.grid_out_day >= 0x7fbc)
                 energy_totals.grid_out_day = 0x7fbc;
             energy_totals.grid_out_total = energy_totals.grid_out_total + 1;
-            energy_totals.grid_out_acc = energy_totals.grid_out_acc - 3600000;
+            energy_totals.grid_out_acc = energy_totals.grid_out_acc - ENERGY_UNIT;
         }
     } else {
         energy_totals.grid_in_acc = energy_totals.grid_in_acc + ct_power / 2;
-        if (energy_totals.grid_in_acc <= -3600000) {
+        if (energy_totals.grid_in_acc <= -ENERGY_UNIT) {
             energy_totals.grid_in_day = energy_totals.grid_in_day + 1;
             if (energy_totals.grid_in_day >= 0x7fbc)
                 energy_totals.grid_in_day = 0x7fbc;
             energy_totals.grid_in_total = energy_totals.grid_in_total + 1;
-            energy_totals.grid_in_acc = energy_totals.grid_in_acc + 3600000;
+            energy_totals.grid_in_acc = energy_totals.grid_in_acc + ENERGY_UNIT;
         }
     }
-    if (inv_run_mode == 1 || dsp_p3_b19[0] == 1) {
+    if (inv_run_mode == RUN_NORMAL || dcdc_running_dsp[0] == 1) {
         energy_save_ticks = energy_save_ticks + 1;
         if (energy_save_ticks > 43200) {
-            eeprom_dirty = eeprom_dirty | 8;
+            eeprom_dirty = eeprom_dirty | EE_ENERGY;
             save_req_pending = 1;
             energy_save_ticks = 0;
         }
         if (energy_day_changed[0] == 1) {
-            eeprom_dirty = eeprom_dirty | 8;
+            eeprom_dirty = eeprom_dirty | EE_ENERGY;
             energy_day_changed[0] = 0;
         }
         energy_totals.pv1_acc = (uint)pv1_power * 96 / 200 + energy_totals.pv1_acc;
-        if (energy_totals.pv1_acc >= 3600000) {
+        if (energy_totals.pv1_acc >= ENERGY_UNIT) {
             energy_totals.pv1_day = energy_totals.pv1_day + 1;
             if (energy_totals.pv1_day >= 0xfffa)
                 energy_totals.pv1_day = 0xfffa;
             energy_totals.pv1_total = energy_totals.pv1_total + 1;
             energy_totals.pv_total = energy_totals.pv_total + 1;
-            energy_totals.pv1_acc = energy_totals.pv1_acc - 3600000;
+            energy_totals.pv1_acc = energy_totals.pv1_acc - ENERGY_UNIT;
         }
         energy_totals.pv2_acc = (uint)pv2_power * 96 / 200 + energy_totals.pv2_acc;
-        if (energy_totals.pv2_acc >= 3600000) {
+        if (energy_totals.pv2_acc >= ENERGY_UNIT) {
             energy_totals.pv2_day = energy_totals.pv2_day + 1;
             if (energy_totals.pv2_day >= 0xfffa)
                 energy_totals.pv2_day = 0xfffa;
             energy_totals.pv2_total = energy_totals.pv2_total + 1;
             energy_totals.pv_total = energy_totals.pv_total + 1;
-            energy_totals.pv2_acc = energy_totals.pv2_acc - 3600000;
+            energy_totals.pv2_acc = energy_totals.pv2_acc - ENERGY_UNIT;
         }
-        energy_totals.p2d17_acc = energy_totals.p2d17_acc + dsp_p2_d17 / 2;
-        if (energy_totals.p2d17_acc >= 3600000) {
-            energy_totals.p2d17_day = energy_totals.p2d17_day + 1;
-            if (energy_totals.p2d17_day >= 0xfffa)
-                energy_totals.p2d17_day = 0xfffa;
-            energy_totals.p2d17_total = energy_totals.p2d17_total + 1;
-            energy_totals.p2d17_acc = energy_totals.p2d17_acc - 3600000;
+        energy_totals.reactive_acc = energy_totals.reactive_acc + p_reactive_dsp / 2;
+        if (energy_totals.reactive_acc >= ENERGY_UNIT) {
+            energy_totals.reactive_day = energy_totals.reactive_day + 1;
+            if (energy_totals.reactive_day >= 0xfffa)
+                energy_totals.reactive_day = 0xfffa;
+            energy_totals.reactive_total = energy_totals.reactive_total + 1;
+            energy_totals.reactive_acc = energy_totals.reactive_acc - ENERGY_UNIT;
         }
         if (p_inverter_dsp >= 0) {
             energy_totals.inv_out_acc = energy_totals.inv_out_acc + p_inverter_dsp / 2;
-            if (energy_totals.inv_out_acc >= 3600000) {
+            if (energy_totals.inv_out_acc >= ENERGY_UNIT) {
                 energy_totals.inv_out_day = energy_totals.inv_out_day + 1;
                 if (energy_totals.inv_out_day >= 0x7fbc)
                     energy_totals.inv_out_day = 0x7fbc;
                 energy_totals.inv_out_total = energy_totals.inv_out_total + 1;
-                energy_totals.inv_out_acc = energy_totals.inv_out_acc - 3600000;
+                energy_totals.inv_out_acc = energy_totals.inv_out_acc - ENERGY_UNIT;
             }
         } else {
             energy_totals.inv_in_acc = energy_totals.inv_in_acc + p_inverter_dsp / 2;
-            if (energy_totals.inv_in_acc <= -3600000) {
+            if (energy_totals.inv_in_acc <= -ENERGY_UNIT) {
                 energy_totals.inv_in_day = energy_totals.inv_in_day + 1;
                 if (energy_totals.inv_in_day >= 0x7fbc)
                     energy_totals.inv_in_day = 0x7fbc;
                 energy_totals.inv_in_total = energy_totals.inv_in_total + 1;
-                energy_totals.inv_in_acc = energy_totals.inv_in_acc + 3600000;
+                energy_totals.inv_in_acc = energy_totals.inv_in_acc + ENERGY_UNIT;
             }
         }
         if (p_battery_dsp >= 0) {
             energy_totals.batt_discharge_acc =
                 energy_totals.batt_discharge_acc + p_battery_dsp * 10 / 2;
-            if (energy_totals.batt_discharge_acc >= 3600000) {
+            if (energy_totals.batt_discharge_acc >= ENERGY_UNIT) {
                 energy_totals.batt_discharge_day = energy_totals.batt_discharge_day + 1;
                 if (energy_totals.batt_discharge_day >= 0x7fbc)
                     energy_totals.batt_discharge_day = 0x7fbc;
                 energy_totals.batt_discharge_total = energy_totals.batt_discharge_total + 1;
-                energy_totals.batt_discharge_acc = energy_totals.batt_discharge_acc - 3600000;
+                energy_totals.batt_discharge_acc = energy_totals.batt_discharge_acc - ENERGY_UNIT;
             }
         } else {
             energy_totals.batt_charge_acc = energy_totals.batt_charge_acc + p_battery_dsp * 10 / 2;
-            if (energy_totals.batt_charge_acc <= -3600000) {
+            if (energy_totals.batt_charge_acc <= -ENERGY_UNIT) {
                 energy_totals.batt_charge_day = energy_totals.batt_charge_day + 1;
                 if (energy_totals.batt_charge_day >= 0x7fbc)
                     energy_totals.batt_charge_day = 0x7fbc;
                 energy_totals.batt_charge_total = energy_totals.batt_charge_total + 1;
-                energy_totals.batt_charge_acc = energy_totals.batt_charge_acc + 3600000;
+                energy_totals.batt_charge_acc = energy_totals.batt_charge_acc + ENERGY_UNIT;
             }
         }
-        energy_totals.calc6_acc = energy_totals.calc6_acc + load_power_estimate / 2;
-        if (energy_totals.calc6_acc >= 3600000) {
-            energy_totals.calc6_day = energy_totals.calc6_day + 1;
-            if (energy_totals.calc6_day >= 0x7fbc)
-                energy_totals.calc6_day = 0x7fbc;
-            energy_totals.calc6_total = energy_totals.calc6_total + 1;
-            energy_totals.calc6_acc = energy_totals.calc6_acc - 3600000;
+        energy_totals.load_acc = energy_totals.load_acc + load_power_estimate / 2;
+        if (energy_totals.load_acc >= ENERGY_UNIT) {
+            energy_totals.load_day = energy_totals.load_day + 1;
+            if (energy_totals.load_day >= 0x7fbc)
+                energy_totals.load_day = 0x7fbc;
+            energy_totals.load_total = energy_totals.load_total + 1;
+            energy_totals.load_acc = energy_totals.load_acc - ENERGY_UNIT;
         }
         energy_totals.work_time = energy_totals.work_time + 1;
     } else {
         p_inverter_dsp = 0;
         p_apparent_dsp = 0;
         if (energy_save_ticks > 120) {
-            eeprom_dirty = eeprom_dirty | 8;
+            eeprom_dirty = eeprom_dirty | EE_ENERGY;
             save_req_pending = 1;
         }
         energy_save_ticks = 0;
     }
 }
 
-/* The largest of three values. The callers' second and third are cut to 16 bits, so a power of 65536
-   or more (6.5 kW if the unit is 0.1 W, inference) compares wrongly in phase_balance_limit. */
+/* The largest of three values. The callers' second and third are cut to 16 bits, so a power of
+   65536 or more (6.5 kW) compares wrongly in phase_balance_limit. */
 uint max3_u32(uint first, ushort second, ushort third) {
 
     if (first >= second && first >= third) {
@@ -266,18 +266,18 @@ uint max3_u32(uint first, ushort second, ushort third) {
 
    The other two inverters' powers arrive as writes of HR169-171 (modbus_fc06_write_reg). Once all
    three are in, or after 2400 passes (20 min) without a full set, it takes the largest difference
-   between two phases. Above 43000 (4.3 kW if the unit is 0.1 W, inference) the limit becomes the
+   between two phases. Above 43000 (4.3 kW) the limit becomes the
    present output as a percentage of HR4/HR5, less 2 when this phase is the highest; at or below
    it the limit goes up by 2 to 100. On phase 1 it sets phase_poll_due every 20 passes; nothing in
    this image reads that flag. */
 void phase_balance_limit() {
     uint worst = 0;
 
-    if (cfg_settings.hr168 == 0 || grid_country != 7) {
+    if (cfg_settings.balance_phase == 0 || grid_country != 7) {
         phase_power_limit = 100;
         return;
     }
-    if (cfg_settings.hr168 == 1) {
+    if (cfg_settings.balance_phase == 1) {
         phase_balance_ticks = phase_balance_ticks + 1;
         if (phase_balance_ticks == 20) {
             phase_balance_ticks = 0;
@@ -291,17 +291,17 @@ void phase_balance_limit() {
         phase_data_age_ticks = 2400;
     }
     if (phase_rx_count == 4 || phase_data_age_ticks == 2400) {
-        if (cfg_settings.hr168 == 1) {
+        if (cfg_settings.balance_phase == 1) {
             phase1_power = p_apparent_dsp;
             phase1_fault = fault_code;
-        } else if (cfg_settings.hr168 == 2) {
+        } else if (cfg_settings.balance_phase == 2) {
             phase2_power = p_apparent_dsp;
             phase2_fault = fault_code;
-        } else if (cfg_settings.hr168 == 3) {
+        } else if (cfg_settings.balance_phase == 3) {
             phase3_power = p_apparent_dsp;
             phase3_fault = fault_code;
         }
-        if (cfg_settings.hr168 > 0) {
+        if (cfg_settings.balance_phase > 0) {
             if (abs(phase1_power - phase2_power) > worst) {
                 worst = abs(phase1_power - phase2_power);
             }
@@ -313,7 +313,7 @@ void phase_balance_limit() {
             }
             if (worst > 43000) {
                 phase_balance_ticks = 16;
-                phase_power_limit = p_inverter_dsp * 100 / dsp_hr4_hr5;
+                phase_power_limit = p_inverter_dsp * 100 / rated_power_dsp;
                 if (max3_u32(phase1_power, phase2_power, phase3_power) <= p_apparent_dsp) {
                     if (phase_power_limit > 1) {
                         phase_power_limit = phase_power_limit - 2;
@@ -342,7 +342,7 @@ void phase_balance_limit() {
      night_window_charge becomes 1, but nothing reads it. */
 void charge_target_window_eval() {
     charge_target_hhmm = rtc_time.min + rtc_time.hour * 100;
-    if (cfg_settings.battery_type == 1 && cfg_settings.soc_force_adjust == 0) {
+    if (cfg_settings.battery_type == BATT_BMS && cfg_settings.soc_force_adjust == CALIB_OFF) {
         if (batt_soc_dsp == 0) {
             soc_zero_ticks = soc_zero_ticks + 1;
             if (soc_zero_ticks >= 120) {
@@ -552,10 +552,10 @@ void batt_night_recovery_charge() {
     if (charge_active == 0 && rtc_time.hour >= 1 && rtc_time.hour <= 4) {
         if (night_charge_active == 0) {
             if ((cfg_settings.battery_low_voltage_limit > batt_voltage + 500 &&
-                     cfg_settings.battery_type == 0 ||
+                     cfg_settings.battery_type == BATT_NO_BMS ||
                  (batt_soc == 0 ||
                   cfg_settings.battery_discharge_min_power_reserve >= batt_soc + 10) &&
-                     cfg_settings.battery_type == 1) &&
+                     cfg_settings.battery_type == BATT_BMS) &&
                 night_charge_timer == 0) {
                 if (night_charge_qual < 60) {
                     night_charge_qual = night_charge_qual + 1;
@@ -568,11 +568,11 @@ void batt_night_recovery_charge() {
             }
         } else {
             night_charge_qual = 0;
-            if (cfg_settings.battery_type == 1 &&
+            if (cfg_settings.battery_type == BATT_BMS &&
                 cfg_settings.battery_discharge_min_power_reserve <= batt_soc) {
-                night_charge_timer = cfg_settings.hr108 * 120;
+                night_charge_timer = cfg_settings.night_charge_minutes * 120;
             }
-            if (night_charge_timer < cfg_settings.hr108 * 120) {
+            if (night_charge_timer < cfg_settings.night_charge_minutes * 120) {
                 night_charge_timer = night_charge_timer + 1;
             } else {
                 night_charge_active = 0;
@@ -625,10 +625,10 @@ void batt_night_recovery_charge() {
     }
 }
 
-/* The panel indicators: PB12 load above 50 W, PB13 PV (dsp_p2_b01 set, or
-   pv_power_override above 300), PB14/PB15 battery
-   charging or discharging by the sign of ct_power (both off when off grid), PC6/PC7 the
-   charge status (1-4 or not; both off at 7). */
+/* The panel indicators: PB12 load above 50 W, PB13 PV (pv_input_mode_dsp set, or
+   pv_power_override above 300), PB14/PB15 the grid by the sign of ct_power (PB14 exporting or
+   zero, PB15 importing; both off when off grid), PC6/PC7 the charge status (1-4 or not; both off
+   at 7). */
 void status_outputs_update() {
 
     if (load_power_estimate > 0x1f4) {
@@ -636,28 +636,28 @@ void status_outputs_update() {
     } else {
         panel_led_load_set(0);
     }
-    if (dsp_p2_b01 > 0 || pv_power_override > 300) {
+    if (pv_input_mode_dsp > 0 || pv_power_override > 300) {
         panel_led_pv_set(1);
     } else {
         panel_led_pv_set(0);
     }
     if (sys_mode == 0) {
-        panel_led_batt_charge_set(0);
-        panel_led_batt_discharge_set(0);
+        panel_led_export_set(0);
+        panel_led_import_set(0);
     } else {
         if (ct_power >= 0) {
-            panel_led_batt_charge_set(1);
-            panel_led_batt_discharge_set(0);
+            panel_led_export_set(1);
+            panel_led_import_set(0);
         } else {
-            panel_led_batt_charge_set(0);
-            panel_led_batt_discharge_set(1);
+            panel_led_export_set(0);
+            panel_led_import_set(1);
         }
     }
-    if (charge_status == 7) {
+    if (charge_status == CHG_BATT_ABSENT) {
         panel_led_pc7_set(0);
         panel_led_pc6_set(0);
     } else {
-        if (charge_status >= 1 && charge_status <= 4) {
+        if (charge_status >= CHG_START && charge_status <= CHG_FLOAT) {
             panel_led_pc7_set(0);
             panel_led_pc6_set(1);
         } else {
@@ -675,7 +675,7 @@ void status_outputs_update() {
      good request; at 120 (60 s) it sends 302 bytes of an uninitialised stack buffer to the dongle;
      at 1440 (12 min) it switches the OTG FS clock off and restarts USB (usb_reset_state);
    - a save request every 360 passes (3 min);
-   - fault codes 25, 30, 31 held for 6 passes open fault_recover_window;
+   - a grid fault (FAULT_CODE_GRID_*) held for 6 passes opens fault_recover_window;
    - dsp_ignored_mode_byte goes from 100 to 1 after 3 passes;
    - the energy counters once the RTC runs. */
 void scheduler_periodic_update() {
@@ -693,33 +693,33 @@ void scheduler_periodic_update() {
         rtc_poll_phase = 1;
     } else {
         rtc_poll_phase = 0;
-        if (rtc_set_pending == 0 && inv_run_mode != 4) {
+        if (rtc_set_pending == 0 && inv_run_mode != RUN_UPDATE) {
             RTC_Get();
         }
     }
-    if (usb_class_code != 8) {
+    if (usb_class_code != USB_CLASS_MSC) {
         if (usb_cdc_timer < 0x5a0) {
             usb_cdc_timer = usb_cdc_timer + 1;
-            if (usb_cdc_timer == 0x78 && usb_device_inserted == 2) {
+            if (usb_cdc_timer == 0x78 && usb_device_inserted == USB_CLASS_CDC) {
                 CDC_SendData(cdc_data, 0x12e);
             }
         } else {
             usb_cdc_timer = 0;
-            usb_reset_state = 1;
+            usb_reset_state = USB_RESET_REQUESTED;
             RCC_AHBPeriphClockCmd(0x1000, 0);
             usb_reset_wait_ticks = 0;
         }
-        if (usb_reset_state == 1) {
+        if (usb_reset_state == USB_RESET_REQUESTED) {
             if (usb_reset_wait_ticks < 0xd) {
                 usb_reset_wait_ticks = usb_reset_wait_ticks + 1;
             } else {
                 usb_reset_wait_ticks = 0;
-                usb_reset_state = 2;
+                usb_reset_state = USB_RESET_COUNT;
                 usb_cdc_timer = 0;
             }
         }
     } else {
-        usb_reset_state = 0;
+        usb_reset_state = USB_RESET_NONE;
         usb_cdc_timer = 0;
     }
     if (rtc_set_pending > 0) {
@@ -737,7 +737,7 @@ void scheduler_periodic_update() {
         periodic_save_ticks = 0;
         save_req_pending = 1;
     }
-    if (fault_code == 0x1e || fault_code == 0x1f || fault_code == 0x19) {
+    if (fault_code == FAULT_CODE_GRID_V || fault_code == FAULT_CODE_GRID_F || fault_code == FAULT_CODE_GRID_LOST) {
         if (fault_recovery_ticks < 8) {
             fault_recovery_ticks = fault_recovery_ticks + 1;
         }
@@ -773,7 +773,7 @@ void sched_charge_discharge_eval() {
     sched_discharge_slots_eval();
     charge_target_window_eval();
     sched_export_slots_eval();
-    if ((cfg_settings.soc_force_adjust > 0) && (sys_mode == 1)) {
+    if ((cfg_settings.soc_force_adjust > CALIB_OFF) && (sys_mode == 1)) {
         if ((cfg_settings.soc_force_adjust & 2) == 0) {
             discharge_active = 1;
             charge_active = '\0';
@@ -782,7 +782,7 @@ void sched_charge_discharge_eval() {
             charge_active = '\x01';
         }
         if (batt_voltage <= 42000 && batt_voltage >= 35000 && discharge_active == 0 &&
-            batt_cal_request_prev == 0 && cfg_settings.soc_force_adjust == 3) {
+            batt_cal_request_prev == 0 && cfg_settings.soc_force_adjust == CALIB_EMPTY_DONE) {
             batt_cal_request = 1;
         } else if ((batt_voltage >= 44000 || batt_voltage <= 33000) && discharge_active == 0 &&
                    batt_cal_request_prev == 1) {
@@ -790,7 +790,7 @@ void sched_charge_discharge_eval() {
         }
         batt_cal_request_prev = batt_cal_request;
     }
-    if (cfg_settings.soc_force_adjust == 0) {
+    if (cfg_settings.soc_force_adjust == CALIB_OFF) {
         batt_night_recovery_charge();
     }
     if (charge_active == '\x01') {
@@ -799,35 +799,35 @@ void sched_charge_discharge_eval() {
     return;
 }
 
-/* Called on every pass of task_schedule. With HR58 = 1 it switches to lead acid (HR54 = 0, 125 Ah,
+/* Called on every pass of task_schedule. With HR58 = 1 it switches to no BMS (HR54 = 0, 125 Ah,
    HR111 = 20, HR29 = 0) when the DSP reports no BMS, and back to lithium (HR111 = 50) when it
    reports one. Each change marks the settings for saving. */
 void batt_auto_judge_type() {
 
     if (cfg_settings.enable_auto_judge_battery_type == '\x01') {
         if (bms_present == 0) {
-            if (cfg_settings.battery_type == '\x01') {
-                cfg_settings.battery_type = '\0';
-                cfg_settings.soc_force_adjust = 0;
+            if (cfg_settings.battery_type == BATT_BMS) {
+                cfg_settings.battery_type = BATT_NO_BMS;
+                cfg_settings.soc_force_adjust = CALIB_OFF;
                 cfg_settings.battery_charge_limit = 0x14;
                 cfg_settings.battery_capacity = 0x7d;
-                eeprom_dirty = eeprom_dirty | 1;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
-        } else if ((bms_present == 1) && (cfg_settings.battery_type == '\0')) {
-            cfg_settings.battery_type = '\x01';
+        } else if ((bms_present == 1) && (cfg_settings.battery_type == BATT_NO_BMS)) {
+            cfg_settings.battery_type = BATT_BMS;
             cfg_settings.battery_charge_limit = 0x32;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         }
     }
     return;
 }
 
-/* Dead: no caller. With HR179 set it would compare
-   the inverter's battery voltage with the first BMS module's to get the resistance of the battery
-   cable, and above 500 (mOhm if the units are 0.01 V and 0.01 A, inference) for 60 passes at 10 A
-   or more set batt_line_res_high, with both limits 20. */
+/* Dead: no caller. With HR179 set it would compare the inverter's battery voltage with the first
+   BMS module's to get the resistance of the battery cable, and above 500 (mOhm if the units are
+   0.01 V and 0.01 A, inference) for 60 passes at 10 A or more set batt_line_res_high, with both
+   limits 20. */
 int batt_line_resistance_check() {
-    if (cfg_settings.hr179 == 0) {
+    if (cfg_settings.line_res_check_enable == 0) {
         batt_line_res_high = 0;
         batt_charge_limit_now = cfg_settings.battery_charge_limit;
         batt_discharge_limit_now = cfg_settings.battery_discharge_limit;
@@ -850,8 +850,9 @@ int batt_line_resistance_check() {
 }
 
 /* Task 5 (priority 5), every 500 ticks:
-   - DSP page 4 byte 16 set for 5 passes starts the battery firmware relay (dsp_flash_mode = 1);
-   - HR200 is cleared after 240 passes;
+   - bms_relay_request (DSP page 4 byte 16) set for 5 passes starts the battery firmware relay
+     (dsp_flash_mode = 1);
+   - HR200 (the BMS HR3 request) is cleared after 240 passes (120 s);
    - the RTC is started once the settings are loaded;
    - the charge and discharge decision: the slots and calibration, nothing at charge
      status 7;
@@ -859,7 +860,7 @@ int batt_line_resistance_check() {
 void task_schedule() {
 
     while (1) {
-        if (dsp_p4_b16 >= 1) {
+        if (bms_relay_request >= 1) {
             if (bms_update_start_ticks++ >= 4) {
                 bms_update_start_ticks = 4;
                 dsp_flash_mode = 1;
@@ -867,18 +868,18 @@ void task_schedule() {
         } else {
             bms_update_start_ticks = 0;
         }
-        if (hr200_request == 1) {
-            if (hr200_request_ticks++ >= 0xf0) {
-                hr200_request_ticks = 0;
-                hr200_request = 0;
+        if (bms_hr3_request == 1) {
+            if (bms_hr3_request_ticks++ >= 0xf0) {
+                bms_hr3_request_ticks = 0;
+                bms_hr3_request = 0;
             }
         } else {
-            hr200_request_ticks = 0;
+            bms_hr3_request_ticks = 0;
         }
-        if (usb_reset_state >= 2 && usb_reset_state < 0x14) {
+        if (usb_reset_state >= USB_RESET_COUNT && usb_reset_state < USB_RESET_END) {
             usb_reset_state = usb_reset_state + 1;
         }
-        if (rtc_ready[0] == 0 && eeprom_busy == 0 && eeprom_load_ok == 2) {
+        if (rtc_ready[0] == 0 && eeprom_busy == 0 && eeprom_load_ok == EE_TASKS_STARTED) {
             eeprom_busy_2 = 1;
             if (RTC_Init() != 0) {
                 eeprom_busy_2 = 0;
@@ -894,7 +895,7 @@ void task_schedule() {
                 }
             }
         }
-        if (charge_status != 7) {
+        if (charge_status != CHG_BATT_ABSENT) {
             sched_charge_discharge_eval();
         } else {
             discharge_active = 0;

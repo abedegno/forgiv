@@ -3,8 +3,8 @@
 /* at: eeprom_settings_tag_seen 0x200001F7, eeprom_dirty 0x200002AC, os_task_dly_idx 0x20000518, eeprom_buf 0x20000E0C, event_log 0x20000F0C, fault_log 0x2000190B, cfg_settings 0x20001A02, cal_gains 0x20001AAB, energy_totals 0x20001AE3 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
-/* eeprom.c: the settings store in a 24Cxx-type I2C EEPROM (device address 0xA0, 16-bit word
-   address, 8-byte pages), bit-banged through i2c.c, with PB8 as the write-protect line.
+/* eeprom.c: the settings store in a 24Cxx-type I2C EEPROM (8-bit word address, 8-byte
+   pages), bit-banged through i2c.c, with PB8 as the write-protect line.
 
    Entry points: eeprom_load (cfg_load_all at boot, eeprom_reload_flagged in task_monitor),
    eeprom_save_dirty (task_monitor), eeprom_wp_set (cfg_load_all).
@@ -14,7 +14,8 @@
    Neighbours: drivers/i2c.c below it, board.c (cfg_load_all) and control/monitor.c (the save
    loop) above it; crc16_modbus from the Modbus slave.
 
-   The blocks (a block number is the high byte of the EEPROM address; dirty bit; RAM copy; tag):
+   The blocks ("addr" is the block number, then the offset in it; the number picks the device
+   address: 0xA8, 0xAA, 0xAC and 0xAE for blocks 1 to 4):
 
      addr   dirty  RAM                         bytes  tag
      0x100  0x01   cfg_settings (block 1)      0xA9   0x01  (plus a CRC of bytes 0-5 at byte 6)
@@ -306,23 +307,23 @@ int eeprom_save_dirty(int unused_arg) {
         eeprom_buf[i] = 0;
     }
     i2c_bus_recover();
-    if ((eeprom_dirty & 1) != 0) {
+    if ((eeprom_dirty & EE_SETTINGS) != 0) {
         block_len = 0xa9;
         if (block_len + 0x24 > 0xfe) {
             return 0;
         }
         eeprom_pack_block(&eeprom_buf[0], (uchar *)&cfg_settings, (uchar)(block_len + 4), 1);
         if (eeprom_write_block(1, &eeprom_buf[0], (uchar)(block_len + 4), 1, 0) != 0) {
-            eeprom_dirty = eeprom_dirty & 0xfe;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_SETTINGS);
         }
     }
-    if ((eeprom_dirty & 0x10) != 0) {
+    if ((eeprom_dirty & EE_HEADER) != 0) {
         eeprom_pack_header();
         if (eeprom_write_block(1, &eeprom_buf[0], 0x20, 1, 0xe0) != 0) {
-            eeprom_dirty = eeprom_dirty & 0xef;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_HEADER);
         }
     }
-    if ((eeprom_dirty & 2) != 0) {
+    if ((eeprom_dirty & EE_GAINS) != 0) {
         block_len = 0x38;
         fault_len = 0x2d;
         eeprom_pack_block(&eeprom_buf[0], (uchar *)&cal_gains, (uchar)(block_len + 4), 0x41);
@@ -337,23 +338,23 @@ int eeprom_save_dirty(int unused_arg) {
             blocks_saved++;
         }
         if (blocks_saved == 2) {
-            eeprom_dirty = eeprom_dirty & 0xfd;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_GAINS);
         }
     }
-    if ((eeprom_dirty & 4) != 0) {
+    if ((eeprom_dirty & EE_EVENTS) != 0) {
         eeprom_pack_block(&eeprom_buf[0], &event_log[0], 0xfe, 0x80);
         if (eeprom_write_block(3, &eeprom_buf[0], 0xfe, 1, 0) != 0) {
-            eeprom_dirty = eeprom_dirty & 0xfb;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_EVENTS);
         }
     }
-    if ((eeprom_dirty & 8) != 0) {
+    if ((eeprom_dirty & EE_ENERGY) != 0) {
         block_len = 0x7d;
         if (block_len + 4 > 0xfe) {
             return 0;
         }
         eeprom_pack_block(&eeprom_buf[0], (uchar *)&energy_totals, (uchar)(block_len + 4), 0xc2);
         if (eeprom_write_block(4, &eeprom_buf[0], (uchar)(block_len + 4), 1, 0) != 0) {
-            eeprom_dirty = eeprom_dirty & 0xf7;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_ENERGY);
         }
     }
     return eeprom_dirty;
@@ -418,7 +419,7 @@ int eeprom_read_block(int block, uchar *buf, uchar *data, int len, int invert, i
         }
         stored_len = *buf;
         if (stored_len != len) {
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         }
         if (stored_len < 0xff) {
             for (i = 8; i < stored_len; i++) {

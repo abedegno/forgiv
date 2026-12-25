@@ -1,6 +1,6 @@
 // clang-format off
-/* at: isqrt_div 0x0801E56C, fault_set 0x0801E5BA, fault_clear 0x0801E5D4, fault_test 0x0801E5EE, dsp_warning_test 0x0801E600, fault_check_mode 0x0801E612, fault_none 0x0801E632, buzzer_off 0x0801E640, buzzer_on 0x0801E64A, counter_wrap_inc 0x0801E654, led_status_update 0x0801E660, fault_code_update 0x0801E826, fault_led_update 0x0801E842, fault_log_push 0x0801E89E, event_log_push 0x0801EA16, eeprom_reload_flagged 0x0801EA60, calib_table_defaults 0x0801EAE2, ntc_heatsink_temp_update 0x0801EB24, ntc_charger_temp_update 0x0801ED34, ntc_stub 0x0801EF6E, ntc_battery_temp_update 0x0801EF70, batt_soc_from_voltage 0x0801F16C, drm_mode_eval 0x0801F272, power_flow_update 0x0801F42A, task_monitor 0x0801F478 */
-/* at: led_status_tick 0x200000A9, fault_led_tick 0x200000AA, ntc_heatsink_acc 0x200000AC, ntc_heatsink_cnt 0x200000B0, ntc_charger_acc 0x200000B4, ntc_charger_cnt 0x200000B8, ntc_battery_acc 0x200000C4, ntc_battery_cnt 0x200000C8, eeprom_save_result 0x200000CD, eeprom_save_retries 0x200000CE, eeprom_reload_count 0x200000D0, fault_code_prev 0x200000D2, fault_code_settle 0x200000D4, aux_tx_last_byte 0x200000D6, g_200000E0 0x200000E0, aux_tx_idle_count 0x200000E2, aux_link_timeout 0x200000E4, ntc_battery_valid 0x200000E6, fault_led_armed 0x200000E7, ct_reversed 0x200000F0, ct_reverse_debounce 0x200000F2, settings_commit_flags 0x200001DC, cfg_changed_flags 0x200001EC, eeprom_load_failed 0x200001F4, eeprom_load_ok 0x200001F5, save_req_pending 0x200001F6, grid_country 0x200001F9, inv_run_mode 0x200001FC, dsp_ignored_mode_byte 0x200001FE, g_20000200 0x20000200, fault_led_on 0x20000201, dsp_fault_data1 0x2000027C, dsp_fault_data2 0x2000027E, fault_code 0x2000028A, eeprom_transaction_state 0x200002B2, fault_recover_window 0x200002D4, eeprom_busy 0x200002D8, eeprom_busy_2 0x200002D9, rtc_time 0x200002DB, drm_bits 0x200002E4, adc_wave_idx 0x200002E6, aux_tx_byte 0x200002E8, aux_tx_repeat_count 0x200002E9, aux_tx_restart_count 0x200002EA, usb_reset_state 0x20000308, aux_rx_state 0x2000030C, aux_pages_seen 0x2000031C, charge_status 0x2000031D, dsp_warning_word 0x2000031E, batt_state_dsp 0x20000322, batt_soc 0x2000032A, batt_soc_dsp 0x2000032B, batt_temp_dsp 0x2000032E, adc_ntc_charger 0x20000342, adc_ntc_heatsink 0x20000346, heatsink_temp 0x20000348, adc_ntc_battery 0x2000034A, dsp_flash_step 0x20000350, usb_sn_written 0x2000035A, batt_full_flag 0x2000035B, drm_power_limit 0x2000035C, drm0_active 0x2000035D, dsp_flash_mode 0x2000042A, os_task_dly_idx 0x20000518, event_log 0x20000F0C, fault_log 0x2000190B, cfg_settings 0x20001A02, cal_gains 0x20001AAB, energy_totals 0x20001AE3, aux_wave_buf 0x20001B60, adc_wave_buf 0x20001CE0, task_tbl 0x20006488 */
+/* at: isqrt_div 0x0801E56C, fault_set 0x0801E5BA, fault_clear 0x0801E5D4, fault_test 0x0801E5EE, dsp_warning_test 0x0801E600, fault_check_mode 0x0801E612, fault_none 0x0801E632, output_drive_off 0x0801E640, output_drive_on 0x0801E64A, counter_wrap_inc 0x0801E654, led_status_update 0x0801E660, fault_code_update 0x0801E826, fault_led_update 0x0801E842, fault_log_push 0x0801E89E, event_log_push 0x0801EA16, eeprom_reload_flagged 0x0801EA60, calib_table_defaults 0x0801EAE2, ntc_heatsink_temp_update 0x0801EB24, ntc_charger_temp_update 0x0801ED34, ntc_stub 0x0801EF6E, ntc_battery_temp_update 0x0801EF70, batt_soc_from_voltage 0x0801F16C, drm_mode_eval 0x0801F272, power_flow_update 0x0801F42A, task_monitor 0x0801F478 */
+/* at: led_status_tick 0x200000A9, fault_led_tick 0x200000AA, ntc_heatsink_acc 0x200000AC, ntc_heatsink_cnt 0x200000B0, ntc_charger_acc 0x200000B4, ntc_charger_cnt 0x200000B8, ntc_battery_acc 0x200000C4, ntc_battery_cnt 0x200000C8, eeprom_save_result 0x200000CD, eeprom_save_retries 0x200000CE, eeprom_reload_count 0x200000D0, fault_code_prev 0x200000D2, fault_code_settle 0x200000D4, aux_tx_last_byte 0x200000D6, g_200000E0 0x200000E0, aux_tx_idle_count 0x200000E2, aux_link_timeout 0x200000E4, ntc_battery_valid 0x200000E6, fault_led_armed 0x200000E7, ct_reversed 0x200000F0, ct_reverse_debounce 0x200000F2, settings_commit_flags 0x200001DC, cfg_changed_flags 0x200001EC, eeprom_load_failed 0x200001F4, eeprom_load_ok 0x200001F5, save_req_pending 0x200001F6, grid_country 0x200001F9, inv_run_mode 0x200001FC, dsp_ignored_mode_byte 0x200001FE, g_20000200 0x20000200, fault_led_on 0x20000201, grid_v_at_fault_dsp 0x2000027C, grid_freq_at_fault_dsp 0x2000027E, fault_code 0x2000028A, eeprom_transaction_state 0x200002B2, fault_recover_window 0x200002D4, eeprom_busy 0x200002D8, eeprom_busy_2 0x200002D9, rtc_time 0x200002DB, drm_bits 0x200002E4, adc_wave_idx 0x200002E6, aux_tx_byte 0x200002E8, aux_tx_repeat_count 0x200002E9, aux_tx_restart_count 0x200002EA, usb_reset_state 0x20000308, aux_rx_state 0x2000030C, aux_pages_seen 0x2000031C, charge_status 0x2000031D, dsp_warning_word 0x2000031E, batt_state_dsp 0x20000322, batt_soc 0x2000032A, batt_soc_dsp 0x2000032B, batt_temp_dsp 0x2000032E, adc_ntc_charger 0x20000342, adc_ntc_heatsink 0x20000346, heatsink_temp 0x20000348, adc_ntc_battery 0x2000034A, dsp_flash_step 0x20000350, usb_sn_written 0x2000035A, batt_full_flag 0x2000035B, drm_power_limit 0x2000035C, drm0_run_allowed 0x2000035D, dsp_flash_mode 0x2000042A, os_task_dly_idx 0x20000518, event_log 0x20000F0C, fault_log 0x2000190B, cfg_settings 0x20001A02, cal_gains 0x20001AAB, energy_totals 0x20001AE3, aux_wave_buf 0x20001B60, adc_wave_buf 0x20001CE0, task_tbl 0x20006488 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* monitor.c: task_monitor, the 20 ms housekeeping task, and what it calls: the status and fault
@@ -9,7 +9,7 @@
    EEPROM save loop. Also the fault flag helpers used everywhere.
 
    Entry points: task_monitor (task 4); fault_set, fault_clear, fault_check_mode,
-   fault_code_update, dsp_warning_test, buzzer_on/off, isqrt_div, calib_table_defaults,
+   fault_code_update, dsp_warning_test, output_drive_on/off, isqrt_div, calib_table_defaults,
    power_flow_update (also from the ADC interrupt). Dead: fault_test,
    fault_none, counter_wrap_inc, fault_log_push, event_log_push.
    Data: fault_flags (declared int here, see the match note), the NTC accumulators, the CT
@@ -98,18 +98,18 @@ void fault_clear(uint fault_mask) {
 /* Dead. 1 when any of the bits is set. */
 uchar fault_test(uint fault_mask) { return (fault_flags & fault_mask) != 0; }
 
-/* Tests bits of the DSP's warning word (frame bytes 7-8). */
+/* Tests bits of the DSP's warning word (frame bytes 7-8, WARN_*). */
 uchar dsp_warning_test(ushort warning_mask) { return (dsp_warning_word & warning_mask) != 0; }
 
 /* Returns 1 (and sets run mode 3) when any fault is set, the aux link fault included, 0 when
    there is none; in run mode 4 (firmware update) it returns 1 and changes nothing. */
 int fault_check_mode() {
 
-    if (inv_run_mode != 4) {
+    if (inv_run_mode != RUN_UPDATE) {
         if (fault_flags == 0) {
             return 0;
         }
-        inv_run_mode = 3;
+        inv_run_mode = RUN_FAULT;
         return 1;
     }
     return 1;
@@ -118,15 +118,15 @@ int fault_check_mode() {
 /* Dead. 1 when no fault is set. */
 uchar fault_none() { return fault_flags == 0; }
 
-/* Buzzer pin low. */
-void buzzer_off() {
+/* PB5 low (output_drive_pin_set). */
+void output_drive_off() {
 
-    buzzer_pin_set(0);
+    output_drive_pin_set(0);
     return;
 }
 
-/* Buzzer pin high. */
-void buzzer_on() { buzzer_pin_set(1); }
+/* PB5 high. */
+void output_drive_on() { output_drive_pin_set(1); }
 
 /* Dead. Increments a byte counter and wraps it from above max back to min. */
 int counter_wrap_inc(int count, int min_count, int max_count) {
@@ -141,7 +141,7 @@ int counter_wrap_inc(int count, int min_count, int max_count) {
      firmware relay      alternate, 200 ms each
      mode 1 (normal)     LED 1 on; LED 2 on for charge status 6 or the meter fault
      mode 3 (fault)      LED 2 on
-     mode 0 (waiting)    both on for 1 s, off for 1 s
+     mode 0 (waiting)    LED 1 on for 1 s, off for 1 s; LED 2 with it when mode 1 would light it
      mode 4 (update)     alternate, 0.8 s each, until the DSP update reaches step 0xA3
      mode 2              LED 2 blinks */
 void led_status_update() {
@@ -160,19 +160,19 @@ void led_status_update() {
             }
         }
     } else {
-        if (inv_run_mode == 1) {
+        if (inv_run_mode == RUN_NORMAL) {
             led_set(1, 1);
-            if (charge_status == 6 || meter_link_state >= 1 || batt_line_res_high >= 1) {
+            if (charge_status == CHG_STOPPED || meter_link_state >= METER_LINK_LOST || batt_line_res_high >= 1) {
                 led_set(2, 1);
             } else {
                 led_set(2, 0);
             }
         } else {
-            if (inv_run_mode == 3) {
+            if (inv_run_mode == RUN_FAULT) {
                 led_set(1, 0);
                 led_set(2, 1);
             } else {
-                if (inv_run_mode == 0) {
+                if (inv_run_mode == RUN_WAITING) {
                     led_status_tick = led_status_tick + 1;
                     if (led_status_tick > 0x32) {
                         if (led_status_tick == 0x64) {
@@ -182,14 +182,14 @@ void led_status_update() {
                         led_set(2, 0);
                     } else if (led_status_tick > 0) {
                         led_set(1, 1);
-                        if (charge_status == 6 || meter_link_state >= 1 || batt_line_res_high >= 1) {
+                        if (charge_status == CHG_STOPPED || meter_link_state >= METER_LINK_LOST || batt_line_res_high >= 1) {
                             led_set(2, 1);
                         } else {
                             led_set(2, 0);
                         }
                     }
-                } else if (inv_run_mode == 4) {
-                    if (dsp_flash_step < 0xa3) {
+                } else if (inv_run_mode == RUN_UPDATE) {
+                    if (dsp_flash_step < DSP_UPD_START_WAIT) {
                         led_status_tick = led_status_tick + 1;
                         if (led_status_tick > 0x28) {
                             if (led_status_tick == 0x50) {
@@ -202,7 +202,7 @@ void led_status_update() {
                             led_set(2, 0);
                         }
                     }
-                } else if (inv_run_mode == 2) {
+                } else if (inv_run_mode == RUN_WARNING) {
                     led_status_tick = led_status_tick + 1;
                     if (led_status_tick > 0x32) {
                         if (led_status_tick == 0x64) {
@@ -224,7 +224,7 @@ void led_status_update() {
    0 for none). */
 void fault_code_update() {
 
-    if (inv_run_mode != 4) {
+    if (inv_run_mode != RUN_UPDATE) {
         fault_check_mode();
         fault_code = fault_lowest_bit(fault_flags);
     }
@@ -285,10 +285,10 @@ void fault_log_push() {
         LOG[4 - i].sec = LOG[3 - i].sec;
     }
     LOG[0].code = fault_code;
-    if (fault_code == 0x1f) {
-        LOG[0].data = dsp_fault_data2;
+    if (fault_code == FAULT_CODE_GRID_F) {
+        LOG[0].data = grid_freq_at_fault_dsp;
     } else {
-        LOG[0].data = dsp_fault_data1;
+        LOG[0].data = grid_v_at_fault_dsp;
     }
     LOG[0].year = rtc_time.year;
     LOG[0].month = rtc_time.month;
@@ -296,7 +296,7 @@ void fault_log_push() {
     LOG[0].hour = rtc_time.hour;
     LOG[0].min = rtc_time.min;
     LOG[0].sec = rtc_time.sec;
-    eeprom_dirty = eeprom_dirty | 2;
+    eeprom_dirty = eeprom_dirty | EE_GAINS;
 }
 #undef LOG
 
@@ -312,7 +312,7 @@ void event_log_push() {
     event_log[2] = rtc_time.date;
     event_log[3] = rtc_time.hour;
     event_log[4] = rtc_time.min;
-    eeprom_dirty = eeprom_dirty | 4;
+    eeprom_dirty = eeprom_dirty | EE_EVENTS;
 }
 
 /* Re-reads from the EEPROM the blocks (2, 3 and 4) that are marked dirty, and clears the mark of
@@ -322,25 +322,25 @@ void event_log_push() {
 void eeprom_reload_flagged() {
     ulonglong load_result;
 
-    if ((eeprom_dirty & 2) != 0) {
+    if ((eeprom_dirty & EE_GAINS) != 0) {
         os_flags_pend(0);
         load_result = eeprom_load(2, 5);
         if ((int)load_result == 3) {
-            eeprom_dirty = eeprom_dirty & 0xfd;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_GAINS);
         }
     }
-    if ((eeprom_dirty & 4) != 0) {
+    if ((eeprom_dirty & EE_EVENTS) != 0) {
         os_flags_pend(0);
         load_result = eeprom_load(3, 5);
         if ((int)load_result == 1) {
-            eeprom_dirty = eeprom_dirty & 0xfb;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_EVENTS);
         }
     }
-    if ((eeprom_dirty & 8) != 0) {
+    if ((eeprom_dirty & EE_ENERGY) != 0) {
         os_flags_pend(0);
         load_result = eeprom_load(4, 5);
         if ((int)load_result == 1) {
-            eeprom_dirty = eeprom_dirty & 0xf7;
+            eeprom_dirty = eeprom_dirty & (0xff - EE_ENERGY);
         }
     }
     return;
@@ -357,17 +357,17 @@ void calib_table_defaults() {
     n = 0x38;
     p = (ushort *)&cal_gains;
     for (i = 0; i < n / 2; i++) {
-        p[i] = 0x400;
+        p[i] = GAIN_UNITY;
     }
-    cal_gains.offset0 = 0;
-    cal_gains.offset1 = 0;
-    cal_gains.offset2 = 0;
-    cal_gains.offset3 = 0;
-    cal_gains.offset4 = 0;
-    cal_gains.offset5 = 0;
-    cal_gains.offset6 = 0;
-    cal_gains.offset7 = 0;
-    cal_gains.offset8 = 0;
+    cal_gains.offset_pv1_v = 0;
+    cal_gains.offset_pv1_i = 0;
+    cal_gains.offset_pv2_v = 0;
+    cal_gains.offset_pv2_i = 0;
+    cal_gains.offset_bus_v = 0;
+    cal_gains.offset_grid_v = 0;
+    cal_gains.offset_grid_i = 0;
+    cal_gains.offset_power = 0;
+    cal_gains.offset_batt_v = 0;
     cal_gains.offset_26 = 0;
     cal_gains.offset_2A = 0;
     cal_gains.offset_2E = 0;
@@ -640,7 +640,7 @@ void batt_soc_from_voltage() {
         return;
     }
     if (cfg_settings.battery_low_voltage_limit < batt_voltage) {
-        if (charge_status == 2 || charge_status == 3) {
+        if (charge_status == CHG_MAIN || charge_status == CHG_END) {
             batt_soc =
                 (uint)((batt_voltage - cfg_settings.battery_low_voltage_limit) * 100) /
                 (cfg_settings.battery_high_voltage_limit - cfg_settings.battery_low_voltage_limit);
@@ -652,7 +652,7 @@ void batt_soc_from_voltage() {
     } else {
         batt_soc = 0;
     }
-    if (charge_status == 2 || charge_status == 3) {
+    if (charge_status == CHG_MAIN || charge_status == CHG_END) {
         if (batt_soc > 0x61) {
             batt_soc = 0x61;
         }
@@ -668,12 +668,13 @@ void batt_soc_from_voltage() {
 }
 
 /* Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand
-   response (inference from the 2/40/70/100 % steps and the Australian grid codes):
+   response (inference from the 2/48/73/100 % steps and the numbering DRM0 to DRM4):
 
-     DRM0 (bits 8-9): not 0 sets drm0_active; 0 clears it, except on grid code 8, where 0 sets
-         the limit to 2 % instead (the lines below then change it again);
-     while the inverter exports, the first mode at 1 among DRM1/2/3/4 (bits 0-1, 2-3, 4-5, 6-7)
-         counts; while it imports, the first at 0;
+     DRM0 (bits 8-9): not 0 allows running (drm0_run_allowed = 1, sent to the DSP as its enable);
+         0 asks for a stop, except on grid code 8, where 0 sets the limit to 2 % instead (the
+         lines below then change it again);
+     while the inverter gives power (p_inverter_dsp above 0), the first mode at 1 among
+         DRM1/2/3/4 (bits 0-1, 2-3, 4-5, 6-7) counts; otherwise the first at 0;
      DRM1 gives 2 %, DRM2 48 %, DRM3 73 %; DRM4 raises the limit by 3 a call up to 100 %.
 
    From a limit below 4 % DRM2, DRM3 and "no mode" first count up to 4 by ones; with no mode the
@@ -684,10 +685,10 @@ void drm_mode_eval() {
         if (grid_country == 8) {
             drm_power_limit = 2;
         } else {
-            drm0_active = 0;
+            drm0_run_allowed = 0;
         }
     } else {
-        drm0_active = 1;
+        drm0_run_allowed = 1;
     }
     if (p_inverter_dsp > 0) {
         if ((drm_bits & 3) == 1) {
@@ -777,7 +778,7 @@ void drm_mode_eval() {
 void power_flow_update() {
     p_pv1 = pv1_power;
     p_pv2 = pv2_power;
-    if (meter2_valid == 0x188 && meter1_valid == 0x1ff) {
+    if (meter2_valid == METER2_VALID_ALL && meter1_valid == METER1_VALID_ALL) {
         p_inverter_out = meter2_p_active;
     } else {
         p_inverter_out = meter2_p_active * 0 + p_inverter_dsp; /* match: a term times 0 */
@@ -820,11 +821,11 @@ void task_monitor() {
             uart_rx_reset(0, 0x96);
             fault_set(FAULT_AUX_LINK);
         }
-        if (charge_status == 7) {
+        if (charge_status == CHG_BATT_ABSENT) {
             batt_soc = 0;
             batt_temp = 0;
         } else {
-            if (cfg_settings.battery_type == 1) {
+            if (cfg_settings.battery_type == BATT_BMS) {
                 batt_soc = batt_soc_dsp;
                 batt_temp = (short)batt_temp_dsp;
             } else {
@@ -834,12 +835,12 @@ void task_monitor() {
                 }
             }
         }
-        if (sys_mode == 0 && adc_wave_idx >= 0x7d0) {
+        if (sys_mode == 0 && adc_wave_idx >= ADC_WAVE_USED) {
             if (aux_tx_idle_count < 0x32) {
                 aux_tx_idle_count = aux_tx_idle_count + 1;
             } else {
                 aux_tx_idle_count = 0;
-                if (usb_reset_state == 1) {
+                if (usb_reset_state == USB_RESET_REQUESTED) {
                     USART_SendData(USART1_BASE, 0xab);
                 } else {
                     USART_SendData(USART1_BASE, 0);
@@ -857,7 +858,7 @@ void task_monitor() {
             aux_tx_repeat_count = 0;
             adc_wave_idx = 0;
         }
-        if (adc_wave_idx >= 0x3e8 && adc_wave_idx < 0x7d0) {
+        if (adc_wave_idx >= ADC_WAVE_COMPLETE && adc_wave_idx < ADC_WAVE_USED) {
             if (aux_tx_last_byte == aux_tx_byte) {
                 if (aux_tx_repeat_count < 0xa) {
                     aux_tx_repeat_count = aux_tx_repeat_count + 1;
@@ -907,7 +908,7 @@ void task_monitor() {
                                 cfg_settings.enable_reverse_ct_clamp = 2;
                             }
                         }
-                        eeprom_dirty = eeprom_dirty | 1;
+                        eeprom_dirty = eeprom_dirty | EE_SETTINGS;
                     }
                 }
             } else {
@@ -921,7 +922,7 @@ void task_monitor() {
             }
             if (p_inverter_out - p_eps_backup < ct_power &&
                 p_inverter_out - p_eps_backup + 2000 > ct_power) {
-                if (meter2_valid == 0x188 && meter1_valid == 0x1ff) {
+                if (meter2_valid == METER2_VALID_ALL && meter1_valid == METER1_VALID_ALL) {
                     p_grid_out = ct_power;
                 } else {
                     p_grid_out = p_inverter_out - p_eps_backup;
@@ -939,7 +940,7 @@ void task_monitor() {
             ct_i_rms = (short)(isqrt_div(ct_i2_acc, 0xbf) * 10);
             ct_p_acc = 0;
             ct_i2_acc = 0;
-            adc_wave_idx = 0x7d0;
+            adc_wave_idx = ADC_WAVE_USED;
         }
         if (sys_mode == 0) {
             ct_power = 0;
@@ -1000,9 +1001,9 @@ void task_monitor() {
         if (usb_sn_written == 1) {
             led_fault_set(1);
         } else {
-            if (inv_run_mode != 4) {
+            if (inv_run_mode != RUN_UPDATE) {
                 fault_led_armed = 1;
-                if (cfg_settings.hr113 == 1) {
+                if (cfg_settings.fault_led_enable == 1) {
                     fault_led_update();
                 } else {
                     led_fault_set(0);
@@ -1014,7 +1015,7 @@ void task_monitor() {
                 }
             }
         }
-        if (eeprom_load_ok == 2) {
+        if (eeprom_load_ok == EE_TASKS_STARTED) {
             fault_code_update();
             if (fault_code_settle < 0x2ee) {
                 fault_code_settle = fault_code_settle + 1;
@@ -1023,24 +1024,24 @@ void task_monitor() {
                 if (fault_code_prev != fault_code) {
                     fault_code_prev = fault_code;
                 } else {
-                    if ((fault_code == 0x1e || fault_code == 0x1f || fault_code == 0x19) &&
+                    if ((fault_code == FAULT_CODE_GRID_V || fault_code == FAULT_CODE_GRID_F || fault_code == FAULT_CODE_GRID_LOST) &&
                         fault_recover_window == 1) {
                         fault_recover_window = 0;
                     }
                 }
             }
-            if (inv_run_mode == 1) {
+            if (inv_run_mode == RUN_NORMAL) {
                 dsp_ignored_mode_byte = 2;
             } else {
                 g_20000200 = 0;
             }
         }
-        if (inv_run_mode == 4) {
+        if (inv_run_mode == RUN_UPDATE) {
             eeprom_dirty = 0;
             save_req_pending = 0;
         } else {
             if (cfg_changed_flags == 1) {
-                eeprom_dirty = eeprom_dirty | 8;
+                eeprom_dirty = eeprom_dirty | EE_ENERGY;
                 save_req_pending = 1;
             }
         }
@@ -1059,12 +1060,12 @@ void task_monitor() {
                 if (eeprom_dirty == 0) {
                     eeprom_load_failed = 0;
                     eeprom_reload_count = 0;
-                    eeprom_load_ok = 1;
+                    eeprom_load_ok = EE_LOADED;
                 }
                 if (eeprom_reload_count == 0xc8) {
                     eeprom_load_failed = 0;
                     eeprom_reload_count = 0;
-                    eeprom_load_ok = 1;
+                    eeprom_load_ok = EE_LOADED;
                 }
             } else {
                 if (eeprom_load_failed == 0 && save_req_pending == 1) {
@@ -1107,13 +1108,13 @@ void task_monitor() {
                 cfg_changed_flags = cfg_changed_flags | 2;
             }
         }
-        if (meter1_valid == 0x1ff && cfg_settings.enable_ammeter == 1) {
+        if (meter1_valid == METER1_VALID_ALL && cfg_settings.enable_ammeter == 1) {
             (void)0;
-        } else if (meter2_valid == 0x188 && meter1_valid == 0x1ff) {
+        } else if (meter2_valid == METER2_VALID_ALL && meter1_valid == METER1_VALID_ALL) {
             (void)0;
         }
-        if (eeprom_load_ok == 1) {
-            eeprom_load_ok = 2;
+        if (eeprom_load_ok == EE_LOADED) {
+            eeprom_load_ok = EE_TASKS_STARTED;
             task_tbl[TASK_MEASURE].count = 0;
             task_tbl[TASK_MEASURE].period = 0x3e8;
             task_tbl[TASK_MODBUS].count = 0;

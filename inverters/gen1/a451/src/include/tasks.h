@@ -29,6 +29,12 @@ extern ushort os_task_dly_idx;
 #define TASK_SCHEDULE 5
 #define TASK_USB 6
 
+/* event flags in FlagsRdy */
+#define EV_PERIOD 1       /* the task's period ran out (OSTimeTick) */
+#define EV_ADC_CYCLE 2    /* to task_measure: a window of ADC samples is closed */
+#define EV_DSP_FRAME 8    /* to task_dsp_rx: 45 bytes of a DSP frame are in */
+#define EV_DSP_SENT 0x10  /* to task_dsp_tx: the last frame has gone */
+
 extern OS_TCB task_tbl[]; /* by priority: 0 measure, 1 dsp_rx, 2 dsp_tx, 3 modbus, 4
                               monitor, 5 schedule, 6 usb */
 

@@ -11,9 +11,9 @@
 
    Entry points: calc_checksum_xor_index, min3, max3, median3, clamp, div_u16_safe (all unused).
    Data: none.
-   Neighbours: board.c before it (the panel LED functions), monitor.c after it (isqrt_div at 0x0801E56C is the first
-   function of monitor.c, not of this file: fault_set at 0x0801E5BA is 2 mod 4, so no file starts
-   there).
+   Neighbours: board.c before it (the panel LED functions), monitor.c after it (isqrt_div at
+   0x0801E56C is the first function of monitor.c, not of this file: fault_set at 0x0801E5BA is 2 mod
+   4, so no file starts there).
 
    name: likely. A generic helper file; the original name is not known (map/filenames.tsv). Four
    parts joined, the joined file compiles to the same bytes. */
@@ -22,8 +22,8 @@
 #include "../include/measure.h"
 #include "../include/sys.h"
 
-/* Dead. Sums buf[i] ^ i for i from first to last (i counted as a byte) and returns the sum, or
-   0xFFFF when the sum is 0 or does not fit 16 bits. */
+/* Dead. Sums buffer_addr[i] ^ i for i from first_index to last_index (i counted as a byte) and
+   returns the sum, or 0xFFFF when the sum is 0 or does not fit 16 bits. */
 ushort calc_checksum_xor_index(uchar *buffer_addr, int first_index, int last_index) {
     int index;
     int sum;
@@ -74,7 +74,7 @@ int median3(int first, int second, int third) {
     return third;
 }
 
-/* Dead. Returns v (the second argument) limited to lo..hi (the first and third). */
+/* Dead. Returns value limited to lower..upper. */
 int clamp(int lower, int value, int upper) {
 
     if (value >= lower && value <= upper) {
@@ -86,7 +86,7 @@ int clamp(int lower, int value, int upper) {
     return upper;
 }
 
-/* Dead. a / b truncated to 16 bits, or 0 when b is 0. */
+/* Dead. dividend / divisor truncated to 16 bits, or 0 when divisor is 0. */
 uint div_u16_safe(uint dividend, uint divisor) {
     uint unused_quotient;
 

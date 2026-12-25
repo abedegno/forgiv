@@ -40,8 +40,8 @@ addr	kind	old	new	basis	note
 08014F84	function	sub_08015050	uart_rx_isr	descriptive	Stores one received byte in queue ch
 08015132	function	sub_080151FE	uart_rx_getc	descriptive	Takes the next received byte of queue ch into *out and returns 0, or returns 1 when there is none
 0801521C	function	sub_080152E2	uart_tx_start	descriptive	Waits until port ch is free, then starts sending len bytes from buf (the ISR does the rest)
-080152AC	function	sub_08015378	fault_debounce_count	descriptive	A debounce counter: while value > limit it counts up to max and then sets fault bit 0x100; otherwise returns 0. Called by dsp_link_settle_tick
-080152DA	function	sub_080153A6	dsp_link_settle_tick	descriptive	Counts dsp_link_settle_count up to 500 once the ADC offsets are known (adc_offset_state 2). task_dsp_rx calls it after 10 good frames with pages 0-3 seen
+080152AC	function	sub_08015378	fault_debounce_count	descriptive	A debounce counter: while value > limit it returns count + 1, and from threshold on sets FAULT_GRID_V_MISMATCH; otherwise returns 0. Called by dsp_link_settle_tick
+080152DA	function	sub_080153A6	dsp_link_settle_tick	descriptive	Compares the DSP's grid voltage with the ARM's own for the first 500 calls once the ADC offsets are known; task_dsp_rx calls it after 10 good frames with pages 0-3 seen
 08015330	function	sub_080153CC	dsp_parse_page	descriptive	Unpacks the telemetry page that starts at dsp_rx_frame[off] (off is 12)
 08015AB6	function	sub_08015D02	dsp_build_page	descriptive	Writes settings page dsp_tx_page (0-6) into dsp_tx_frame from byte off (7): the page number, then the fields listed in the comment above the function
 08016A74	function	sub_08016FDC	task_dsp_tx	descriptive	Task 2 (priority 2), every 60 ticks: when the last frame has gone (flag 0x10 from the UART4 transmit interrupt) and no firmware relay is running, builds and sends one 0x43 frame (layout in the file header) with the next settings page. fault_code_update runs first, so byte 2 has the current faults
@@ -92,7 +92,7 @@ addr	kind	old	new	basis	note
 0801D232	function	sub_08023426	i2c_send_ack	descriptive	Sends an ACK (a 0 bit)
 0801D23C	function	sub_08023430	i2c_write_reg	descriptive	Dead. Writes a byte to a register of an I2C device (address byte, register, value)
 0801D270	function	sub_08023464	i2c_read_reg	descriptive	Dead. Reads a byte from a register of an I2C device
-0801D2C0	function	sub_080234B4	sys_runtime_vars_init	descriptive	Puts the run-time state in its start values: buzzer off, run mode 0, counters and flags cleared
+0801D2C0	function	sub_080234B4	sys_runtime_vars_init	descriptive	Puts the run-time state in its start values: PB5 low, run mode 0, counters and flags cleared
 0801D340	function	sub_08023530	uart_init_all	descriptive	Sets up the three ports at 9600 baud with receive and transmit-complete interrupts, and resets their receive queues to 150 bytes
 0801D57E	function	sub_0802382C	gpio_pc9_set	descriptive	Drives PC9: scheduler_periodic_update sets it to 1 on every pass after the first 3 s, and nothing sets it back
 0801D59C	function	sub_0802384A	gpio_pc9_init	descriptive	PC9 as a push-pull output, low
@@ -107,15 +107,15 @@ addr	kind	old	new	basis	note
 0801DCEA	function	sub_08024064	cfg_load_defaults	descriptive	Writes the factory defaults of block 1 (cfg_settings) into RAM when the argument is 1; any other value does nothing
 0801DDE8	function	sub_08024368	cfg_load_all	descriptive	Boot-time load of every EEPROM block (eeprom_load, five tries each), with defaults where a block fails, and the dirty bit set so the defaults get written back: block 1 settings: on failure zero it, serial "XXXXXXXXXX", defaults; then try the 32-byte header copy (module HR1/HR2, Modbus address)
 0801E03A	function	sub_080207EE	led_meter_init	descriptive	PA4, the meter indicator (led_meter_set), as a push-pull output
-0801E060	function	sub_080246EA	buzzer_pin_set	descriptive	Drives PB5, the buzzer (inference from buzzer_on/off and TIM3_IRQHandler)
-0801E07A	function	sub_08024704	buzzer_gpio_init	descriptive	PB5 as a push-pull output, low
+0801E060	function	sub_080246EA	output_drive_pin_set	descriptive	Drives PB5, which follows output_enabled; what it is wired to is not in the code
+0801E07A	function	sub_08024704	output_drive_gpio_init	descriptive	PB5 as a push-pull output, low
 0801E0A6	function	sub_08024730	i2c_gpio_init	descriptive	PB6, PB7, PB8 (I2C SCL, SDA, EEPROM write protect) as push-pull outputs
 0801E0CE	function	sub_08024758	gpio_pd2_init	descriptive	PD2 as a floating input (sampled by ADC1_2_IRQHandler)
 0801E0F4	function	sub_0802477E	led_fault_gpio_init	descriptive	PB9, the fault LED, as a push-pull output
 0801E11C	function	sub_080247A6	led_set	descriptive	Sets status LED 1 (PB1) or 2 (PB0) on (1) or off (0); other numbers and values do nothing
 0801E15E	function	sub_080247E8	led_gpio_init	descriptive	PB0 and PB1, the status LEDs, as push-pull outputs
 0801E182	function	sub_0802480C	panel_gpio_init	descriptive	The panel indicator pins PB12-PB15, PC6 and PC7 as push-pull outputs
-0801E1CC	function	sub_08024896	board_init	descriptive	Board bring-up, in order: panel, LED, fault LED, PD2, I2C, buzzer and meter LED pins, then cfg_load_all (settings from the EEPROM), TIM3, ADC with DMA, PC9, the UARTs and the run-time variables
+0801E1CC	function	sub_08024896	board_init	descriptive	Board bring-up, in order: panel, LED, fault LED, PD2, I2C, output drive and meter LED pins, then cfg_load_all (settings from the EEPROM), TIM3, ADC with DMA, PC9, the UARTs and the run-time variables
 0801E214	function	sub_080248E4	hex_nibble_to_ascii	descriptive	Dead. 0-9 to "0"-"9", 10-15 to "A"-"F"
 0801E22A	function	sub_080248FA	cfg_limit_check	descriptive	The range check the Modbus handlers call for grid voltage and frequency limits (HR63-66, 71-74, 79-82): it accepts everything
 0801E230	function	sub_08024900	rs485_modbus_de_set	descriptive	Drives PB2, the RS485 driver enable, and clears the release counter; SysTick_Handler releases it two ticks after the last byte has gone (uart_tx_isr_usart3 starts the count)
@@ -133,8 +133,8 @@ addr	kind	old	new	basis	note
 0801E40C	function	sub_08024B02	panel_led_pc6_set	descriptive	Drives PC6 (on while the charge status is 1-4)
 0801E426	function	sub_08024B1C	panel_led_pv_set	descriptive	Drives PB13 (PV present)
 0801E444	function	sub_08020BFE	panel_led_load_set	descriptive	Drives PB12 (load present)
-0801E462	function	sub_08024B58	panel_led_batt_discharge_set	descriptive	Drives PB15 (battery discharging)
-0801E480	function	sub_08024B76	panel_led_batt_charge_set	descriptive	Drives PB14 (battery charging)
+0801E462	function	sub_08024B58	panel_led_import_set	descriptive	Drives PB15, on while ct_power is below 0 (importing)
+0801E480	function	sub_08024B76	panel_led_export_set	descriptive	Drives PB14, on while ct_power is 0 or more (exporting)
 0801E4AC	function	sub_08024BA4	calc_checksum_xor_index	descriptive	Dead. Sums buf[i] ^ i for i from first to last (i counted as a byte) and returns the sum, or 0xFFFF when the sum is 0 or does not fit 16 bits
 0801E4D8	function	sub_08024BD0	min3	descriptive	Dead. The smallest of three ints
 0801E4F6	function	sub_08024BEE	max3	descriptive	Dead. The largest of three ints
@@ -148,8 +148,8 @@ addr	kind	old	new	basis	note
 0801E600	function	sub_08024CF4	dsp_warning_test	descriptive	Tests bits of the DSP's warning word (frame bytes 7-8)
 0801E612	function	sub_08024D06	fault_check_mode	descriptive	Returns 1 (and sets run mode 3) when any fault is set, the aux link fault included, 0 when there is none; in run mode 4 (firmware update) it returns 1 and changes nothing
 0801E632	function	sub_08024D2E	fault_none	descriptive	Dead. 1 when no fault is set
-0801E640	function	sub_08024D3C	buzzer_off	descriptive	Buzzer pin low
-0801E64A	function	sub_08024D46	buzzer_on	descriptive	Buzzer pin high
+0801E640	function	sub_08024D3C	output_drive_off	descriptive	PB5 low
+0801E64A	function	sub_08024D46	output_drive_on	descriptive	PB5 high
 0801E654	function	sub_08024D50	counter_wrap_inc	descriptive	Dead. Increments a byte counter and wraps it from above max back to min
 0801E660	function	sub_08024D5C	led_status_update	descriptive	Drives status LEDs 1 and 2 from the run mode, every 20 ms
 0801E826	function	sub_08024F5C	fault_code_update	descriptive	Outside run mode 4: re-checks the run mode and sets fault_code to the lowest fault bit (1-32, 0 for none)
@@ -163,10 +163,10 @@ addr	kind	old	new	basis	note
 0801EF6E	function	sub_080256D8	ntc_stub	descriptive	Empty; called between the two NTC updates
 0801EF70	function	sub_080256DA	ntc_battery_temp_update	likely	Battery temperature from the NTC reading the aux MCU sends (lead acid only), the same table, 128-reading average into batt_temp (IR56)
 0801F16C	function	sub_080258D6	batt_soc_from_voltage	descriptive	Lead-acid SOC (HR54 = 0) from the battery voltage, linear between HR97 and the top: SOC = (V - HR97) x 100 / (top - HR97), top = HR98 while charging (status 2 or 3), else 96 % of HR98; capped at 97 while charging and 100 otherwise 0 at or below HR97 or when the DSP's battery state is 3 or more
-0801F272	function	sub_080259DE	drm_mode_eval	likely	Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand response (inference from the 2/40/70/100 % steps and the Australian grid codes): DRM0 (bits 8-9): not 0 sets drm0_active; 0 clears it, except on grid code 8
+0801F272	function	sub_080259DE	drm_mode_eval	likely	Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand response (inference from the 2/48/73/100 % steps and the numbering DRM0 to DRM4): DRM0 (bits 8-9): not 0 allows running (drm0_run_allowed), 0 asks for a stop, except on grid code 8
 0801F42A	function	sub_08025B80	power_flow_update	descriptive	The powers that are not integrated: the PV powers, the battery, and the inverter power, which is meter 2's reading once both meters have answered completely and the DSP's figure otherwise
 0801F478	function	sub_08026426	task_monitor	descriptive	Task 4 (priority 4), every 20 ticks: - LEDs, NTC temperatures; - the aux MCU link: a timeout of 1000 passes (10000 off-grid) sets the aux link fault; when a capture is complete it computes the CT power as sum(ADC ch0 x aux waveform) / 0x776 and the CT current as the RMS of the aux waveform x 10
-0801FE40	function	sub_08026BA4	inv_output_enable_ctrl	descriptive	Decides output_enabled: off at once while the DSP's frame byte 9 is 0, or HR53 = 0, or (in run mode 1) a fault is set; otherwise on after 20 passes. buzzer_on/off follow it (TIM3_IRQHandler drives PB5 while output_enabled is 1)
+0801FE40	function	sub_08026BA4	inv_output_enable_ctrl	descriptive	Decides output_enabled: off at once while the DSP's frame byte 9 is 0, or HR53 = 0, or (in run mode 1) a fault is set; otherwise on after 20 passes. PB5 follows it (TIM3_IRQHandler)
 0801FEBC	function	sub_08026C28	calib_apply_q10	descriptive	Dead. (x x gain + offset) >> 10, 0 when not positive
 0801FED4	function	sub_08026C40	bms_poll	descriptive	The battery pack poll, once per task_measure pass (about every 20 ms, from the ADC window)
 08020582	function	sub_08027318	bms_update_fail_flag_load	descriptive	On the 10th pass after boot: copies the stored "battery firmware update failed" word (block 2 +0x34) into bms_update_failed (1 only when it is exactly 1), then clears the stored word and marks block 2 for saving
@@ -184,7 +184,7 @@ addr	kind	old	new	basis	note
 08021156	function	sub_08028E60	sched_discharge_slots_eval	descriptive	discharge_active = 1 inside discharge slot 1 (HR56/57) or 2 (HR44/45), with HR59 = 1, on grid and no charge
 080212D0	function	sub_08024CBA	sched_export_slots_eval	descriptive	The battery power mode for the DSP, normally HR27
 08021480	function	sub_08029548	batt_night_recovery_charge	descriptive	Night recovery charge, between 01:00 and 04:59 on grid with no charge active
-0802167E	function	sub_0802965E	status_outputs_update	descriptive	The panel indicators: PB12 load, PB13 PV, PB14/PB15 battery charging or discharging by the sign of ct_power, PC6/PC7 the charge status
+0802167E	function	sub_0802965E	status_outputs_update	descriptive	The panel indicators: PB12 load above 50 W, PB13 PV (a PV input works, or pv_power_override above 300), PB14 exporting and PB15 importing by the sign of ct_power (both off when off grid), PC6/PC7 the charge status (1-4 or not; both off at 7)
 08021730	function	sub_08025044	scheduler_periodic_update	descriptive	The housekeeping of each 500 ms pass of task_schedule: - PC9 to 1 after the first 3 s; - the clock: RTC_Get every second pass, unless a clock write is pending or an update runs; a pending clock write is given up after 60 s; - the dongle watchdog (USB CDC, not a stick)
 08021960	function	sub_080299D0	sched_charge_discharge_eval	descriptive	The normal mode: the charge and discharge slots, then the calibration (HR29 non-zero, on grid): bit 1 clear means discharge, bit 1 set and bit 2 clear means charge (task_dsp_rx moves the bits on)
 08021A3C	function	sub_08029A3A	batt_auto_judge_type	descriptive	Called on every pass of task_schedule
@@ -469,7 +469,7 @@ addr	kind	old	new	basis	note
 20000002	data	g_20000002	adc_sample_ch1	descriptive	ADC1_2_IRQHandler: channel 1 sample, offset-corrected; squared into adc_sumsq_ch1
 20000004	data	g_20000004	adc_sample_ch5	descriptive	ADC1_2_IRQHandler: channel 5 sample, offset-corrected, clamped to +-2000
 2000000E	data	g_2000000E	adc_start_toggle	descriptive	TIM3 starts an ADC conversion every second tick
-20000010	data	g_20000010	buzzer_div	descriptive	TIM3 divider for the buzzer toggle
+20000010	data	g_20000010	output_drive_phase	descriptive	TIM3_IRQHandler: counts the three interrupts of the PB5 drive pattern
 20000011	data	g_20000011	drm_bits_halves	descriptive	1 | 2 as the two halves of drm_bits arrive
 20000012	data	g_20000012	adc_offset_samples	descriptive	sample counter for the ADC offset averaging
 20000014	data	g_20000014	adc_sumsq_ch0	descriptive	running sum of squares of channel 0 over a cycle
@@ -488,10 +488,10 @@ addr	kind	old	new	basis	note
 20000038	data	g_20000038	AHBPrescTable	original	CMSIS system_stm32f10x.c; named through a macro
 2000004A	data	g_20000048	dsp_flash_ok_state	descriptive	"O","K" reply detector during DSP flashing
 2000004C	data	g_2000004C	ac_mismatch_count	descriptive	dsp_link_settle_tick: calls with the DSP and ARM grid voltages more than 1000 apart
-2000004E	data	g_2000004A	dsp_link_settle_count	descriptive	dsp_link_settle_tick counts it up to 500
+2000004E	data	g_2000004A	dsp_link_settle_count	descriptive	dsp_link_settle_tick counts it up to 500, the calls in which it compares the grid voltages
 20000050	data	g_2000004C	dsp_bms_page_valid	descriptive	page 5 header byte: 1 when BMS data follows
 20000051	data	g_2000004D	dsp_bms_subpage	descriptive	page 5 sub-page 0-4
-20000052	data	g_20000052	hr201_send_count	descriptive	Counts the DSP frames that carried the HR201 request; cleared with it after 5
+20000052	data	g_20000052	bms_restart_send_count	descriptive	Counts the DSP frames that carried the HR201 request; cleared with it after 5
 20000054	data	g_20000052	dsp_tx_flags	descriptive	event flags returned to task_dsp_tx
 20000056	data	g_20000054	dsp_tx_crc	descriptive	CRC of the ARM->DSP frame
 20000059	data	g_20000056	dsp_rx_timeout	descriptive	task periods without a DSP frame; >50 sets fault 0x80
@@ -598,7 +598,7 @@ addr	kind	old	new	basis	note
 20000148	data	g_20000134	batt_line_res_ticks	descriptive	the next six: batt_line_resistance_check
 20000149	data	g_20000110	rtc_init_retries	descriptive	Counts failed RTC initialization attempts.
 2000014A	data	g_20000111	bms_update_start_ticks	descriptive	Qualifies the DSP battery-update request before relay mode.
-2000014C	data	g_20000112	hr200_request_ticks	descriptive	Clears HR200 after the scheduler timeout.
+2000014C	data	g_20000112	bms_hr3_request_ticks	descriptive	Clears HR200 after the scheduler timeout.
 20000152	data	g_20000152	phase_rx_count	descriptive	the phase of the last HR169 report; 4 when the round is complete
 20000153	data	g_20000153	phase1_fault	descriptive	fault code of the inverter on phase 1; cleared after each evaluation, never tested
 20000154	data	g_20000154	phase2_fault	descriptive	fault code of the inverter on phase 2; cleared after each evaluation, never tested
@@ -614,7 +614,7 @@ addr	kind	old	new	basis	note
 200001A2	data	g_2000015E	modbus_ir243_value	descriptive	Exposed at slave 0 input register 243; no identified application writer.
 200001A4	data	g_20000154	adc_cycle_sumsq_ch1	descriptive	last cycle sum of squares of channel 1
 200001A8	data	g_20000158	adc_cycle_sumsq_ch5	descriptive	last cycle sum of squares of buffer[5]
-200001B8	data	g_20000168	dsp_p3_w14	descriptive	dsp_parse_page page 3 +14 (16 bits): meaning not known
+200001B8	data	g_20000168	dc_component_dsp	descriptive	DSP page 3 +14: D452 sends the size of dci_mean, which is 0 on grid
 200001C8	data	g_20000178	adc_sum_ch0	descriptive	sum of channel 0 samples; task_measure divides by 0x300 for the mean
 200001CC	data	g_2000017C	adc_sum_ch1	descriptive	sum of channel 1 samples; task_measure divides by 0x300
 200001D0	data	g_20000180	adc_sum_ch5	descriptive	sum of channel 5 samples; task_measure divides by 0x300
@@ -624,11 +624,11 @@ addr	kind	old	new	basis	note
 200001DA	data	g_2000018A	adc_offset_ch5	descriptive	ADC buffer[5] offset (default 0x746)
 200001DC	data	g_20000198	settings_commit_flags	descriptive	task_monitor sets bit 1 after a good settings save; cleared at boot, no reader
 200001DE	data	g_2000018E	inv_countdown	descriptive	DSP page 0, IR38
-200001E0	data	g_20000190	dsp_hr4_hr5	descriptive	dsp_parse_page page 2 +6 (32 bits); served as HR4 (high half) and HR5 (low half)
-200001EA	data	g_2000019A	grid_country_byte_a	descriptive	per-country byte from grid_limits_tbl, sent to the DSP on page 2
-200001EB	data	g_2000019B	grid_country_byte_b	descriptive	per-country byte from grid_limits_tbl2, sent to the DSP on page 3
+200001E0	data	g_20000190	rated_power_dsp	descriptive	DSP page 2 +6, HR4 and HR5: D452 sends rated_power (36000, 46000 or 50000 by model); used by phase_balance_limit
+200001EA	data	g_2000019A	dci_trip_time	descriptive	from the grid table, DSP page 2 +16: D452 counts dci_limit against it (dci_check)
+200001EB	data	g_2000019B	dci_trip_time_it	descriptive	from the grid table, DSP page 3 +25: D452 counts dci_limit_b against it (dci_check)
 200001EC	data	g_2000019C	cfg_changed_flags	descriptive	bit 0 set when grid code or defaults change (HR2, HR163); 3 once that has been saved
-200001EE	data	g_200001A0	num_mppt_phases	likely	served as HR3
+200001EE	data	g_200001A0	num_mppt_phases	likely	DSP page 0 +19, served as HR3: D452 always sends 0x0201
 200001F1	data	g_200001A3	grid_table_set	descriptive	row set of grid_limits_tbl, always 0
 200001F2	data	g_200001B0	dsp_reserved_page4_word	descriptive	DSP page 4 bytes 3-4, always 0
 200001F4	data	g_200001A6	eeprom_load_failed	descriptive	a block failed at boot: task_monitor retries before saving defaults
@@ -644,7 +644,7 @@ addr	kind	old	new	basis	note
 20000201	data	g_200001B3	fault_led_on	descriptive	fault LED state mirrored from fault_led_update
 20000202	data	g_200001B4	v_ac_dsp	descriptive	dsp_parse_page page 1 +7: grid voltage from the DSP; power_flow_update copies it to v_ac1 (IR5)
 20000206	data	g_200001B8	grid_current	descriptive	DSP page 1, IR10 i_ac1 (/10)
-20000208	data	g_200001BA	dsp_p3_w11	descriptive	dsp_parse_page page 3 +11; not read elsewhere
+20000208	data	g_200001BA	leakage_rms_dsp	descriptive	DSP page 3 +11: D452 sends leak_rms; not read elsewhere
 2000020A	data	g_200001BC	i_rms_ch5	descriptive	task_measure: isqrt of the channel 5 sum of squares x10; served by FC4
 2000020C	data	g_200001C0	p_apparent_dsp	descriptive	dsp_parse_page page 1 +15 (32 bits): copied to p_grid_apparent (IR43)
 20000216	data	g_200001CA	f_ac_dsp	descriptive	dsp_parse_page page 1 +5: grid frequency; copied to f_ac1 (IR13)
@@ -652,7 +652,7 @@ addr	kind	old	new	basis	note
 20000220	data	g_200001D4	pf_dsp	descriptive	dsp_parse_page page 1 +3: power factor; copied to pf_inverter_output (IR16)
 20000223	data	g_200001E3	dsp_pv_bus_mode_byte	descriptive	DSP page 0 byte 21
 20000224	data	g_200001D8	output_enabled	descriptive	inv_output_enable_ctrl: 1 when the output is enabled
-20000226	data	g_200001DA	dsp_p0_w17	descriptive	dsp_parse_page page 0 +17; not read elsewhere
+20000226	data	g_200001DA	load_percent_dsp	descriptive	DSP page 0 +17: D452 sends load_percent; not read elsewhere
 20000228	data	g_200001DC	bus_p_voltage	descriptive	DSP page 1, IR3
 2000022A	data	g_200001DE	v_n_bus	likely	IR4
 2000022C	data	g_200001E0	pv1_voltage	descriptive	DSP page 0, 0.1 V (IR1)
@@ -661,43 +661,43 @@ addr	kind	old	new	basis	note
 20000236	data	g_200001F0	pv2_current	descriptive	DSP page 0, IR9 (/10)
 20000238	data	g_200001F4	pv1_power	descriptive	DSP page 0 32-bit, IR18 (/10); replaced by pv_power_override/2 when that is > 300
 2000023C	data	g_200001F8	pv2_power	descriptive	DSP page 2 32-bit, IR20 (/10)
-2000025D	data	g_20000219	dsp_p2_b01	descriptive	dsp_parse_page page 2 +1 (byte); not read elsewhere
+2000025D	data	g_20000219	pv_input_mode_dsp	descriptive	DSP page 2 +1: D452 sends pv_input_mode (0 none, 1 PV1, 2 PV2, 3 parallel, 4 separate); lights the PV indicator
 2000026A	data	g_20000226	modbus_rx_idx	descriptive	request byte index
 2000026C	data	g_20000228	modbus_req_len	descriptive	expected request length
 2000026E	data	g_2000022A	modbus_reply_len	descriptive	reply length (0x12 for writes)
 2000026F	data	g_2000022B	dsp_rx_idx	descriptive	byte index while assembling the DSP frame
 20000271	data	g_2000022D	dsp_tx_page	descriptive	rotating page index 0-7 of the ARM->DSP frame
 20000272	data	g_2000022E	dsp_rx_pages_seen	descriptive	bit per DSP page 0-3 received
-2000027C	data	g_20000230	dsp_fault_data1	descriptive	dsp_parse_page page 3 +9; stored in each fault log record
-2000027E	data	g_20000232	dsp_fault_data2	descriptive	dsp_parse_page page 3 +1; stored in each fault log record
-20000280	data	g_20000234	dsp_p3_w07	descriptive	dsp_parse_page page 3 +7; not read elsewhere
-20000282	data	g_20000236	dsp_p2_w14	descriptive	dsp_parse_page page 2 +14; not read elsewhere
-20000284	data	g_20000238	dsp_p3_w03	descriptive	dsp_parse_page page 3 +3; not read elsewhere
-20000286	data	g_2000023A	dsp_p3_w05	descriptive	dsp_parse_page page 3 +5; not read elsewhere
-20000288	data	g_2000023C	dsp_p2_w12	descriptive	dsp_parse_page page 2 +12; not read elsewhere
+2000027C	data	g_20000230	grid_v_at_fault_dsp	descriptive	DSP page 3 +9: D452 sends grid_v_at_fault; data of a log entry in the dead fault_log_push
+2000027E	data	g_20000232	grid_freq_at_fault_dsp	descriptive	DSP page 3 +1: D452 sends grid_freq_at_fault; data of a log entry for fault code 31 in the dead fault_log_push
+20000280	data	g_20000234	pv_v_at_fault_dsp	descriptive	DSP page 3 +7: D452 sends pv_v_at_fault; not read elsewhere
+20000282	data	g_20000236	iso_at_fault_dsp	descriptive	DSP page 2 +14: D452 sends iso_at_fault, the insulation reading at its fault; not read elsewhere
+20000284	data	g_20000238	leak_at_fault_dsp	descriptive	DSP page 3 +3: D452 sends leak_at_fault; not read elsewhere
+20000286	data	g_2000023A	dci_at_fault_dsp	descriptive	DSP page 3 +5: D452 sends dci_at_fault; not read elsewhere
+20000288	data	g_2000023C	temp_at_fault_dsp	descriptive	DSP page 2 +12: D452 sends temp_at_fault, the heatsink temperature at its fault; not read elsewhere
 2000028A	data	g_2000023E	fault_code	descriptive	lowest set bit of fault_flags, 1-32 (0 none)
 2000028C	data	g_20000240	dsp_version_hr19	descriptive	dsp_parse_page page 1 +19; served as HR19 (the public list's DSP firmware version)
 2000028E	data	g_2000024E	hr124_value	descriptive	HR124: not saved
 2000028F	data	g_20000242	rs485_modbus_de_hold	descriptive	SysTick releases PB2 two ticks after the USART3 TX ends
 20000290	data	g_20000244	dsp_fw_version	likely	HR19; compared with the first word of DSPStore.bin
 20000293	data	g_20000247	auto_test_state	likely	written 1 by HR127 (the public list's start_system_auto_test), sent to the DSP, read back on DSP page 4
-20000294	data	g_20000248	dsp_p4_b02	descriptive	dsp_parse_page page 4 +2 (byte); served by FC4 (IR225 low byte)
-20000296	data	g_2000024A	dsp_p4_w03	descriptive	dsp_parse_page page 4 +3 (16 bits); served by FC4
-20000298	data	g_2000024C	dsp_p4_w07	descriptive	dsp_parse_page page 4 +7; served by FC4
-2000029C	data	g_20000250	dsp_p4_w14	descriptive	dsp_parse_page page 4 +14; served by FC4
-2000029E	data	g_20000252	dsp_p4_w12	descriptive	dsp_parse_page page 4 +12; served by FC4
-200002A0	data	g_20000254	dsp_p4_w05	descriptive	dsp_parse_page page 4 +5; served by FC4
-200002A2	data	g_20000256	dsp_p4_w10	descriptive	dsp_parse_page page 4 +10; served by FC4
-200002A6	data	g_2000025A	dsp_p4_b09	descriptive	dsp_parse_page page 4 +9 (byte); served by FC4
+20000294	data	g_20000248	autotest_item	descriptive	DSP page 4 +2: D452 auto_test_item, the limit under test (1 to 8); served by FC4 (IR225 low byte)
+20000296	data	g_2000024A	autotest_time	descriptive	DSP page 4 +3: D452 auto_test_time; served by FC4
+20000298	data	g_2000024C	autotest_trip_ms	descriptive	DSP page 4 +7: D452 auto_test_trip_ms; served by FC4
+2000029C	data	g_20000250	autotest_set_time	descriptive	DSP page 4 +14: D452 auto_test_set_time; served by FC4
+2000029E	data	g_20000252	autotest_trip_value	descriptive	DSP page 4 +12: D452 auto_test_trip_val; served by FC4
+200002A0	data	g_20000254	autotest_limit	descriptive	DSP page 4 +5: D452 auto_test_limit, the limit while it moves; served by FC4
+200002A2	data	g_20000256	autotest_set_limit	descriptive	DSP page 4 +10: D452 auto_test_set_limit; served by FC4
+200002A6	data	g_2000025A	autotest_result	descriptive	DSP page 4 +9: D452 auto_test_result; served by FC4
 200002A8	data	g_2000026A	fault_ac_readback	descriptive	Fault snapshot selected from AC voltage or frequency; IR readback.
 200002AC	data	g_20000260	eeprom_dirty	descriptive	blocks to save: 1 settings, 2 gains+fault log, 4 events, 8 energy, 0x10 header
 200002B2	data	g_20000274	eeprom_transaction_state	descriptive	save result handshake: 1 becomes 2 after a good save or 3 after exhausted retries; nothing in the image writes 1
 200002B8	data	g_2000026C	p_inverter_dsp	descriptive	inverter AC power from the DSP
-200002C8	data	g_2000027C	dsp_p2_d17	descriptive	dsp_parse_page page 2 +17 (32 bits); not read elsewhere
+200002C8	data	g_2000027C	p_reactive_dsp	descriptive	DSP page 2 +17: D452 sends reactive_p, a square root, so never negative; integrated by energy_accumulate
 200002D4	data	g_20000288	fault_recover_window	descriptive	set after fault 25, 30 or 31 lasts 3 s (scheduler_periodic_update)
 200002D8	data	g_2000028C	eeprom_busy	descriptive	set around EEPROM saves and reloads in task_monitor; task_schedule waits for 0
 200002D9	data	g_2000028D	eeprom_busy_2	descriptive	set and cleared with eeprom_busy in task_monitor and task_schedule
-200002DA	data	g_2000028E	dsp_p1_b21	descriptive	dsp_parse_page page 1 +21 (byte); not read elsewhere
+200002DA	data	g_2000028E	ct_sign_dsp	descriptive	DSP page 1 +21: D452 sends ct_sign, 1 once the settings are in; not read elsewhere
 200002DB	data	g_2000028F	rtc_time	descriptive	date/time bytes set by HR35-40; used as timestamp in the fault and event logs
 200002E4	data	g_20000298	drm_bits	descriptive	16 DRM state bits (2 bits per DRM line), read from the aux capture by task_monitor
 200002E6	data	g_2000029A	adc_wave_idx	descriptive	waveform sample index (13 to 203 stored, 1000 = done)
@@ -761,7 +761,7 @@ addr	kind	old	new	basis	note
 2000035A	data	g_20000312	usb_sn_written	descriptive	a stick set the serial number (fault LED on)
 2000035B	data	g_20000313	batt_full_flag	descriptive	DSP page 2: forces SOC 100 in lead-acid mode
 2000035C	data	g_20000314	drm_power_limit	descriptive	DRM power limit in %: 2, 40, 70 or 100
-2000035D	data	g_20000315	drm0_active	descriptive	DRM0 (disconnect) from the aux link bits
+2000035D	data	g_20000315	drm0_run_allowed	descriptive	0 while the DRM0 input asks for a stop; sent to the DSP as its inverter enable for grid code 3
 20000360	data	g_20000334	p_pv1	descriptive	copies of the DSP's PV powers for the registers (power_flow_update)
 20000364	data	g_20000338	p_pv2	descriptive	named from its use in the source
 20000368	data	g_20000320	p_inverter_out	likely	IR24 inverter power / 10
@@ -814,23 +814,23 @@ addr	kind	old	new	basis	note
 2000041C	data	g_20000394	modbus_usb_wait	descriptive	SysTick clears it at the next tick
 2000041E	data	g_200003F2	meter_link_state	descriptive	0 answering or not used, 1 no answer for 2000 passes (IR0 then reads 2), 2 a frame came in after that
 2000041F	data	g_20000397	batt_cal_request	descriptive	HR175: while 1 the DSP gets "charge" and PV start 155.0 V
-20000420	data	g_20000398	dsp_p3_b19	descriptive	dsp_parse_page page 3 +19 (byte); not read elsewhere
+20000420	data	g_20000398	dcdc_running_dsp	descriptive	DSP page 3 +19: D452 sends dcdc_running, 1 while the battery converter runs; energy_accumulate counts then too
 20000422	data	g_2000039A	bms_chip_version	likely	DSP page 2 (HR46); a battery image is relayed only when non- zero
 20000428	data	g_200003A2	bms_fw_version	likely	DSP page 2 (HR18)
 2000042A	data	g_200003A4	dsp_flash_mode	descriptive	1 while the battery firmware relay runs
 2000042C	data	g_200003A6	dsp_flash_ok	descriptive	set when the DSP answers "OK"
 2000042D	data	g_200003A7	bms_update_last	descriptive	last frame sent
 2000042E	data	g_200003A8	bms_update_pending	descriptive	sent on page 4: asks the DSP to start the relay
-2000042F	data	g_200003A9	dsp_p4_b16	descriptive	the DSP asks for the battery firmware relay
+2000042F	data	g_200003A9	bms_relay_request	descriptive	DSP page 4 +16: D452 sends 1 while the BMS asks for an update (bms_update_request); five passes start the battery firmware relay (task_schedule)
 20000430	data	g_200003AA	bms_update_failed	descriptive	1 blocks the battery relay until the next start
-20000431	data	g_200003AB	hr200_request	descriptive	written by HR200, sent to the DSP once by dsp_build_page, cleared by task_schedule
+20000431	data	g_200003AB	bms_hr3_request	descriptive	HR200, DSP page 4 +20: D452 writes BMS HR3 for it
 20000432	data	g_200003AC	bms_packs_online	descriptive	packs whose status bit 0 is set (slave 0x30 IR99)
 20000434	data	g_200003AE	bms_present	descriptive	DSP page 4; read by bms_poll, batt_auto_judge_type and the dead batt_line_resistance_check
 20000438	data	g_2000039E	discharge_min_soc_now	descriptive	written, never read
 20000439	data	g_2000040D	meter1_no_reply	descriptive	1 after 21 of them; nothing in this image reads it
 2000043A	data	g_2000040E	meter1_unanswered	descriptive	requests to meter 1 since the last good frame
 2000043B	data	g_200003BE	battery_power_mode_now	descriptive	page 0
-2000043C	data	g_200003CE	hr201_request	descriptive	written by HR201, sent to the DSP in dsp_build_page and cleared when 1
+2000043C	data	g_200003CE	bms_restart_request	descriptive	HR201, DSP page 5 +26: D452 writes 1 to BMS HR4, the BMS restart
 2000043E	data	g_20000412	batt_line_resistance	descriptive	named from its use in the source
 20000440	data	g_20000414	batt_module_voltage	descriptive	named from its use in the source
 20000444	data	g_20000418	batt_line_res_high	descriptive	named from its use in the source
@@ -903,7 +903,7 @@ addr	kind	old	new	basis	note
 20001133	data	g_200011DF	modbus_tx_buf	descriptive	copy of the reply handed to USART3 or USB CDC
 200011CA	data	g_20001276	modbus_reply	descriptive	16-byte header (slave, fc, serial, start, count), data, CRC
 20001261	data	g_2000130D	dsp_rx_frame	descriptive	DSP->ARM 45-byte frame: 0x44, run mode, charge status, fault (4), warning (2), ... page at byte 12, CRC16
-2000128E	data	g_2000133A	dsp_tx_frame	descriptive	ARM->DSP 45-byte frame: 0x43, mode, flags, power rate %, state, power setpoint (2), page no, page data, CRC16
+2000128E	data	g_2000133A	dsp_tx_frame	descriptive	ARM->DSP 45-byte frame: 0x43, mode, flags, ct_power (4, positive is export), page no, page data, CRC16
 200016A4	data	g_20001750	uart_rx_buf	descriptive	one per port; [0] also holds the aux pages
 2000190B	data	g_200019B7	fault_log	descriptive	5 records of 9 bytes, saved with block 2
 20001938	data	g_20001A24	modbus_unused_records	descriptive	Served as IR120-179; nothing writes it

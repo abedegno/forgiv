@@ -67,12 +67,12 @@ void USBH_USR_UnrecoveredError() { return; }
    (2) and clears the "serial number written" indication. */
 void USBH_USR_DeviceDisconnected() {
 
-    arm_update_state = 0;
-    dsp_flash_step = 0;
+    arm_update_state = ARM_UPD_NONE;
+    dsp_flash_step = DSP_UPD_NONE;
     usb_storage_initialized = 0;
     usb_cdc_configured = 0;
     usb_device_inserted = 0;
-    usb_class_code = 2;
+    usb_class_code = USB_CLASS_CDC;
     if (usb_sn_written == '\x01') {
         usb_sn_written = '\0';
         fault_led_on = 0;
@@ -106,9 +106,9 @@ void USBH_USR_Configuration_DescAvailable(int unused_host, int config_desc, int 
 
     p = (uchar *)config_desc;
     if (p[5] == 8) {
-        usb_class_code = 8;
+        usb_class_code = USB_CLASS_MSC;
     } else if (p[5] == 2) {
-        usb_class_code = 2;
+        usb_class_code = USB_CLASS_CDC;
         CDC_StartReception(&USB_OTG_Core[0]);
     }
 }
@@ -140,7 +140,7 @@ uint USBH_USR_UserInput() { return 1; }
 void USBH_USR_OverCurrentDetected() { return; }
 
 /* Dead. Total and free space of a FatFs volume in KB (512-byte sectors). */
-int usb_disk_getfree(int path, int *free_kb, int *total_kb) {
+int usb_disk_getfree(int path, int *total_kb, int *free_kb) {
     int result;
     int free_sectors;
     int total_sectors;
@@ -154,8 +154,8 @@ int usb_disk_getfree(int path, int *free_kb, int *total_kb) {
     if (result == 0) {
         total_sectors = (fs_info->n_fatent - 2) * fs_info->csize;
         free_sectors = fs_info->csize * free_clusters;
-        *free_kb = (uint)total_sectors >> 1;
-        *total_kb = (uint)free_sectors >> 1;
+        *total_kb = (uint)total_sectors >> 1;
+        *free_kb = (uint)free_sectors >> 1;
     }
     return result;
 }
@@ -174,11 +174,11 @@ void usb_check_update_files() {
     int bytes_read;
 
     bytes_read = 0;
-    if (dsp_flash_step == 0 && f_open(&fil_update, "0:DSPStore.bin", 1) == 0) {
+    if (dsp_flash_step == DSP_UPD_NONE && f_open(&fil_update, "0:DSPStore.bin", 1) == 0) {
         read_result = f_read(&fil_update, &usb_file_buf[0], 4, &bytes_read);
         if (read_result == 0) {
             if (usb_file_buf[1] + usb_file_buf[0] * 0x100 != dsp_fw_version) {
-                dsp_flash_step = 1;
+                dsp_flash_step = DSP_UPD_PREPARE;
             } else if (f_open(&fil_msn, "0:MSN.txt", 1) == 0) {
                 f_close(&fil_msn);
                 f_unlink("0:DSPStore.bin");
@@ -186,7 +186,7 @@ void usb_check_update_files() {
         }
         f_close(&fil_update);
     }
-    if (arm_update_state == 0 && f_open(&fil_arm_image, "0:ARMStore.bin", 1) == 0) {
+    if (arm_update_state == ARM_UPD_NONE && f_open(&fil_arm_image, "0:ARMStore.bin", 1) == 0) {
         version_data = &(*(uchar *)(c_08013FFC + 0));
         expected_version = *(int *)version_data;
         read_result = f_read(&fil_arm_image, &usb_file_buf[0], 4, &bytes_read);
@@ -196,7 +196,7 @@ void usb_check_update_files() {
             } else if (usb_file_buf[0] + usb_file_buf[1] * 0x100 != expected_version &&
                        usb_file_buf[0] + usb_file_buf[1] * 0x100 < 0x3e8 &&
                        bms_update_failed == 0) {
-                arm_update_state = 1;
+                arm_update_state = ARM_UPD_FOUND;
             } else {
                 bms_update_failed = 0;
                 if (f_open(&fil_msn, "0:MSN.txt", 1) == 0) {
@@ -224,27 +224,27 @@ int USBH_USR_MSC_Application() {
     bytes_read = 0;
     switch (USBH_USR_ApplicationState) {
     case 0:
-        if (usb_class_code == 2) {
-            usb_device_inserted = 2;
+        if (usb_class_code == USB_CLASS_CDC) {
+            usb_device_inserted = USB_CLASS_CDC;
             if (usb_cdc_configured == 0) {
                 CDC_ChangeStateToIssueSetConfig(&USB_OTG_Core[0], &USB_Host[0]);
             }
             usb_cdc_configured = 1;
-        } else if (usb_class_code == 8) {
-            usb_device_inserted = 8;
+        } else if (usb_class_code == USB_CLASS_MSC) {
+            usb_device_inserted = USB_CLASS_MSC;
             if (usb_storage_initialized == 0) {
                 if (f_mount(&usb_fatfs[0], "0:", 0) != 0) {
                     return -1;
                 }
                 usb_check_update_files();
-                if (dsp_flash_step == 0 && arm_update_state == 0) {
+                if (dsp_flash_step == DSP_UPD_NONE && arm_update_state == ARM_UPD_NONE) {
                     if (f_open(&fil_tmp, "0:SN.txt", 1) == 0) {
                         read_result = f_read(&fil_tmp, &usb_file_buf[0], 0xa, &bytes_read);
                         if (read_result == 0 &&
                             strcmp(&usb_file_buf[0], &cfg_settings.inverter_serial[0][0]) != 0) {
                             usb_sn_written = 1;
                             strcpy(&cfg_settings.inverter_serial[0][0], &usb_file_buf[0]);
-                            eeprom_dirty = eeprom_dirty | 1;
+                            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
                             save_req_pending = 1;
                             fault_led_on = 1;
                         }
@@ -302,39 +302,39 @@ void dsp_fw_update_process() {
         dsp_update_timeout = 0;
         dsp_flash_reply = 0;
         switch (dsp_flash_step) {
-        case 0xa2:
+        case DSP_UPD_ENTER_WAIT:
             if (uart_rx_buf[3][0] == 0xa && uart_rx_buf[3][2] == 0x4f) {
-                dsp_flash_step = 3;
+                dsp_flash_step = DSP_UPD_START;
                 uart_rx_buf[3][0] = 0;
                 uart_rx_buf[3][2] = 0;
                 dsp_update_timeout = 0;
             }
             break;
-        case 0xa3:
+        case DSP_UPD_START_WAIT:
             if (uart_rx_buf[3][0] == 0xa && uart_rx_buf[3][2] == 0x4f) {
-                dsp_flash_step = 4;
+                dsp_flash_step = DSP_UPD_DATA;
                 uart_rx_buf[3][0] = 0;
                 uart_rx_buf[3][2] = 0;
             }
             break;
-        case 0xa4:
+        case DSP_UPD_DATA_WAIT:
             if (uart_rx_buf[3][0] == 0xa && uart_rx_buf[3][2] == 0x4f) {
-                dsp_flash_step = 4;
+                dsp_flash_step = DSP_UPD_DATA;
                 if (dsp_update_block == 0) {
-                    dsp_flash_step = 5;
+                    dsp_flash_step = DSP_UPD_DONE;
                 }
                 uart_rx_buf[3][0] = 0;
                 uart_rx_buf[3][2] = 0;
             }
             break;
         }
-        uart_rx_reset(3, 0x2d);
-    } else if (dsp_flash_step != 0 && dsp_flash_step != 5) {
+        uart_rx_reset(3, DSP_FRAME_LEN);
+    } else if (dsp_flash_step != DSP_UPD_NONE && dsp_flash_step != DSP_UPD_DONE) {
         dsp_update_timeout = dsp_update_timeout + 1;
         if (dsp_update_timeout > 2000) {
             f_close(&fil_update);
             dsp_update_timeout = 0;
-            dsp_flash_step = 2;
+            dsp_flash_step = DSP_UPD_ENTER;
             dsp_update_cur = 0;
             dsp_update_end = 0;
             dsp_update_chunk = 0x80;
@@ -352,17 +352,17 @@ void dsp_fw_update_process() {
         }
     }
     switch (dsp_flash_step) {
-    case 1:
+    case DSP_UPD_PREPARE:
         for (j = 0; j < 4; j++) {
             os_task_delay((uchar)os_task_dly_idx, 1000, 60);
             usb_read_msn_file();
         }
         task_tbl[TASK_DSP_TX].period = 0;
-        dsp_flash_step = 2;
+        dsp_flash_step = DSP_UPD_ENTER;
         os_task_delay((uchar)os_task_dly_idx, 1000, 60);
         usb_read_msn_file();
         break;
-    case 2:
+    case DSP_UPD_ENTER:
         dsp_tx_frame[0] = 0xa;
         dsp_tx_frame[1] = 0;
         dsp_tx_frame[2] = 0x57;
@@ -372,10 +372,10 @@ void dsp_fw_update_process() {
         dsp_tx_frame[3] = sum >> 8;
         dsp_tx_frame[4] = sum;
         uart_tx_start(3, dsp_tx_frame, 5);
-        dsp_flash_step = 0xa2;
-        uart_rx_reset(3, 0x2d);
+        dsp_flash_step = DSP_UPD_ENTER_WAIT;
+        uart_rx_reset(3, DSP_FRAME_LEN);
         break;
-    case 3:
+    case DSP_UPD_START:
         res = f_open(&fil_update, "0:DSPStore.bin", 1);
         if (res == 0) {
             dsp_tx_frame[0] = 0xa;
@@ -394,13 +394,13 @@ void dsp_fw_update_process() {
             dsp_tx_frame[7] = sum >> 8;
             dsp_tx_frame[8] = sum;
             uart_tx_start(3, dsp_tx_frame, 9);
-            uart_rx_reset(3, 0x2d);
-            dsp_flash_step = 0xa3;
+            uart_rx_reset(3, DSP_FRAME_LEN);
+            dsp_flash_step = DSP_UPD_START_WAIT;
         } else {
             return;
         }
         break;
-    case 4:
+    case DSP_UPD_DATA:
         for (i = 0; i < 0x80; i++) {
             usb_file_buf[i] = 0xff;
         }
@@ -431,7 +431,7 @@ void dsp_fw_update_process() {
         if (res != 0) {
             f_close(&fil_update);
             dsp_update_timeout = 0;
-            dsp_flash_step = 2;
+            dsp_flash_step = DSP_UPD_ENTER;
             dsp_update_cur = 0;
             dsp_update_end = 0;
             dsp_update_chunk = 0x80;
@@ -447,21 +447,21 @@ void dsp_fw_update_process() {
         dsp_tx_frame[0x85] = sum >> 8;
         dsp_tx_frame[0x86] = sum;
         uart_tx_start(3, dsp_tx_frame, 0x87);
-        uart_rx_reset(3, 0x2d);
-        dsp_flash_step = 0xa4;
+        uart_rx_reset(3, DSP_FRAME_LEN);
+        dsp_flash_step = DSP_UPD_DATA_WAIT;
         break;
-    case 0:
+    case DSP_UPD_NONE:
 
-    case 5:
+    case DSP_UPD_DONE:
         f_close(&fil_update);
-        if (arm_update_state == 0) {
+        if (arm_update_state == ARM_UPD_NONE) {
             led_set(1, 0);
             led_set(2, 1);
             fault_led_on = 1;
             led_fault_set(1);
         }
         os_task_delay((uchar)os_task_dly_idx, 300, 60);
-        if (dsp_flash_step == 0 || arm_update_state == 2) {
+        if (dsp_flash_step == DSP_UPD_NONE || arm_update_state == ARM_UPD_MARKED) {
             dsp_tx_frame[0] = 0xa;
             dsp_tx_frame[1] = 0;
             dsp_tx_frame[2] = 0x45;
@@ -471,7 +471,7 @@ void dsp_fw_update_process() {
             dsp_tx_frame[3] = sum >> 8;
             dsp_tx_frame[4] = sum;
             uart_tx_start(3, dsp_tx_frame, 5);
-            uart_rx_reset(3, 0x2d);
+            uart_rx_reset(3, DSP_FRAME_LEN);
         }
         break;
     }
@@ -487,10 +487,10 @@ void arm_fw_update_arm_bootflag() {
     int unused_value2 = 0;
     int unused_value1 = 0;
 
-    if (arm_update_state == 2) {
+    if (arm_update_state == ARM_UPD_MARKED) {
         cfg_changed_flags = cfg_changed_flags | 1;
     }
-    if (arm_update_state != 1) {
+    if (arm_update_state != ARM_UPD_FOUND) {
         return;
     }
     os_task_delay((uchar)os_task_dly_idx, 0x7d0, 0x3c);
@@ -503,7 +503,7 @@ void arm_fw_update_arm_bootflag() {
     if (*(int *)(c_08013FFC + 0) != 0) {
         return;
     }
-    arm_update_state = 2;
+    arm_update_state = ARM_UPD_MARKED;
     return;
 }
 #undef c_08013FFC
@@ -530,17 +530,17 @@ void bms_fw_update_process() {
     uint br;
 
     switch (bms_update_state) {
-    case 0:
+    case BMS_UPD_OPEN:
         open_result = f_open(&fil_update, "0:ARMStore.bin", 1);
         if (open_result == 0) {
             bms_update_cur = bms_update_base;
             bms_update_end = bms_update_base + (fil_update.obj.objsize + 1) / 2;
             bms_update_block = 0;
-            bms_update_state = 1;
+            bms_update_state = BMS_UPD_SEND;
             crc32_init(&bms_update_crc32);
         }
         break;
-    case 1:
+    case BMS_UPD_SEND:
         for (i = 0; i < 0x400; i++) {
             usb_file_buf[i] = 0xff;
         }
@@ -570,7 +570,7 @@ void bms_fw_update_process() {
             bms_update_end = 0;
             bms_update_chunk = 0x400;
             bms_update_block = 0;
-            bms_update_state = 2;
+            bms_update_state = BMS_UPD_READ_ERROR;
             bms_update_timeout = 0;
             return;
         }
@@ -587,34 +587,34 @@ void bms_fw_update_process() {
         for (i = 0; i < 0x400; i++) {
             if (usb_file_buf[i] != 0xff) {
                 uart_tx_start(3, &dsp_tx_frame[0], 0x40a);
-                uart_rx_reset(3, 0x2d);
+                uart_rx_reset(3, DSP_FRAME_LEN);
                 break;
             }
         }
-        bms_update_state = 0xa1;
+        bms_update_state = BMS_UPD_WAIT_OK;
         bms_update_timeout = 0;
         break;
-    case 2:
+    case BMS_UPD_READ_ERROR:
         if (bms_update_timeout <= 0x12c) {
             bms_update_timeout = bms_update_timeout + 1;
         } else {
-            bms_update_state = 0xa2;
+            bms_update_state = BMS_UPD_END;
             bms_update_end_count = 0;
             bms_update_timeout = 0x190;
             cal_gains.bms_update_failed = 1;
-            eeprom_dirty = eeprom_dirty | 2;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         }
         break;
     case 160:
         break;
-    case 161:
+    case BMS_UPD_WAIT_OK:
         if (dsp_flash_ok == 1) {
             bms_update_timeout = 0;
             dsp_flash_ok = 0;
             if (bms_update_last == 0) {
-                bms_update_state = 1;
+                bms_update_state = BMS_UPD_SEND;
             } else {
-                bms_update_state = 0xa2;
+                bms_update_state = BMS_UPD_END;
                 bms_update_end_count = 0;
             }
             uart_rx_buf[3][0] = 0;
@@ -623,15 +623,15 @@ void bms_fw_update_process() {
             if (bms_update_timeout <= 0x12c) {
                 bms_update_timeout = bms_update_timeout + 1;
             } else {
-                bms_update_state = 0xa2;
+                bms_update_state = BMS_UPD_END;
                 bms_update_end_count = 0;
                 bms_update_timeout = 0x190;
                 cal_gains.bms_update_failed = 1;
-                eeprom_dirty = eeprom_dirty | 2;
+                eeprom_dirty = eeprom_dirty | EE_GAINS;
             }
         }
         break;
-    case 162:
+    case BMS_UPD_END:
         bms_update_end_count = bms_update_end_count + 1;
         if (bms_update_end_count >= 0xa) {
             bms_update_end_count = 0xa;

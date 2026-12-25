@@ -1,7 +1,7 @@
-/* battery.h: the battery as the ARM sees it. The ARM never talks to the BMS itself: the DSP
-   polls it and relays values (frame pages 0, 2, 3, 4 and, for the relayed replies, 5) and the ARM's FC4 pack poll (bms_poll)
-   goes out through the DSP too. Here are the pack records, the battery globals the DSP fills,
-   and the battery firmware relay state.
+/* battery.h: the battery as the ARM sees it. The ARM never talks to the BMS itself: the DSP polls
+   it and relays values (frame pages 0, 2, 3, 4 and, for the relayed replies, 5) and the ARM's FC4
+   pack poll (bms_poll) goes out through the DSP too. Here are the pack records, the battery globals
+   the DSP fills, and the battery firmware relay state.
 
    Defined in: control/measure.c (bms_poll, bms_modules), comm/dsp_link.c (the DSP values),
    control/monitor.c (SOC), control/scheduler.c (night recovery, batt_auto_judge_type),
@@ -41,6 +41,13 @@ typedef __packed struct {
     short temp[5];      /* +0x79 IR76-79 cell temperatures, IR81 the MOS temperature */
     uchar f83;           /* +0x83 the low byte of block 1 data 34-35 (IR115) */
 } bms_t;
+
+/* bms_update_state: the battery image relay, from bms_fw_update_process */
+#define BMS_UPD_OPEN 0
+#define BMS_UPD_SEND 1
+#define BMS_UPD_READ_ERROR 2
+#define BMS_UPD_WAIT_OK 0xa1
+#define BMS_UPD_END 0xa2
 
 /* data */
 extern uchar batt_cal_request;   /* HR175: while 1 the DSP gets "charge" and PV start 155.0 V */

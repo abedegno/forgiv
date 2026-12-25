@@ -24,7 +24,7 @@ void crc32_init(uint *crc) {
     return;
 }
 
-/* Reverses the low n bits of v. */
+/* Reverses the low bit_count bits of value. */
 uint bit_reflect(uint value, int bit_count) {
     uint reversed;
     int bit_index;

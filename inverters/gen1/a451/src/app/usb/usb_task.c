@@ -43,21 +43,21 @@ void task_usb() {
     usb_cdc_line_coding_init();
     while (1) {
         if (usb_start_delay >= 0x14) {
-            if (usb_reset_state == 0x11) {
+            if (usb_reset_state == USB_RESET_REINIT) {
                 USB_Host[0] = 3;
-                usb_reset_state = 0x12;
+                usb_reset_state = USB_RESET_REINIT_DONE;
             }
-            if (usb_reset_state >= 0x14) {
-                usb_reset_state = 0;
+            if (usb_reset_state >= USB_RESET_END) {
+                usb_reset_state = USB_RESET_NONE;
                 usb_class_prev = 0;
             }
-            if (eeprom_load_ok >= 2) {
+            if (eeprom_load_ok >= EE_TASKS_STARTED) {
                 if (usb_class_prev != usb_class_code) {
                     usb_class_prev = usb_class_code;
-                    if (usb_class_code == 2) {
+                    if (usb_class_code == USB_CLASS_CDC) {
                         USBH_Init(&USB_OTG_Core[0], 1, &USB_Host[0], &CDC_cb[0], &USR_cb[0]);
                     } else {
-                        if (usb_class_code == 8) {
+                        if (usb_class_code == USB_CLASS_MSC) {
                             USBH_Init(&USB_OTG_Core[0], 1, &USB_Host[0], &USBH_MSC_cb[0],
                                       &USR_cb[0]);
                         }

@@ -1,5 +1,5 @@
-/* board.h: board I/O: LEDs, buzzer, panel indicators, GPIO and timer set-up (board.c,
-   monitor.c's buzzer and LED functions).
+/* board.h: board I/O: LEDs, the output drive pin PB5, panel indicators, GPIO and timer
+   set-up (board.c, monitor.c's output drive and LED functions).
    name: descriptive (readability step 1). */
 #ifndef BOARD_H
 #define BOARD_H
@@ -7,7 +7,7 @@
 #include "firmware_types.h"
 
 /* data */
-extern uchar buzzer_div;
+extern uchar output_drive_phase;
 extern uchar settings_commit_flags;
 extern uchar g_20000150;
 extern uchar g_20000151; /* set to 10 at boot, never read */
@@ -34,10 +34,10 @@ extern uchar led_status_tick; /* blink counter of led_status_update */
 void __aeabi_memclr(int, int);
 void adc_dma_init();
 void board_init();
-void buzzer_gpio_init();
-void buzzer_off();
-void buzzer_on();
-void buzzer_pin_set(int level);
+void output_drive_gpio_init();
+void output_drive_off();
+void output_drive_on();
+void output_drive_pin_set(int level);
 void led_meter_init();
 void led_meter_set(int level);
 void gpio_pc9_init();
@@ -52,8 +52,8 @@ void led_set(int led, int level);
 void led_status_update();
 void nvic_init();
 void panel_gpio_init();
-void panel_led_batt_charge_set(int level);
-void panel_led_batt_discharge_set(int level);
+void panel_led_export_set(int level);
+void panel_led_import_set(int level);
 void panel_led_pc6_set(int level);
 void panel_led_pc7_set(int level);
 void panel_led_load_set(int level);

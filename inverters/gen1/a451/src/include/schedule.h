@@ -34,7 +34,7 @@ extern uchar rtc_poll_phase;
 extern uchar status_output_start_ticks;
 extern uchar rtc_init_retries;
 extern uchar bms_update_start_ticks;
-extern ushort hr200_request_ticks;
+extern ushort bms_hr3_request_ticks;
 extern uchar phase_power_limit; /* phase_balance_limit: %, sent on page 0 */
 extern ushort phase_balance_ticks;
 extern ushort phase_data_age_ticks;

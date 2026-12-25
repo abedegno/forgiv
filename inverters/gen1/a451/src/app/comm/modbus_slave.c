@@ -1,6 +1,6 @@
 // clang-format off
 /* at: crc16_modbus 0x080178D0, systick_int_disable 0x08017902, systick_disable 0x08017914, modbus_fc06_write_reg 0x08017E22, modbus_fill_battery_regs 0x08019838, modbus_fill_bcu_regs 0x08019E72, modbus_fill_slave30_regs 0x0801A17C, modbus_fc04_read_input 0x0801A48A, modbus_fc03_read_holding 0x0801AEF0, modbus_slave_process 0x0801B88E, task_modbus_rs485 0x0801C6CE */
-/* at: modbus_no_reply 0x20000062, modbus_rx_byte 0x2000007C, modbus_rx_idle 0x20000084, modbus_crc 0x20000090, modbus_ir_slave 0x20000092, modbus_batt_index 0x20000094, adc_rms_ch0 0x200001A0, modbus_ir243_value 0x200001A2, save_req_pending 0x200001F6, inv_run_mode 0x200001FC, i_rms_ch5 0x2000020A, bus_p_voltage 0x20000228, dsp_p4_b02 0x20000294, dsp_p4_w03 0x20000296, dsp_p4_w07 0x20000298, dsp_p4_w14 0x2000029C, dsp_p4_w12 0x2000029E, dsp_p4_w05 0x200002A0, dsp_p4_w10 0x200002A2, dsp_p4_b09 0x200002A6, fault_ac_readback 0x200002A8, sys_mode 0x2000031A, charge_status 0x2000031D, dsp_warning_word 0x2000031E, batt_voltage 0x20000324, batt_soc 0x2000032A, batt_capacity_bms 0x2000032C, bus_hv_voltage 0x20000330, modbus_src 0x20000353, usb_cdc_timer 0x20000358, p_inverter_out 0x20000368, p_battery 0x2000036C, p_load_demand 0x200003A4, modbus_usb_wait 0x2000041C, meter_link_state 0x2000041E, bms_packs_online 0x20000432, modbus_rx_buf 0x20001006, modbus_tx_buf 0x20001133, modbus_unused_records 0x20001938, modbus_err_reply 0x20000066, cfg_changed_flags 0x200001EC, grid_country 0x200001F9, hr31_value 0x200001FA, pv1_power 0x20000238, pv2_power 0x2000023C, modbus_rx_idx 0x2000026A, modbus_req_len 0x2000026C, modbus_reply_len 0x2000026E, auto_test_state 0x20000293, eeprom_dirty 0x200002AC, rtc_time 0x200002DB, peek_chip 0x20000337, peek_addr 0x2000033A, rtc_set_pending 0x20000354, batt_cal_request 0x2000041F, hr200_request 0x20000431, hr201_request 0x2000043C, os_task_dly_idx 0x20000518, modbus_reg_buf 0x200005C8, bms_modules 0x200006F4, event_log 0x20000F0C, modbus_reply 0x200011CA, fault_log 0x2000190B, cfg_settings 0x20001A02, cfg_serial_and_settings 0x20001A15, cal_gains 0x20001AAB, energy_totals 0x20001AE3, task_tbl 0x20006488 */
+/* at: modbus_no_reply 0x20000062, modbus_rx_byte 0x2000007C, modbus_rx_idle 0x20000084, modbus_crc 0x20000090, modbus_ir_slave 0x20000092, modbus_batt_index 0x20000094, adc_rms_ch0 0x200001A0, modbus_ir243_value 0x200001A2, save_req_pending 0x200001F6, inv_run_mode 0x200001FC, i_rms_ch5 0x2000020A, bus_p_voltage 0x20000228, autotest_item 0x20000294, autotest_time 0x20000296, autotest_trip_ms 0x20000298, autotest_set_time 0x2000029C, autotest_trip_value 0x2000029E, autotest_limit 0x200002A0, autotest_set_limit 0x200002A2, autotest_result 0x200002A6, fault_ac_readback 0x200002A8, sys_mode 0x2000031A, charge_status 0x2000031D, dsp_warning_word 0x2000031E, batt_voltage 0x20000324, batt_soc 0x2000032A, batt_capacity_bms 0x2000032C, bus_hv_voltage 0x20000330, modbus_src 0x20000353, usb_cdc_timer 0x20000358, p_inverter_out 0x20000368, p_battery 0x2000036C, p_load_demand 0x200003A4, modbus_usb_wait 0x2000041C, meter_link_state 0x2000041E, bms_packs_online 0x20000432, modbus_rx_buf 0x20001006, modbus_tx_buf 0x20001133, modbus_unused_records 0x20001938, modbus_err_reply 0x20000066, cfg_changed_flags 0x200001EC, grid_country 0x200001F9, hr31_value 0x200001FA, pv1_power 0x20000238, pv2_power 0x2000023C, modbus_rx_idx 0x2000026A, modbus_req_len 0x2000026C, modbus_reply_len 0x2000026E, auto_test_state 0x20000293, eeprom_dirty 0x200002AC, rtc_time 0x200002DB, peek_chip 0x20000337, peek_addr 0x2000033A, rtc_set_pending 0x20000354, batt_cal_request 0x2000041F, bms_hr3_request 0x20000431, bms_restart_request 0x2000043C, os_task_dly_idx 0x20000518, modbus_reg_buf 0x200005C8, bms_modules 0x200006F4, event_log 0x20000F0C, modbus_reply 0x200011CA, fault_log 0x2000190B, cfg_settings 0x20001A02, cfg_serial_and_settings 0x20001A15, cal_gains 0x20001AAB, energy_totals 0x20001AE3, task_tbl 0x20006488 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* modbus_slave.c: the Modbus RTU slave that the app, the cloud and GivTCP talk to, on two
@@ -10,7 +10,8 @@
    Entry points: task_modbus_rs485 (task 3); modbus_slave_process (both transports); crc16_modbus
    (used by the whole application: EEPROM blocks, DSP frames, meters).
    Data: the CRC tables crc16_tbl_hi/lo (flash); modbus_rx_buf, modbus_reply, modbus_tx_buf,
-   modbus_reg_buf (one 60-register window, built for each read) and the meter readings meter_data.
+   modbus_reg_buf (one 60-register window, built for each read) and the meter readings (meter1_*,
+   meter2_* in meter.h).
    Neighbours: everything whose settings it writes: board.c (defaults, grid limits),
    control/monitor.c (calib_table_defaults), drivers/rtc.c (RTC_Set), the settings blocks in
    settings.h; control/measure.c (bms_modules, the pack records it serves).
@@ -137,13 +138,14 @@ void systick_disable() {
 
 /* Judges the direction of the one meter of HR7 = 1 (task_measure calls it while HR43 bit 0 is
    clear, read from source). Not in run mode 1: 100 passes in a row with the meter below -2000
-   (meter1_p_active) turn the reverse bit of meter 1 (HR48 or HR49, by HR47) round; a reading above 1000 is meant to
-   accept the direction, but that arm counts one counter and tests the other, which it has just
-   set to 0, so it never ends the check. HR43 bit 1 (meter 2 judged) is set on every call. */
+   (meter1_p_active) turn the reverse bit of meter 1 (HR48 or HR49, by HR47) round; a reading above
+   1000 is meant to accept the direction, but that arm counts one counter and tests the other, which
+   it has just set to 0, so it never ends the check. HR43 bit 1 (meter 2 judged) is set on every
+   call. */
 void meter_dir_judge_single() {
 
-    cfg_settings.hr43 = cfg_settings.hr43 | 2;
-    if (inv_run_mode != 1) {
+    cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER2_DIR_JUDGED;
+    if (inv_run_mode != RUN_NORMAL) {
         if (meter1_p_active < -2000) {
             meter_dir1_minus_ticks = meter_dir1_minus_ticks + 1;
             if (meter_dir1_minus_ticks >= 100) {
@@ -161,16 +163,16 @@ void meter_dir_judge_single() {
                         cfg_settings.reverse_418_meter_dir = cfg_settings.reverse_418_meter_dir | 1;
                     }
                 }
-                cfg_settings.hr43 = cfg_settings.hr43 | 1;
-                eeprom_dirty = eeprom_dirty | 1;
+                cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER1_DIR_JUDGED;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else if (meter1_p_active > 1000) {
             meter_dir1_minus_ticks = 0;
             meter_dir1_plus_ticks = meter_dir1_plus_ticks + 1;
             if (meter_dir1_minus_ticks >= 100) {
                 meter_dir1_minus_ticks = 0;
-                cfg_settings.hr43 = cfg_settings.hr43 | 1;
-                eeprom_dirty = eeprom_dirty | 1;
+                cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER1_DIR_JUDGED;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         }
     }
@@ -182,7 +184,7 @@ void meter_dir_judge_single() {
    its reverse bit (0x10) round, 100 passes with the same sign accept it (HR43 bit 1). */
 void meter_dir_judge_dual() {
 
-    if ((cfg_settings.hr43 & 1) == 0 && inv_run_mode != 1) {
+    if ((cfg_settings.meter_dir_judged & METER1_DIR_JUDGED) == 0 && inv_run_mode != RUN_NORMAL) {
         if (meter1_p_active < -2000) {
             meter_dir2_m1_minus_ticks = meter_dir2_m1_minus_ticks + 1;
             if (meter_dir2_m1_minus_ticks >= 100) {
@@ -200,19 +202,19 @@ void meter_dir_judge_dual() {
                         cfg_settings.reverse_418_meter_dir = cfg_settings.reverse_418_meter_dir | 1;
                     }
                 }
-                cfg_settings.hr43 = cfg_settings.hr43 | 1;
-                eeprom_dirty = eeprom_dirty | 1;
+                cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER1_DIR_JUDGED;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else if (meter1_p_active > 1000) {
             meter_dir2_m1_minus_ticks = 0;
             if (meter_dir2_m1_plus_ticks++ >= 100) {
                 meter_dir2_m1_plus_ticks = 0;
-                cfg_settings.hr43 = cfg_settings.hr43 | 1;
-                eeprom_dirty = eeprom_dirty | 1;
+                cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER1_DIR_JUDGED;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         }
     }
-    if ((cfg_settings.hr43 & 2) != 2 && inv_run_mode == 1) {
+    if ((cfg_settings.meter_dir_judged & METER2_DIR_JUDGED) != METER2_DIR_JUDGED && inv_run_mode == RUN_NORMAL) {
         if (meter2_p_active < -2000) {
             if (p_inverter_dsp - p_eps_backup > 1500) {
                 meter_dir2_m2_flip_ticks = meter_dir2_m2_flip_ticks + 1;
@@ -231,14 +233,14 @@ void meter_dir_judge_dual() {
                             cfg_settings.reverse_418_meter_dir = cfg_settings.reverse_418_meter_dir | 0x10;
                         }
                     }
-                    eeprom_dirty = eeprom_dirty | 1;
-                    cfg_settings.hr43 = cfg_settings.hr43 | 2;
+                    eeprom_dirty = eeprom_dirty | EE_SETTINGS;
+                    cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER2_DIR_JUDGED;
                 }
             } else if (p_inverter_dsp - p_eps_backup < -1500) {
                 if (meter_dir2_m2_ok_ticks++ >= 100) {
                     meter_dir2_m2_ok_ticks = 0;
-                    cfg_settings.hr43 = cfg_settings.hr43 | 2;
-                    eeprom_dirty = eeprom_dirty | 1;
+                    cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER2_DIR_JUDGED;
+                    eeprom_dirty = eeprom_dirty | EE_SETTINGS;
                 }
             } else {
                 meter_dir2_m2_flip_ticks = 0;
@@ -262,14 +264,14 @@ void meter_dir_judge_dual() {
                             cfg_settings.reverse_418_meter_dir = cfg_settings.reverse_418_meter_dir | 0x10;
                         }
                     }
-                    eeprom_dirty = eeprom_dirty | 1;
-                    cfg_settings.hr43 = cfg_settings.hr43 | 2;
+                    eeprom_dirty = eeprom_dirty | EE_SETTINGS;
+                    cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER2_DIR_JUDGED;
                 }
             } else if (p_inverter_dsp - p_eps_backup > 1500) {
                 if (meter_dir2_m2_ok_ticks++ >= 100) {
                     meter_dir2_m2_ok_ticks = 0;
-                    cfg_settings.hr43 = cfg_settings.hr43 | 2;
-                    eeprom_dirty = eeprom_dirty | 1;
+                    cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER2_DIR_JUDGED;
+                    eeprom_dirty = eeprom_dirty | EE_SETTINGS;
                 }
             } else {
                 meter_dir2_m2_flip_ticks = 0;
@@ -291,7 +293,8 @@ void meter_dir_judge_dual() {
      1, 2       model and grid code; a valid HR2 reloads the defaults of block 1
      7          number of meters, 0 to 2
      13-17      the serial number, two characters each; only HR17 marks it for saving
-     20, 26-33, 41-62, 94-116, 121-145   block 1 settings, each with its range
+     20, 26-33, 41-62, 94-116, 121-145   block 1 settings, each with its range. HR50 also sets
+                HR121 to 0; HR50, 51, 52, 122 and 130-137 are saved only while HR129 is 1
      23, 24     the peek: chip (0 DSP, 1 ARM) and address; HR25 then reads it
      35-40      the clock: HR35 starts a set (year 1-99 or 2000+), HR40 writes the RTC
      63-83      grid limits: the voltage and frequency ones go through cfg_limit_check, which
@@ -302,7 +305,7 @@ void meter_dir_judge_dual() {
      164        1: jump to the bootloader (not for slave 0); 0x100: stop the DSP link and hang
      167, 168, 176-179   block 1 settings
      169-171    another inverter's fault code and power, for phase_balance_limit
-     175, 200, 201   RAM only, not saved
+     124, 175, 200, 201   RAM only, not saved
      4097-4146  calibration gains (not marked for saving either) and energy counters (saved)
      4354-4378  calibration offsets (saved)
      46         accepted, nothing stored
@@ -335,13 +338,13 @@ void modbus_fc06_write_reg(uchar *req) {
         break;
     case HR_INVERTER_MODULE_H:
         cfg_settings.inverter_module_h = reg_value;
-        eeprom_dirty = 0x11;
+        eeprom_dirty = EE_SETTINGS + EE_HEADER;
         break;
     case HR_INVERTER_MODULE_L:
-        if (0x10 > (int)((uint)reg_value >> 8) && (uchar)reg_value <= 0x32) {
+        if (0x10 > (int)((uint)reg_value >> 8) && (uchar)reg_value <= MODULE_5K0) {
             cfg_settings.inverter_module_l = reg_value;
             cfg_load_defaults(1);
-            eeprom_dirty = eeprom_dirty | 0x11;
+            eeprom_dirty = eeprom_dirty | (EE_SETTINGS + EE_HEADER);
             cfg_changed_flags = cfg_changed_flags | 1;
         } else {
             write_error = 1;
@@ -350,7 +353,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_ENABLE_AMMETER:
         if (reg_value <= 2) {
             cfg_settings.enable_ammeter = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -374,26 +377,26 @@ void modbus_fc06_write_reg(uchar *req) {
     case 17:
         SETTINGS_SERIAL.t[4][0] = (uint)reg_value >> 8;
         SETTINGS_SERIAL.t[4][1] = reg_value;
-        eeprom_dirty = eeprom_dirty | 1;
+        eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         break;
     case HR_ENABLE_CHARGE_TARGET:
         if (reg_value <= 1) {
             cfg_settings.enable_charge_target = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
     /* HR23/HR24: the peek. HR23 chooses the chip (0 DSP, 1 ARM); HR24 is the address, 0x8000-0xC000
      for the DSP; for the ARM up to 0x10000, read by modbus_fc03_read_holding at 0x20000000 + HR24. */
-    case 23:
+    case HR_PEEK_CHIP:
         if (reg_value >= 0 && reg_value <= 1) {
             peek_chip[0] = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 24:
+    case HR_PEEK_ADDR:
         if (reg_value >= 0x8000 && reg_value <= 0xc000 && peek_chip[0] == 0) {
             peek_addr = reg_value;
         } else {
@@ -407,7 +410,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_GRID_PORT_MAX_POWER:
         if (reg_value >= 0 && reg_value <= 0xea60) {
             cfg_settings.grid_port_max_power = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -415,7 +418,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_POWER_MODE:
         if (reg_value <= 1) {
             cfg_settings.battery_power_mode = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -424,7 +427,7 @@ void modbus_fc06_write_reg(uchar *req) {
         if (reg_value <= 1) {
             cfg_settings.enable_60hz_freq_mode = reg_value;
             grid_load_country_limits();
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -433,13 +436,13 @@ void modbus_fc06_write_reg(uchar *req) {
        stored
      bits, 0 clears them. task_dsp_rx advances it from the DSP's warning bits. */
     case HR_SOC_FORCE_ADJUST:
-        if (reg_value <= 7 && cfg_settings.battery_type == 1) {
+        if (reg_value <= 7 && cfg_settings.battery_type == BATT_BMS) {
             if (reg_value > 0) {
                 cfg_settings.soc_force_adjust = cfg_settings.soc_force_adjust | (uchar)reg_value;
             } else {
                 cfg_settings.soc_force_adjust = reg_value;
             }
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -447,7 +450,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_MODBUS_ADDRESS:
         if (reg_value > 0 && reg_value <= 0xff) {
             cfg_settings.modbus_address = reg_value;
-            eeprom_dirty = eeprom_dirty | 0x11;
+            eeprom_dirty = eeprom_dirty | (EE_SETTINGS + EE_HEADER);
         } else {
             write_error = 1;
         }
@@ -457,7 +460,7 @@ void modbus_fc06_write_reg(uchar *req) {
             hr31_value = reg_value;
             cfg_settings.hr31 = cfg_settings.hr31 & 0xf;
             cfg_settings.hr31 = cfg_settings.hr31 | 0xf0 & hr31_value << 4;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -465,14 +468,14 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_USER_CODE:
         if (reg_value <= 0x80) {
             cfg_settings.user_code = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
     /* HR35-40: setting the clock. HR35 holds RTC_Get off (rtc_set_pending), HR40 writes the RTC
      and the "set" mark. */
-    case 35:
+    case HR_YEAR:
         rtc_set_pending = 1;
         if (reg_value > 0 && reg_value <= 0x2710) {
             if (reg_value <= 0x63) {
@@ -484,14 +487,14 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 1;
         }
         break;
-    case 36:
+    case HR_MONTH:
         if (reg_value > 0 && reg_value <= 0xc) {
             rtc_time.month = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 37:
+    case HR_DAY:
         if (rtc_time.month == 1 || rtc_time.month == 3 || rtc_time.month == 5 ||
             rtc_time.month == 7 || rtc_time.month == 8 || rtc_time.month == 0xa ||
             rtc_time.month == 0xc) {
@@ -526,21 +529,21 @@ void modbus_fc06_write_reg(uchar *req) {
             }
         }
         break;
-    case 38:
+    case HR_HOUR:
         if (reg_value <= 0x17) {
             rtc_time.hour = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 39:
+    case HR_MINUTE:
         if (reg_value <= 0x3b) {
             rtc_time.min = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 40:
+    case HR_SECOND:
         if (reg_value <= 0x3b) {
             rtc_time.sec = reg_value;
         } else {
@@ -557,7 +560,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_ENABLE_DRM_RJ45:
         if (reg_value <= 1) {
             cfg_settings.enable_drm_rj45 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -565,7 +568,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_ENABLE_REVERSE_CT_CLAMP:
         if (reg_value <= 3) {
             cfg_settings.enable_reverse_ct_clamp = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -573,7 +576,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_DISCHARGE_SLOT_2_START:
         if (reg_value >= 0 && reg_value <= 0x960) {
             cfg_settings.discharge_slot_2_start = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -581,7 +584,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_DISCHARGE_SLOT_2_END:
         if (reg_value >= 0 && reg_value <= 0x960) {
             cfg_settings.discharge_slot_2_end = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -591,7 +594,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_METER_TYPE:
         if (reg_value < 2) {
             cfg_settings.meter_type = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -601,12 +604,12 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_REVERSE_115_METER_DIR:
         if (reg_value <= 0x11) {
             cfg_settings.reverse_115_meter_dir = reg_value;
-            cfg_settings.hr43 = 3;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.meter_dir_judged = METER1_DIR_JUDGED + METER2_DIR_JUDGED;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             if (reg_value == 0xaa) {
-                cfg_settings.hr43 = 0;
-                eeprom_dirty = eeprom_dirty | 1;
+                cfg_settings.meter_dir_judged = 0;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             } else {
                 write_error = 1;
             }
@@ -615,12 +618,12 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_REVERSE_418_METER_DIR:
         if (reg_value <= 0x11) {
             cfg_settings.reverse_418_meter_dir = reg_value;
-            cfg_settings.hr43 = 3;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.meter_dir_judged = METER1_DIR_JUDGED + METER2_DIR_JUDGED;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             if (reg_value == 0xaa) {
-                cfg_settings.hr43 = 0;
-                eeprom_dirty = eeprom_dirty | 1;
+                cfg_settings.meter_dir_judged = 0;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             } else {
                 write_error = 1;
             }
@@ -630,8 +633,8 @@ void modbus_fc06_write_reg(uchar *req) {
         if (reg_value <= 0x64) {
             cfg_settings.active_power_rate = reg_value;
             cfg_settings.hr121 = 0;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
@@ -640,8 +643,8 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_REACTIVE_POWER_RATE:
         if (reg_value <= 0x32) {
             cfg_settings.reactive_power_rate = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
@@ -650,8 +653,8 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_POWER_FACTOR:
         if (reg_value <= 0x4e20) {
             cfg_settings.power_factor = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
@@ -660,22 +663,22 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_INVERTER_STATE:
         if ((uchar)reg_value == 0) {
             cfg_settings.inverter_state = 0;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             if ((uchar)reg_value == 1) {
                 cfg_settings.inverter_state = 1;
-                eeprom_dirty = eeprom_dirty | 1;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             } else {
                 write_error = 1;
             }
         }
         if ((reg_value & 0xff00) == 0x100) {
             cfg_settings.f09 = 1;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             if ((reg_value & 0xff00) == 0) {
                 cfg_settings.f09 = 0;
-                eeprom_dirty = eeprom_dirty | 1;
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             } else {
                 write_error = 1;
             }
@@ -686,16 +689,16 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_TYPE:
         if (reg_value <= 1) {
             cfg_settings.battery_type = reg_value;
-            if (cfg_settings.battery_type == 0) {
-                cfg_settings.soc_force_adjust = 0;
+            if (cfg_settings.battery_type == BATT_NO_BMS) {
+                cfg_settings.soc_force_adjust = CALIB_OFF;
                 cfg_settings.battery_charge_limit = 0x14;
                 cfg_settings.enable_auto_judge_battery_type = 0;
             } else {
-                if (cfg_settings.battery_type == 1) {
+                if (cfg_settings.battery_type == BATT_BMS) {
                     cfg_settings.battery_charge_limit = 0x32;
                 }
             }
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -703,7 +706,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_CAPACITY:
         if (reg_value >= 0 && reg_value <= 0x2710) {
             cfg_settings.battery_capacity = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -711,7 +714,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_DISCHARGE_SLOT_1_START:
         if (reg_value >= 0 && reg_value <= 0x960) {
             cfg_settings.discharge_slot_1_start = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -719,7 +722,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_DISCHARGE_SLOT_1_END:
         if (reg_value >= 0 && reg_value <= 0x960) {
             cfg_settings.discharge_slot_1_end = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -727,7 +730,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_ENABLE_AUTO_JUDGE_BATTERY_TYPE:
         if (reg_value <= 1) {
             cfg_settings.enable_auto_judge_battery_type = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -735,7 +738,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_ENABLE_DISCHARGE:
         if (reg_value <= 1) {
             cfg_settings.enable_discharge = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -743,7 +746,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_PV_INPUT_START:
         if (reg_value >= 0x320 && reg_value <= 0x2710) {
             cfg_settings.v_pv_input_start = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -751,7 +754,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_INVERTER_START_TIME:
         if (reg_value >= 0 && reg_value <= 0x258) {
             cfg_settings.inverter_start_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -759,7 +762,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_INVERTER_RESTART_DELAY:
         if (reg_value <= 0x384) {
             cfg_settings.inverter_restart_delay = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -769,7 +772,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_LOW_OUT:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
             cfg_settings.v_ac_low_out = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -777,7 +780,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_HIGH_OUT:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
             cfg_settings.v_ac_high_out = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -785,7 +788,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_LOW_OUT:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
             cfg_settings.f_ac_low_out = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -793,7 +796,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_HIGH_OUT:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
             cfg_settings.f_ac_high_out = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -801,7 +804,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_LOW_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.v_ac_low_out_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -809,7 +812,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_HIGH_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.v_ac_high_out_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -817,7 +820,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_LOW_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.f_ac_low_out_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -825,7 +828,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_HIGH_OUT_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.f_ac_high_out_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -833,7 +836,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_LOW_IN:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
             cfg_settings.v_ac_low_in = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -841,7 +844,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_HIGH_IN:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
             cfg_settings.v_ac_high_in = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -849,7 +852,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_LOW_IN:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
             cfg_settings.f_ac_low_in = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -857,7 +860,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_HIGH_IN:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
             cfg_settings.f_ac_high_in = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -865,7 +868,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_LOW_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.v_ac_low_in_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -873,7 +876,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_HIGH_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.v_ac_high_in_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -881,7 +884,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_LOW_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.f_ac_low_in_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -889,7 +892,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_HIGH_IN_TIME:
         if (reg_value >= 1 && reg_value <= 0xc350 && 1) {
             cfg_settings.f_ac_high_in_time = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -897,7 +900,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_LOW_C:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
             cfg_settings.v_ac_low_c = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -905,7 +908,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_AC_HIGH_C:
         if (cfg_limit_check(grid_country, 0, reg_value) == 1) {
             cfg_settings.v_ac_high_c = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -913,7 +916,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_LOW_C:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
             cfg_settings.f_ac_low_c = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -921,7 +924,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_F_AC_HIGH_C:
         if (cfg_limit_check(grid_country, 1, reg_value) == 1) {
             cfg_settings.f_ac_high_c = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -929,7 +932,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_V_10_MIN_PROTECTION:
         if (reg_value <= 0xbb8) {
             cfg_settings.v_10_min_protection = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -937,7 +940,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_CHARGE_SLOT_1_START:
         if (reg_value >= 0 && reg_value <= 0x960) {
             cfg_settings.charge_slot_1_start = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -945,7 +948,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_CHARGE_SLOT_1_END:
         if (reg_value >= 0 && reg_value <= 0x960) {
             cfg_settings.charge_slot_1_end = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -953,7 +956,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_ENABLE_CHARGE:
         if (reg_value <= 1) {
             cfg_settings.enable_charge = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -963,7 +966,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_LOW_VOLTAGE_LIMIT:
         if (reg_value <= 0xffdc) {
             cfg_settings.battery_low_voltage_limit = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -971,23 +974,23 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_HIGH_VOLTAGE_LIMIT:
         if (reg_value <= 0xffdc) {
             cfg_settings.battery_high_voltage_limit = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 108:
+    case HR_NIGHT_CHARGE_MINUTES:
         if (reg_value <= 0x64) {
-            cfg_settings.hr108 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.night_charge_minutes = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 109:
+    case HR_BMS_FULL_POLL:
         if (reg_value <= 0x64) {
-            cfg_settings.hr109 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.bms_full_poll = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -995,7 +998,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_SOC_RESERVE:
         if (reg_value <= 0xc8) {
             cfg_settings.battery_soc_reserve = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -1003,7 +1006,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_CHARGE_LIMIT:
         if (reg_value <= 0xfa) {
             cfg_settings.battery_charge_limit = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -1011,15 +1014,15 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_DISCHARGE_LIMIT:
         if (reg_value <= 0xfa) {
             cfg_settings.battery_discharge_limit = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 113:
+    case HR_FAULT_LED_ENABLE:
         if (reg_value <= 1) {
-            cfg_settings.hr113 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.fault_led_enable = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -1027,15 +1030,15 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_BATTERY_DISCHARGE_MIN_POWER_RESERVE:
         if (reg_value <= 0x64) {
             cfg_settings.battery_discharge_min_power_reserve = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 115:
+    case HR_ISLAND_DETECT_KEEP:
         if (reg_value <= 1) {
-            cfg_settings.hr115 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.island_detect_keep = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -1043,7 +1046,7 @@ void modbus_fc06_write_reg(uchar *req) {
     case HR_CHARGE_TARGET_SOC:
         if (reg_value <= 0x64) {
             cfg_settings.charge_target_soc = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -1054,25 +1057,25 @@ void modbus_fc06_write_reg(uchar *req) {
             if (reg_value == 1) {
                 cfg_settings.hr121 = 3;
             }
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 2;
         }
         break;
-    case 122:
+    case HR_REACTIVE_POWER_MODE:
         if (reg_value <= 0xa) {
-            cfg_settings.hr122 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.reactive_power_mode = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 123:
+    case HR_OFR_DROOP:
         if (reg_value >= 0x14 && reg_value <= 0x64) {
-            cfg_settings.hr123 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.ofr_droop = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -1085,196 +1088,196 @@ void modbus_fc06_write_reg(uchar *req) {
             write_error = 2;
         }
         break;
-    case 125:
+    case HR_FREQ_WATT_ENABLE:
         if (reg_value <= 1) {
-            cfg_settings.hr125 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.freq_watt_enable = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 126:
+    case HR_PF_LOAD_SLOPE:
         if (reg_value <= 1) {
-            cfg_settings.hr126 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_load_slope = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             cfg_changed_flags = cfg_changed_flags | 1;
         } else {
             write_error = 1;
         }
         break;
-    case 127:
-        if (reg_value == 1 && grid_country == 4) {
+    case HR_START_AUTO_TEST:
+        if (reg_value == 1 && grid_country == GRID_CODE_ITALY) {
             auto_test_state = 1;
             write_error = 0;
         } else {
             write_error = 2;
         }
         break;
-    case 128:
+    case HR_GRID_PROTECT_ENABLE:
         if (reg_value <= 1) {
-            cfg_settings.hr128 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.grid_protect_enable = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 129:
+    case HR_SAVE_REACTIVE_SETTINGS:
         if (reg_value == 1) {
-            cfg_settings.hr129 = 1;
+            cfg_settings.save_reactive_settings = 1;
         } else {
             if (reg_value == 0) {
-                cfg_settings.hr129 = 0;
+                cfg_settings.save_reactive_settings = 0;
             } else {
                 write_error = 1;
             }
         }
         break;
-    case 130:
+    case HR_PF_CURVE_P1:
         if (reg_value > 0 && reg_value <= 0x12c) {
-            cfg_settings.hr130 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_p1 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 131:
+    case HR_PF_CURVE_PF1:
         if (reg_value > 0 && reg_value <= 0xc350) {
-            cfg_settings.hr131 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_pf1 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 132:
+    case HR_PF_CURVE_P2:
         if (reg_value > 0 && reg_value <= 0x12c) {
-            cfg_settings.hr132 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_p2 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 133:
+    case HR_PF_CURVE_PF2:
         if (reg_value > 0 && reg_value <= 0xc350) {
-            cfg_settings.hr133 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_pf2 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 134:
+    case HR_PF_CURVE_P3:
         if (reg_value > 0 && reg_value <= 0x12c) {
-            cfg_settings.hr134 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_p3 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 135:
+    case HR_PF_CURVE_PF3:
         if (reg_value > 0 && reg_value <= 0xc350) {
-            cfg_settings.hr135 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_pf3 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 136:
+    case HR_PF_CURVE_P4:
         if (reg_value > 0 && reg_value <= 0x12c) {
-            cfg_settings.hr136 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_p4 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 137:
+    case HR_PF_CURVE_PF4:
         if (reg_value > 0 && reg_value <= 0xc350) {
-            cfg_settings.hr137 = reg_value;
-            if (cfg_settings.hr129 == 1) {
-                eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pf_curve_pf4 = reg_value;
+            if (cfg_settings.save_reactive_settings == 1) {
+                eeprom_dirty = eeprom_dirty | EE_SETTINGS;
             }
         } else {
             write_error = 1;
         }
         break;
-    case 138:
+    case HR_QU_V_HIGH1:
         if (reg_value <= 0xbb8) {
-            cfg_settings.hr138 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.qu_v_high1 = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 139:
+    case HR_QU_V_HIGH2:
         if (reg_value <= 0xbb8) {
-            cfg_settings.hr139 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.qu_v_high2 = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 140:
+    case HR_QU_V_LOW1:
         if (reg_value <= 0xbb8) {
-            cfg_settings.hr140 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.qu_v_low1 = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 141:
+    case HR_QU_V_LOW2:
         if (reg_value <= 0xbb8) {
-            cfg_settings.hr141 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.qu_v_low2 = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 142:
+    case HR_QU_LOCK_IN_P:
         if (reg_value <= 0x64) {
-            cfg_settings.hr142 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.qu_lock_in_p = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 143:
+    case HR_QU_LOCK_OUT_P:
         if (reg_value <= 0x64) {
-            cfg_settings.hr143 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.qu_lock_out_p = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 144:
+    case HR_PFP_LOCK_IN_V:
         if (reg_value <= 0xbb8) {
-            cfg_settings.hr144 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pfp_lock_in_v = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 145:
+    case HR_PFP_LOCK_OUT_V:
         if (reg_value <= 0xbb8) {
-            cfg_settings.hr145 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.pfp_lock_out_v = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
     /* HR162 = 1: clear the energy counters, the fault log and the event log. */
-    case 162:
+    case HR_CLEAR_COUNTERS:
         if (reg_value == 1) {
             clear_len = 0x7d;
             clear_data = (uchar *)&energy_totals;
@@ -1289,7 +1292,7 @@ void modbus_fc06_write_reg(uchar *req) {
             for (i = 0; i < 0xfa; i++) {
                 event_log[i] = 0;
             }
-            eeprom_dirty = eeprom_dirty | 0xe;
+            eeprom_dirty = eeprom_dirty | (EE_GAINS + EE_EVENTS + EE_ENERGY);
         } else {
             write_error = 1;
         }
@@ -1297,7 +1300,7 @@ void modbus_fc06_write_reg(uchar *req) {
     /* HR163: 1 or 2 clears the counters and logs and reloads the defaults of block 1 (2 also
      resets the calibration); 3 resets the calibration only; 100 sets cfg_changed_flags bit 0; 101
      does nothing. */
-    case 163:
+    case HR_FACTORY_RESET:
         if (reg_value == 1 || reg_value == 2) {
             clear_len = 0x7d;
             clear_data = (uchar *)&energy_totals;
@@ -1316,12 +1319,12 @@ void modbus_fc06_write_reg(uchar *req) {
             if (reg_value == 2) {
                 calib_table_defaults();
             }
-            eeprom_dirty = eeprom_dirty | 0x1f;
+            eeprom_dirty = eeprom_dirty | EE_ALL;
             cfg_changed_flags = cfg_changed_flags | 1;
         } else {
             if (reg_value == 3) {
                 calib_table_defaults();
-                eeprom_dirty = eeprom_dirty | 2;
+                eeprom_dirty = eeprom_dirty | EE_GAINS;
             } else {
                 if (reg_value == 0x64) {
                     cfg_changed_flags = cfg_changed_flags | 1;
@@ -1362,15 +1365,15 @@ void modbus_fc06_write_reg(uchar *req) {
     case 167:
         if (reg_value <= 4) {
             cfg_settings.hr167 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 168:
+    case HR_BALANCE_PHASE:
         if (reg_value <= 3) {
-            cfg_settings.hr168 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.balance_phase = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
@@ -1379,7 +1382,7 @@ void modbus_fc06_write_reg(uchar *req) {
      (high byte, 1 to 3) and its fault code (low byte), HR170 and HR171 its power, high word
      first. Phase 3's report completes the round (phase_rx_count 4). After phase 1's report the
      phase 2 inverter sets phase_poll_due, after phase 2's the phase 3 inverter does. */
-    case 169:
+    case HR_PHASE_REPORT_ID:
         phase_rx_count = (int)reg_value >> 8;
         if (phase_rx_count == 1) {
             phase1_fault = reg_value;
@@ -1394,13 +1397,13 @@ void modbus_fc06_write_reg(uchar *req) {
             phase_rx_step = 1;
         }
         break;
-    case 170:
+    case HR_PHASE_REPORT_POWER_H:
         if (phase_rx_step == 1) {
             phase_power_hi = reg_value;
             phase_rx_step = 2;
         }
         break;
-    case 171:
+    case HR_PHASE_REPORT_POWER_L:
         if (phase_rx_step == 2) {
             if (phase_rx_count == 1) {
                 phase1_power = (phase_power_hi << 16) + reg_value;
@@ -1412,113 +1415,113 @@ void modbus_fc06_write_reg(uchar *req) {
                 phase3_power = (phase_power_hi << 16) + reg_value;
                 phase_rx_count = 4;
             }
-            if (cfg_settings.hr168 == 2 && phase_rx_count == 1) {
+            if (cfg_settings.balance_phase == 2 && phase_rx_count == 1) {
                 phase_poll_due = 1;
-            } else if (cfg_settings.hr168 == 3 && phase_rx_count == 2) {
+            } else if (cfg_settings.balance_phase == 3 && phase_rx_count == 2) {
                 phase_poll_due = 1;
             }
             phase_power_hi = 0;
             phase_rx_step = 0;
         }
         break;
-    case 175:
+    case HR_BATT_CAL_REQUEST:
         if (reg_value <= 1) {
             batt_cal_request = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 176:
+    case HR_DSP_OPTION_BITS:
         if (reg_value <= 0xff) {
-            cfg_settings.hr176 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.dsp_option_bits = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 177:
+    case HR_UPS_ENABLE:
         if (reg_value <= 1) {
-            cfg_settings.hr177 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.ups_enable = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 178:
+    case HR_STOP_ON_METER_LOSS:
         if (reg_value <= 1) {
-            cfg_settings.hr178 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.stop_on_meter_loss = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 179:
+    case HR_LINE_RES_CHECK_ENABLE:
         if (reg_value <= 1) {
-            cfg_settings.hr179 = reg_value;
-            eeprom_dirty = eeprom_dirty | 1;
+            cfg_settings.line_res_check_enable = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_SETTINGS;
         } else {
             write_error = 1;
         }
         break;
-    case 200:
+    case HR_BMS_HR3_REQUEST:
         if (reg_value <= 1) {
-            hr200_request = reg_value;
+            bms_hr3_request = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 201:
+    case HR_BMS_RESTART_REQUEST:
         if (reg_value <= 1) {
-            hr201_request = reg_value;
+            bms_restart_request = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4097:
-        if (reg_value == 0x400 || cal_gains.gain0 == 0x400) {
-            cal_gains.gain0 = reg_value;
+    case HR_GAIN_PV1_V:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_pv1_v == GAIN_UNITY) {
+            cal_gains.gain_pv1_v = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4098:
-        if (reg_value == 0x400 || cal_gains.gain2 == 0x400) {
-            cal_gains.gain2 = reg_value;
+    case HR_GAIN_PV2_V:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_pv2_v == GAIN_UNITY) {
+            cal_gains.gain_pv2_v = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4099:
-        if (reg_value == 0x400 || cal_gains.gain4 == 0x400) {
-            cal_gains.gain4 = reg_value;
+    case HR_GAIN_BUS_V:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_bus_v == GAIN_UNITY) {
+            cal_gains.gain_bus_v = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4101:
-        if (reg_value == 0x400 || cal_gains.gain5 == 0x400) {
-            cal_gains.gain5 = reg_value;
+    case HR_GAIN_GRID_V:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_grid_v == GAIN_UNITY) {
+            cal_gains.gain_grid_v = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4104:
-        if (reg_value == 0x400 || cal_gains.gain1 == 0x400) {
-            cal_gains.gain1 = reg_value;
+    case HR_GAIN_PV1_I:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_pv1_i == GAIN_UNITY) {
+            cal_gains.gain_pv1_i = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4105:
-        if (reg_value == 0x400 || cal_gains.gain3 == 0x400) {
-            cal_gains.gain3 = reg_value;
+    case HR_GAIN_PV2_I:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_pv2_i == GAIN_UNITY) {
+            cal_gains.gain_pv2_i = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4106:
-        if (reg_value == 0x400 || cal_gains.gain6 == 0x400) {
-            cal_gains.gain6 = reg_value;
+    case HR_GAIN_GRID_I:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_grid_i == GAIN_UNITY) {
+            cal_gains.gain_grid_i = reg_value;
         } else {
             write_error = 1;
         }
@@ -1526,140 +1529,140 @@ void modbus_fc06_write_reg(uchar *req) {
     /* HR4107-4114, 4140-4144: set energy counters. A 32-bit one takes its high word first, and only
      the low word marks the block for saving. The battery day counters keep their high byte and take
      the low byte only. */
-    case 4107:
+    case HR_PV_TOTAL_H:
         energy_totals.pv_total = reg_value << 0x10;
         break;
-    case 4108:
+    case HR_PV_TOTAL_L:
         energy_totals.pv_total = energy_totals.pv_total & 0xffff0000 | (reg_value & 0xffff) << 0;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4109:
+    case HR_BATT_DISCHARGE_TOTAL_H:
         energy_totals.batt_discharge_total = reg_value << 0x10;
         break;
-    case 4110:
+    case HR_BATT_DISCHARGE_TOTAL_L:
         energy_totals.batt_discharge_total =
             energy_totals.batt_discharge_total & 0xffff0000 | (reg_value & 0xffff) << 0;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4111:
+    case HR_BATT_CHARGE_TOTAL_H:
         energy_totals.batt_charge_total = reg_value << 0x10;
         break;
-    case 4112:
+    case HR_BATT_CHARGE_TOTAL_L:
         energy_totals.batt_charge_total =
             energy_totals.batt_charge_total & 0xffff0000 | (reg_value & 0xffff) << 0;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4113:
+    case HR_BATT_DISCHARGE_DAY:
         energy_totals.batt_discharge_day = energy_totals.batt_discharge_day & 0xff00 | (uchar)reg_value;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4114:
+    case HR_BATT_CHARGE_DAY:
         energy_totals.batt_charge_day = energy_totals.batt_charge_day & 0xff00 | (uchar)reg_value;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4120:
-        if (reg_value == 0x400 || cal_gains.gain7 == 0x400) {
-            cal_gains.gain7 = reg_value;
+    case HR_GAIN_POWER:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_power == GAIN_UNITY) {
+            cal_gains.gain_power = reg_value;
         } else {
             write_error = 1;
         }
         break;
-    case 4140:
+    case HR_INV_OUT_DAY:
         energy_totals.inv_out_day = reg_value;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4141:
+    case HR_INV_OUT_TOTAL_H:
         energy_totals.inv_out_total = reg_value << 0x10;
         break;
-    case 4142:
+    case HR_INV_OUT_TOTAL_L:
         energy_totals.inv_out_total =
             energy_totals.inv_out_total & 0xffff0000 | (reg_value & 0xffff) << 0;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4143:
+    case HR_WORK_TIME_H:
         energy_totals.work_time = reg_value << 0x10;
         break;
-    case 4144:
+    case HR_WORK_TIME_L:
         energy_totals.work_time = energy_totals.work_time & 0xffff0000 | (reg_value & 0xffff) << 0;
-        eeprom_dirty = eeprom_dirty | 8;
+        eeprom_dirty = eeprom_dirty | EE_ENERGY;
         break;
-    case 4146:
-        if (reg_value == 0x400 || cal_gains.gain8 == 0x400) {
-            cal_gains.gain8 = reg_value;
+    case HR_GAIN_BATT_V:
+        if (reg_value == GAIN_UNITY || cal_gains.gain_batt_v == GAIN_UNITY) {
+            cal_gains.gain_batt_v = reg_value;
         } else {
             write_error = 1;
         }
         break;
     /* HR4354-4378 offsets: an offset can only be changed when it is 0 now or is being set
      to 0. */
-    case 4354:
-        if (reg_value == 0 || cal_gains.offset0 == 0) {
-            cal_gains.offset0 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_PV1_V:
+        if (reg_value == 0 || cal_gains.offset_pv1_v == 0) {
+            cal_gains.offset_pv1_v = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4355:
-        if (reg_value == 0 || cal_gains.offset2 == 0) {
-            cal_gains.offset2 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_PV2_V:
+        if (reg_value == 0 || cal_gains.offset_pv2_v == 0) {
+            cal_gains.offset_pv2_v = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4356:
-        if (reg_value == 0 || cal_gains.offset4 == 0) {
-            cal_gains.offset4 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_BUS_V:
+        if (reg_value == 0 || cal_gains.offset_bus_v == 0) {
+            cal_gains.offset_bus_v = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4358:
-        if (reg_value == 0 || cal_gains.offset5 == 0) {
-            cal_gains.offset5 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_GRID_V:
+        if (reg_value == 0 || cal_gains.offset_grid_v == 0) {
+            cal_gains.offset_grid_v = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4361:
-        if (reg_value == 0 || cal_gains.offset1 == 0) {
-            cal_gains.offset1 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_PV1_I:
+        if (reg_value == 0 || cal_gains.offset_pv1_i == 0) {
+            cal_gains.offset_pv1_i = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4362:
-        if (reg_value == 0 || cal_gains.offset3 == 0) {
-            cal_gains.offset3 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_PV2_I:
+        if (reg_value == 0 || cal_gains.offset_pv2_i == 0) {
+            cal_gains.offset_pv2_i = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4363:
-        if (reg_value == 0 || cal_gains.offset6 == 0) {
-            cal_gains.offset6 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_GRID_I:
+        if (reg_value == 0 || cal_gains.offset_grid_i == 0) {
+            cal_gains.offset_grid_i = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4366:
-        if (reg_value == 0 || cal_gains.offset7 == 0) {
-            cal_gains.offset7 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_POWER:
+        if (reg_value == 0 || cal_gains.offset_power == 0) {
+            cal_gains.offset_power = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
         break;
-    case 4378:
-        if (reg_value == 0 || cal_gains.offset8 == 0) {
-            cal_gains.offset8 = reg_value;
-            eeprom_dirty = eeprom_dirty | 2;
+    case HR_OFFSET_BATT_V:
+        if (reg_value == 0 || cal_gains.offset_batt_v == 0) {
+            cal_gains.offset_batt_v = reg_value;
+            eeprom_dirty = eeprom_dirty | EE_GAINS;
         } else {
             write_error = 1;
         }
@@ -2303,7 +2306,8 @@ typedef __packed struct {
    error 0x84). The block is built in modbus_reg_buf and the asked part copied after the 16-byte
    header:
 
-     0-59     the measurements and counters; IR0 reads 2 (fault) while the meters are lost
+     0-59     the measurements and counters; IR0 is the run mode, or RUN_WARNING at charge status 6
+              or while the meters are lost
      60-119   by slave (header comment); slave 0x37 and others get zeros
      120-179  13 records of modbus_unused_records, 4 words each (nothing writes them)
      180-239  IR225 auto test state, then DSP page 4 values,
@@ -2350,8 +2354,8 @@ void modbus_fc04_read_input(uchar *req) {
             modbus_reg_buf[i] = 0;
         }
         if (start < 60) {
-            if (charge_status == 6 || meter_link_state >= 1 || batt_line_res_high >= 1) {
-                v = 2;
+            if (charge_status == CHG_STOPPED || meter_link_state >= METER_LINK_LOST || batt_line_res_high >= 1) {
+                v = RUN_WARNING;
             } else {
                 v = inv_run_mode;
             }
@@ -2497,7 +2501,7 @@ void modbus_fc04_read_input(uchar *req) {
             modbus_reg_buf[112] = (uint)batt_temp >> 8;
             modbus_reg_buf[113] = (uchar)batt_temp;
             v = dsp_warning_word;
-            if (meter_link_state >= 1) {
+            if (meter_link_state >= METER_LINK_LOST) {
                 v = v | 1;
             }
             if (batt_line_res_high >= 1) {
@@ -2555,25 +2559,25 @@ void modbus_fc04_read_input(uchar *req) {
             }
         } else if (start < 240) {
             modbus_reg_buf[90] = auto_test_state;
-            modbus_reg_buf[91] = dsp_p4_b02[0];
-            modbus_reg_buf[92] = dsp_p4_w03 >> 8;
-            modbus_reg_buf[93] = dsp_p4_w03;
+            modbus_reg_buf[91] = autotest_item[0];
+            modbus_reg_buf[92] = autotest_time >> 8;
+            modbus_reg_buf[93] = autotest_time;
             modbus_reg_buf[94] = 1;
             modbus_reg_buf[95] = 0x2c;
             modbus_reg_buf[96] = 0;
-            modbus_reg_buf[97] = dsp_p4_b09[0];
-            modbus_reg_buf[98] = dsp_p4_w10 / 256;
-            modbus_reg_buf[99] = dsp_p4_w10 % 256;
-            modbus_reg_buf[100] = dsp_p4_w14 / 256;
-            modbus_reg_buf[101] = dsp_p4_w14 % 256;
+            modbus_reg_buf[97] = autotest_result[0];
+            modbus_reg_buf[98] = autotest_set_limit / 256;
+            modbus_reg_buf[99] = autotest_set_limit % 256;
+            modbus_reg_buf[100] = autotest_set_time / 256;
+            modbus_reg_buf[101] = autotest_set_time % 256;
             modbus_reg_buf[102] = fault_ac_readback / 256;
             modbus_reg_buf[103] = fault_ac_readback % 256;
-            modbus_reg_buf[104] = dsp_p4_w05 / 256;
-            modbus_reg_buf[105] = dsp_p4_w05 % 256;
-            modbus_reg_buf[106] = dsp_p4_w12 / 256;
-            modbus_reg_buf[107] = dsp_p4_w12 % 256;
-            modbus_reg_buf[108] = dsp_p4_w07 / 256;
-            modbus_reg_buf[109] = dsp_p4_w07 % 256;
+            modbus_reg_buf[104] = autotest_limit / 256;
+            modbus_reg_buf[105] = autotest_limit % 256;
+            modbus_reg_buf[106] = autotest_trip_value / 256;
+            modbus_reg_buf[107] = autotest_trip_value % 256;
+            modbus_reg_buf[108] = autotest_trip_ms / 256;
+            modbus_reg_buf[109] = autotest_trip_ms % 256;
             i = start * 2 - 360;
             j = 16;
             while (i < start * 2 + count * 2 - 360) {
@@ -2603,13 +2607,13 @@ void modbus_fc04_read_input(uchar *req) {
             v = i_rms_ch5;
             modbus_reg_buf[12] = v >> 8;
             modbus_reg_buf[13] = v;
-            v = cal_gains.offset0;
+            v = cal_gains.offset_pv1_v;
             modbus_reg_buf[36] = v >> 8;
             modbus_reg_buf[37] = v;
-            v = cal_gains.offset2;
+            v = cal_gains.offset_pv2_v;
             modbus_reg_buf[38] = v >> 8;
             modbus_reg_buf[39] = v;
-            v = cal_gains.offset4;
+            v = cal_gains.offset_bus_v;
             modbus_reg_buf[40] = v >> 8;
             modbus_reg_buf[41] = v;
             v = 0;
@@ -2624,13 +2628,13 @@ void modbus_fc04_read_input(uchar *req) {
             v = 0;
             modbus_reg_buf[48] = v >> 8;
             modbus_reg_buf[49] = v;
-            v = cal_gains.offset1;
+            v = cal_gains.offset_pv1_i;
             modbus_reg_buf[50] = v >> 8;
             modbus_reg_buf[51] = v;
-            v = cal_gains.offset3;
+            v = cal_gains.offset_pv2_i;
             modbus_reg_buf[52] = v >> 8;
             modbus_reg_buf[53] = v;
-            v = cal_gains.offset6;
+            v = cal_gains.offset_grid_i;
             modbus_reg_buf[54] = v >> 8;
             modbus_reg_buf[55] = v;
             v = 0;
@@ -2750,10 +2754,10 @@ void modbus_fc03_read_holding(uchar *req) {
         modbus_reg_buf[5] = (uchar)cfg_settings.inverter_module_l;
         modbus_reg_buf[6] = num_mppt_phases >> 8;
         modbus_reg_buf[7] = (uchar)num_mppt_phases;
-        modbus_reg_buf[8] = (uint)dsp_hr4_hr5 >> 0x18;
-        modbus_reg_buf[9] = (uint)dsp_hr4_hr5 >> 0x10;
-        modbus_reg_buf[10] = (uint)(ushort)dsp_hr4_hr5 >> 8;
-        modbus_reg_buf[11] = (uchar)dsp_hr4_hr5;
+        modbus_reg_buf[8] = (uint)rated_power_dsp >> 0x18;
+        modbus_reg_buf[9] = (uint)rated_power_dsp >> 0x10;
+        modbus_reg_buf[10] = (uint)(ushort)rated_power_dsp >> 8;
+        modbus_reg_buf[11] = (uchar)rated_power_dsp;
         reg_value = 0xe10;
         modbus_reg_buf[12] = (uint)reg_value >> 8;
         modbus_reg_buf[13] = reg_value;
@@ -2837,7 +2841,7 @@ void modbus_fc03_read_holding(uchar *req) {
         modbus_reg_buf[84] = (uint)reg_value >> 8;
         modbus_reg_buf[85] = reg_value;
         modbus_reg_buf[86] = 0;
-        modbus_reg_buf[87] = cfg_settings.hr43;
+        modbus_reg_buf[87] = cfg_settings.meter_dir_judged;
         reg_value = cfg_settings.discharge_slot_2_start;
         modbus_reg_buf[88] = (uint)reg_value >> 8;
         modbus_reg_buf[89] = reg_value;
@@ -2978,10 +2982,10 @@ void modbus_fc03_read_holding(uchar *req) {
             reg_value = cfg_settings.battery_high_voltage_limit;
             modbus_reg_buf[76] = (uint)reg_value >> 8;
             modbus_reg_buf[77] = reg_value;
-            reg_value = cfg_settings.hr108;
+            reg_value = cfg_settings.night_charge_minutes;
             modbus_reg_buf[96] = (uint)reg_value >> 8;
             modbus_reg_buf[97] = reg_value;
-            reg_value = cfg_settings.hr109;
+            reg_value = cfg_settings.bms_full_poll;
             modbus_reg_buf[98] = (uint)reg_value >> 8;
             modbus_reg_buf[99] = reg_value;
             reg_value = cfg_settings.battery_soc_reserve;
@@ -2993,13 +2997,13 @@ void modbus_fc03_read_holding(uchar *req) {
             reg_value = cfg_settings.battery_discharge_limit;
             modbus_reg_buf[104] = (uint)reg_value >> 8;
             modbus_reg_buf[105] = reg_value;
-            reg_value = cfg_settings.hr113;
+            reg_value = cfg_settings.fault_led_enable;
             modbus_reg_buf[106] = (uint)reg_value >> 8;
             modbus_reg_buf[107] = reg_value;
             reg_value = cfg_settings.battery_discharge_min_power_reserve;
             modbus_reg_buf[108] = (uint)reg_value >> 8;
             modbus_reg_buf[109] = reg_value;
-            reg_value = cfg_settings.hr115;
+            reg_value = cfg_settings.island_detect_keep;
             modbus_reg_buf[110] = (uint)reg_value >> 8;
             modbus_reg_buf[111] = reg_value;
             reg_value = cfg_settings.charge_target_soc;
@@ -3018,75 +3022,75 @@ void modbus_fc03_read_holding(uchar *req) {
             reg_value = cfg_settings.hr121;
             modbus_reg_buf[2] = (uint)reg_value >> 8;
             modbus_reg_buf[3] = reg_value;
-            reg_value = cfg_settings.hr122;
+            reg_value = cfg_settings.reactive_power_mode;
             modbus_reg_buf[4] = (uint)reg_value >> 8;
             modbus_reg_buf[5] = reg_value;
-            reg_value = cfg_settings.hr123;
+            reg_value = cfg_settings.ofr_droop;
             modbus_reg_buf[6] = (uint)reg_value >> 8;
             modbus_reg_buf[7] = reg_value;
             reg_value = hr124_value;
             modbus_reg_buf[8] = (uint)reg_value >> 8;
             modbus_reg_buf[9] = reg_value;
-            reg_value = cfg_settings.hr125;
+            reg_value = cfg_settings.freq_watt_enable;
             modbus_reg_buf[10] = (uint)reg_value >> 8;
             modbus_reg_buf[11] = reg_value;
-            reg_value = cfg_settings.hr126;
+            reg_value = cfg_settings.pf_load_slope;
             modbus_reg_buf[12] = (uint)reg_value >> 8;
             modbus_reg_buf[13] = reg_value;
             reg_value = auto_test_state;
             modbus_reg_buf[14] = (uint)reg_value >> 8;
             modbus_reg_buf[15] = reg_value;
-            reg_value = cfg_settings.hr128;
+            reg_value = cfg_settings.grid_protect_enable;
             modbus_reg_buf[16] = (uint)reg_value >> 8;
             modbus_reg_buf[17] = reg_value;
-            modbus_reg_buf[18] = cfg_settings.hr129 >> 8;
-            modbus_reg_buf[19] = cfg_settings.hr129;
-            reg_value = cfg_settings.hr130;
+            modbus_reg_buf[18] = cfg_settings.save_reactive_settings >> 8;
+            modbus_reg_buf[19] = cfg_settings.save_reactive_settings;
+            reg_value = cfg_settings.pf_curve_p1;
             modbus_reg_buf[20] = (uint)reg_value >> 8;
             modbus_reg_buf[21] = reg_value;
-            reg_value = cfg_settings.hr131;
+            reg_value = cfg_settings.pf_curve_pf1;
             modbus_reg_buf[22] = (uint)reg_value >> 8;
             modbus_reg_buf[23] = reg_value;
-            reg_value = cfg_settings.hr132;
+            reg_value = cfg_settings.pf_curve_p2;
             modbus_reg_buf[24] = (uint)reg_value >> 8;
             modbus_reg_buf[25] = reg_value;
-            reg_value = cfg_settings.hr133;
+            reg_value = cfg_settings.pf_curve_pf2;
             modbus_reg_buf[26] = (uint)reg_value >> 8;
             modbus_reg_buf[27] = reg_value;
-            reg_value = cfg_settings.hr134;
+            reg_value = cfg_settings.pf_curve_p3;
             modbus_reg_buf[28] = (uint)reg_value >> 8;
             modbus_reg_buf[29] = reg_value;
-            reg_value = cfg_settings.hr135;
+            reg_value = cfg_settings.pf_curve_pf3;
             modbus_reg_buf[30] = (uint)reg_value >> 8;
             modbus_reg_buf[31] = reg_value;
-            reg_value = cfg_settings.hr136;
+            reg_value = cfg_settings.pf_curve_p4;
             modbus_reg_buf[32] = (uint)reg_value >> 8;
             modbus_reg_buf[33] = reg_value;
-            reg_value = cfg_settings.hr137;
+            reg_value = cfg_settings.pf_curve_pf4;
             modbus_reg_buf[34] = (uint)reg_value >> 8;
             modbus_reg_buf[35] = reg_value;
-            reg_value = cfg_settings.hr138;
+            reg_value = cfg_settings.qu_v_high1;
             modbus_reg_buf[36] = (uint)reg_value >> 8;
             modbus_reg_buf[37] = reg_value;
-            reg_value = cfg_settings.hr139;
+            reg_value = cfg_settings.qu_v_high2;
             modbus_reg_buf[38] = (uint)reg_value >> 8;
             modbus_reg_buf[39] = reg_value;
-            reg_value = cfg_settings.hr140;
+            reg_value = cfg_settings.qu_v_low1;
             modbus_reg_buf[40] = (uint)reg_value >> 8;
             modbus_reg_buf[41] = reg_value;
-            reg_value = cfg_settings.hr141;
+            reg_value = cfg_settings.qu_v_low2;
             modbus_reg_buf[42] = (uint)reg_value >> 8;
             modbus_reg_buf[43] = reg_value;
-            reg_value = cfg_settings.hr142;
+            reg_value = cfg_settings.qu_lock_in_p;
             modbus_reg_buf[44] = (uint)reg_value >> 8;
             modbus_reg_buf[45] = reg_value;
-            reg_value = cfg_settings.hr143;
+            reg_value = cfg_settings.qu_lock_out_p;
             modbus_reg_buf[46] = (uint)reg_value >> 8;
             modbus_reg_buf[47] = reg_value;
-            reg_value = cfg_settings.hr144;
+            reg_value = cfg_settings.pfp_lock_in_v;
             modbus_reg_buf[48] = (uint)reg_value >> 8;
             modbus_reg_buf[49] = reg_value;
-            reg_value = cfg_settings.hr145;
+            reg_value = cfg_settings.pfp_lock_out_v;
             modbus_reg_buf[50] = (uint)reg_value >> 8;
             modbus_reg_buf[51] = reg_value;
             i = (ushort)((start_reg * 2) - 0xf0);
@@ -3104,7 +3108,7 @@ void modbus_fc03_read_holding(uchar *req) {
     return;
 }
 
-/* Handles one request from either transport (modbus_src 1 = USB CDC, 2 = RS485).
+/* Handles one request from either transport (modbus_src).
 
    A request is always 8 bytes, with its CRC at 6-7. USB: the CRC is compared low byte first, and
    then request_valid is set to 1 whatever the result, so a request with a wrong CRC is carried
@@ -3123,7 +3127,7 @@ void modbus_slave_process(uchar *req) {
     int request_valid = 0;
 
     modbus_crc = crc16_modbus(req, 6);
-    if (modbus_src == 1) {
+    if (modbus_src == MODBUS_SRC_USB) {
         if ((uchar)modbus_crc == req[6] && req[7] == modbus_crc >> 8) {
             request_valid = 1;
         } else {
@@ -3132,7 +3136,7 @@ void modbus_slave_process(uchar *req) {
         request_valid = 1;
         usb_cdc_timer = 0;
     } else {
-        if (modbus_src == 2) {
+        if (modbus_src == MODBUS_SRC_RS485) {
             if ((uchar)modbus_crc == req[7] && req[6] == modbus_crc >> 8) {
                 request_valid = 1;
             } else {
@@ -3147,7 +3151,7 @@ void modbus_slave_process(uchar *req) {
             address_match = 1;
         }
         if (address_match != 1) {
-            modbus_src = 0;
+            modbus_src = MODBUS_SRC_NONE;
             return;
         }
         modbus_reply[0] = *req;
@@ -3165,7 +3169,7 @@ void modbus_slave_process(uchar *req) {
                 if (eeprom_dirty > 0) {
                     save_req_pending = 1;
                 }
-                if (*req == 0 && modbus_src == 2) {
+                if (*req == 0 && modbus_src == MODBUS_SRC_RS485) {
                     modbus_no_reply = 1;
                 }
                 break;
@@ -3177,7 +3181,7 @@ void modbus_slave_process(uchar *req) {
         }
         if (modbus_no_reply == 1) {
             modbus_no_reply = 0;
-            modbus_src = 0;
+            modbus_src = MODBUS_SRC_NONE;
             return;
         } else {
             if (modbus_reply[1] == MB_WRITE_SINGLE) {
@@ -3192,13 +3196,13 @@ void modbus_slave_process(uchar *req) {
             for (i = 0; i < modbus_reply_len; i++) {
                 modbus_tx_buf[i] = modbus_reply[i];
             }
-            if (modbus_src == 1) {
+            if (modbus_src == MODBUS_SRC_USB) {
                 modbus_usb_wait = 0x14;
                 do {
                 } while (modbus_usb_wait != 0);
                 CDC_SendData(&modbus_tx_buf[0], modbus_reply_len);
             } else {
-                if (modbus_src == 2) {
+                if (modbus_src == MODBUS_SRC_RS485) {
                     rs485_modbus_de_set(1);
                     os_task_delay((uchar)os_task_dly_idx, 3, 5);
                     uart_tx_start(2, &modbus_tx_buf[0], modbus_reply_len);
@@ -3206,7 +3210,7 @@ void modbus_slave_process(uchar *req) {
             }
         }
     }
-    modbus_src = 0;
+    modbus_src = MODBUS_SRC_NONE;
     return;
 }
 
@@ -3233,7 +3237,7 @@ void meter_poll_restart() {
     }
 }
 
-/* Reads n bytes at p as a big-endian value into a float (used for the meters' IEEE 754
+/* Reads len bytes at data as a big-endian value into a float (used for the meters' IEEE 754
    registers). */
 float be_bytes_to_float(uchar *data, int len) {
     int i;
@@ -3251,13 +3255,14 @@ float be_bytes_to_float(uchar *data, int len) {
 
 /* A reply of meter 1 or 2 (task_modbus_rs485 calls it for frames that start with 1 or 2). The CRC
    may be in either byte order. A function 4 reply holds the item that was asked for
-   (meter_poll_item), a float: 0 voltage, 1 frequency, 2 current, 3 active power, 4 +0x0A,
-   5 apparent power, 6 power factor, 7 and 8 the two energies. HR47 = 1 means the "115" meter
-   (values x 10), 0 the "418" (power x 10000, so the meter reports kW); the reverse bits of
-   HR48/HR49 are 0x01 for meter 1 and 0x10 for meter 2. Each value sets its bit in meter1_valid
-   or meter2_valid and chooses the next item: meter 1 goes through all nine, meter 2 only
-   3, 7 and 8. Every other request is an active power request to meter 1 (meter_power_first), so
-   that ct_power follows the grid. The last item of meter 1 starts the round again.
+   (meter_poll_item), a float: 0 voltage, 1 frequency, 2 current, 3 active power, 4 (register 0xD2)
+   kept as apparent power, 5 (0x112) kept as reactive power, 6 power factor, 7 and 8 the two
+   energies. HR47 = 1 means the "115" meter (values x 10), 0 the "418" (power x 10000, so the meter
+   reports kW); the reverse bits of HR48/HR49 are 0x01 for meter 1 and 0x10 for meter 2. Each value
+   sets its bit in meter1_valid or meter2_valid and chooses the next item: meter 1 goes through all
+   nine, meter 2 only 3, 7 and 8. Every other request is an active power request to meter 1
+   (meter_power_first), so that ct_power follows the grid. The last item of meter 1 starts the round
+   again.
 
    Item 9 would fill modbus_unused_records (IR120-171) from the registers at 0x702; no item
    chooses 9 as the next one, so that part never runs (read from source). */
@@ -3279,8 +3284,8 @@ void meter_rx_frame(uchar *frame) {
         }
     }
     if (frame_valid == 1) {
-        if (meter_link_state == 1) {
-            meter_link_state = 2;
+        if (meter_link_state == METER_LINK_LOST) {
+            meter_link_state = METER_LINK_RESUMED;
         }
         meter1_no_reply = 0;
         meter1_unanswered = 0;
@@ -3609,19 +3614,19 @@ void meter_rx_frame(uchar *frame) {
 
 /* Task 3 (priority 3), every 5 ticks: both ends of the one RS485 port (USART3).
 
-   Meter master, while HR7 is not 0 and sys_mode is not 0: after a start delay of 1000 passes,
-   one function 4 request every 10 passes for the item meter_rx_frame chose, from meter 1 or 2.
-   60000 passes (5 min) without an answer set meter_link_state = 1 (IR0 then reads 2) and start again.
-   The readings become the published grid, inverter and load values when a full set is in:
-   with HR7 = 1 from meter 1 alone (meter1_valid 0x1FF), with both meters from meter 2 (the
-   inverter, 0x188) and meter 1 (the grid); otherwise the DSP's and the CT's values are used.
-   While the link is lost, or HR7 = 0, the readings are cleared.
+   Meter master, while HR7 is not 0 and sys_mode is not 0: after a start delay of 1000 passes, one
+   function 4 request every 10 passes for the item meter_rx_frame chose, from meter 1 or 2. 60000
+   passes (5 min) without an answer set meter_link_state = 1 (IR0 then reads 2) and start again. The
+   readings become the published grid, inverter and load values when a full set is in: with HR7 = 1
+   from meter 1 alone (meter1_valid 0x1FF), with both meters from meter 2 (the inverter, 0x188) and
+   meter 1 (the grid); otherwise the DSP's and the CT's values are used. While the link is lost, or
+   HR7 = 0, the readings are cleared.
 
-   Modbus slave: assembles requests. Byte 0 must be HR30, 0, 1, 2 or 0x32-0x37 (not 0x31); byte 1 a function
-   3, 4, 6, 16 or 17. A frame that starts with 1 or 2 is taken as a meter's reply and never as a
-   request, so the inverter does not answer addresses 1 and 2 here. The request length is always
-   8. A complete request is handled at once when the slave is
-   idle. 30 passes without a byte reset the receiver. */
+   Modbus slave: assembles requests. Byte 0 must be HR30, 0, 1, 2 or 0x32-0x37 (not 0x31); byte 1 a
+   function 3, 4, 6, 16 or 17. A frame that starts with 1 or 2 is taken as a meter's reply and never
+   as a request, so the inverter does not answer addresses 1 and 2 here. The request length is
+   always 8. A complete request is handled at once when the slave is idle. 30 passes without a byte
+   reset the receiver. */
 void task_modbus_rs485() {
     ushort crc = 0;
     uchar len = 0;
@@ -3649,7 +3654,7 @@ void task_modbus_rs485() {
     while (1) {
         if (cfg_settings.enable_ammeter == 0 || sys_mode == 0) {
             meter_silence = 0;
-            meter_link_state = 0;
+            meter_link_state = METER_LINK_OK;
             meter_poll_addr = 1;
             meter_poll_item = 0;
             meter_next_addr = 1;
@@ -3663,7 +3668,7 @@ void task_modbus_rs485() {
             } else {
                 if (cfg_settings.enable_ammeter == 2) {
                     meter_silence = 0;
-                    meter_link_state = 1;
+                    meter_link_state = METER_LINK_LOST;
                     meter_poll_addr = 2;
                     meter_poll_item = 3;
                     meter_next_addr = 2;
@@ -3672,7 +3677,7 @@ void task_modbus_rs485() {
                     pv_power_override = 0;
                 } else if (cfg_settings.enable_ammeter == 1) {
                     meter_silence = 0;
-                    meter_link_state = 1;
+                    meter_link_state = METER_LINK_LOST;
                     meter_poll_addr = 1;
                     meter_poll_item = 0;
                     meter_next_addr = 1;
@@ -3722,7 +3727,7 @@ void task_modbus_rs485() {
                 }
             }
         }
-        if (meter_link_state == 1 || cfg_settings.enable_ammeter == 0) {
+        if (meter_link_state == METER_LINK_LOST || cfg_settings.enable_ammeter == 0) {
             meter2_voltage = 0;
             meter2_frequency = 0;
             meter2_current = 0;
@@ -3744,8 +3749,8 @@ void task_modbus_rs485() {
             meter1_e_export = 0;
             meter1_valid = 0;
         }
-        if (meter1_valid == 0x1ff && cfg_settings.enable_ammeter == 1) {
-            meter_link_state = 0;
+        if (meter1_valid == METER1_VALID_ALL && cfg_settings.enable_ammeter == 1) {
+            meter_link_state = METER_LINK_OK;
             e_inverter_in_day = energy_totals.inv_in_day;
             energy_totals.meter2_import_start = 0;
             e_inverter_out_day = energy_totals.inv_out_day;
@@ -3773,8 +3778,8 @@ void task_modbus_rs485() {
             if (p_load_demand < 0) {
                 p_load_demand = 0;
             }
-        } else if (meter2_valid == 0x188 && meter1_valid == 0x1ff) {
-            meter_link_state = 0;
+        } else if (meter2_valid == METER2_VALID_ALL && meter1_valid == METER1_VALID_ALL) {
+            meter_link_state = METER_LINK_OK;
             e_inverter_in_day = meter2_e_import - energy_totals.meter2_import_start;
             if (e_inverter_in_day < 0) {
                 e_inverter_in_day = 0;
@@ -3860,8 +3865,8 @@ void task_modbus_rs485() {
                 if (modbus_rx_idx >= modbus_req_len) {
                     if (modbus_rx_buf[0] == 1 || modbus_rx_buf[0] == 2) {
                         meter_rx_frame(modbus_rx_buf);
-                    } else if (modbus_src == 0) {
-                        modbus_src = 2;
+                    } else if (modbus_src == MODBUS_SRC_NONE) {
+                        modbus_src = MODBUS_SRC_RS485;
                         modbus_slave_process(modbus_rx_buf);
                     }
                     modbus_rx_idx = 0;
