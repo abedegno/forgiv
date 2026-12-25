@@ -79,7 +79,7 @@
   "src/include/rtc.h": "07a28aed522683fb12fc9fb7fa40fc139cf44c2ecd5a9c356524d3ded874e6be",
   "src/include/rtos_types.h": "ea401f2619b1bb0ef26fe3ba1afedd2ca83d5acfb7c9ea2330b5e0feab430069",
   "src/include/schedule.h": "e13eeff15f6b6e7b519e2b28f55ba3d8fce04c1cd782844a2120d8c15bdd5e3b",
-  "src/include/settings.h": "6ca2dd1c79016aec763117d1eb393ad0d13e121ae23ba4e53c13fd434b14c10e",
+  "src/include/settings.h": "16bfab6c91aa39b1c0dd0d36f4f55b80f16c3e7ca7883f4da4981fadff0f4404",
   "src/include/stdperiph.h": "78eaa48003028df35a0ea63de7cd013fc525896741cf6fc72bb735aaa89acecc",
   "src/include/stdperiph_types.h": "3f232e97a3f969c6540ff4676be201f37e0285702ac2628dd8efbe7c3fd92ac3",
   "src/include/sys.h": "e13c959a9e52f62c6b98da96bb7986a5188cbc6ae08c9fbf49dc4145844e8834",

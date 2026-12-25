@@ -46,24 +46,24 @@ typedef __packed struct {
     ushort hr144; /* +0x37 HR144 */
     ushort hr145; /* +0x39 HR145 */
     ushort v_pv_input_start;                   /* +0x3B HR60 */
-    ushort v_ac_high_in;                      /* +0x3D HR64 */
-    ushort v_ac_low_in;                       /* +0x3F HR63 */
-    ushort f_ac_high_in;                      /* +0x41 HR66 */
-    ushort f_ac_low_in;                       /* +0x43 HR65 */
-    ushort v_ac_high_out;                       /* +0x45 HR72 */
-    ushort v_ac_low_out;                        /* +0x47 HR71 */
-    ushort f_ac_high_out;                       /* +0x49 HR74 */
-    ushort f_ac_low_out;                        /* +0x4B HR73 */
+    ushort v_ac_high_in;                      /* +0x3D HR72 */
+    ushort v_ac_low_in;                       /* +0x3F HR71 */
+    ushort f_ac_high_in;                      /* +0x41 HR74 */
+    ushort f_ac_low_in;                       /* +0x43 HR73 */
+    ushort v_ac_high_out;                       /* +0x45 HR64 */
+    ushort v_ac_low_out;                        /* +0x47 HR63 */
+    ushort f_ac_high_out;                       /* +0x49 HR66 */
+    ushort f_ac_low_out;                        /* +0x4B HR65 */
     ushort v_ac_high_c;                        /* +0x4D HR80 */
     ushort v_ac_low_c;                         /* +0x4F HR79 */
-    ushort v_ac_high_in_time;                 /* +0x51 HR68 */
-    ushort v_ac_low_in_time;                  /* +0x53 HR67 */
-    ushort f_ac_high_in_time;                 /* +0x55 HR70 */
-    ushort f_ac_low_in_time;                  /* +0x57 HR69 */
-    ushort v_ac_high_out_time;                  /* +0x59 HR76 */
-    ushort v_ac_low_out_time;                   /* +0x5B HR75 */
-    ushort f_ac_high_out_time;                  /* +0x5D HR78 */
-    ushort f_ac_low_out_time;                   /* +0x5F HR77 */
+    ushort v_ac_high_in_time;                 /* +0x51 HR76 */
+    ushort v_ac_low_in_time;                  /* +0x53 HR75 */
+    ushort f_ac_high_in_time;                 /* +0x55 HR78 */
+    ushort f_ac_low_in_time;                  /* +0x57 HR77 */
+    ushort v_ac_high_out_time;                  /* +0x59 HR68 */
+    ushort v_ac_low_out_time;                   /* +0x5B HR67 */
+    ushort f_ac_high_out_time;                  /* +0x5D HR70 */
+    ushort f_ac_low_out_time;                   /* +0x5F HR69 */
     ushort f_ac_high_c;                        /* +0x61 HR82 */
     ushort f_ac_low_c;                         /* +0x63 HR81 */
     ushort v_10_min_protection;                /* +0x65 HR83 */
