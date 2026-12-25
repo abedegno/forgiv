@@ -16,7 +16,7 @@ flashed.
 The file is `ARMStore.bin`: a 4-byte header (version 451, magic 0x5566), then an STM32 image at
 0x08014000 with the stack pointer 0x20008DB0 and the reset handler at 0x08022FDC.
 
-The source started from [A187](../a187/README.md), the same inverter's firmware 187. Of the 438
+The source started from [A187](../a187/README.md), the firmware of the later Gen 1 units. Of the 438
 functions built from C, 404 are A187's unchanged apart from addresses, 32 are edited and 2 are new;
 3 of A187's are gone. The compiler, library, flags and scheduler are the same. Notes in the source
 that name a file under `a316/docs` mean the

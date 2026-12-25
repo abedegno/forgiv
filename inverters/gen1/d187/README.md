@@ -68,7 +68,7 @@ that alter behaviour:
 - **SoC margin:** the forced charge threshold is the SoC reserve less 3, not less 4.
 - **BMS HR4:** `task6_bms_link` can write 1 to it, for HR201.
 
-The battery's response to the meter did not change: the half step to each new setpoint in
+The battery's response to the meter did not change: the half step to each new meter value in
 `batt_power_setpoint` is the same in D189, and the meter polling is the same in ARM 193. On the ARM side
 A187 adds HR166: at 1, many settings writes stay in RAM and are not saved to the EEPROM. GivEnergy's release
 notes call this Real Time Control Logic (RTCL) and also list the import limit and a BMS restart (the HR4

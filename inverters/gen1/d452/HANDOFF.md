@@ -64,3 +64,5 @@ The patterns in [D187's handoff](../d187/HANDOFF.md) hold here too. In addition:
 - An `SB 1,UNC` over nothing is `if (0) { x = 1; }`. An empty body, no braces or a macro do not give it.
 - Functions within a file were linked in address order, and the files by falling size. That gave the file
   boundaries.
+- `p_active_arm` is misnamed: it is the constant 0x0201 set at start-up and sent as HR3. The name is still to be
+  changed.

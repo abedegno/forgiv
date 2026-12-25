@@ -20,14 +20,15 @@ erased chip. The boot loader's variables and their initial values are still ther
 
 ## What differs from D187
 
-[D187](../d187/README.md) runs on the same inverter but is another program. About 1,700 words of D187 are
+[D187](../d187/README.md) is for the later Gen 1 units and D452 for the older ones: the two must not be swapped
+([why](../README.md)). It is another program. About 1,700 words of D187 are
 found here: the scheduler, the serial drivers, TI's files and some helpers.
 
 - **Arithmetic:** the control loops of D187 are floating point library calls (PI, PID, PLL). Here each
   loop is written out in integers in `control/converter_isr.c`, and the phase comes from counting 384
   PWM periods between zero crossings (ECAP1).
-- **Battery power:** D187 follows a power setpoint that the ARM sends. It takes in half of the setpoint at each new
-  value. D452 has no setpoint. For each new meter reading it moves the converter's current reference
+- **Battery power:** D187 takes in half of the meter's power at each new value from the ARM. For each new meter
+  reading D452 moves the converter's current reference
   by a fixed step of 5, 10, 20 or 50 counts of about 0.01 A; the largest is for more than 500 W at the
   meter (`charge_i_ref_step` and `discharge_i_ref_step`, `battery/batt_task.c`). A large change of load
   therefore takes many readings.
