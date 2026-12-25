@@ -61,8 +61,8 @@ addr	size	name	kind	notes
 000CF8	1	p_0CF8	periph	PieCtrlRegs+0x18; refs=2
 000CF9	1	p_0CF9	periph	PieCtrlRegs+0x19; refs=2
 000D00	256	PieVectTable	periph	PieVectTable; address taken; refs=1
-000D02	2	p_0D02	periph	PieVectTable+0x2; refs=1
-000D04	2	p_0D04	periph	PieVectTable+0x4; refs=1
+000D02	2	Flash_CallbackPtr	periph	PieVectTable+0x2; refs=1
+000D04	2	Flash_CPUScaleFactor	periph	PieVectTable+0x4; refs=1
 000D1C	2	p_0D1C	periph	PieVectTable+0x1C; refs=1
 000D3E	2	p_0D3E	periph	PieVectTable+0x3E; refs=1
 000D54	2	p_0D54	periph	PieVectTable+0x54; refs=1
@@ -72,7 +72,7 @@ addr	size	name	kind	notes
 000DC2	2	p_0DC2	periph	PieVectTable+0xC2; refs=1
 000DC4	2	p_0DC4	periph	PieVectTable+0xC4; refs=1
 000DC6	2	p_0DC6	periph	PieVectTable+0xC6; refs=1
-001000	1	p_1000	periph	peripheral; refs=1
+001000	224	DmaRegs	periph	peripheral; refs=1
 001001	1	p_1001	periph	peripheral; refs=1
 001020	1	p_1020	periph	peripheral; refs=11
 001021	1	p_1021	periph	peripheral; refs=3
@@ -185,6 +185,7 @@ addr	size	name	kind	notes
 006814	1	p_6814	periph	EPwm1Regs+0x14; refs=8
 006817	1	p_6817	periph	EPwm1Regs+0x17; refs=3
 006818	1	p_6818	periph	EPwm1Regs+0x18; refs=1
+006840	64	EPwm2Regs	periph	
 006852	1	p_6852	periph	EPwm2Regs+0x12; refs=3
 006854	1	p_6854	periph	EPwm2Regs+0x14; refs=8
 006857	1	p_6857	periph	EPwm2Regs+0x17; refs=2
@@ -248,6 +249,7 @@ addr	size	name	kind	notes
 006918	1	p_6918	periph	EPwm5Regs+0x18; refs=4
 006919	1	p_6919	periph	EPwm5Regs+0x19; refs=1
 00691A	1	p_691A	periph	EPwm5Regs+0x1A; refs=1
+006940	64	EPwm6Regs	periph	
 006952	1	p_6952	periph	EPwm6Regs+0x12; refs=3
 006954	1	p_6954	periph	EPwm6Regs+0x14; refs=8
 006957	1	p_6957	periph	EPwm6Regs+0x17; refs=2
@@ -278,12 +280,14 @@ addr	size	name	kind	notes
 0069CE	1	p_69CE	periph	EPwm8Regs+0xE; refs=14
 0069D9	1	p_69D9	periph	EPwm8Regs+0x19; refs=1
 0069DC	1	p_69DC	periph	EPwm8Regs+0x1C; refs=2
+006A00	32	ECap1Regs	periph	
 006A04	2	p_6A04	periph	ECap1Regs+0x4; refs=1
 006A14	1	p_6A14	periph	ECap1Regs+0x14; refs=11
 006A15	1	p_6A15	periph	ECap1Regs+0x15; refs=9
 006A16	1	p_6A16	periph	ECap1Regs+0x16; refs=2
 006A17	1	p_6A17	periph	ECap1Regs+0x17; refs=1
 006A18	1	p_6A18	periph	ECap1Regs+0x18; refs=4
+006F80	64	GpioCtrlRegs	periph	
 006F84	1	p_6F84	periph	GpioCtrlRegs+0x4; refs=3
 006F85	1	p_6F85	periph	GpioCtrlRegs+0x5; refs=3
 006F86	1	p_6F86	periph	GpioCtrlRegs+0x6; refs=16
@@ -303,6 +307,7 @@ addr	size	name	kind	notes
 006F9B	1	p_6F9B	periph	GpioCtrlRegs+0x1B; refs=6
 006F9C	2	p_6F9C	periph	GpioCtrlRegs+0x1C; refs=8
 006F9D	1	p_6F9D	periph	GpioCtrlRegs+0x1D; refs=7
+006FC0	32	GpioDataRegs	periph	
 006FC2	1	p_6FC2	periph	GpioDataRegs+0x2; refs=1
 006FC3	1	p_6FC3	periph	GpioDataRegs+0x3; refs=13
 006FC4	1	p_6FC4	periph	GpioDataRegs+0x4; refs=1
@@ -431,7 +436,7 @@ addr	size	name	kind	notes
 00C08C	2	var_C08C	var	refs=2
 00C092	2	var_C092	var	refs=2
 00C098	2	var_C098	var	refs=7
-00C0C0	2	var_C0C0	var	address taken; refs=4
+00C0C0	44	meas_fast	var	address taken; refs=4
 00C0C2	2	var_C0C2	var	refs=3
 00C0C4	2	var_C0C4	var	refs=2
 00C0C6	2	var_C0C6	var	refs=4
@@ -506,7 +511,7 @@ addr	size	name	kind	notes
 00C1A2	2	var_C1A2	var	refs=1
 00C1A8	2	var_C1A8	var	refs=1
 00C1B4	2	var_C1B4	var	refs=2
-00C1C0		var_C1C0	var	address taken; refs=3
+00C1C0	60	adc_ch	var	address taken; refs=3
 00C1C3	1	var_C1C3	var	refs=2
 00C1C6	1	var_C1C6	var	refs=2
 00C1C9	1	var_C1C9	var	refs=2
@@ -714,9 +719,9 @@ addr	size	name	kind	notes
 00CB80	1	var_CB80	var	refs=4
 00CB81	1	var_CB81	var	refs=4
 00CB82	1	var_CB82	var	refs=3
-00CB8C	2	var_CB8C	var	address taken; refs=2
+00CB8C	2	CpuTimer2	var	address taken; refs=2
 00CB8E	2	var_CB8E	var	refs=1
-00CB9C		var_CB9C	var	address taken; refs=3
+00CB9C	20	adc_offsets	var	address taken; refs=3
 00CB9E	2	var_CB9E	var	refs=3
 00CBA0		var_CBA0	var	address taken; refs=3
 00CBA2	2	var_CBA2	var	refs=3
@@ -726,21 +731,21 @@ addr	size	name	kind	notes
 00CBAA	2	var_CBAA	var	refs=3
 00CBAC		var_CBAC	var	address taken; refs=3
 00CBAE	2	var_CBAE	var	refs=3
-00CBB2	1	var_CBB2	var	cinit; refs=0
-00CBB3	1	var_CBB3	var	refs=1
-00CBB4	2	var_CBB4	var	refs=1
+00CBB2	1	iq_flag	var	cinit; refs=0
+00CBB3	1	iq_count	var	refs=1
+00CBB4	7	iq_consts	var	refs=1
 00CBB6	2	var_CBB6	var	refs=1
 00CBB8	2	var_CBB8	var	refs=1
 00CBBA	1	var_CBBA	var	refs=1
 00CBBE	2	var_CBBE	var	cinit; refs=17
-00CBC0	1	var_CBC0	var	refs=6
-00CBC1	1	var_CBC1	var	cinit; refs=5
-00CBC2	1	var_CBC2	var	refs=2
+00CBC0	1	arm_rx_len	var	refs=6
+00CBC1	1	sci_tx_done	var	cinit; refs=5
+00CBC2	3	sci_end_tag	var	refs=2
 00CBC3	1	var_CBC3	var	refs=2
 00CBC4	1	var_CBC4	var	refs=2
-00CBC6		var_CBC6	var	address taken; refs=4
+00CBC6	12	sci_tx_state	var	address taken; refs=4
 00CBC8	1	var_CBC8	var	refs=2
-00CBD2		var_CBD2	var	address taken; refs=3
+00CBD2	16	sci_rx_ring	var	address taken; refs=3
 00CC00		var_CC00	var	address taken; refs=1
 00CC40		var_CC40	var	address taken; refs=153
 00CC55	1	var_CC55	var	refs=1
@@ -751,7 +756,7 @@ addr	size	name	kind	notes
 00CC5A	1	var_CC5A	var	refs=1
 00CC6B	1	var_CC6B	var	refs=1
 00CC6C	1	var_CC6C	var	refs=1
-00CC80		var_CC80	var	address taken; refs=3
+00CC80	300	sci_rx_buf	var	address taken; refs=3
 00CDAC	1	var_CDAC	var	cinit; refs=4
 00CDAD	1	var_CDAD	var	cinit; refs=5
 00CDAE	1	var_CDAE	var	cinit; refs=4
@@ -1116,7 +1121,7 @@ addr	size	name	kind	notes
 00D166	2	var_D166	var	refs=4
 00D168	2	var_D168	var	refs=4
 00D16A	2	var_D16A	var	refs=5
-00D16C	16	var_D16C	var	address taken; cinit; refs=4
+00D16C	16	os_unmap_tbl	var	address taken; cinit; refs=4
 00D180	1	var_D180	var	cinit; refs=4
 00D181	1	var_D181	var	cinit; refs=4
 00D182	1	var_D182	var	cinit; refs=3
@@ -1342,15 +1347,15 @@ addr	size	name	kind	notes
 00D44F	1	var_D44F	var	refs=3
 00D45E	1	var_D45E	var	refs=3
 00D45F	1	var_D45F	var	refs=5
-00D480	1	var_D480	var	cinit; refs=5
-00D482		var_D482	var	address taken; refs=2
-00D486	1	var_D486	var	address taken; cinit; refs=3
+00D480	1	boot_rx_active	var	cinit; refs=5
+00D482	4	FlashStatus	var	address taken; refs=2
+00D486	5	boot_reply	var	address taken; cinit; refs=3
 00D487	1	var_D487	var	refs=2
 00D488	1	var_D488	var	refs=2
 00D489	1	var_D489	var	refs=1
 00D48A	1	var_D48A	var	refs=1
-00D4C0	1	var_D4C0	var	address taken; cinit; refs=4
-00D540	1	var_D540	var	address taken; cinit; refs=8
+00D4C0	70	boot_prog_buf	var	address taken; cinit; refs=4
+00D540	140	boot_rx_frame	var	address taken; cinit; refs=8
 00D541	1	var_D541	var	refs=3
 00D542	1	var_D542	var	refs=2
 00D543	1	var_D543	var	refs=2
@@ -1517,13 +1522,13 @@ addr	size	name	kind	notes
 00D72D	1	var_D72D	var	refs=10
 00D72E	1	var_D72E	var	refs=6
 00D731		var_D731	var	address taken; refs=3
-00D740	1	var_D740	var	cinit; refs=5
-00D741	1	var_D741	var	cinit; refs=10
+00D740	1	bms_relay_idle	var	cinit; refs=5
+00D741	1	bms_relay_active	var	cinit; refs=10
 00D742	1	var_D742	var	cinit; refs=3
 00D743	1	var_D743	var	cinit; refs=12
 00D744	1	var_D744	var	cinit; refs=3
 00D745	1	var_D745	var	cinit; refs=2
-00D746	1	var_D746	var	cinit; refs=5
+00D746	1	bms_tx_state	var	cinit; refs=5
 00D747	1	var_D747	var	cinit; refs=15
 00D748	1	var_D748	var	cinit; refs=5
 00D749	1	var_D749	var	cinit; refs=8
@@ -1546,11 +1551,11 @@ addr	size	name	kind	notes
 00D75A	1	var_D75A	var	cinit; refs=3
 00D75B	1	var_D75B	var	cinit; refs=10
 00D75C	1	var_D75C	var	cinit; refs=4
-00D75D	1	var_D75D	var	cinit; refs=10
+00D75D	1	bms_tx_len	var	cinit; refs=10
 00D75E	1	var_D75E	var	cinit; refs=2
 00D75F	1	var_D75F	var	cinit; refs=3
 00D760	1	var_D760	var	cinit; refs=2
-00D761	1	var_D761	var	cinit; refs=5
+00D761	1	bms_tx_pos	var	cinit; refs=5
 00D780	1	var_D780	var	address taken; cinit; refs=8
 00D781	1	var_D781	var	refs=2
 00D783	1	var_D783	var	refs=1
@@ -1563,19 +1568,19 @@ addr	size	name	kind	notes
 00D7A0	1	var_D7A0	var	refs=1
 00D7A1	1	var_D7A1	var	refs=1
 00D7A2	1	var_D7A2	var	refs=1
-00D800	1	var_D800	var	address taken; cinit; refs=11
+00D800	128	bms_tx_buf	var	address taken; cinit; refs=11
 00D801	1	var_D801	var	refs=7
 00D802	1	var_D802	var	refs=7
 00D803	1	var_D803	var	refs=7
 00D804	1	var_D804	var	refs=7
 00D805	1	var_D805	var	refs=7
-00D880	1	var_D880	var	refs=6
-00D881	1	var_D881	var	refs=9
-00D882	1	var_D882	var	refs=13
-00D884	2	var_D884	var	refs=3
-00D886	2	var_D886	var	refs=9
-00D888	2	var_D888	var	refs=7
-00D8C0		var_D8C0	var	address taken; refs=9
+00D880	1	os_cur	var	refs=6
+00D881	1	os_next	var	refs=9
+00D882	1	os_ready	var	refs=13
+00D884	2	os_stack_free	var	refs=3
+00D886	2	os_cur_tcb	var	refs=9
+00D888	2	os_next_tcb	var	refs=7
+00D8C0	64	os_tcb	var	address taken; refs=9
 00D8C2		var_D8C2	var	address taken; refs=3
 00D8C3		var_D8C3	var	address taken; refs=3
 00D8CA	1	var_D8CA	var	refs=1
@@ -1645,7 +1650,7 @@ addr	size	name	kind	notes
 00D9B4	1	var_D9B4	var	refs=1
 00D9C2	1	var_D9C2	var	refs=2
 00D9C3	1	var_D9C3	var	refs=1
-00D9C6		var_D9C6	var	address taken; refs=2
+00D9C6	32	adc_dma_buf	var	address taken; refs=2
 00D9C7	1	var_D9C7	var	refs=1
 00D9C8	1	var_D9C8	var	refs=1
 00D9C9	1	var_D9C9	var	refs=1
@@ -1677,7 +1682,7 @@ addr	size	name	kind	notes
 00D9E3	1	var_D9E3	var	refs=1
 00D9E4	1	var_D9E4	var	refs=1
 00D9E5	1	var_D9E5	var	refs=1
-00DA00		var_DA00	var	address taken; refs=1
+00DA00		os_stack	var	address taken; refs=1
 00E000		var_E000	var	address taken; refs=1
 00FFFF		var_FFFF	var	address taken; refs=2
 010000		var_10000	var	address taken; refs=1

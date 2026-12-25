@@ -51,18 +51,21 @@ cinit_order = [
     "blob:72",    # 0x3F3A73 mppt: 0xCDAC..
     "blob:61",    # 0x3F3ABB arm_link: 0xD900..
     "blob:32",    # 0x3F3AF8 op_states: 0xCF88..
-    "blob:19",    # 0x3F3B18 0xD16C, 16 words
-    "blob:16",    # 0x3F3B2B boot_flash_loader: 0xD480..
+    "os_main",
+    "boot_flash_loader",
     "rts:exit.obj",
     "current_ctrl",
     "rts:_lock.obj",
-    "blob:4",     # 0x3F3B58 iq_consts: 0xCBB2
-    "blob:4",     # 0x3F3B5C sci: 0xCBC1
+    "iq_consts",
+    "sci",
     "rts:errno.obj"]
 
 # Linker boundary symbols are aliases, not separate bytes of the image.
 [symbols]
 RamfuncsLoadStart = 0x3F1D8A
+RamfuncsLoadSize = 0x175B
+RamfuncsRunStart = 0x8000
+BootRamfuncsRunStart = 0x0400
 BootRamfuncsLoadStart = 0x3F5004
 BootRamfuncsLoadEnd = 0x3F527B
 Flash_Program = 0x3FFEBB

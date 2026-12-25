@@ -1,0 +1,46 @@
+addr	name	evidence
+000D02	Flash_CallbackPtr	boot ROM flash API variable, cleared by boot_flash_loader
+000D04	Flash_CPUScaleFactor	boot ROM flash API variable, set to the 90 MHz scale factor
+001000	DmaRegs	TI F2806x register frame
+006840	EPwm2Regs	TI F2806x register frame
+006940	EPwm6Regs	TI F2806x register frame
+006A00	ECap1Regs	TI F2806x register frame
+006F80	GpioCtrlRegs	TI F2806x register frame
+006FC0	GpioDataRegs	TI F2806x register frame
+00C0C0	meas_fast	InitAdc clears 44 words
+00C1C0	adc_ch	InitAdc clears 60 words
+00CB8C	CpuTimer2	TI's struct CPUTIMER_VARS filled by timer2_init
+00CB9C	adc_offsets	5 pairs of (offset, sum) filled by adc_offset_measure
+00CBB2	iq_flag	.cinit record 0; no user
+00CBB3	iq_count	iq_consts_init clears it
+00CBB4	iq_consts	iq_consts_init
+00CBC0	arm_rx_len	counted by arm_link.c? file-order slot of sci.c's block; no other evidence
+00CBC1	sci_tx_done	set to 1 by sci_tx(0) after the last byte
+00CBC2	sci_end_tag	sci_rx keeps relay frame bytes 4..6 here
+00CBC6	sci_tx_state	2 blocks of 6 words, sci_send and sci_tx
+00CBD2	sci_rx_ring	2 blocks of 8 words, sci_rx and ring_read
+00CC80	sci_rx_buf	2 x 150 words, ring_reset
+00D16C	os_unmap_tbl	16 word table read by os_highest
+00D480	boot_rx_active	set when a byte arrives, boot_flash_loader
+00D482	FlashStatus	last argument of Flash_Erase and Flash_Program
+00D486	boot_reply	the reply frame boot_flash_loader sends
+00D4C0	boot_prog_buf	the 64 words given to Flash_Program
+00D540	boot_rx_frame	the frame boot_flash_loader receives
+00D740	bms_relay_idle	cleared by sci_rx(1) while the relay runs
+00D741	bms_relay_active	sci_rx joins the two ports while it is 1
+00D746	bms_tx_state	sci_tx(1) sets 1 after the last byte
+00D75D	bms_tx_len	sci_tx(1) compares bms_tx_pos with it
+00D761	bms_tx_pos	sci_tx(1)'s index into bms_tx_buf
+00D800	bms_tx_buf	sci_tx(1) sends from it
+00D880	os_cur	os_sched, os_start
+00D881	os_next	os_highest's result
+00D882	os_ready	bit per task, os_post sets, os_wait clears
+00D884	os_stack_free	os_task_create's stack allocator
+00D886	os_cur_tcb	os_cpu_a.asm
+00D888	os_next_tcb	os_cpu_a.asm
+00D8C0	os_tcb	8 blocks of 8 words, os_init_tcbs
+00D9C6	adc_dma_buf	InitDmaAdc's destination
+00DA00	os_stack	os_init_stack
+3F17CD	os_stack_init	called by os_task_create with the task entry and the stack; builds the first frame
+3F1C03	os_tick	called by timer2_isr; counts the ticks of the 8 TCBs
+3F1C25	os_sleep	sets a TCB's period, waits, sets it again (no caller)

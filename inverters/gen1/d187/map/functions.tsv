@@ -365,7 +365,7 @@ addr	size	name	kind	notes
 3F1702	58	LL$$MOD	rts	member=ll_div.obj
 3F173C	47	ULL$$DIV	rts	member=ll_div.obj
 3F176B	98	ULL$$MOD	rts	member=ll_div.obj
-3F17CD	187	avg_win_step	c	
+3F17CD	187	os_stack_init	c	
 3F1888	55	os_wait	c	
 3F18BF	14	os_take_events	c	unreferenced
 3F18CD	36	os_post	c	
@@ -386,8 +386,8 @@ addr	size	name	kind	notes
 3F1B3F	22	os_sched_isr	c	unreferenced
 3F1B55	88	sinf	rts	member=s_sinf.obj; alias=_sin
 3F1BAD	86	c_int00	rts	member=boot.obj
-3F1C03	34	os_sleep	c	
-3F1C25	41	os_stack_init	c	unreferenced
+3F1C03	34	os_tick	c	
+3F1C25	41	os_sleep	c	unreferenced
 3F1C4E	70	copy_in	rts	member=cpy_tbl.obj
 3F1C94	16	os_start_high	c	
 3F1CA4	35	os_ctx_sw_isr	c	ref=const
