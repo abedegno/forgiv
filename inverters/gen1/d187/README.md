@@ -70,8 +70,9 @@ that alter behaviour:
 
 The battery's response to the meter did not change: the half step to each new setpoint in
 `batt_power_setpoint` is the same in D189, and the meter polling is the same in ARM 193. On the ARM side
-A187 adds HR166: at 1, many settings writes stay in RAM and are not saved to the EEPROM. A453, whose package is
-labelled "RTCL Function added", adds the same checks of HR166 to A451, so RTCL is probably HR166.
+A187 adds HR166: at 1, many settings writes stay in RAM and are not saved to the EEPROM. GivEnergy's release
+notes call this Real Time Control Logic (RTCL) and also list the import limit and a BMS restart (the HR4
+write) for 187. They give the faster response, compared with the 4xx series, to an earlier 1xx release.
 
 ## Things worth knowing
 
