@@ -81,7 +81,7 @@ void BSP_SetTime(int unit) {
     TIM_Cmd(TIM2_BASE, 1);
 }
 
-/* Busy-waits n delay units of TIM2 (TIM2_IRQHandler counts BSP_delay down). */
+/* Busy-waits duration delay units of TIM2 (TIM2_IRQHandler counts BSP_delay down). */
 void BSP_Delay(int duration, int unit) {
 
     BSP_delay = duration;
@@ -92,7 +92,7 @@ void BSP_Delay(int duration, int unit) {
     return;
 }
 
-/* Waits n milliseconds. */
+/* Waits ms milliseconds. */
 void USB_OTG_BSP_mDelay(int ms) {
 
     BSP_Delay(ms, 1);
@@ -106,7 +106,7 @@ void USB_OTG_BSP_ConfigVBUS(uint unused_core) {
     return;
 }
 
-/* Waits n microseconds. */
+/* Waits us microseconds. */
 void USB_OTG_BSP_uDelay(int us) {
 
     BSP_Delay(us, 2);

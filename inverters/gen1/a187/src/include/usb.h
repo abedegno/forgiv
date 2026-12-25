@@ -249,7 +249,7 @@ int disk_write(int param_1, int param_2, int param_3, int param_4);
 void task_usb();
 void usb_cdc_line_coding_init();
 void usb_check_update_files();
-int usb_disk_getfree(int path, int *free_kb, int *total_kb);
+int usb_disk_getfree(int path, int *total_kb, int *free_kb);
 void usb_host_port_resume(USB_OTG_CORE_HANDLE *pdev);
 void usb_host_port_suspend(USB_OTG_CORE_HANDLE *pdev);
 void usb_read_msn_file();

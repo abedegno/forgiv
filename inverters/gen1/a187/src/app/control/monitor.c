@@ -118,14 +118,14 @@ int fault_check_mode() {
 /* Dead. 1 when no fault is set. */
 uchar fault_none() { return fault_flags == 0; }
 
-/* Buzzer pin low. */
+/* PB5 low (output_drive_pin_set). */
 void output_drive_off() {
 
     output_drive_pin_set(0);
     return;
 }
 
-/* Buzzer pin high. */
+/* PB5 high. */
 void output_drive_on() { output_drive_pin_set(1); }
 
 /* Dead. Increments a byte counter and wraps it from above max back to min. */
@@ -143,7 +143,7 @@ int counter_wrap_inc(int count, int min_count, int max_count) {
                          at or below HR114 + 1 and no calibration runs (inference: "battery at
                          reserve"); LED 2 on for charge status 6 or the meter fault
      mode 3 (fault)      LED 2 on
-     mode 0 (waiting)    both on for 1 s, off for 1 s
+     mode 0 (waiting)    LED 1 on for 1 s, off for 1 s; LED 2 with it when mode 1 would light it
      mode 4 (update)     alternate, 0.8 s each, until the DSP update reaches step 0xA3
      mode 2              LED 2 blinks */
 void led_status_update() {
@@ -683,12 +683,13 @@ void batt_soc_from_voltage() {
 }
 
 /* Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand
-   response (inference from the 2/40/70/100 % steps and the Australian grid codes):
+   response (inference from the 2/48/73/100 % steps and the numbering DRM0 to DRM4):
 
-     DRM0 (bits 8-9): not 0 sets drm0_run_allowed; 0 clears it, except on grid code 8, where 0 sets
-         the limit to 2 % instead (the lines below then change it again);
-     while the inverter exports, the first mode at 1 among DRM1/2/3/4 (bits 0-1, 2-3, 4-5, 6-7)
-         counts; while it imports, the first at 0;
+     DRM0 (bits 8-9): not 0 allows running (drm0_run_allowed = 1, sent to the DSP as its enable);
+         0 asks for a stop, except on grid code 8, where 0 sets the limit to 2 % instead (the
+         lines below then change it again);
+     while the inverter gives power (p_inverter_dsp above 0), the first mode at 1 among
+         DRM1/2/3/4 (bits 0-1, 2-3, 4-5, 6-7) counts; otherwise the first at 0;
      DRM1 gives 2 %, DRM2 48 %, DRM3 73 %; DRM4 raises the limit by 3 a call up to 100 %.
 
    From a limit below 4 % DRM2, DRM3 and "no mode" first count up to 4 by ones; with no mode the
@@ -810,7 +811,7 @@ void power_flow_update() {
    - the CT direction: with HR42 = 2 or 3 (automatic), CT power more than 5000 above the inverter
      output for 16 captures flips HR42 between 2 and 3; HR42 0 or 2 means "not reversed";
    - SOC and battery temperature: lithium (HR54 = 1) takes the DSP's SOC and temperature,
-     lead acid computes them (both 0 at charge status 7);
+     lead acid computes them, and has both at 0 at charge status 7;
    - the power flow, the fault LED (only with HR113 = 1), the fault code;
    - the EEPROM: when the boot load failed, retry the dirty blocks at pass 100 and 200, then save
      over them; otherwise, after the save delay, eeprom_save_dirty; after 6 failed saves the

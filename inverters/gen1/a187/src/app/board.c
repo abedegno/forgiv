@@ -8,7 +8,7 @@
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
 /* board.c: board bring-up and the settings defaults. It sets up the GPIO, the three UARTs, the
-   ADC with DMA, TIM3 (the ADC trigger), the LEDs and the buzzer; it loads every EEPROM block at
+   ADC with DMA, TIM3 (the ADC trigger), the LEDs and the output drive pin PB5; it loads every EEPROM block at
    boot, falling back to defaults block by block; and it holds the per-country grid limit tables.
 
    Entry points: board_init (from main); cfg_load_defaults (also from the Modbus write handlers
@@ -29,9 +29,9 @@
      PA9/PA10  USART1 aux MCU link          PC10/PC11 UART4 DSP link
      PB10/PB11 USART3 RS485: the Modbus slave and the energy meters, DE on PB2
      PB0, PB1  status LEDs (led_set 2, 1)   PB9       fault LED
-     PA4       meter LED                    PB5       buzzer
+     PA4       meter LED                    PB5       output drive
      PB6/PB7   I2C SCL/SDA (EEPROM), PB8 EEPROM WP
-     PB12-PB15, PC6, PC7  panel indicators: load, PV, battery charge/discharge, charge status
+     PB12-PB15, PC6, PC7  panel indicators: load, PV, grid export, grid import, charge status
      PC9       output set by gpio_pc9_set (purpose not known)
      PD2       input, sampled in the ADC interrupt (a mains-cycle sync, inference)
      ADC: PA0-PA3, PC0, PC1, PC4, PC5: 8 conversions a scan by DMA
@@ -73,7 +73,7 @@ const ushort grid_limits_tbl[2][16][12] = {
      {1940, 2420, 4950, 5050, 100, 50, 8, 8, 30, 120, 2000, 50},
      {1980, 2420, 4800, 5100, 86, 40, 3, 3, 30, 401, 2000, 50}}};
 /* Second grid table, one row of 10 per country: limits copied to the "_out" set of settings
-   (HR63-70) and two more words (byte 0x12 is dci_trip_time_it, sent to the DSP on page 3). */
+   (HR63-70), then dci_limit_b and dci_trip_time_it. */
 const ushort grid_limits_tbl2[16][10] = {
     {1860, 2630, 4753, 5147, 8, 8, 6, 6, 2000, 50},
     {1860, 2630, 4753, 5147, 8, 8, 6, 6, 9000, 50},
@@ -104,7 +104,7 @@ const ushort grid_limits_tbl3[16][4] = {
 const ushort grid_limits_tbl4[16] = {2530, 2530, 2530, 2530, 2530, 2530, 2530, 2530, 2530,
                                      2530, 2530, 2530, 2530, 2530, 2530, 2530};
 
-/* Puts the run-time state in its start values: buzzer off, run mode 0, counters and flags
+/* Puts the run-time state in its start values: PB5 low, run mode 0, counters and flags
    cleared. The globals that still have a g_ address for a name are only ever cleared: nothing
    in the image reads them for a purpose, so they have no meaning to name. */
 void sys_runtime_vars_init() {
@@ -364,7 +364,7 @@ void cal_gains_validate_all() {
     return;
 }
 
-/* Loads the two per-country bytes the DSP gets on pages 2 and 3: the low byte of word 11 of the
+/* Loads dci_trip_time and dci_trip_time_it, which the DSP gets on pages 2 and 3: the low byte of word 11 of the
    country's row in grid_limits_tbl[grid_table_set] and of word 9 of its row in grid_limits_tbl2. */
 void grid_load_country_bytes() {
 
@@ -373,8 +373,8 @@ void grid_load_country_bytes() {
 }
 
 /* Copies the grid code's trip limits into the settings: HR71-78 and HR62/HR61 from
-   grid_limits_tbl, HR63-70 from tbl2, HR79-82 from tbl3, HR83 from tbl4, and two more words to
-   +0x69/+0x6B. The frequency limits get HR28 enable_60hz_freq_mode x 1000 added, so a 60 Hz grid
+   grid_limits_tbl, HR63-70 from tbl2, HR79-82 from tbl3, HR83 from tbl4, and dci_limit and
+   dci_limit_b. The frequency limits get HR28 enable_60hz_freq_mode x 1000 added, so a 60 Hz grid
    uses the 50 Hz rows shifted by 10.00 Hz (inference from the units, 0.01 Hz). */
 void grid_load_country_limits() {
     cfg_settings.inverter_start_time = grid_limits_tbl[grid_table_set][grid_country][8];
@@ -439,8 +439,9 @@ int grid_country_from_setting() {
     return 1;
 }
 
-/* Defaults of the grid-code and power-quality settings, the same for every country: HR123 24,
-   settings +0x75 5020, the power rates (active 100 %, reactive 0, PF 0), HR130-145 and others. */
+/* Defaults of the grid-code and power-quality settings, the same for every country: the
+   over-frequency droop 24 and start 50.20 Hz, the power rates (active 100 %, reactive 0, PF 0), no
+   reactive power mode, the reactive curves (HR130-145) and others. */
 void cfg_defaults_grid() {
 
     cfg_settings.hr128 = 1;
@@ -714,7 +715,8 @@ void led_meter_init() {
     return;
 }
 
-/* Drives PB5, the buzzer (inference from output_drive_on/off and TIM3_IRQHandler). */
+/* Drives PB5. It follows output_enabled (inv_output_enable_ctrl, TIM3_IRQHandler); what it is wired
+   to is not in the code. */
 void output_drive_pin_set(int level) {
 
     if (level == 0) {
@@ -822,7 +824,7 @@ void panel_gpio_init() {
     return;
 }
 
-/* Board bring-up, in order: panel, LED, fault LED, PD2, I2C, buzzer and meter LED pins, then
+/* Board bring-up, in order: panel, LED, fault LED, PD2, I2C, output drive and meter LED pins, then
    cfg_load_all (settings from the EEPROM), TIM3, ADC with DMA, PC9, the UARTs and the run-time
    variables. */
 void board_init() {
@@ -854,10 +856,10 @@ uchar hex_nibble_to_ascii(int nibble) {
     return (uchar)(nibble + 0x37);
 }
 
-/* The range check the Modbus handlers call for grid voltage and frequency limits (HR63-66,
-   71-74, 79-82): it accepts everything. Whether a real check was removed or never written is not
+/* The range check the Modbus handlers call for grid voltage (kind 0) and frequency (kind 1) limits
+   (HR63-66, 71-74, 79-82): it accepts everything. Whether a real check was removed or never written is not
    known. */
-uint cfg_limit_check(uint value, int lower_limit, int upper_limit) { return 1; }
+uint cfg_limit_check(uint country, int kind, int value) { return 1; }
 
 /* Drives PB2, the RS485 driver enable, and clears the release counter; SysTick_Handler
    releases it two ticks after the last byte has gone (uart_tx_isr_usart3 starts the count). */
@@ -1029,7 +1031,7 @@ void panel_led_load_set(int level) {
     return;
 }
 
-/* Drives PB15 (battery discharging). */
+/* Drives PB15: status_outputs_update lights it while ct_power is below 0, power taken from the grid. */
 void panel_led_import_set(int level) {
 
     if (level == 0) {
@@ -1040,7 +1042,7 @@ void panel_led_import_set(int level) {
     return;
 }
 
-/* Drives PB14 (battery charging). */
+/* Drives PB14: lit while ct_power is 0 or more, power given to the grid. */
 void panel_led_export_set(int level) {
 
     if (level == 0) {

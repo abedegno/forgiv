@@ -39,9 +39,9 @@
 #include "../../include/uart.h"
 
 /* Decides output_enabled: off at once while the DSP's frame byte 9 is 0, or HR53 = 0,
-   or (in run mode 1) a fault is set; otherwise on after 20 passes. output_drive_on/off follow
-   it (TIM3_IRQHandler drives PB5 while output_enabled is 1). Inference: the output relay or its
-   drive. */
+   or (in run mode 1) a fault is set; otherwise on after 20 passes. PB5 is steady high during
+   those passes; with output_enabled at 1 TIM3_IRQHandler drives it two interrupts high and one
+   low. That fits a relay coil held at reduced power (inference). */
 void inv_output_enable_ctrl() {
 
     if (dsp_output_permitted == 0 || cfg_settings.inverter_state == 0) {
@@ -73,7 +73,7 @@ void inv_output_enable_ctrl() {
     }
 }
 
-/* Dead. (x x gain + offset) >> 10, 0 when not positive. */
+/* Dead. (sample x gain + offset) >> 10, 0 when not positive. */
 uint calib_apply_q10(int sample, int gain, int offset) {
     uint scaled_value = 0;
 
@@ -146,12 +146,13 @@ typedef struct {
 #define BMS_PACKS ((bms_pack_signed_view_t *)((uchar *)bms_modules))
 
 /* The battery pack poll, once per task_measure pass (about every 20 ms, from the ADC window).
-   Every 500th call it moves to the next request (start 0 count 21, start 21 count 19, start 40
-   count 20, then start 0 again for the next device 1-5) and stages it for the DSP, unless the
-   previous request has not gone yet (then that request is skipped). When the DSP has delivered a
+   Every 500th call (about 10 s) it moves to the next request (start 0 count 21, start 21 count 19,
+   start 40 count 20) and stages it for the DSP, unless the previous request has not gone yet (then
+   that request is skipped). Step 3 asks for start 0 of the next device (1-5) and step 0 then asks
+   for it again, so a device takes four requests and its start 0 block is read twice. When the DSP has delivered a
    reply, it checks the device (1-5) and the echoed start (0, 21 or 40), stores each field into
-   bms_modules[device - 1] only when it is in range, and clears the reply area. After 2000 calls without a
-   BMS (bms_present 0) all six records are cleared on every call. The pack current is stored only
+   bms_modules[device - 1] only when it is in range, and clears the reply area. After 2000 calls
+   without a BMS (bms_present 0) all six records are cleared on every call. The pack current is stored only
    from 0 to 79999, so a negative one leaves the old value. No CRC, function
    code or matching-device check, no timeout. Last it counts packs whose status word has bit 0
    set into bms_packs_online (records 0-5; record 5 is never filled).
@@ -337,8 +338,9 @@ void bms_update_fail_flag_load() {
 }
 
 /* Task 0 (priority 0), every 25 ticks or on flag 2 (end of an ADC window): output enable; on
-   flag 1 flips measure_tick_toggle, which nothing reads; on flag 2, finishes the ADC zero offsets once (sum / 0x300) and computes the RMS of
-   channels 0 and 5 for the window (channel 0 forced to 0 while the DSP reports no grid voltage);
+   flag 1 flips measure_tick_toggle, which nothing reads; on flag 2, finishes the ADC zero offsets
+   once (sum / 0x300) and computes the RMS of channels 0 and 5 for the window (channel 0 forced to 0
+   while the DSP reports no grid voltage);
    then the pack poll and the update-failed flag. */
 void task_measure() {
     int unused_value;

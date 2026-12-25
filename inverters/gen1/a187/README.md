@@ -41,7 +41,12 @@ All of this is read from the source. None of it has been seen on an inverter.
   finishes the check.
 - **EEPROM blocks:** the settings are 0xC9 bytes, the gains 0x38 and the energy counters 0x7D. There
   are 16 grid codes, not 29.
-- **Indicators:** the panel uses PB12 to PB15, PC6 and PC7, and there is a meter LED on PA4.
+- **Indicators:** the panel uses PB12 to PB15, PC6 and PC7, and there is a meter LED on PA4. PB14 and
+  PB15 follow the sign of the grid power (`ct_power`): PB14 is on while the house exports and PB15
+  while it imports. They do not show whether the battery charges.
+- **PB5:** it follows `output_enabled`. It is steady high for 20 passes and then high for two out of
+  three TIM3 interrupts. A922 calls it the buzzer. The pattern fits a relay coil better, but the code
+  does not say what is on the pin (`inv_output_enable_ctrl`).
 
 ### Modbus (`comm/modbus_slave.c`)
 
@@ -62,6 +67,26 @@ All of this is read from the source. None of it has been seen on an inverter.
   0xAA starts the automatic direction check again.
 - **HR110 and HR114 on the DSP link:** they are in each other's place on pages 0 and 4
   (`dsp_link.c`).
+- **HR50 changes HR121:** a write of HR50 also sets HR121 to 0, by function 6 and function 16. HR121
+  matters only for grid code 4, where 0 leaves only the outer frequency limits active in D187.
+- **HR129:** at 1, the default, writes of HR51, HR52, HR122 and HR130 to HR137 are saved. At 0 they
+  stay in RAM.
+
+### Settings that do nothing in D187
+
+A187 takes these registers and sends them, or keeps them, but D187 does not act on them
+(`../d187/src/app/comm/`):
+
+- **HR33, HR128 and HR177:** D187 skips the bytes. HR311 is never sent.
+- **HR312:** D187 stores it and never reads it.
+- **HR317 (EPS enable):** D187 reads the bit and then decides by its own checks alone.
+- **HR130, HR132, HR134 and HR136:** the loads of the four power factor points are skipped. The power
+  factors in HR131, HR133, HR135 and HR137 are used.
+- **The calibration offsets (HR4354 to HR4378) and the gain in HR4106:** D187 uses only the other
+  eight gains.
+
+D187 never sends fault codes 25, 30 and 31, so the wait for them in `scheduler_periodic_update`
+never runs with it.
 
 ### Control
 
@@ -113,5 +138,17 @@ is cut once more.
 `map/functions.tsv` and `map/data.tsv` list every function and global with its address.
 `map/names.tsv` records where each name comes from, at A187's addresses; its `old` column keeps the
 placeholder name from the first extraction, which for most rows was A316's. `map/filenames.tsv`
-does the same for the files. The globals that still have an address for a name are ones the
-firmware never uses, or only clears.
+does the same for the files.
+
+## Names
+
+The settings and link fields that only the DSP explains are named after D187's use of them, and
+`settings.h` keeps the register number beside each. These still have a neutral name because neither
+half shows a meaning:
+
+- `hr31` (HR31 and HR32), `hr128`, `hr167`, `hr177`, `hr311`, `hr312`, `f74`, `fA7`, and `gain_hr4106`
+  with `offset_hr4363`.
+- Seven link fields, `dsp_p1_b21`, `dsp_p2_w12`, `dsp_p2_w14`, `dsp_p3_w03`, `dsp_p3_w05`, `dsp_p3_w07`
+  and `dsp_p3_b19`, and the two `dsp_fault_data` words: D187 always sends 0.
+- The 15 globals that have an address for a name. The firmware never uses them, or only clears them.
+- The grid codes other than 4 (Italy, from D187's CEI 0-21 test) and the fault codes 25, 30 and 31.

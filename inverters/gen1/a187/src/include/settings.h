@@ -291,7 +291,7 @@ void cal_gains_validate_all();
 uint calib_apply_q10(int sample, int gain, int offset);
 void calib_table_defaults();
 void cfg_defaults_grid();
-uint cfg_limit_check(uint value, int lower_limit, int upper_limit);
+uint cfg_limit_check(uint country, int kind, int value);
 void cfg_load_all();
 void cfg_load_defaults(int block);
 int grid_country_from_setting();

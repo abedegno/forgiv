@@ -11,8 +11,9 @@
    a 45-byte frame is in, else every 200 ticks); dsp_build_page and dsp_parse_page are theirs.
    Dead: fault_debounce_count.
    Data: dsp_tx_frame (45 bytes, and up to 1034 when the firmware relays reuse it), dsp_rx_frame,
-   dsp_tx_page (which of the 8 settings pages goes next), and the many globals the pages fill
-   (the dsp_pN_* names give the page and offset of fields whose meaning I could not tell).
+   dsp_tx_page (which of the 8 settings pages goes next), and the many globals the pages fill.
+   The names of those that only the DSP explains come from D187 (d187/src/app/comm/arm_link.c); the
+   ones still named dsp_pN_* (page and offset) are bytes D187 always sends as 0.
    Neighbours: drivers/uart.c (port 3), control/monitor.c (fault helpers, which use what this
    file receives), usb/usbh_usr.c (the DSP and BMS firmware relays run inside task_dsp_rx),
    control/measure.c (bms_poll, which reads and writes dsp_bms_raw).
@@ -21,21 +22,23 @@
    at 43-44. ARM to DSP (0x43):
 
      0      0x43
-     1      run mode (inv_run_mode)
-     2      fault_flags >> 4
+     1      run mode (inv_run_mode, RUN_*)
+     2      fault_flags >> 4: D187 takes bit 2 (FAULT_AUX_LINK) and bit 4 (0x100)
      3      active power rate HR50, capped by drm_power_limit (grid code 3 with HR41 = 1)
-     4      battery state: 2 if HR329 forcing, else 1 if charging or HR175, else 2 if
-            discharging, else 0
-     5-6    battery power setpoint: -ct_power / 10
+     4      battery force mode (FORCE_*): discharge if HR329 forcing, else charge if
+            charge_active or HR175, else discharge if discharge_active, else none
+     5-6    the power at the grid meter or CT, -ct_power / 10, signed, 1 W: positive is import.
+            D187 keeps it as meter_import_power and steers the battery by it when nothing is forced
      7      settings page number 0..7, rotating
      8-42   the page (dsp_build_page)
 
    DSP to ARM (0x44):
 
      0      0x44
-     1      run mode          2  charge status       3-6  fault word (32 bits)
-     7-8    warning word (IR57)
-     9      dsp_output_permitted (0 keeps the output off, inv_output_enable_ctrl)
+     1      run mode (RUN_*)  2  charge status (CHG_*)  3-6  fault word (32 bits)
+     7-8    warning word (IR57, WARN_*): byte 7 the BMS's alarm, byte 8 the DSP's battery warnings
+     9      dsp_output_permitted: D187's relay test has passed (0 keeps the output off,
+            inv_output_enable_ctrl)
      10-11  peek_value (HR25 when HR23 selects the DSP)
      12     telemetry page number 0..6
      13-42  the page (dsp_parse_page)
@@ -60,8 +63,8 @@
 #include "../../include/uart.h"
 #include "../../include/usb.h"
 
-/* Dead. A debounce counter: while value > limit it counts up to max and then sets fault bit
-   0x100; otherwise returns 0. */
+/* Dead. A debounce counter: while value > limit it returns count + 1, and from threshold on it
+   sets fault bit 0x100 instead; otherwise it returns 0. */
 int fault_debounce_count(int unused_fault, uchar count, int threshold, int value, int limit) {
 
     if (value > limit) {
@@ -76,8 +79,9 @@ int fault_debounce_count(int unused_fault, uchar count, int threshold, int value
 }
 
 /* Counts dsp_link_settle_count up to 500 once the ADC offsets are known (adc_offset_state 2).
-   task_dsp_rx calls it after 10 good frames with pages 0-3 seen. The count's reader is not in
-   this file. */
+   task_dsp_rx calls it after 10 good frames with pages 0-3 seen. Nothing reads the count, and
+   the difference between the DSP's grid voltage and the ARM's own is worked out and dropped, so
+   the function has no effect. */
 void dsp_link_settle_tick() {
     ushort v_diff;
 
@@ -92,29 +96,38 @@ void dsp_link_settle_tick() {
     v_diff = abs(v_ac_dsp - adc_rms_ch0);
 }
 
-/* Unpacks the telemetry page that starts at dsp_rx_frame[off] (off is 12). Offsets below are
-   from the page number byte; words are big-endian.
+/* Unpacks the telemetry page that starts at dsp_rx_frame[frame_idx] (12). Offsets below are
+   from the page number byte; words are big-endian. "0" marks a field D187 always sends as 0.
 
-     page 0: 2 PV1 V, 4 PV1 I, 6-9 PV1 P, 10 PV2 V, 12 PV2 I, 14 inv_countdown, 16 sys_mode,
-             17 load_percent_dsp, 19 inverter power / 10 (signed), 21 SOC (batt_soc_dsp),
-             22 battery V (0.01 V), 24 battery I (0.01 A), 26 battery P, 28 battery temperature
-     page 1: 1 grid current, 3 PF, 5 grid frequency, 7 grid voltage, (9-12 skipped),
-             13 bus voltage, 15-18 apparent power, 19 DSP version (HR19), 21 dsp_p1_b21,
-             22 high bus voltage, 24 EPS voltage, 26 EPS frequency
-     page 2: 1 pv_input_mode_dsp, 2-5 PV2 P, 6-9 HR4/HR5, 10 BMS capacity (HR55 read-back),
-             12/14 two words, 16 battery "full" byte, 17-20 p_reactive_dsp, 21 BMS chip version
-             (HR46), 23 BMS firmware version (HR18)
-     page 3: 1 fault data 2, 3/5/7 words, 9 fault data 1, 11 word, 13 fault code,
-             14 word, 16 DSP firmware version, 18 battery state, 19 dsp_p3_b19,
-             20-29 the BMS serial (BMS HR5-9; served as HR8-12)
-     page 4: 1 auto test state, 2-15 words and bytes (IR225-234), 16 bms_relay_request (asks for the
-             battery firmware relay, task_schedule), 17 BMS-present word, 19 word,
-             21-30 DSP fault words bytes 0-9 (CF12-CF16)
+     page 0: 2 PV1 V, 4 PV1 I, 6-9 PV1 P, 10 PV2 V, 12 PV2 I, 14 inv_countdown (s to the
+             connection), 16 sys_mode (1 while there is no grid fault), 17 load_percent_dsp,
+             19 inverter power in W (signed; the EPS apparent power off grid), 21 SOC,
+             22 battery V (0.01 V), 24 battery I (0.01 A), 26 battery P in W, positive =
+             discharge (D187 scales it by 1.03 in a discharge and 0.97 in a charge),
+             28 battery temperature (0.1 degC)
+     page 1: 1 grid current, or EPS current off grid (x 10), 3 PF, 5 grid frequency, 7 grid
+             voltage (0.1 V), (9-12 skipped, 0), 13 bus voltage, 15-18 apparent power,
+             19 DSP version (HR19), 21 dsp_p1_b21 (0), 22 high bus voltage, 24 EPS voltage and
+             26 EPS frequency (the grid's while it is there)
+     page 2: 1 pv_input_mode_dsp (0 none, 1 PV1, 2 PV2, 4 both on one source, 5 separate),
+             2-5 PV2 P, 6-9 grid_power_max_pv (HR4/HR5: the most power to the grid with PV),
+             10 BMS capacity (HR55 read-back), 12/14 dsp_p2_w12 and w14 (0), 16 battery "full"
+             byte, 17-20 p_reactive_dsp (never negative: a square root), 21 BMS HR0, the chip
+             version (HR46), 23 BMS firmware version (HR18)
+     page 3: 1 fault data 2 (0), 3/5/7 words (0), 9 fault data 1 (0), 11 leakage_rms_dsp,
+             13 fault code (0; fault_code_update sets the real one), 14 dc_component_dsp, 16 DSP
+             firmware version, 18 battery state (0), 19 dsp_p3_b19 (0), 20-29 the BMS serial (BMS
+             HR5-9; served as HR8-12)
+     page 4: the auto test of grid code 4: 1 state, 2 step, 3 count, 5 test value, 7 trip time,
+             9 result, 10 limit value, 12 trip value, 14 time limit (IR225-234). While it is off
+             D187 skips these bytes. 16 bms_relay_request (BMS HR14 is 1: asks for the battery
+             firmware relay, task_schedule), 17 BMS-present word, 19 the trip value kept,
+             21-30 DSP fault words bytes 0-9 (CF12-CF16: fault_grid1, grid2, eps, batt, pv)
      page 5: 1 "BMS data valid"; when 1: 2 sub-page 0..4, 3-22 twenty raw bytes of the BMS's
              FC4 reply into dsp_bms_raw + 2 + 20 x sub-page; sub-page 4 (or above) sets the
              "reply ready" byte for bms_poll; frame bytes 0x23/0x24 the BMS charge and discharge
              limits in A, also taken only while byte 1 is 1
-     page 6: 1-6 DSP fault words bytes 10-15
+     page 6: 1-6 DSP fault words bytes 10-15 (fault_stop1, fault_stop2, batt_blocks)
 
    PV1 and PV2 power are replaced by pv_power_override / 2 while that is above 300. Pages 0-3 set
    bits 1, 2, 4, 8 of dsp_rx_pages_seen. Every page clears the DSP link fault. */
@@ -373,31 +386,33 @@ typedef __packed struct {
     uchar rx_ready;
 } bms_mailbox_t;
 
-/* Writes settings page dsp_tx_page into dsp_tx_frame from byte off (7): the page number, then
-   (offsets from the page number byte; words big-endian):
+/* Writes settings page dsp_tx_page into dsp_tx_frame from byte frame_idx (7): the page number, then
+   (offsets from the page number byte; words big-endian; settings.h says what each register is.
+   (-) marks a field D187 does not use):
 
      page 0: 1 HR2, 3 HR61, 5 HR60 PV start voltage (1550 while HR175 = 1), 7 HR125, 8 HR1,
-             10 HR50 (DRM cap), 11 HR51, 12 HR52, 14 HR110, 15 charge_active,
+             10 HR50 (DRM cap; (-), D187 takes frame byte 3), 11 HR51, 12 HR52, 14 HR110, 15 charge_active,
              16 discharge_active, 17 the battery mode: HR27, 0 while HR29 is set, or
              battery_power_mode_now with HR110 = 100 and HR27 = 1, 18 HR53 (or drm0_run_allowed for
-             grid code 3 with HR41 = 1 and HR53 = 1), 19 dsp_ignored_mode_byte,
-             20 HR122, 21 dsp_pv_bus_mode_byte, 22 HR62, 24 0, 25 HR33, 26 settings +0x74,
+             grid code 3 with HR41 = 1 and HR53 = 1), 19 dsp_ignored_mode_byte (-),
+             20 HR122, 21 dsp_pv_bus_mode_byte (-), 22 HR62, 24 0, 25 HR33 (-), 26 f74 (-),
              27 HR54, 28 HR55, 30 charger, 32 heatsink, 34 battery temperature
      page 1: 1-4 p_eps_sample, 5 HR97, 7 HR98, 9-34 HR72, 71, 74, 73, 64, 63, 66, 65, 80, 79,
              76, 75, 78, 35 auto test state (0 or 1)
-     page 2: 1-14 HR77, 68, 67, 70, 69, 82, 81, 15 cfg_changed_flags, 16 grid country byte a,
-             17 HR128, 18 HR123, 19 HR83, 21 HR121, 22 HR143, 23 HR142, 24 HR144, 26 HR145,
-             28 HR26, 30 HR28, 31 HR29, 32 meter_ct_age
-     page 3: 1-24 HR130-141, 25 grid country byte b, 26 settings +0x75, 28 HR24 peek address,
-             30 meter_ct_age, 31 settings +0xA7 (0)
-     page 4: 1 meter_ct_age, 2 HR124, 3 dsp_reserved_page4_word (always 0), 5 dci_limit,
+     page 2: 1-14 HR77, 68, 67, 70, 69, 82, 81, 15 cfg_changed_flags, 16 dci_trip_time,
+             17 HR128 (-), 18 HR123, 19 HR83, 21 HR121, 22 HR143, 23 HR142, 24 HR144, 26 HR145,
+             28 HR26, 30 HR28, 31 HR29, 32 meter_ct_age (-)
+     page 3: 1-24 HR130-141 (HR130, 132, 134 and 136 (-)), 25 dci_trip_time_it,
+             26 ofr_start_freq, 28 HR24 peek address, 30 meter_ct_age (-), 31 fA7 (-)
+     page 4: 1 meter_ct_age (-), 2 HR124, 3 dsp_reserved_page4_word (always 0; (-)), 5 dci_limit,
              7 dci_limit_b, 9 HR175, 10 HR109, 11 HR176, 12 HR111, 13 HR112 (12 and 13 the
              *_limit_now pair instead while batt_line_res_high is set, which nothing in this
-             image does), 14 HR114 (4 while HR329 forcing), 15 HR115, 16 pv_power_override,
-             18 HR177, 19 bms_update_pending, 20 HR200,
+             image does), 14 HR114 (4 while HR329 forcing), 15 HR115, 16 pv_power_override (-),
+             18 HR177 (-), 19 bms_update_pending (D187 writes BMS HR2), 20 HR200 (BMS HR3),
              21 meter link state (meter_link_state with meters, else aux link fault bit)
-     page 5: 1-24 calibration gains and offsets 0-5, 25 meter_ct_age, 35 HR201 request
-     page 6: 1-12 gains and offsets 6-8, 13 BMS request flag, 14-20 the BMS request (device,
+     page 5: 1-24 six calibration gains, each with its offset (-), in the order of cal_gains_t,
+             25 meter_ct_age (-), 35 HR201 request (BMS HR4)
+     page 6: 1-12 gain_hr4106 (-), gain_power, gain_batt_v and their offsets (-), 13 BMS request flag, 14-20 the BMS request (device,
              4, start, count; staged by bms_poll), 23 HR300-303, 31 HR178, 33 HR305
      page 7: 1 HR306, 3 HR307, 5 HR308, 7 HR309, 9 HR310, 10 HR101,
              11 HR312, 13 HR313, 14 HR314, 15 HR315, 17 HR316, 19 HR102, 21 HR318,
@@ -406,8 +421,8 @@ typedef __packed struct {
    Side effects: page 4 clears HR175 (batt_cal_request) after more than 300 page-4 frames in a
    row with batt_voltage > 540 and batt_current > 1000. In the units used elsewhere (0.01 V and
    0.01 A) that is 5.40 V, which a connected pack always exceeds, and 10.00 A; page 5
-   sends the HR201 request (the DSP then writes 1 to the BMS's HR4) in 5 frames and then clears
-   it; page 6 clears the BMS request flag, so each pack poll request goes out once. */
+   sends the HR201 request (the DSP then writes 1 to the BMS's HR4, its restart) in 5 frames and
+   then clears it; page 6 clears the BMS request flag, so each pack poll request goes out once. */
 void dsp_build_page(uchar frame_idx, int unused_page) {
     ushort word_value;
 
@@ -795,16 +810,17 @@ void task_dsp_tx() {
 /* Task 1 (priority 1). Three jobs:
    - the battery firmware relay (dsp_flash_mode 1): bms_fw_update_process every 100 ticks;
    - the DSP firmware update (dsp_flash_step > 0) and the ARM self-update flag: save the energy
-     counters, set run mode 4, stop tasks 0, 5 and 6 and TIM3, and run dsp_fw_update_process every
-     10 ticks;
+     counters, set run mode 4, stop tasks 0, 4 and 5 (measure, monitor, schedule) and TIM3, and
+     run dsp_fw_update_process every 10 ticks;
    - otherwise, on flag 8 (45 bytes of a 0x44 frame in), check the CRC and take run mode, charge
      status, faults (the DSP's bits with the ARM's own bits 6-11 kept), the warning word, then the
-     page. 50 bad frames, or 50 wake-ups without a frame, set the DSP link fault (0x80).
+     page. The 51st bad frame in a row, or the 51st wake-up without a frame, sets the DSP link
+     fault (0x80).
 
    The calibration (HR29 soc_force_adjust) is advanced here, on every good frame while HR29 is
-   non-zero: warning bit 0x800 sets HR29 bit 1 (the "empty" end, inference); otherwise bit 0x400
-   or bit 0x002 sets bit 2 (the "full" end); HR29 >= 7 ends it (0). Each change is saved. Which
-   BMS bits the DSP maps to 0x800, 0x400 and 0x002 is in the DSP (a316/docs/battery.md, section 5).
+   non-zero: WARN_BMS_EMPTY sets CALIB_EMPTY; otherwise WARN_BMS_FULL or WARN_BATT_OV sets
+   CALIB_FULL; CALIB_COMPLETE ends it (0). Each change is saved. In D187 the first two are bits 3
+   and 2 of BMS HR20 and the third is its own battery over-voltage warning.
 
    The CRC is checked on every flag-8 wake-up over whatever is in dsp_rx_frame; dsp_rx_idx is
    then reset whether or not a whole frame came in. */

@@ -12,15 +12,15 @@
    Data: the ADC accumulators (adc_sample_*, adc_sumsq_*, adc_cycle_*, adc_offset_*), the
    waveform capture adc_wave_buf, the aux link receive state (aux_rx_*, aux_wave_buf, drm_bits).
    Neighbours: drivers/uart.c (the queue code the UART handlers call), control/measure.c and
-   control/monitor.c (which use the ADC sums and the aux pages), board.c (pins, buzzer, DE pins),
+   control/monitor.c (which use the ADC sums and the aux pages), board.c (pins, DE pins),
    rtos (OSTimeTick, os_flags_post), the USB host library.
 
    The measuring scheme, as the code shows it: TIM3 starts an 8-channel ADC scan at about 9.6
    kHz; each end of scan, ADC1_2_IRQHandler takes channels 0, 5 and 7 (offset removed and
    scaled), squares and sums them, and closes a window on each debounced level change of PD2. At
    the end of a window it copies the sums to adc_cycle_* and posts event flag 2 to task_measure.
-   During the first 0xE400 samples it averages the zero offsets of channels 0, 1 and 5
-   (adc_offset_state 0, 1; task_measure divides the sums and sets state 2). Which signal each
+   After start-up it waits 0xE100 samples and sums the next 0x300 of channels 0, 1 and 5 for
+   their zero offsets (adc_offset_state; task_measure divides the sums). Which signal each
    channel carries is not in the code; channel 0 is the one compared with the aux MCU's waveform
    for the CT power (monitor.c).
 
@@ -87,8 +87,8 @@ void SVC_Handler() { return; }
 void DebugMon_Handler() { return; }
 
 /* TIM3 update, about 19.1 kHz: starts an ADC scan on every second interrupt. While
-   output_enabled is 1 it also drives the buzzer pin on for two interrupts and off for one
-   (inference: a tone of about 6.4 kHz while the output relay is in, output_drive_on/off in monitor.c). */
+   output_enabled is 1 it also drives PB5 high for two interrupts and low for one (a pattern of
+   about 6.4 kHz; see inv_output_enable_ctrl). */
 void TIM3_IRQHandler() {
 
     TIM_ClearFlag(TIM3_BASE, 1);
@@ -440,10 +440,9 @@ void EXTI1_IRQHandler() {
 }
 
 /* SysTick, 1 ms: the scheduler tick (OSTimeTick), a counter usb_task_tick_count that task_usb
-   resets,
-   and two timing jobs: modbus_usb_wait is cleared at once (not counted down, so the 20-tick wait
-   in modbus_slave_process lasts at most one tick), and each RS485 driver enable is released two
-   ticks after its transmitter finished. */
+   resets, and two timing jobs: modbus_usb_wait is cleared at once (not counted down, so the 20-tick wait
+   in modbus_slave_process lasts at most one tick), and the RS485 driver enable is released two
+   ticks after the transmitter finished. */
 void SysTick_Handler() {
 
     OSTimeTick();

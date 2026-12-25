@@ -1805,7 +1805,8 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
      1, 2       model and grid code; a valid HR2 reloads the defaults of block 1
      7          number of meters, 0 to 2
      13-17      the serial number, two characters each; only HR17 marks it for saving
-     20, 26-33, 41-62, 94-116, 121-145   block 1 settings, each with its range
+     20, 26-33, 41-62, 94-116, 121-145   block 1 settings, each with its range. HR50 also sets
+                HR121 to 0; HR51, 52, 122 and 130-137 are saved only while HR129 is 1
      23, 24     the peek: chip (0 DSP, 1 ARM) and address; HR25 then reads it
      35-40      the clock: HR35 starts a set (year 1-99 or 2000+), HR40 writes the RTC
      63-83      grid limits: the voltage and frequency ones go through cfg_limit_check, which
@@ -1815,12 +1816,12 @@ void modbus_fc16_write_regs(int unused_start, int unused_count, uchar *reply, uc
                 the energy block for saving (cfg_changed_flags), 101: accepted, does nothing
      164        1: jump to the bootloader (not for slave 0); 0x100: stop the DSP link and hang
      166        1 keeps most battery and schedule writes in RAM only (no EEPROM save)
-     175, 200, 201, 329   RAM only, not saved
+     124, 175, 200, 201, 329   RAM only, not saved
      300-318    more block 1 settings. HR300-317 do not mark the block for saving, so they last
                 only when something else saves block 1 before the next restart
      4097-4146  calibration gains (not marked for saving either) and energy counters (saved)
      4354-4378  calibration offsets (saved)
-     46, 168-171, 304   accepted, nothing stored
+     46, 126, 168-171, 304   accepted, nothing stored
 
    The gain and offset rule: a gain may only change when it is 1.0 (0x400) now or is being set to
    1.0; an offset only when it is 0 now or is being set to 0. So a calibration must be reset
@@ -3953,7 +3954,8 @@ typedef __packed struct {
    error 0x84). The block is built in modbus_reg_buf and the asked part copied after the 16-byte
    header:
 
-     0-59     the measurements and counters; IR0 reads 2 (fault) while the meters are lost
+     0-59     the measurements and counters; IR0 is the run mode, or RUN_WARNING at charge status 6
+              or while the meters are lost
      60-119   by slave (header comment); slave 0x37 and others get zeros
      120-179  13 records of modbus_unused_records, 4 words each (nothing writes them)
      180-239  IR217-224 DSP fault words bytes 0-15, IR225 auto test state, then DSP page 4 values,
@@ -4001,7 +4003,7 @@ void modbus_fc04_read_input(uchar *req) {
         }
         if (start < 60) {
             if (charge_status == CHG_WARNING || meter_link_state >= METER_LINK_LOST || batt_line_res_high >= 1) {
-                v = 2;
+                v = RUN_WARNING;
             } else {
                 v = inv_run_mode;
             }
@@ -4921,7 +4923,7 @@ void modbus_fc03_read_holding(uchar *req) {
     return;
 }
 
-/* Handles one request from either transport (modbus_src 1 = USB CDC, 2 = RS485).
+/* Handles one request from either transport (modbus_src).
 
    The CRC check differs by transport. USB: an 8-byte request must carry its CRC low byte first
    at 6-7; an FC16 request (CRC over 6 + 2 x count bytes, count capped at 100) is checked at its
@@ -5092,7 +5094,7 @@ void meter_poll_restart() {
     }
 }
 
-/* Reads n bytes at p as a big-endian value into a float (used for the meters' IEEE 754
+/* Reads len bytes at data as a big-endian value into a float (used for the meters' IEEE 754
    registers). */
 float be_bytes_to_float(uchar *data, int len) {
     int i;
@@ -5110,8 +5112,8 @@ float be_bytes_to_float(uchar *data, int len) {
 
 /* A reply of meter 1 or 2 (task_modbus_rs485 calls it for frames that start with 1 or 2). The CRC
    may be in either byte order. A function 4 reply holds the item that was asked for
-   (meter_poll_item), a float: 0 voltage, 1 frequency, 2 current, 3 active power, 4 +0x0A,
-   5 apparent power, 6 power factor, 7 and 8 the two energies. HR47 = 1 means the "115" meter
+   (meter_poll_item), a float: 0 voltage, 1 frequency, 2 current, 3 active power, 4 (register 0xD2)
+   kept as apparent power, 5 (0x112) kept as reactive power, 6 power factor, 7 and 8 the two energies. HR47 = 1 means the "115" meter
    (values x 10), 0 the "418" (power x 10000, so the meter reports kW); the reverse bits of
    HR48/HR49 are 0x01 for meter 1 and 0x10 for meter 2. Each value sets its bit in meter1_valid
    or meter2_valid and chooses the next item: meter 1 goes through all nine, meter 2 only

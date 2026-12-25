@@ -1,6 +1,6 @@
 /* dsp_link.h: the UART4 link to the DSP: 0x43 frames out, 0x44 frames in, the settings and
    telemetry pages, and the DSP firmware update state. Globals named dsp_pN_xNN are page N's
-   field at offset NN whose meaning I could not tell (b byte, w word, d 32 bits). Frame layouts:
+   field at offset NN (b byte, w word) that D187 always sends as 0, so nothing shows a meaning. Frame layouts:
    the header of comm/dsp_link.c.
 
    Defined in: comm/dsp_link.c, usb/usbh_usr.c (update state), drivers/uart.c.
@@ -69,7 +69,7 @@
 #define OK_GOT_K 2
 
 /* data */
-extern uchar arm_update_state; /* 0 none, 1 ARM image found, 2 version word cleared */
+extern uchar arm_update_state; /* ARM_UPD_* */
 extern short charger_temp;
 extern uchar dsp_bms_page_valid;
 extern uchar dsp_bms_raw[]; /* the BMS mailbox: reply +0x02, request +0x84, flags +0x98/+0x99 */
@@ -78,7 +78,7 @@ extern uchar dsp_flash_mode; /* 1 while the battery firmware relay runs */
 extern uchar dsp_flash_ok;
 extern uchar dsp_flash_ok_state;
 extern uchar dsp_flash_reply;
-extern uchar dsp_flash_step; /* DSP update step (dsp_fw_update_process); 0 none */
+extern uchar dsp_flash_step; /* DSP_UPD_* */
 extern ushort dsp_fw_version;
 extern uchar dsp_rx_byte;
 extern ushort dsp_rx_crc;
@@ -108,19 +108,19 @@ extern ushort dsp_link_settle_count;
 extern ushort calibration_release_count;
 extern ushort bms_restart_send_count;
 extern uchar dsp_page0_fresh;
-extern int dc_component_dsp;
-extern int grid_power_max_pv;
+extern int dc_component_dsp; /* DC part of the output current, its size */
+extern int grid_power_max_pv; /* HR4/HR5: the most power to the grid with PV */
 extern ushort dsp_reserved_page4_word;
 extern uchar dsp_ignored_mode_byte;
 extern ushort v_ac_dsp;
-extern ushort leakage_rms_dsp;
+extern ushort leakage_rms_dsp; /* residual current */
 extern int p_apparent_dsp;
 extern ushort f_ac_dsp;
 extern uchar dsp_output_permitted; /* frame byte 9: 0 keeps the inverter output off */
 extern short pf_dsp;
 extern uchar dsp_pv_bus_mode_byte;
 extern ushort load_percent_dsp;
-extern uchar pv_input_mode_dsp;
+extern uchar pv_input_mode_dsp; /* 0 none, 1 PV1, 2 PV2, 4 both on one source, 5 separate */
 extern uchar g_20000244;
 extern ushort dsp_fault_data1;
 extern ushort dsp_fault_data2;
@@ -131,6 +131,7 @@ extern ushort dsp_p3_w05;
 extern ushort dsp_p2_w12;
 extern ushort dsp_version_hr19;
 extern uchar auto_test_state;
+/* the auto test of grid code 4, as DSP page 4 reports it (IR225-234) */
 extern uchar autotest_step[];
 extern ushort autotest_count;
 extern ushort autotest_trip_time;
@@ -140,15 +141,15 @@ extern ushort autotest_test_value;
 extern ushort autotest_limit_value;
 extern uchar autotest_result[];
 extern ushort autotest_trip_value_kept;
-extern uint p_reactive_dsp;
+extern uint p_reactive_dsp; /* never negative */
 extern uchar dsp_p1_b21;
 extern int p_eps_sample;
 extern ushort batt_capacity_bms;
 extern short peek_value;
 extern uchar dsp_p3_b19[];
 extern uchar bms_relay_request; /* the DSP asks for the battery firmware relay */
-extern uchar bms_hr3_request;
-extern ushort bms_restart_request;
+extern uchar bms_hr3_request; /* HR200: the DSP writes BMS HR3 */
+extern ushort bms_restart_request; /* HR201: the DSP writes 1 to BMS HR4 */
 extern short heatsink_temp;
 extern uchar save_req_pending; /* ask task_monitor to save the dirty EEPROM blocks */
 

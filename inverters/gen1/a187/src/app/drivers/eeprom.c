@@ -3,8 +3,8 @@
 /* at: eeprom_settings_tag_seen 0x200001CB, eeprom_dirty 0x20000280, os_task_dly_idx 0x200004F0, eeprom_buf 0x20000DF0, event_log 0x20000EF0, fault_log 0x200018EF, cfg_settings 0x200019E6, cal_gains 0x20001AAF, energy_totals 0x20001AE7 */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
-/* eeprom.c: the settings store in a 24Cxx-type I2C EEPROM (device address 0xA0, 16-bit word
-   address, 8-byte pages), bit-banged through i2c.c, with PB8 as the write-protect line.
+/* eeprom.c: the settings store in a 24Cxx-type I2C EEPROM (8-bit word address, 8-byte
+   pages), bit-banged through i2c.c, with PB8 as the write-protect line.
 
    Entry points: eeprom_load (cfg_load_all at boot, eeprom_reload_flagged in task_monitor),
    eeprom_save_dirty (task_monitor), eeprom_wp_set (cfg_load_all).
@@ -14,7 +14,8 @@
    Neighbours: drivers/i2c.c below it, board.c (cfg_load_all) and control/monitor.c (the save
    loop) above it; crc16_modbus from the Modbus slave.
 
-   The blocks (a block number is the high byte of the EEPROM address; dirty bit; RAM copy; tag):
+   The blocks ("addr" is the block number, then the offset in it; the number picks the device
+   address: 0xA8, 0xAA, 0xAC and 0xAE for blocks 1 to 4):
 
      addr   dirty  RAM                         bytes  tag
      0x100  0x01   cfg_settings (block 1)      0xC9   0x01  (plus a CRC of bytes 0-5 at byte 6)

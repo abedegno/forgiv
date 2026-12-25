@@ -140,7 +140,7 @@ uint USBH_USR_UserInput() { return 1; }
 void USBH_USR_OverCurrentDetected() { return; }
 
 /* Dead. Total and free space of a FatFs volume in KB (512-byte sectors). */
-int usb_disk_getfree(int path, int *free_kb, int *total_kb) {
+int usb_disk_getfree(int path, int *total_kb, int *free_kb) {
     int result;
     int free_sectors;
     int total_sectors;
@@ -154,8 +154,8 @@ int usb_disk_getfree(int path, int *free_kb, int *total_kb) {
     if (result == 0) {
         total_sectors = (fs_info->n_fatent - 2) * fs_info->csize;
         free_sectors = fs_info->csize * free_clusters;
-        *free_kb = (uint)total_sectors >> 1;
-        *total_kb = (uint)free_sectors >> 1;
+        *total_kb = (uint)total_sectors >> 1;
+        *free_kb = (uint)free_sectors >> 1;
     }
     return result;
 }

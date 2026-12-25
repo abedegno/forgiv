@@ -93,7 +93,7 @@ addr	kind	old	new	basis	note
 0801F8FA	function	sub_08023426	i2c_send_ack	descriptive	Sends an ACK (a 0 bit)
 0801F904	function	sub_08023430	i2c_write_reg	descriptive	Dead. Writes a byte to a register of an I2C device (address byte, register, value)
 0801F938	function	sub_08023464	i2c_read_reg	descriptive	Dead. Reads a byte from a register of an I2C device
-0801F988	function	sub_080234B4	sys_runtime_vars_init	descriptive	Puts the run-time state in its start values: buzzer off, run mode 0, counters and flags cleared
+0801F988	function	sub_080234B4	sys_runtime_vars_init	descriptive	Puts the run-time state in its start values: PB5 low, run mode 0, counters and flags cleared
 0801F9FC	function	sub_08023530	uart_init_all	descriptive	Sets up the three ports at 9600 baud with receive and transmit-complete interrupts, and resets their receive queues to 150 bytes
 0801FC3A	function	sub_0802382C	gpio_pc9_set	descriptive	Drives PC9: scheduler_periodic_update sets it to 1 on every pass after the first 3 s, and nothing sets it back
 0801FC58	function	sub_0802384A	gpio_pc9_init	descriptive	PC9 as a push-pull output, low
@@ -116,7 +116,7 @@ addr	kind	old	new	basis	note
 080208D0	function	sub_080247A6	led_set	descriptive	Sets status LED 1 (PB1) or 2 (PB0) on (1) or off (0); other numbers and values do nothing
 08020912	function	sub_080247E8	led_gpio_init	descriptive	PB0 and PB1, the status LEDs, as push-pull outputs
 08020936	function	sub_0802480C	panel_gpio_init	descriptive	The panel indicator pins PB12-PB15, PC6 and PC7 as push-pull outputs
-08020980	function	sub_08024896	board_init	descriptive	Board bring-up, in order: panel, LED, fault LED, PD2, I2C, buzzer and meter LED pins, then cfg_load_all (settings from the EEPROM), TIM3, ADC with DMA, PC9, the UARTs and the run-time variables
+08020980	function	sub_08024896	board_init	descriptive	Board bring-up, in order: panel, LED, fault LED, PD2, I2C, output drive and meter LED pins, then cfg_load_all (settings from the EEPROM), TIM3, ADC with DMA, PC9, the UARTs and the run-time variables
 080209C8	function	sub_080248E4	hex_nibble_to_ascii	descriptive	Dead. 0-9 to "0"-"9", 10-15 to "A"-"F"
 080209DE	function	sub_080248FA	cfg_limit_check	descriptive	The range check the Modbus handlers call for grid voltage and frequency limits (HR63-66, 71-74, 79-82): it accepts everything
 080209E4	function	sub_08024900	rs485_modbus_de_set	descriptive	Drives PB2, the RS485 driver enable, and clears the release counter; SysTick_Handler releases it two ticks after the last byte has gone (uart_tx_isr_usart3 starts the count)
@@ -164,10 +164,10 @@ addr	kind	old	new	basis	note
 0802178A	function	sub_080256D8	ntc_stub	descriptive	Empty; called between the two NTC updates
 0802178C	function	sub_080256DA	ntc_battery_temp_update	likely	Battery temperature from the NTC reading the aux MCU sends (lead acid only), the same table, 128-reading average into batt_temp (IR56)
 08021988	function	sub_080258D6	batt_soc_from_voltage	descriptive	Lead-acid SOC (HR54 = 0) from the battery voltage, linear between HR97 and the top: SOC = (V - HR97) x 100 / (top - HR97), top = HR98 while charging (status 2 or 3), else 96 % of HR98; capped at 97 while charging and 100 otherwise 0 at or below HR97 or when the DSP's battery state is 3 or more
-08021A8E	function	sub_080259DE	drm_mode_eval	likely	Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand response (inference from the 2/40/70/100 % steps and the Australian grid codes): DRM0 (bits 8-9): not 0 sets drm0_run_allowed; 0 clears it, except on grid code 8
+08021A8E	function	sub_080259DE	drm_mode_eval	likely	Turns the DRM inputs (2 bits per mode in drm_bits) into a power limit for AS/NZS 4777 demand response (inference from the 2/48/73/100 % steps and the numbering DRM0 to DRM4): DRM0 (bits 8-9): not 0 allows running (drm0_run_allowed), 0 asks for a stop, except on grid code 8
 08021C46	function	sub_08025B80	power_flow_update	descriptive	The powers that are not integrated: the PV powers, the battery, and the inverter power, which is meter 2's reading once both meters have answered completely and the DSP's figure otherwise
 08021C94	function	sub_08026426	task_monitor	descriptive	Task 4 (priority 4), every 20 ticks: - LEDs, NTC temperatures; - the aux MCU link: a timeout of 1000 passes (10000 off-grid) sets the aux link fault; when a capture is complete it computes the CT power as sum(ADC ch0 x aux waveform) / 0x776 and the CT current as the RMS of the aux waveform x 10
-0802267C	function	sub_08026BA4	inv_output_enable_ctrl	descriptive	Decides output_enabled: off at once while the DSP's frame byte 9 is 0, or HR53 = 0, or (in run mode 1) a fault is set; otherwise on after 20 passes. output_drive_on/off follow it (TIM3_IRQHandler drives PB5 while output_enabled is 1)
+0802267C	function	sub_08026BA4	inv_output_enable_ctrl	descriptive	Decides output_enabled: off at once while the DSP's frame byte 9 is 0, or HR53 = 0, or (in run mode 1) a fault is set; otherwise on after 20 passes. PB5 follows it (TIM3_IRQHandler)
 080226F8	function	sub_08026C28	calib_apply_q10	descriptive	Dead. (x x gain + offset) >> 10, 0 when not positive
 08022710	function	sub_08026C40	bms_poll	descriptive	The battery pack poll, once per task_measure pass (about every 20 ms, from the ADC window)
 08022DC4	function	sub_08027318	bms_update_fail_flag_load	descriptive	On the 10th pass after boot: copies the stored "battery firmware update failed" word (block 2 +0x34) into bms_update_failed (1 only when it is exactly 1), then clears the stored word and marks block 2 for saving
@@ -183,7 +183,7 @@ addr	kind	old	new	basis	note
 080235F6	function	sub_08028E60	sched_discharge_slots_eval	descriptive	discharge_active = 1 inside discharge slot 1 (HR56/57) or 2 (HR44/45), with HR59 = 1, on grid and no charge
 08023770	function	sub_08024CBA	sched_export_slots_eval	descriptive	The battery power mode for the DSP, normally HR27
 08023926	function	sub_08029548	batt_night_recovery_charge	descriptive	Night recovery charge, between 01:00 and 04:59 on grid with no charge active
-08023A3C	function	sub_0802965E	status_outputs_update	descriptive	The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14/PB15 battery charging or discharging by the sign of ct_power (both off when off grid), PC6/PC7 the charge status (1-4 or not; both off at 7)
+08023A3C	function	sub_0802965E	status_outputs_update	descriptive	The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14 exporting and PB15 importing by the sign of ct_power (both off when off grid), PC6/PC7 the charge status (1-4 or not; both off at 7)
 08023AF0	function	sub_08025044	scheduler_periodic_update	descriptive	The housekeeping of each 500 ms pass of task_schedule: - PC9 to 1 after the first 3 s; - the clock: RTC_Get every second pass, unless a clock write is pending or an update runs; a pending clock write is given up after 60 s; - the dongle watchdog (USB CDC, not a stick)
 08023D18	function	sub_080299D0	sched_charge_discharge_eval	descriptive	The normal mode: the charge and discharge slots, then the calibration (HR29 non-zero, on grid): bit 1 clear means discharge, bit 1 set and bit 2 clear means charge (task_dsp_rx moves the bits on)
 08023DF0	function	sub_08029A3A	batt_auto_judge_type	descriptive	Called on every pass of task_schedule
@@ -489,7 +489,7 @@ addr	kind	old	new	basis	note
 20000038	data	g_20000038	AHBPrescTable	original	CMSIS system_stm32f10x.c; named through a macro
 2000004A	data	g_20000048	dsp_flash_ok_state	descriptive	"O","K" reply detector during DSP flashing
 2000004C	data	g_2000004A	bms_request_flags	descriptive	a byte of the image that the source does not read
-2000004E	data	g_2000004A	dsp_link_settle_count	descriptive	dsp_link_settle_tick counts it up to 500
+2000004E	data	g_2000004A	dsp_link_settle_count	descriptive	dsp_link_settle_tick counts it up to 500; nothing reads it
 20000050	data	g_2000004C	dsp_bms_page_valid	descriptive	page 5 header byte: 1 when BMS data follows
 20000051	data	g_2000004D	dsp_bms_subpage	descriptive	page 5 sub-page 0-4
 20000052	data	g_20000052	bms_restart_send_count	descriptive	Counts the DSP frames that carried the HR201 request; cleared with it after 5
@@ -893,7 +893,7 @@ addr	kind	old	new	basis	note
 20001117	data	g_200011DF	modbus_tx_buf	descriptive	copy of the reply handed to USART3 or USB CDC
 200011AE	data	g_20001276	modbus_reply	descriptive	16-byte header (slave, fc, serial, start, count), data, CRC
 20001245	data	g_2000130D	dsp_rx_frame	descriptive	DSP->ARM 45-byte frame: 0x44, run mode, charge status, fault (4), warning (2), ... page at byte 12, CRC16
-20001272	data	g_2000133A	dsp_tx_frame	descriptive	ARM->DSP 45-byte frame: 0x43, mode, flags, power rate %, state, power setpoint (2), page no, page data, CRC16
+20001272	data	g_2000133A	dsp_tx_frame	descriptive	ARM->DSP 45-byte frame: 0x43, mode, flags, power rate %, battery force mode, grid import power (2), page no, page data, CRC16
 20001688	data	g_20001750	uart_rx_buf	descriptive	one per port; [0] also holds the aux pages
 200018EF	data	g_200019B7	fault_log	descriptive	5 records of 9 bytes, saved with block 2
 2000191C	data	g_20001A24	modbus_unused_records	descriptive	Served as IR120-179; nothing writes it

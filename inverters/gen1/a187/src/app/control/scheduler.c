@@ -67,7 +67,7 @@ void crc32_table_init(int polynomial) {
     }
 }
 
-/* Table-driven CRC-32 update over n bytes. With crc32_table all zero (see crc32_table_init)
+/* Table-driven CRC-32 update over length bytes. With crc32_table all zero (see crc32_table_init)
    every step is crc >> 8, so after four bytes the value is 0 whatever the data. */
 void crc32_update(uint *crc, byte *data, int length) {
     uint index = 0;
@@ -103,12 +103,12 @@ int fault_lowest_bit(int flags) {
    (0.1 kWh with powers in 0.1 W, inference). At a new RTC date the day counters are cleared and
    each meter's readings become the day's start values.
    - grid import and export from ct_power (the CT power, or meter 1's while it answers) at all times;
-   - in run mode 1 (or with dsp_p3_b19 = 1): PV1 and PV2 at 96 % of the DSP's PV power, the
+   - in run mode 1 (or with dsp_p3_b19 = 1, which D187 never sends): PV1 and PV2 at 96 % of the DSP's PV power, the
      inverter in and out, battery charge and discharge (from the DSP's battery power x 10,
      positive = discharge), p_reactive_dsp and load_power_estimate, and the work time;
    - block 4 is saved every 43200 calls (6 h) while running and when the inverter stops after
      running more than 60 s; a new day only marks it dirty, so the next periodic save writes it.
-   Day counters stop at 32700 (PV at 65530). */
+   Day counters stop at 32700 (PV and reactive at 65530). */
 void energy_accumulate() {
 
     if (energy_totals.last_day != rtc_time.date) {
@@ -347,7 +347,7 @@ void sched_discharge_slots_eval() {
 /* The battery power mode for the DSP, normally HR27. With HR110 = 100 and HR27 = 1 it is 1 inside
    the discharge slots and 0 outside them, whatever HR59 says. It also works out a discharge stop
    SOC, 4 % inside those slots and HR110 otherwise, but nothing reads discharge_min_soc_now: page
-   4 sends HR110 itself. */
+   0 sends HR110 itself. */
 void sched_export_slots_eval() {
     sched_export_hhmm = rtc_time.min + rtc_time.hour * 100;
     if (cfg_settings.battery_soc_reserve == 100 && cfg_settings.battery_power_mode == 1) {
@@ -446,8 +446,8 @@ void batt_night_recovery_charge() {
     }
 }
 
-/* The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14/PB15 battery
-   charging or discharging by the sign of ct_power (both off when off grid), PC6/PC7 the
+/* The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14/PB15 the
+   grid by the sign of ct_power (PB14 exporting or zero, PB15 importing; both off when off grid), PC6/PC7 the
    charge status (1-4 or not; both off at 7). */
 void status_outputs_update() {
 
@@ -495,7 +495,8 @@ void status_outputs_update() {
      good request; at 120 (60 s) it sends 302 bytes of an uninitialised stack buffer to the dongle;
      at 1440 (12 min) it switches the OTG FS clock off and restarts USB (usb_reset_state);
    - a save request every 360 passes (3 min);
-   - fault codes 25, 30, 31 held for 6 passes open fault_recover_window;
+   - fault codes 25, 30, 31 held for 6 passes open fault_recover_window (D187 sends none of the
+     three, so with it the window stays shut);
    - dsp_ignored_mode_byte goes from 100 to 1 after 3 passes;
    - the energy counters once the RTC runs. */
 void scheduler_periodic_update() {
@@ -618,7 +619,7 @@ void sched_charge_discharge_eval() {
     return;
 }
 
-/* Called on every pass of task_schedule. With HR58 = 1 it switches to lead acid (HR54 = 0, 125 Ah,
+/* Called on every pass of task_schedule. With HR58 = 1 it switches to no BMS (HR54 = 0, 125 Ah,
    HR111 = 20, HR29 = 0) when the DSP reports no BMS, and back to lithium (HR111 = 50) when it
    reports one. Each change marks the settings for saving. */
 void batt_auto_judge_type() {
@@ -641,8 +642,8 @@ void batt_auto_judge_type() {
     return;
 }
 
-/* Dead: no caller, and line_res_check_enable is cleared first, so only the first branch can run. It would compare
-   the inverter's battery voltage with the first BMS module's to get the resistance of the battery
+/* Dead: no caller, and line_res_check_enable is cleared first, so only the first branch can run.
+   It would compare the inverter's battery voltage with the first BMS module's to get the resistance of the battery
    cable, and above 500 (mOhm if the units are 0.01 V and 0.01 A, inference) for 60 passes at 10 A
    or more cut both limits to 20. */
 int batt_line_resistance_check() {
@@ -670,8 +671,9 @@ int batt_line_resistance_check() {
 }
 
 /* Task 5 (priority 5), every 500 ticks:
-   - DSP page 4 byte 16 set for 5 passes starts the battery firmware relay (dsp_flash_mode = 1);
-   - HR200 is cleared after 240 passes;
+   - bms_relay_request (DSP page 4 byte 16) set for 5 passes starts the battery firmware relay
+     (dsp_flash_mode = 1);
+   - HR200 (the BMS HR3 request) is cleared after 240 passes (120 s);
    - HR329 forcing is cleared after 14400 passes (2 h) with the DSP SOC below 10;
    - the RTC is started once the settings are loaded;
    - the charge and discharge decision: the slots and calibration, nothing at charge

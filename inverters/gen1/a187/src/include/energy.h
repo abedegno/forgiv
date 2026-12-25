@@ -8,10 +8,10 @@
 #include "firmware_types.h"
 #include "a187_types.h"
 
-#define ENERGY_UNIT 3600000 /* 0.1 kWh in 0.1 W seconds */
+#define ENERGY_UNIT 3600000 /* 0.1 kWh, the accumulators being in 0.1 W s (inference) */
 
 /* EEPROM block 4 (0x7D bytes at 0x20001AE7): energy counters. energy_accumulate adds power/2
-   every 0.5 s into each acc and moves whole units (3600000 = 0.1 kWh, inference) into day and
+   every 0.5 s into each acc and moves whole units (ENERGY_UNIT) into day and
    total; the day counters are cleared when last_day differs from the RTC day. Which counter is
    which comes from the input registers modbus_fc04_read_input serves from them */
 typedef __packed struct {
@@ -23,7 +23,7 @@ typedef __packed struct {
     ushort pv2_day;           /* +0x12 IR19 e_pv2_day */
     int pv2_total;            /* +0x14 */
     int pv_total;             /* +0x18 IR11/12 e_pv_total */
-    uint reactive_acc;           /* +0x1C from p_reactive_dsp (meaning not known) */
+    uint reactive_acc;           /* +0x1C from p_reactive_dsp, the DSP's reactive power; served nowhere */
     ushort reactive_day;         /* +0x20 */
     int reactive_total;          /* +0x22 */
     int inv_out_acc;          /* +0x26 */
@@ -45,7 +45,7 @@ typedef __packed struct {
     short grid_in_day;        /* +0x5C e_grid_in */
     int grid_in_total;        /* +0x5E */
     int load_acc;            /* +0x62 */
-    short load_day;          /* +0x66 from load_power_estimate (meaning not known) */
+    short load_day;          /* +0x66 from load_power_estimate */
     int load_total;          /* +0x68 */
     uchar last_day;           /* +0x6C the RTC day the day counters belong to */
     int meter2_import_start;  /* +0x6D meter 2 import counter at the start of the day */

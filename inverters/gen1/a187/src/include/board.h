@@ -1,5 +1,5 @@
-/* board.h: board I/O: LEDs, buzzer, panel indicators, GPIO and timer set-up (board.c,
-   monitor.c's buzzer and LED functions).
+/* board.h: board I/O: LEDs, the output drive pin PB5, panel indicators, GPIO and timer
+   set-up (board.c, monitor.c's output drive and LED functions).
    name: descriptive (readability step 1). */
 #ifndef BOARD_H
 #define BOARD_H
