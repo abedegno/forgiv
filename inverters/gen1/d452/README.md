@@ -49,6 +49,8 @@ found here: the scheduler, the serial drivers, TI's files and some helpers.
 - **BMS silence:** after 60 s without a reply `task6` (`battery/bms_link.c`) sets `bms_present` to 0. The state
   of charge, HR25, the alarms and the count of good replies keep their last values, and `task2` goes on
   using them. With HR29 (`soc_force_adjust`) set, `bms_present` is not cleared either.
+  With HR58 = 1, A451 answers `bms_present` 0 by switching the battery type to lead-acid (125 Ah, HR111 = 20);
+  with HR58 = 0 nothing in either half reacts. D187 raises a battery fault instead.
 - **Faults that stay until a restart:** the fifth overload with less than 10 minutes of running between them
   (`task2`); a leakage fault, because the code that clears it runs only while the inverter runs
   (`leak_check`, `grid/grid_ctrl.c`); a failed leakage self test; and the sensor fault, which three DC
