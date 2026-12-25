@@ -100,9 +100,9 @@ The firmware attribution above also applies to these two trees. A922 holds the s
 code as A316 and D922 the same as D316, in the same places under `src/`, and the same terms and
 notices apply.
 
-### A187, D187, A451 and D452 (`inverters/gen1`)
+### A187, D187, A451, A453 and D452 (`inverters/gen1`)
 
-The firmware attribution above also applies to these four trees. A187 and A451 hold the same
+The firmware attribution above also applies to these five trees. A187, A451 and A453 hold the same
 third-party code as A922, and D187 and D452 TI's support files as D922 does, in the same places
 under `src/`, and the same terms and notices apply.
 
@@ -119,8 +119,9 @@ Library is an external dependency referenced by the files in `src/stdperiph`.
 
 - `inverters/gen3-lv/a316/tools/vendor/rwdata.py`,
   `inverters/gen2-lv/a922/tools/vendor/rwdata.py`,
-  `inverters/gen1/a187/tools/vendor/rwdata.py` and
-  `inverters/gen1/a451/tools/vendor/rwdata.py` are copies of a module of
+  `inverters/gen1/a187/tools/vendor/rwdata.py`,
+  `inverters/gen1/a451/tools/vendor/rwdata.py` and
+  `inverters/gen1/a453/tools/vendor/rwdata.py` are copies of a module of
   [Exhume](https://github.com/abedegno/Exhume) (MIT).
 
 ## Trademarks

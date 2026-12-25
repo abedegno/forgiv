@@ -1,7 +1,7 @@
 # Gen 1 hybrid inverter: DSP firmware D452
 
 D452 is the DSP half of the Gen 1 hybrid inverter's stock firmware 451/452, for a TI C2000 F2806x. The
-ARM half is [A451](../a451/README.md). D452 rebuilds word for word from C, a few assembly support files
+ARM half is [A451](../a451/README.md), or [A453](../a453/README.md), which came with the same DSP image. D452 rebuilds word for word from C, a few assembly support files
 and TI's runtime library. No original words are used as blobs. Nothing has been flashed, and everything
 below is read from the source: none of it has been seen on an inverter.
 
