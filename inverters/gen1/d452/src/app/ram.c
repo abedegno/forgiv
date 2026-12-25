@@ -48,7 +48,7 @@ int var_AFC5;
 unsigned int var_AFC2;
 int var_AFB9;
 int var_AFB7;
-unsigned int var_AFB8;
+int var_AFB8;
 int var_AFB5;
 int var_AFB6;
 unsigned int var_AFC3;
@@ -105,7 +105,7 @@ int var_AFB1;
 unsigned int var_AFA7;
 unsigned int var_AFA5;
 unsigned int var_AFA6;
-int var_AFA3;
+unsigned int var_AFA3;
 unsigned int var_AFA4;
 int var_AFB2;
 unsigned int var_AFAA;
@@ -724,10 +724,8 @@ interrupt void epwm3_isr(void)
                         var_A6B7 -= 2;
                     }
                 } else {
-                    while (1) {
- var_A6B1 = var_A6B7;
- break;
-}
+                    var_A6B1 = var_A6B7;
+                    DISABLED_STEP;
                     if (var_AFD4 > var_A825 - 100 || var_A79A > var_AF88 + 200) {
                         var_AFF4 = ((long)var_A6B7 << 12) + (long)var_A6B5 * (-3500) + (long)var_A6B4 * 3000 + var_A6B6;
                     } else {
@@ -1122,7 +1120,7 @@ interrupt void control_isr(void)
     if (var_AF8B >= 384) {
         var_AF8B -= 384;
     }
-    var_AF99 = var_AF9B + var_A758 * (var_AF8A + 1) + var_AF8A * var_A77F;
+    var_AF99 = var_AF9B + var_A758 * (var_AF8A + 1) + var_A77F * var_AF8A;
     if (var_AF99 < 0) {
         var_AF99 += 384;
     }
@@ -1184,6 +1182,7 @@ interrupt void control_isr(void)
         var_AF8C++;
     } else {
         var_AF8C = 0;
+DISABLED_STEP;
     }
     if (var_AF99 == 0 || var_AF99 == 192) {
         var_A6B4 = var_A6B5;
@@ -1205,7 +1204,7 @@ interrupt void control_isr(void)
     if (var_A6B5 <= -1000) {
         var_A6B5 = 64536;
     }
-    var_AF98 = var_AF9B + (var_AF8A + 1) * var_A758 + var_AF8A * var_A77F + 96;
+    var_AF98 = var_AF9B + (var_AF8A + 1) * var_A758 + var_A77F * var_AF8A + 96;
     if (var_AF98 < 0) {
         var_AF98 += 384;
     }
@@ -1250,8 +1249,7 @@ interrupt void control_isr(void)
     var_AFD5 = (unsigned long)var_AFC3 * 1516 >> 10;
     var_AFC8 = (unsigned long)var_AFC4 * 1516 >> 10;
     var_AFC9 = (unsigned long)var_AFC2 * 1516 >> 10;
-    goto L_8F36;
-    L_8F36:;
+    DISABLED_STEP;
     var_AFC7 = (unsigned long)var_AFC0 * 3182 >> 10;
     var_AFC5 = (long)var_AFB7 * 827 >> 10;
     var_AFC6 = (long)var_AFD2 * 827 >> 10;
@@ -1291,6 +1289,7 @@ interrupt void control_isr(void)
             }
         } else {
             var_AFA3 = 0;
+            DISABLED_STEP;
         }
     }
     if (var_AFC7 > 6000) {
@@ -1305,10 +1304,9 @@ interrupt void control_isr(void)
                 var_A752 = var_A6FC;
                 if (var_A78E == 0) {
                     var_A6F1 = var_A6F2;
-                    goto L_9036;
-                    L_9036:;
+                    DISABLED_STEP;
                     var_A6F2 = var_A6D3 - var_A7D7;
-                    var_AFF4 = (long)var_A6F1 * 1500 + ((long)var_A6F2 * (-1700) + ((long)var_A6FC << 12)) + (long)var_A6FB;
+                    var_AFF4 = ((long)var_A6FC << 12) + (long)var_A6F2 * (-1700) + (long)var_A6F1 * 1500 + var_A6FB;
                     if (var_AFF4 >= 0) {
                         var_A6FC = var_AFF4 >> 12;
                         var_A6FB = var_AFF4 & 4095;
@@ -1365,7 +1363,7 @@ interrupt void control_isr(void)
             var_A6F8 = var_A6FD;
             var_A6FD = var_A6F7 - var_AFB7;
             var_A6E3 = var_A6FA;
-            var_AFF4 = (long)var_A6FD * var_A8AA + ((long)var_A6FA << 12) - (long)var_A6F8 * var_A8B0 + (long)var_A6F9;
+            var_AFF4 = ((long)var_A6FA << 12) + (long)var_A6FD * var_A8AA - (long)var_A6F8 * var_A8B0 + (long)var_A6F9;
             if (var_AFF4 >= 0) {
                 var_A6FA = var_AFF4 >> 12;
                 var_A6F9 = var_AFF4 & 4095;
@@ -1386,7 +1384,7 @@ interrupt void control_isr(void)
             } else if (var_A6FA <= 0) {
                 var_A6FA = 0;
             }
-            if (var_A6FA == 0 && (unsigned long)fabs((float)(long)(var_AF88 - var_A7D7)) < 100 && var_A78E == 0) {
+            if (var_A6FA == 0 && (unsigned long)fabs((float)(int)(var_AF88 - var_A7D7)) < 100 && var_A78E == 0) {
                 if (var_AF9D < 1200) {
                     var_AF9D++;
                 }
@@ -1421,10 +1419,9 @@ interrupt void control_isr(void)
                 var_A6E1 = var_A6DF;
                 if (var_A78E == 0) {
                     var_A6E0 = var_A6E5;
-                    goto L_9268;
-                    L_9268:;
+                    DISABLED_STEP;
                     var_A6E5 = var_A6D6 - var_A7AE;
-                    var_AFF4 = (long)var_A6E0 * 1500 + ((long)var_A6E5 * (-1700) + ((long)var_A6DF << 12)) + (long)var_A6E2;
+                    var_AFF4 = ((long)var_A6DF << 12) + (long)var_A6E5 * (-1700) + (long)var_A6E0 * 1500 + var_A6E2;
                     if (var_AFF4 >= 0) {
                         var_A6DF = var_AFF4 >> 12;
                         var_A6E2 = var_AFF4 & 4095;
@@ -1481,7 +1478,7 @@ interrupt void control_isr(void)
             var_A6EB = var_A6EC;
             var_A6EC = var_A6EE - var_AFD2;
             var_A6EA = var_A6ED;
-            var_AFF4 = (long)var_A6EC * var_A8AA + ((long)var_A6ED << 12) - (long)var_A6EB * var_A8B0 + (long)var_A6E8;
+            var_AFF4 = ((long)var_A6ED << 12) + (long)var_A6EC * var_A8AA - (long)var_A6EB * var_A8B0 + (long)var_A6E8;
             if (var_AFF4 >= 0) {
                 var_A6ED = var_AFF4 >> 12;
                 var_A6E8 = var_AFF4 & 4095;
@@ -1502,7 +1499,7 @@ interrupt void control_isr(void)
             } else if (var_A6ED <= 0) {
                 var_A6ED = 0;
             }
-            if (var_A6ED == 0 && (unsigned long)fabs((float)(long)(var_AF88 - var_A7AE)) < 100 && var_A78E == 0) {
+            if (var_A6ED == 0 && (unsigned long)fabs((float)(int)(var_AF88 - var_A7AE)) < 100 && var_A78E == 0) {
                 if (var_AFA4 < 1200) {
                     var_AFA4++;
                 }
@@ -1555,7 +1552,7 @@ interrupt void control_isr(void)
                     var_A687 = var_A685;
                     var_A69A = var_A69B;
                     var_A69B = -var_A6B5;
-                    var_AFF4 = (long)var_A69A * 1500 + ((long)var_A69B * (-1700) + ((long)var_A685 << 12)) + (long)var_A684;
+                    var_AFF4 = ((long)var_A685 << 12) + (long)var_A69B * (-1700) + (long)var_A69A * 1500 + var_A684;
                     if (var_AFF4 >= 0) {
                         var_A685 = var_AFF4 >> 12;
                         var_A684 = var_AFF4 & 4095;
@@ -1594,7 +1591,7 @@ interrupt void control_isr(void)
                 } else {
                     var_A686 = var_A7B2 - var_A774;
                 }
-                var_AFF4 = (long)var_A686 * 500 + ((long)var_A680 << 12) - (long)var_A681 * 400 + (long)var_A683;
+                var_AFF4 = ((long)var_A680 << 12) + (long)var_A686 * 500 - (long)var_A681 * 400 + (long)var_A683;
                 if (var_AFF4 >= 0) {
                     var_A680 = var_AFF4 >> 12;
                     var_A683 = var_AFF4 & 4095;
@@ -1624,7 +1621,7 @@ interrupt void control_isr(void)
             var_A68C = var_A68D;
             var_A68D = var_AFD3 - var_A68F;
             var_A68B = var_A68E;
-            var_AFF4 = (long)var_A68D * 200 + ((long)var_A68E << 12) - (long)var_A68C * 150 + (long)var_A689;
+            var_AFF4 = ((long)var_A68E << 12) + (long)var_A68D * 200 - (long)var_A68C * 150 + (long)var_A689;
             if (var_AFF4 >= 0) {
                 var_A68E = var_AFF4 >> 12;
                 var_A689 = var_AFF4 & 4095;
@@ -1756,7 +1753,7 @@ interrupt void control_isr(void)
                     var_A697 = var_A694;
                     var_A694 = var_A6D1 - var_AFD4;
                     var_A690 = var_A696;
-                    var_AFF4 = (long)var_A694 * 8000 + ((long)var_A696 << 12) - (long)var_A697 * 6000 + (long)var_A691;
+                    var_AFF4 = ((long)var_A696 << 12) + (long)var_A694 * 8000 - (long)var_A697 * 6000 + (long)var_A691;
                     if (var_AFF4 >= 0) {
                         var_A696 = var_AFF4 >> 12;
                         var_A691 = var_AFF4 & 4095;
@@ -1777,7 +1774,7 @@ interrupt void control_isr(void)
                 var_A692 = var_A693;
                 var_A693 = var_A69D - var_AFD3;
                 var_A699 = var_A69C;
-                var_AFF4 = (long)var_A693 * 700 + ((long)var_A69C << 12) - (long)var_A692 * 500 + (long)var_A69F;
+                var_AFF4 = ((long)var_A69C << 12) + (long)var_A693 * 700 - (long)var_A692 * 500 + (long)var_A69F;
                 if (var_AFF4 >= 0) {
                     var_A69C = var_AFF4 >> 12;
                     var_A69F = var_AFF4 & 4095;

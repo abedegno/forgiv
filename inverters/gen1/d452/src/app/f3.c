@@ -30,7 +30,7 @@ unsigned int var_A67C;
 // ebss-end
 
 
-unsigned int sub_3EF0F4(unsigned int len, unsigned int *p)
+unsigned int sub_3EF0F4(unsigned int *p, unsigned int len)
 {
     unsigned int lo = 0xFF;
     unsigned int hi = 0xFF;
@@ -636,7 +636,7 @@ void task5(void)
                         var_A837 = 0;
                     }
                 }
-                s2 = sub_3EF0F4(43, (unsigned int *)&var_A940);
+                s2 = sub_3EF0F4(var_A940, 43);
                 var_A940[43] = s2 >> 8;
                 var_A940[44] = s2 & 255;
                 var_A7A2 = 0;
@@ -681,7 +681,7 @@ void task4(void)
                     }
                 }
                 s4 = (var_A980[43] << 8) + var_A980[44];
-                if (s4 == (long)sub_3EF0F4(43, var_A980)) {
+                if (s4 == (long)sub_3EF0F4(var_A980, 43)) {
                     if (var_A67C != (long)s4) {
                         var_A67C = s4;
                         if (var_A980[1] == 4) {

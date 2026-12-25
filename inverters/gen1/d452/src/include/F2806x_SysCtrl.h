@@ -210,11 +210,10 @@ struct DEVICECNF_BITS {
     Uint16 EMU0SEL : 2;
     Uint16 EMU1SEL : 2;
     Uint16 MCBSPCON : 1;
-    Uint16 rsvd6 : 1;
     Uint16 TRSTn : 1;
-    Uint16 rsvd7 : 2;
+    Uint16 rsvd6 : 2;
     Uint16 SYSCLK2DIV2DIS : 1;
-    Uint16 rsvd8 : 1;
+    Uint16 rsvd7 : 1;
 };
 union DEVICECNF_REG {
     Uint32 all;

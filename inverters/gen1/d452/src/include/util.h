@@ -38,4 +38,8 @@ union bits16_u {
 };
 
 
+/* match: the image has a jump over nothing here, which this compiler writes for a disabled
+ * statement; what the statement was is not known */
+#define DISABLED_STEP if (0) { var_A6DE = 1; }
+
 #endif

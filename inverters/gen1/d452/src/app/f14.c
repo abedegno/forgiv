@@ -89,7 +89,7 @@ void sub_3F3028(unsigned int a1, unsigned int a2)
 void sub_3F307D(unsigned int a1, unsigned int a2, unsigned int a3)
 {
     EALLOW;
-    if (DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS == 1) {
+    if (DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS) {
         DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS = 0;
     }
     SysCtrlRegs.PLL2CTL.bit.PLL2EN = 1;

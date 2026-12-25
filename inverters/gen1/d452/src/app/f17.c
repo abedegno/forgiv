@@ -19,15 +19,13 @@
 #include "globals.h"
 
 // ebss-begin
+int var_B0DB;
+int var_B0DC;
 int var_B0D8;
 int var_B0D9;
 unsigned int var_B0DA;
-int var_B0DB;
-int var_B0DC;
-unsigned long var_B0DE;
 unsigned long var_B0E0;
-unsigned int var_B0E2;
-unsigned int var_B0E3;
+unsigned long var_B0DE;
 // ebss-end
 
 
@@ -65,7 +63,7 @@ void sub_3F3536(struct st_A8DC *a1)
     var_B0DB = s4 >> 12;
     s4 = (unsigned long)a1->x1 * a1->x1 + (unsigned long)var_B0DB * var_B0DB;
     var_B0D8 = sub_3F34F7(s4, 1);
-    var_B0DC = ((unsigned long)7 * var_B0DC >> 3) + (var_B0D8 >> 3);
+    var_B0DC = (var_B0D8 >> 3) + ((unsigned long)7 * var_B0DC >> 3);
     var_B0D9 = a1->x1;
     a1->x2 = var_B0DC;
     if (var_B0E0 < 0x1C200) {
