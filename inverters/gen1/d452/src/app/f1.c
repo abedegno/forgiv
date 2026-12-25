@@ -82,14 +82,14 @@ unsigned int var_AC58 = 0;
 unsigned int var_AC61 = 0;
 unsigned int var_AC5A = 0;
 unsigned int var_AC5B = 0;
+unsigned long var_AC88 = 0;
 unsigned long var_AC8A = 0;
-unsigned long var_AC86 = 0;
-unsigned long var_AC84 = 0;
 long var_AC7E = 0;
 long var_AC7C;
-unsigned long var_AC88 = 0;
 unsigned long var_AC80 = 0;
+unsigned long var_AC84 = 0;
 long var_AC82;
+unsigned long var_AC86 = 0;
 unsigned long var_AC9A = 0;
 unsigned long var_AC98 = 0;
 unsigned long var_AC9C = 0;
@@ -1077,7 +1077,7 @@ void sub_3ECEA0(void)
             }
         } else {
             var_A83C = 0;
-            if ((var_A875 & 0x2000) || (var_A875 & 0x4000)) {
+            if ((var_A874 & 0x20000000) || (var_A874 & 0x40000000)) {
                 if (var_A842 != 0) {
                     if (var_AC4C > var_A83D + var_AC4F || var_A83D > var_AC4C + var_AC4F) {
                         var_A82C = 4;

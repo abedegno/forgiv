@@ -197,19 +197,19 @@ void sub_3EF119(unsigned int a1, unsigned int a2)
         var_A940[a1++] = (var_A767 & 0xFF00) >> 8;
         var_A940[a1++] = var_A767 & 255;
     } else if (var_A837 == 5) {
-        var_A940[a1++] = var_AC1F;
-        if (var_AC1F == 1) {
+        var_A940[a1++] = var_AB40.x21;
+        if (var_AB40.x21 == 1) {
             var_A940[a1++] = var_A678;
             if (var_A678 <= 4) {
                 var_A679 = 0;
                 while (var_A679 <= 19) {
-                    var_A940[a1++] = var_AB42[var_A679 + var_A678 * 20];
+                    var_A940[a1++] = var_AB40.buf[var_A679 + var_A678 * 20];
                     var_A679++;
                 }
                 var_A678++;
                 if (var_A678 > 4) {
                     var_A678 = 0;
-                    var_AC1F = 0;
+                    var_AB40.x21 = 0;
                 }
             }
         }
@@ -578,18 +578,18 @@ void sub_3EF6A6(unsigned int a1)
         s2 = var_A980[a1];
         a1++;
         if (s2 == 1) {
-            var_AC0A.x20 = 1;
-            var_AC0A.x0 = var_A980[a1];
+            var_AB40.x20 = 1;
+            var_AB40.x0 = var_A980[a1];
             a1++;
-            var_AC0A.x1 = var_A980[a1];
+            var_AB40.x1 = var_A980[a1];
             a1++;
-            var_AC0A.x2 = var_A980[a1];
+            var_AB40.x2 = var_A980[a1];
             a1++;
-            var_AC0A.x3 = var_A980[a1];
+            var_AB40.x3 = var_A980[a1];
             a1++;
-            var_AC0A.x4 = var_A980[a1];
+            var_AB40.x4 = var_A980[a1];
             a1++;
-            var_AC0A.x5 = var_A980[a1];
+            var_AB40.x5 = var_A980[a1];
             a1++;
         }
         var_A838 |= 64;

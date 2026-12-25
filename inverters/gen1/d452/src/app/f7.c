@@ -19,21 +19,21 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int var_AF76 = 0;
 unsigned int var_AF77 = 0;
-unsigned int var_AF74;
 unsigned int var_AF75 = 0;
+unsigned int var_AF76 = 0;
+unsigned int var_AF73 = 0;
+unsigned int var_AF74;
 int var_AF7C = 0;
 unsigned int var_AF7A = 0;
 unsigned int var_AF7B = 0;
 unsigned int var_AF78 = 0;
-unsigned int var_AF79 = 0;
 unsigned int var_AF6E = 0;
 unsigned int var_AF6C = 0;
 unsigned int var_AF6D = 0;
 unsigned int var_AF6A = 0;
 unsigned int var_AF6B = 0;
-unsigned int var_AF73 = 0;
+unsigned int var_AF79 = 0;
 unsigned int var_AF71 = 0;
 unsigned int var_AF72 = 0;
 unsigned int var_AF6F = 0;
@@ -116,11 +116,11 @@ void sub_3F1694(void)
 {
     unsigned int s1;
     s1 = 0;
-    if (var_AC1F == 0) {
-        var_AC1F = 1;
+    if (var_AB40.x21 == 0) {
+        var_AB40.x21 = 1;
         s1 = 0;
         while (s1 < 100) {
-            var_AB42[s1] = var_A9C0[s1];
+            var_AB40.buf[s1] = var_A9C0[s1];
             s1++;
         }
     }
@@ -323,16 +323,16 @@ void task6(void)
                                     var_AA40[3] = 3;
                                     var_AA40[4] = 0;
                                     var_AA40[5] = var_A723;
-                            } else if (var_AC0A.x20 == 1) {
+                            } else if (var_AB40.x20 == 1) {
                                 var_A760 = 8;
-                                var_AA40[0] = var_AC0A.x0;
-                                var_AA40[1] = var_AC0A.x1;
-                                var_AA40[2] = var_AC0A.x2;
-                                var_AA40[3] = var_AC0A.x3;
-                                var_AA40[4] = var_AC0A.x4;
-                                var_AA40[5] = var_AC0A.x5;
-                                var_AC0A.x20 = 0;
-                                var_AF76 = (var_AC0A.x4 << 8) + var_AC0A.x5;
+                                var_AA40[0] = var_AB40.x0;
+                                var_AA40[1] = var_AB40.x1;
+                                var_AA40[2] = var_AB40.x2;
+                                var_AA40[3] = var_AB40.x3;
+                                var_AA40[4] = var_AB40.x4;
+                                var_AA40[5] = var_AB40.x5;
+                                var_AB40.x20 = 0;
+                                var_AF76 = (var_AB40.x4 << 8) + var_AB40.x5;
                                 if (var_AF76 >= 26) {
                                     var_AF76 = 26;
                                 }

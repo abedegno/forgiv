@@ -44,8 +44,9 @@ cinit_order = [
     "globals", "f1", "ram", "f2", "f5", "f4", "f7", "f3", "f8", "f17", "f9", "f10",
     "os_core",
     "boot_vars",
+    "rts:exit.obj",
     "f6",
-    "rts:exit.obj", "rts:_lock.obj",
+    "rts:_lock.obj",
     "sci"]
 
 # Linker boundary symbols are aliases, not separate bytes of the image.

@@ -100,7 +100,7 @@ const struct PIE_VECT_TABLE PieVectTableInit = {
     SPIRXINTA_ISR,   /*  72 SPIRXINTA */
     SPITXINTA_ISR,   /*  73 SPITXINTA */
     SPIRXINTB_ISR,   /*  74 SPIRXINTB */
-    SPIRXINTB_ISR,   /*  75 SPITXINTB */
+    SPITXINTA_ISR,   /*  75 SPITXINTB */
     MRINTA_ISR,      /*  76 MRINTA */
     MXINTA_ISR,      /*  77 MXINTA */
     rsvd_ISR,        /*  78 rsvd6_7 */

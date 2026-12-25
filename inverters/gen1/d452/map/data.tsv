@@ -767,7 +767,6 @@ addr	size	name	kind	notes
 00A870	2	var_A870	var	cinit; refs=2
 00A872	2	var_A872	var	cinit; refs=12
 00A874	2	var_A874	var	cinit; refs=14
-00A875	1	var_A875	var	refs=5
 00A876	2	var_A876	var	cinit; refs=3
 00A878	2	var_A878	var	cinit; refs=4
 00A87A	2	var_A87A	var	cinit; refs=2
@@ -815,9 +814,7 @@ addr	size	name	kind	notes
 00A8CE	2	var_A8CE	var	cinit; refs=4
 00A8D0		var_A8D0	var	address taken; refs=5
 00A8D4	4	var_A8D4	var	cinit; refs=3
-00A8D6	2	var_A8D6	var	refs=3
 00A8D8	4	var_A8D8	var	cinit; refs=3
-00A8DA	2	var_A8DA	var	refs=3
 00A8DC		var_A8DC	var	address taken; refs=7
 00A8DD	1	var_A8DD	var	refs=2
 00A8DE	1	var_A8DE	var	refs=1
@@ -832,15 +829,7 @@ addr	size	name	kind	notes
 00A9C0	1	var_A9C0	var	address taken; cinit; refs=17
 00AA40	1	var_AA40	var	address taken; cinit; refs=24
 00AAC0	1	sci_rx_buf	var	address taken; cinit; refs=4
-00AB42		var_AB42	var	address taken; refs=2
-00AC0A	1	var_AC0A	var	refs=2
-00AC0B	1	var_AC0B	var	refs=2
-00AC0C	1	var_AC0C	var	refs=2
-00AC0D	1	var_AC0D	var	refs=2
-00AC0E	1	var_AC0E	var	refs=3
-00AC0F	1	var_AC0F	var	refs=3
-00AC1E	1	var_AC1E	var	refs=3
-00AC1F	1	var_AC1F	var	refs=5
+00AB40	224	var_AB40	var	address taken; refs=2
 00AC20	1	var_AC20	var	cinit; refs=4
 00AC21	1	var_AC21	var	cinit; refs=10
 00AC22	1	var_AC22	var	cinit; refs=4
@@ -1000,6 +989,7 @@ addr	size	name	kind	notes
 00ADFC	2	var_ADFC	var	cinit; refs=8
 00ADFE	2	var_ADFE	var	cinit; refs=1
 00AE00	1	boot_rx_active	var	cinit; refs=0
+00AE02	4	FlashStatus	var	the boot loader's, not used by this image
 00AE06	1	boot_reply	var	cinit; refs=0
 00AE40	1	boot_prog_buf	var	cinit; refs=0
 00AEC0	1	boot_rx_frame	var	cinit; refs=0
@@ -1145,9 +1135,7 @@ addr	size	name	kind	notes
 00B01E	2	var_B01E	var	cinit; refs=5
 00B020	2	var_B020	var	cinit; refs=5
 00B022	4	var_B022	var	cinit; refs=6
-00B024	2	var_B024	var	refs=6
 00B026	4	var_B026	var	cinit; refs=6
-00B028	2	var_B028	var	refs=6
 00B02A	16	os_unmap_tbl	var	address taken; cinit; refs=4
 00B03A	1	var_B03A	var	cinit; refs=0
 00B03C	2	var_B03C	var	cinit; refs=0
