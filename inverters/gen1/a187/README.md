@@ -1,7 +1,7 @@
 # Gen 1 hybrid inverter: ARM firmware A187
 
-A187 is the ARM half of the Gen 1 hybrid inverter's firmware 187. The DSP half, D187, is not
-reconstructed. A187 rebuilds byte for byte from C, two assembly files and Keil's own C library,
+A187 is the ARM half of the Gen 1 hybrid inverter's firmware 187. The DSP half, D187, is in
+[`../d187`](../d187). A187 rebuilds byte for byte from C, two assembly files and Keil's own C library,
 both piece by piece and in one armlink run. No original bytes are used as blobs. Nothing has been
 flashed.
 
