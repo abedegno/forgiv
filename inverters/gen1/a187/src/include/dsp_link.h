@@ -1,7 +1,7 @@
 /* dsp_link.h: the UART4 link to the DSP: 0x43 frames out, 0x44 frames in, the settings and
-   telemetry pages, and the DSP firmware update state. Globals named dsp_pN_xNN are page N's
-   field at offset NN (b byte, w word) that D187 always sends as 0, so nothing shows a meaning. Frame layouts:
-   the header of comm/dsp_link.c.
+   telemetry pages, and the DSP firmware update state. Globals named dsp_pN_xNN are page N's field
+   at offset NN (b byte, w word) that D187 always sends as 0, so nothing shows a meaning. Frame
+   layouts: the header of comm/dsp_link.c.
 
    Defined in: comm/dsp_link.c, usb/usbh_usr.c (update state), drivers/uart.c.
    name: descriptive (readability step 1). */

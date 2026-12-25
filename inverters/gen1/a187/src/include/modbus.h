@@ -1,5 +1,6 @@
 /* modbus.h: the Modbus RTU slave (comm/modbus_slave.c, on USART3 and USB CDC): function codes,
-   holding register numbers, the request and reply buffers. The register map is in the header of comm/modbus_slave.c.
+   holding register numbers, the request and reply buffers. The register map is in the header of
+   comm/modbus_slave.c.
    name: descriptive (readability step 1). */
 #ifndef MODBUS_H
 #define MODBUS_H

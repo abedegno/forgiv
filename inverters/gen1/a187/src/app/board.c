@@ -7,23 +7,23 @@
 /* at: gpio_pe2_init 0x08020B6C, gpio_pe2_set 0x08020B92, panel_led_pc7_set 0x08020BAC, panel_led_pc6_set 0x08020BC6, panel_led_pv_set 0x08020BE0, panel_led_import_set 0x08020C1C, panel_led_export_set 0x08020C3A */
 /* opts: --cpu Cortex-M3 -O0 --loose_implicit_cast */
 // clang-format on
-/* board.c: board bring-up and the settings defaults. It sets up the GPIO, the three UARTs, the
-   ADC with DMA, TIM3 (the ADC trigger), the LEDs and the output drive pin PB5; it loads every EEPROM block at
-   boot, falling back to defaults block by block; and it holds the per-country grid limit tables.
+/* board.c: board bring-up and the settings defaults. It sets up the GPIO, the three UARTs, the ADC
+   with DMA, TIM3 (the ADC trigger), the LEDs and the output drive pin PB5; it loads every EEPROM
+   block at boot, falling back to defaults block by block; and it holds the per-country grid limit
+   tables.
 
-   Entry points: board_init (from main); cfg_load_defaults (also from the Modbus write handlers
-   for HR2 and HR163); grid_load_country_limits (also from HR2, HR28 and HR163 writes);
-   calib_table_defaults lives in monitor.c. The NVIC set-up, the panel LED driver and the
-   empty stubs are in this file too: they share its literal pools. Small drivers used from
-   everywhere: led_set,
-   led_fault_set, led_meter_set, output_drive_pin_set, gpio_pc9_set, rs485_modbus_de_set.
+   Entry points: board_init (from main); cfg_load_defaults (also from the Modbus write handlers for
+   HR2 and HR163); grid_load_country_limits (also from HR2, HR28 and HR163 writes);
+   calib_table_defaults lives in monitor.c. The NVIC set-up, the panel LED driver and the empty
+   stubs are in this file too: they share its literal pools. Small drivers used from everywhere:
+   led_set, led_fault_set, led_meter_set, output_drive_pin_set, gpio_pc9_set, rs485_modbus_de_set.
    Dead: hex_nibble_to_ascii, tim4_init.
    Data: the four grid tables grid_limits_tbl..tbl4 (const, flash); it defines most of the RAM
-   blocks the settings live in (cfg_settings, cal_gains, energy_totals,
-   fault_log; see settings.h, energy.h) and a set of run-time bytes zeroed by
-   sys_runtime_vars_init.
+   blocks the settings live in (cfg_settings, cal_gains, energy_totals, fault_log; see settings.h,
+   energy.h) and a set of run-time bytes zeroed by sys_runtime_vars_init.
    Neighbours: drivers/eeprom.c and drivers/i2c.c (the EEPROM it loads), monitor.c
-   (calib_table_defaults, output_drive_off), the Modbus slave (the HR handlers that call back in here).
+   (calib_table_defaults, output_drive_off), the Modbus slave (the HR handlers that call back in
+   here).
 
    Pins, as the code drives them (what each pin does on the board is inference from the names):
      PA9/PA10  USART1 aux MCU link          PC10/PC11 UART4 DSP link
@@ -364,8 +364,9 @@ void cal_gains_validate_all() {
     return;
 }
 
-/* Loads dci_trip_time and dci_trip_time_it, which the DSP gets on pages 2 and 3: the low byte of word 11 of the
-   country's row in grid_limits_tbl[grid_table_set] and of word 9 of its row in grid_limits_tbl2. */
+/* Loads dci_trip_time and dci_trip_time_it, which the DSP gets on pages 2 and 3: the low byte of
+   word 11 of the country's row in grid_limits_tbl[grid_table_set] and of word 9 of its row in
+   grid_limits_tbl2. */
 void grid_load_country_bytes() {
 
     dci_trip_time = (uchar)grid_limits_tbl[grid_table_set][grid_country][11];
@@ -857,8 +858,8 @@ uchar hex_nibble_to_ascii(int nibble) {
 }
 
 /* The range check the Modbus handlers call for grid voltage (kind 0) and frequency (kind 1) limits
-   (HR63-66, 71-74, 79-82): it accepts everything. Whether a real check was removed or never written is not
-   known. */
+   (HR63-66, 71-74, 79-82): it accepts everything. Whether a real check was removed or never written
+   is not known. */
 uint cfg_limit_check(uint country, int kind, int value) { return 1; }
 
 /* Drives PB2, the RS485 driver enable, and clears the release counter; SysTick_Handler
@@ -1031,7 +1032,8 @@ void panel_led_load_set(int level) {
     return;
 }
 
-/* Drives PB15: status_outputs_update lights it while ct_power is below 0, power taken from the grid. */
+/* Drives PB15: status_outputs_update lights it while ct_power is below 0, power taken from the
+   grid. */
 void panel_led_import_set(int level) {
 
     if (level == 0) {

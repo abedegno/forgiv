@@ -10,7 +10,8 @@
    Entry points: task_modbus_rs485 (task 3); modbus_slave_process (both transports); crc16_modbus
    (used by the whole application: EEPROM blocks, DSP frames, meters).
    Data: the CRC tables crc16_tbl_hi/lo (flash); modbus_rx_buf, modbus_reply, modbus_tx_buf,
-   modbus_reg_buf (one 60-register window, built for each read) and the meter readings meter_data.
+   modbus_reg_buf (one 60-register window, built for each read) and the meter readings (meter1_*,
+   meter2_* in meter.h).
    Neighbours: everything whose settings it writes: board.c (defaults, grid limits),
    control/monitor.c (calib_table_defaults), drivers/rtc.c (RTC_Set), the settings blocks in
    settings.h; control/measure.c (bms_modules, the pack records it serves).
@@ -138,9 +139,10 @@ void systick_disable() {
 
 /* Judges the direction of the one meter of HR7 = 1 (task_measure calls it while HR43 bit 0 is
    clear, read from source). Not in run mode 1: 100 passes in a row with the meter below -2000
-   (meter1_p_active) turn the reverse bit of meter 1 (HR48 or HR49, by HR47) round; a reading above 1000 is meant to
-   accept the direction, but that arm counts one counter and tests the other, which it has just
-   set to 0, so it never ends the check. HR43 bit 1 (meter 2 judged) is set on every call. */
+   (meter1_p_active) turn the reverse bit of meter 1 (HR48 or HR49, by HR47) round; a reading above
+   1000 is meant to accept the direction, but that arm counts one counter and tests the other, which
+   it has just set to 0, so it never ends the check. HR43 bit 1 (meter 2 judged) is set on every
+   call. */
 void meter_dir_judge_single() {
 
     cfg_settings.meter_dir_judged = cfg_settings.meter_dir_judged | METER2_DIR_JUDGED;
@@ -5113,12 +5115,13 @@ float be_bytes_to_float(uchar *data, int len) {
 /* A reply of meter 1 or 2 (task_modbus_rs485 calls it for frames that start with 1 or 2). The CRC
    may be in either byte order. A function 4 reply holds the item that was asked for
    (meter_poll_item), a float: 0 voltage, 1 frequency, 2 current, 3 active power, 4 (register 0xD2)
-   kept as apparent power, 5 (0x112) kept as reactive power, 6 power factor, 7 and 8 the two energies. HR47 = 1 means the "115" meter
-   (values x 10), 0 the "418" (power x 10000, so the meter reports kW); the reverse bits of
-   HR48/HR49 are 0x01 for meter 1 and 0x10 for meter 2. Each value sets its bit in meter1_valid
-   or meter2_valid and chooses the next item: meter 1 goes through all nine, meter 2 only
-   3, 7 and 8. Every other request is an active power request to meter 1 (meter_power_first), so
-   that ct_power follows the grid. The last item of meter 1 starts the round again.
+   kept as apparent power, 5 (0x112) kept as reactive power, 6 power factor, 7 and 8 the two
+   energies. HR47 = 1 means the "115" meter (values x 10), 0 the "418" (power x 10000, so the meter
+   reports kW); the reverse bits of HR48/HR49 are 0x01 for meter 1 and 0x10 for meter 2. Each value
+   sets its bit in meter1_valid or meter2_valid and chooses the next item: meter 1 goes through all
+   nine, meter 2 only 3, 7 and 8. Every other request is an active power request to meter 1
+   (meter_power_first), so that ct_power follows the grid. The last item of meter 1 starts the round
+   again.
 
    Item 9 would fill modbus_unused_records (IR120-171) from the registers at 0x702; no item
    chooses 9 as the next one, so that part never runs (read from source). */

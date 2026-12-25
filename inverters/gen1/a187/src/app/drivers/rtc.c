@@ -9,9 +9,10 @@
    broken-down time, with the year as years since 2000.
 
    Entry points: RTC_Init (task_schedule, once the settings are loaded), RTC_Get
-   (scheduler_periodic_update, every second), RTC_Set (the HR40 write in the Modbus handlers), RTC_IRQHandler (vector table;
-   the RTC interrupt is never enabled, since RTC_NVIC_Config has no caller). Dead:
-   RTC_NVIC_Config, RTC_Alarm_Set.
+   (scheduler_periodic_update, every second), RTC_Set (the HR40 write in the Modbus handlers),
+   RTC_IRQHandler (vector table; the RTC interrupt is never enabled, since RTC_NVIC_Config has no
+   caller).
+   Dead: RTC_NVIC_Config, RTC_Alarm_Set.
    Data: rtc_time (rtc_cal_t, rtc.h), rtc_daycnt; the tables table_week and mon_table.
    Neighbours: usb/usbh_usr.c before it, usb/usb_task.c after it.
 

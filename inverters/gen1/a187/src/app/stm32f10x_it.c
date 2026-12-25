@@ -440,8 +440,8 @@ void EXTI1_IRQHandler() {
 }
 
 /* SysTick, 1 ms: the scheduler tick (OSTimeTick), a counter usb_task_tick_count that task_usb
-   resets, and two timing jobs: modbus_usb_wait is cleared at once (not counted down, so the 20-tick wait
-   in modbus_slave_process lasts at most one tick), and the RS485 driver enable is released two
+   resets, and two timing jobs: modbus_usb_wait is cleared at once (not counted down, so the 20-tick
+   wait in modbus_slave_process lasts at most one tick), and the RS485 driver enable is released two
    ticks after the transmitter finished. */
 void SysTick_Handler() {
 

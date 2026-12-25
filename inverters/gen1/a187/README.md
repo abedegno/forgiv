@@ -85,8 +85,8 @@ A187 takes these registers and sends them, or keeps them, but D187 does not act 
 - **The calibration offsets (HR4354 to HR4378) and the gain in HR4106:** D187 uses only the other
   eight gains.
 
-D187 never sends fault codes 25, 30 and 31, so the wait for them in `scheduler_periodic_update`
-never runs with it.
+D187 never sends fault codes 25, 30 and 31 (in D452 they mean grid lost, grid voltage and grid
+frequency), so the wait for them in `scheduler_periodic_update` never runs with it.
 
 ### Control
 
@@ -149,6 +149,6 @@ half shows a meaning:
 - `hr31` (HR31 and HR32), `hr128`, `hr167`, `hr177`, `hr311`, `hr312`, `f74`, `fA7`, and `gain_hr4106`
   with `offset_hr4363`.
 - Seven link fields, `dsp_p1_b21`, `dsp_p2_w12`, `dsp_p2_w14`, `dsp_p3_w03`, `dsp_p3_w05`, `dsp_p3_w07`
-  and `dsp_p3_b19`, and the two `dsp_fault_data` words: D187 always sends 0.
+  and `dsp_p3_b19`, and the words `dsp_fault_data1` and `dsp_fault_data2`: D187 always sends 0.
 - The 15 globals that have an address for a name. The firmware never uses them, or only clears them.
 - The grid codes other than 4 (Italy, from D187's CEI 0-21 test) and the fault codes 25, 30 and 31.

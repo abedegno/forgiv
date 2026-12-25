@@ -391,7 +391,8 @@ typedef __packed struct {
    (-) marks a field D187 does not use):
 
      page 0: 1 HR2, 3 HR61, 5 HR60 PV start voltage (1550 while HR175 = 1), 7 HR125, 8 HR1,
-             10 HR50 (DRM cap; (-), D187 takes frame byte 3), 11 HR51, 12 HR52, 14 HR110, 15 charge_active,
+             10 HR50 (DRM cap; (-), D187 takes frame byte 3), 11 HR51, 12 HR52, 14 HR110,
+             15 charge_active,
              16 discharge_active, 17 the battery mode: HR27, 0 while HR29 is set, or
              battery_power_mode_now with HR110 = 100 and HR27 = 1, 18 HR53 (or drm0_run_allowed for
              grid code 3 with HR41 = 1 and HR53 = 1), 19 dsp_ignored_mode_byte (-),
@@ -412,8 +413,9 @@ typedef __packed struct {
              21 meter link state (meter_link_state with meters, else aux link fault bit)
      page 5: 1-24 six calibration gains, each with its offset (-), in the order of cal_gains_t,
              25 meter_ct_age (-), 35 HR201 request (BMS HR4)
-     page 6: 1-12 gain_hr4106 (-), gain_power, gain_batt_v and their offsets (-), 13 BMS request flag, 14-20 the BMS request (device,
-             4, start, count; staged by bms_poll), 23 HR300-303, 31 HR178, 33 HR305
+     page 6: 1-12 gain_hr4106 (-), gain_power, gain_batt_v and their offsets (-),
+             13 BMS request flag, 14-20 the BMS request (device, 4, start, count; staged by
+             bms_poll), 23 HR300-303, 31 HR178, 33 HR305
      page 7: 1 HR306, 3 HR307, 5 HR308, 7 HR309, 9 HR310, 10 HR101,
              11 HR312, 13 HR313, 14 HR314, 15 HR315, 17 HR316, 19 HR102, 21 HR318,
              24 HR20, 25 HR116

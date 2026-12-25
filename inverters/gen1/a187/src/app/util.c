@@ -11,9 +11,9 @@
 
    Entry points: calc_checksum_xor_index, min3, max3, median3, clamp, div_u16_safe (all unused).
    Data: none.
-   Neighbours: board.c before it (the panel LED functions), monitor.c after it (isqrt_div at 0x08020D2C is the first
-   function of monitor.c, not of this file: fault_set at 0x08020D7A is 2 mod 4, so no file starts
-   there).
+   Neighbours: board.c before it (the panel LED functions), monitor.c after it (isqrt_div at
+   0x08020D2C is the first function of monitor.c, not of this file: fault_set at 0x08020D7A is 2 mod
+   4, so no file starts there).
 
    name: likely. A generic helper file; the original name is not known (map/filenames.tsv). Four
    parts joined, the joined file compiles to the same bytes. */
@@ -22,8 +22,8 @@
 #include "../include/measure.h"
 #include "../include/sys.h"
 
-/* Dead. Sums buffer_addr[i] ^ i for i from first_index to last_index (i counted as a byte) and returns the sum, or
-   0xFFFF when the sum is 0 or does not fit 16 bits. */
+/* Dead. Sums buffer_addr[i] ^ i for i from first_index to last_index (i counted as a byte) and
+   returns the sum, or 0xFFFF when the sum is 0 or does not fit 16 bits. */
 ushort calc_checksum_xor_index(uchar *buffer_addr, int first_index, int last_index) {
     int index;
     int sum;

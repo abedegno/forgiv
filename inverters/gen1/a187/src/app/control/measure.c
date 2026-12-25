@@ -145,18 +145,18 @@ typedef struct {
    as bms_modules[i] fields the bytes of bms_poll differ (each store tried) */
 #define BMS_PACKS ((bms_pack_signed_view_t *)((uchar *)bms_modules))
 
-/* The battery pack poll, once per task_measure pass (about every 20 ms, from the ADC window).
-   Every 500th call (about 10 s) it moves to the next request (start 0 count 21, start 21 count 19,
-   start 40 count 20) and stages it for the DSP, unless the previous request has not gone yet (then
-   that request is skipped). Step 3 asks for start 0 of the next device (1-5) and step 0 then asks
-   for it again, so a device takes four requests and its start 0 block is read twice. When the DSP has delivered a
-   reply, it checks the device (1-5) and the echoed start (0, 21 or 40), stores each field into
-   bms_modules[device - 1] only when it is in range, and clears the reply area. After 2000 calls
-   without a BMS (bms_present 0) all six records are cleared on every call. The pack current is stored only
-   from 0 to 79999, so a negative one leaves the old value. No CRC, function
-   code or matching-device check, no timeout. Last it counts packs whose status word has bit 0
-   set into bms_packs_online (records 0-5; record 5 is never filled).
-   Field layout and ranges: a316/docs/battery.md, section 2. */
+/* The battery pack poll, once per task_measure pass (about every 20 ms, from the ADC window). Every
+   500th call (about 10 s) it moves to the next request (start 0 count 21, start 21 count 19, start
+   40 count 20) and stages it for the DSP, unless the previous request has not gone yet (then that
+   request is skipped). Step 3 asks for start 0 of the next device (1-5) and step 0 then asks for it
+   again, so a device takes four requests and its start 0 block is read twice. When the DSP has
+   delivered a reply, it checks the device (1-5) and the echoed start (0, 21 or 40), stores each
+   field into bms_modules[device - 1] only when it is in range, and clears the reply area. After
+   2000 calls without a BMS (bms_present 0) all six records are cleared on every call. The pack
+   current is stored only from 0 to 79999, so a negative one leaves the old value. No CRC, function
+   code or matching-device check, no timeout. Last it counts packs whose status word has bit 0 set
+   into bms_packs_online (records 0-5; record 5 is never filled). Field layout and ranges:
+   a316/docs/battery.md, section 2. */
 void bms_poll() {
     ushort cmd = 0;
     volatile int unused_value = 0;

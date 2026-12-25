@@ -103,7 +103,8 @@ int fault_lowest_bit(int flags) {
    (0.1 kWh with powers in 0.1 W, inference). At a new RTC date the day counters are cleared and
    each meter's readings become the day's start values.
    - grid import and export from ct_power (the CT power, or meter 1's while it answers) at all times;
-   - in run mode 1 (or with dsp_p3_b19 = 1, which D187 never sends): PV1 and PV2 at 96 % of the DSP's PV power, the
+   - in run mode 1 (or with dsp_p3_b19 = 1, which D187 never sends): PV1 and PV2 at 96 % of the
+     DSP's PV power, the
      inverter in and out, battery charge and discharge (from the DSP's battery power x 10,
      positive = discharge), p_reactive_dsp and load_power_estimate, and the work time;
    - block 4 is saved every 43200 calls (6 h) while running and when the inverter stops after
@@ -446,9 +447,9 @@ void batt_night_recovery_charge() {
     }
 }
 
-/* The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14/PB15 the
-   grid by the sign of ct_power (PB14 exporting or zero, PB15 importing; both off when off grid), PC6/PC7 the
-   charge status (1-4 or not; both off at 7). */
+/* The panel indicators: PB12 load above 50 W, PB13 PV voltage above 120.0 V, PB14/PB15 the grid by
+   the sign of ct_power (PB14 exporting or zero, PB15 importing; both off when off grid), PC6/PC7
+   the charge status (1-4 or not; both off at 7). */
 void status_outputs_update() {
 
     if (load_power_estimate > 0x1f4) {
@@ -642,10 +643,10 @@ void batt_auto_judge_type() {
     return;
 }
 
-/* Dead: no caller, and line_res_check_enable is cleared first, so only the first branch can run.
-   It would compare the inverter's battery voltage with the first BMS module's to get the resistance of the battery
-   cable, and above 500 (mOhm if the units are 0.01 V and 0.01 A, inference) for 60 passes at 10 A
-   or more cut both limits to 20. */
+/* Dead: no caller, and line_res_check_enable is cleared first, so only the first branch can run. It
+   would compare the inverter's battery voltage with the first BMS module's to get the resistance of
+   the battery cable, and above 500 (mOhm if the units are 0.01 V and 0.01 A, inference) for 60
+   passes at 10 A or more cut both limits to 20. */
 int batt_line_resistance_check() {
     cfg_settings.line_res_check_enable = 0;
     if (cfg_settings.line_res_check_enable == 0) {
