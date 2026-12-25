@@ -1,7 +1,6 @@
 /* Flash2806x_API_Library.h: TI's flash API in the boot ROM, as Flash2806x_API_Library.h
    declares it (Flash_Erase, Flash_Program, the FLASH_ST status, Flash_CPUScaleFactor and
    Flash_CallbackPtr), and SCALE_FACTOR from Flash2806x_API_Config.h for 90 MHz.
-   Users: boot/boot_flash_loader.c only.
    name: original, TI's file names; only the calls the update routine makes are declared. */
 #ifndef FLASH2806X_API_LIBRARY_H
 #define FLASH2806X_API_LIBRARY_H

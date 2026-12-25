@@ -1,4 +1,4 @@
-/* sci.h: the SCI drivers (drivers/sci.c, sci_isr.c). Port 0 is SCI-A, the ARM link; port 1 is
+/* sci.h: the SCI drivers (drivers/sci.c, isr.c). Port 0 is SCI-A, the ARM link; port 1 is
    SCI-B, the BMS bus. */
 #ifndef SCI_H
 #define SCI_H

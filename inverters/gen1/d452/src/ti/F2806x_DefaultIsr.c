@@ -1,14 +1,13 @@
 /* F2806x_DefaultIsr.c: TI's default interrupt handlers (F2806x_DefaultIsr.c), in the file's
    order; I know of no change from TI's text. Each stops in the debugger (ESTOP0) and then loops
    for ever; EMPTY_ISR only returns. Their addresses fill PieVectTableInit (F2806x_PieVect.c),
-   which InitPieVectTable copies to the PIE vector table; init_system then replaces nine of them
+   which InitPieVectTable copies to the PIE vector table; init_system then replaces eleven of them
    with this firmware's handlers. The watchdog is off in this firmware, so an interrupt that
    reaches one of these stops the DSP until something outside resets it.
 
    Entry points: the handlers, through the PIE vector table only. Data: none.
-   Neighbours: F2806x_PieVect.c, drivers/device_init.c (init_system's vectors).
-   name: original: TI's file name and function names.
-   at: 0x3F04FA to 0x3F0894 */
+   Neighbours: F2806x_PieVect.c, app/init/system_init.c (init_system's vectors).
+   name: original: TI's file name and function names. */
 
 /* TI's default for vector 13, TINT1. */
 interrupt void INT13_ISR(void)

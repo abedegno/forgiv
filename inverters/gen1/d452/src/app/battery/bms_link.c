@@ -7,22 +7,22 @@
 unsigned int bms_lost_cnt = 0;
 unsigned int bms_crc = 0;
 unsigned int bms_fc4_count = 0;
-unsigned int var_AF73 = 0;
+unsigned int bms_mode_last = 0;
 unsigned int var_AF74;
 int bms_poll_count = 0;
-unsigned int var_AF7A = 0;
-unsigned int var_AF7B = 0;
-unsigned int var_AF78 = 0;
-unsigned int var_AF6E = 0;
-unsigned int var_AF6C = 0;
-unsigned int var_AF6D = 0;
+unsigned int bms_poll_div = 0;
+unsigned int bms_write_next = 0;
+unsigned int bms_poll_round = 0;
+unsigned int bms_cal_on = 0;
+unsigned int bms_cal_off_cnt = 0;
+unsigned int bms_cal_on_div = 0;
 unsigned int bms_poll_start = 0;
-unsigned int var_AF6B = 0;
-unsigned int var_AF79 = 0;
-unsigned int var_AF71 = 0;
-unsigned int var_AF72 = 0;
-unsigned int var_AF6F = 0;
-unsigned int var_AF70 = 0;
+unsigned int bms_cal_off = 0;
+unsigned int bms_mode_cnt = 0;
+unsigned int bms_cal_off_sent = 0;
+unsigned int bms_hr2_div = 0;
+unsigned int bms_hr3_div = 0;
+unsigned int bms_good_run = 0;
 // ebss-end
 
 /* reads the BMS holding registers out of the reply */
@@ -52,26 +52,26 @@ void bms_parse_hr(unsigned int len, unsigned int dev, unsigned int *buf)
         off = 0;
         if (bms_poll_start == 1) {
             bms_hr0 = (bms_rx_buf[3] << 8) + bms_rx_buf[4];
-            bms_hr1 = (bms_rx_buf[5] << 8) + bms_rx_buf[6];
-            bms_hr2 = (bms_rx_buf[7] << 8) + bms_rx_buf[8];
-            bms_hr3 = (bms_rx_buf[9] << 8) + bms_rx_buf[10];
+            bms_hr2 = (bms_rx_buf[5] << 8) + bms_rx_buf[6];
+            bms_hr3 = (bms_rx_buf[7] << 8) + bms_rx_buf[8];
+            bms_hr4 = (bms_rx_buf[9] << 8) + bms_rx_buf[10];
             i = 0;
             while (i < 8) {
                 bms_serial[i] = bms_rx_buf[i + 19];
                 i++;
             }
-            bms_hr12 = (bms_rx_buf[27] << 8) + bms_rx_buf[28];
-            bms_hr13 = (bms_rx_buf[29] << 8) + bms_rx_buf[30];
+            bms_hr13 = (bms_rx_buf[27] << 8) + bms_rx_buf[28];
+            bms_hr14 = (bms_rx_buf[29] << 8) + bms_rx_buf[30];
             return;
         }
         bms_capacity = ((bms_rx_buf[23] << 8) + bms_rx_buf[24]) / 100;
         if (bms_capacity > 600) {
             bms_capacity = 600;
         }
-        var_A719 = (bms_rx_buf[25] << 8) + bms_rx_buf[26];
-        var_A718 = (bms_rx_buf[27] << 8) + bms_rx_buf[28];
-        var_A717 = (bms_rx_buf[29] << 8) + bms_rx_buf[30];
-        var_A716 = (bms_rx_buf[31] << 8) + bms_rx_buf[32];
+        bms_hr28 = (bms_rx_buf[25] << 8) + bms_rx_buf[26];
+        bms_hr29 = (bms_rx_buf[27] << 8) + bms_rx_buf[28];
+        bms_hr30 = (bms_rx_buf[29] << 8) + bms_rx_buf[30];
+        bms_hr31 = (bms_rx_buf[31] << 8) + bms_rx_buf[32];
     }
     if (bms_good_cnt < 5) {
         bms_good_cnt++;
@@ -126,7 +126,7 @@ void task6(void)
         events = os_wait(0);
         if (bms_update_active != 1 && batt_ok == 1) {
             if (battery_type == 1) {
-                var_AF70 = 0;
+                bms_good_run = 0;
                 while ((empty = ring_read(1, &c)) == 0) {
                     switch (bms_rx_idx) {
                     case 0:
@@ -144,7 +144,7 @@ void task6(void)
                     case 1:
                     if (c == 3 || c == 4) {
                         if (c == 4) {
-                            var_A71F++;
+                            bms_fc4_seen++;
                         }
                         bms_rx_buf[bms_rx_idx] = c;
                         if (bms_rx_idx < 200) {
@@ -162,14 +162,14 @@ void task6(void)
                         if (bms_rx_buf[1] == 3) {
                             bms_rx_expect = (bms_poll_count << 1) + 5;
                         } else if (bms_rx_buf[1] == 4) {
-                            var_A884 |= 1;
+                            bms_relay_trace |= 1;
                             bms_rx_expect = (bms_fc4_count << 1) + 6;
-                            var_A725 = bms_fc4_count;
+                            bms_fc4_words = bms_fc4_count;
                         }
                         if (bms_rx_idx < bms_rx_expect) {
                             bms_rx_buf[bms_rx_idx] = c;
                             bms_rx_idx++;
-                            var_A884 |= 2;
+                            bms_relay_trace |= 2;
                         } else {
                             bms_rx_idx = 0;
                         }
@@ -180,15 +180,15 @@ void task6(void)
                             bms_lost_cnt = 0;
                             bms_crc = crc16(bms_rx_buf, bms_rx_expect - 2);
                             if (bms_rx_buf[1] == 4) {
-                                var_A722 = bms_crc;
+                                bms_fc4_crc = bms_crc;
                             }
                             if (bms_crc >> 8 == (unsigned long)bms_rx_buf[bms_rx_expect - 1] && (bms_crc & 255) == (unsigned long)bms_rx_buf[bms_rx_expect - 2]) {
                                 bms_present = 1;
-                                var_A724++;
+                                bms_reply_cnt++;
                                 if (bms_rx_buf[1] == 4) {
                                     bms_relay_reply();
                                     bms_rx_idx = 0;
-                                    var_A884 |= 4;
+                                    bms_relay_trace |= 4;
                                 } else {
                                     bms_parse_hr(bms_rx_expect, 1, bms_rx_buf);
                                     bms_rx_idx = 0;
@@ -214,10 +214,10 @@ void task6(void)
                 } else {
                     bms_lost_cnt++;
                 }
-                if (var_AF7A < 5) {
-                    var_AF7A++;
+                if (bms_poll_div < 5) {
+                    bms_poll_div++;
                 } else {
-                    var_AF7A = 0;
+                    bms_poll_div = 0;
                     bms_rx_idx = 0;
                     ring_reset(1, 60);
                     if (bms_full_poll == 0) {
@@ -227,12 +227,12 @@ void task6(void)
                         bms_poll_start = 0;
                         bms_poll_count = 26;
                     } else if (bms_full_poll == 2) {
-                        if (var_AF78 < 10) {
-                            var_AF78++;
+                        if (bms_poll_round < 10) {
+                            bms_poll_round++;
                             bms_poll_start = 17;
                             bms_poll_count = 15;
                         } else {
-                            var_AF78 = 0;
+                            bms_poll_round = 0;
                             bms_poll_start = 1;
                             bms_poll_count = 15;
                         }
@@ -241,25 +241,25 @@ void task6(void)
                         bms_tx_buf[i] = 0;
                     }
                     if (ScibRegs.SCIHBAUD != 2) {
-                        if (var_AF6E == 1) {
-                            var_AF6D++;
-                            if (var_AF6D >= 21) {
-                                var_AF6D = 0;
+                        if (bms_cal_on == 1) {
+                            bms_cal_on_div++;
+                            if (bms_cal_on_div >= 21) {
+                                bms_cal_on_div = 0;
                             }
                         } else {
-                            var_AF6D = 0;
+                            bms_cal_on_div = 0;
                         }
-                        if (var_AF6B == 1) {
-                            var_AF6C++;
-                            if (var_AF6C >= 11) {
-                                var_AF6B = 0;
-                                var_AF6C = 0;
+                        if (bms_cal_off == 1) {
+                            bms_cal_off_cnt++;
+                            if (bms_cal_off_cnt >= 11) {
+                                bms_cal_off = 0;
+                                bms_cal_off_cnt = 0;
                             }
                         } else {
-                            var_AF6C = 0;
+                            bms_cal_off_cnt = 0;
                         }
                         rs485_dir_set(1);
-                        if (var_AF6D == 20) {
+                        if (bms_cal_on_div == 20) {
                             bms_tx_len = 8;
                             bms_tx_buf[0] = 1;
                             bms_tx_buf[1] = 6;
@@ -267,7 +267,7 @@ void task6(void)
                             bms_tx_buf[3] = 1;
                             bms_tx_buf[4] = 0;
                             bms_tx_buf[5] = 1;
-                        } else if (var_AF6C == 2 || var_AF6C == 4 || var_AF6C == 6 || var_AF6C == 8 || var_AF6C == 10) {
+                        } else if (bms_cal_off_cnt == 2 || bms_cal_off_cnt == 4 || bms_cal_off_cnt == 6 || bms_cal_off_cnt == 8 || bms_cal_off_cnt == 10) {
                             bms_tx_len = 8;
                             bms_tx_buf[0] = 1;
                             bms_tx_buf[1] = 6;
@@ -284,16 +284,16 @@ void task6(void)
                             bms_tx_buf[5] = 1;
                         } else {
                             if (batt_cal_request == 1 && last_cal_request == 0) {
-                                var_AF6E = 1;
-                                var_AF6B = 0;
+                                bms_cal_on = 1;
+                                bms_cal_off = 0;
                             }
-                            if ((batt_cal_request == 0 && last_cal_request == 1) || var_AF71 == 0) {
-                                var_AF71 = 1;
-                                var_AF6B = 1;
-                                var_AF6E = 0;
+                            if ((batt_cal_request == 0 && last_cal_request == 1) || bms_cal_off_sent == 0) {
+                                bms_cal_off_sent = 1;
+                                bms_cal_off = 1;
+                                bms_cal_on = 0;
                             }
-                            if (bms_update_pending != 0 && var_AF72++ >= 10) {
-                                    var_AF72 = 0;
+                            if (bms_update_pending != 0 && bms_hr2_div++ >= 10) {
+                                    bms_hr2_div = 0;
                                     bms_tx_len = 8;
                                     bms_tx_buf[0] = 1;
                                     bms_tx_buf[1] = 6;
@@ -301,8 +301,8 @@ void task6(void)
                                     bms_tx_buf[3] = 2;
                                     bms_tx_buf[4] = 0;
                                     bms_tx_buf[5] = bms_update_pending;
-                            } else if (hr200_request != 0 && var_AF6F++ > 20) {
-                                    var_AF6F = 0;
+                            } else if (hr200_request != 0 && bms_hr3_div++ > 20) {
+                                    bms_hr3_div = 0;
                                     bms_tx_len = 8;
                                     bms_tx_buf[0] = 1;
                                     bms_tx_buf[1] = 6;
@@ -323,10 +323,10 @@ void task6(void)
                                 if (bms_fc4_count >= 26) {
                                     bms_fc4_count = 26;
                                 }
-                                var_A884 |= 16;
-                            } else if (var_AF7B == 0) {
-                                if (((unsigned int)bms_status & 768) >> 8 == 2 && bms_full_poll == 2 && var_AF78 < 8) {
-                                    var_AF7B = 1;
+                                bms_relay_trace |= 16;
+                            } else if (bms_write_next == 0) {
+                                if (((unsigned int)bms_status & 768) >> 8 == 2 && bms_full_poll == 2 && bms_poll_round < 8) {
+                                    bms_write_next = 1;
                                 }
                                 bms_tx_len = 8;
                                 bms_tx_buf[0] = 1;
@@ -336,12 +336,12 @@ void task6(void)
                                 bms_tx_buf[4] = 0;
                                 bms_tx_buf[5] = bms_poll_count;
                             } else if (bms_full_poll == 2) {
-                                var_AF7B = 0;
-                                if (var_AF73 != (long)batt_mode) {
-                                    var_AF79 = 0;
+                                bms_write_next = 0;
+                                if (bms_mode_last != (long)batt_mode) {
+                                    bms_mode_cnt = 0;
                                 }
-                                if (var_AF79 < 6) {
-                                    var_AF79++;
+                                if (bms_mode_cnt < 6) {
+                                    bms_mode_cnt++;
                                 }
                                 bms_tx_len = 11;
                                 bms_tx_buf[0] = 1;
@@ -351,15 +351,15 @@ void task6(void)
                                 bms_tx_buf[4] = 0;
                                 bms_tx_buf[5] = 1;
                                 bms_tx_buf[6] = 2;
-                                if (batt_mode == 5 && var_AF79 >= 6) {
+                                if (batt_mode == 5 && bms_mode_cnt >= 6) {
                                     bms_tx_buf[7] = 12;
-                                } else if (batt_mode != 0 && batt_mode <= 4 && var_AF79 >= 6) {
+                                } else if (batt_mode != 0 && batt_mode <= 4 && bms_mode_cnt >= 6) {
                                     bms_tx_buf[7] = 8;
                                 } else {
                                     bms_tx_buf[7] = 4;
                                 }
                                 bms_tx_buf[8] = 0;
-                                var_AF73 = batt_mode;
+                                bms_mode_last = batt_mode;
                             }
                             last_cal_request = batt_cal_request;
                         }
@@ -409,7 +409,7 @@ void task6(void)
                             bms_rx_expect = 57;
                         } else if (bms_rx_buf[1] == 4) {
                             bms_rx_expect = (bms_fc4_count << 1) + 6;
-                            var_A725 = bms_fc4_count;
+                            bms_fc4_words = bms_fc4_count;
                         }
                         if (bms_rx_idx < bms_rx_expect) {
                             bms_rx_buf[bms_rx_idx] = c;
@@ -423,19 +423,19 @@ void task6(void)
                         if (bms_rx_idx == (unsigned long)bms_rx_expect) {
                             bms_crc = crc16(bms_rx_buf, bms_rx_expect - 2);
                             if (bms_crc >> 8 == (unsigned long)bms_rx_buf[bms_rx_expect - 1] && (bms_crc & 255) == (unsigned long)bms_rx_buf[bms_rx_expect - 2]) {
-                                if (var_AF70++ > 5) {
-                                    var_AF70 = 5;
+                                if (bms_good_run++ > 5) {
+                                    bms_good_run = 5;
                                     bms_present = 1;
                                 }
                                 bms_rx_idx = 0;
                                 bms_lost_cnt = 0;
                             } else {
-                                var_AF70 = 0;
+                                bms_good_run = 0;
                                 bms_rx_idx = 0;
                             }
                         }
                     } else {
-                        var_AF70 = 0;
+                        bms_good_run = 0;
                         bms_rx_idx = 0;
                         ring_reset(1, 60);
                     }
@@ -448,14 +448,14 @@ void task6(void)
                     if (soc_force_adjust == 0) {
                         bms_present = 0;
                     }
-                    var_AF70 = 0;
+                    bms_good_run = 0;
                 } else {
                     bms_lost_cnt++;
                 }
-                if (var_AF7A < 5) {
-                    var_AF7A++;
+                if (bms_poll_div < 5) {
+                    bms_poll_div++;
                 } else {
-                    var_AF7A = 0;
+                    bms_poll_div = 0;
                     bms_rx_idx = 0;
                     ring_reset(1, 60);
                     for (i = 0; i < 100; i++) {

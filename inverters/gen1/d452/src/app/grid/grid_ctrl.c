@@ -804,20 +804,20 @@ void freq_watt_update(void)
                     var_A73B = grid_freq;
                     if (var_A730 == 1) {
                         if (var_A73B >= 0x1400) {
-                            phase_mode = 1;
+                            ramp_rate_mode = 1;
                         } else if (var_A73B <= 5090) {
-                            phase_mode = 2;
+                            ramp_rate_mode = 2;
                         }
                     } else {
-                        phase_mode = 0;
+                        ramp_rate_mode = 0;
                     }
-                    if (phase_mode == 1) {
+                    if (ramp_rate_mode == 1) {
                         if (freq_p > var_AC84) {
                             freq_p -= (6 * rated_power) / 10000;
                         } else {
                             freq_p += (6 * rated_power) / 10000;
                         }
-                    } else if (phase_mode == 2) {
+                    } else if (ramp_rate_mode == 2) {
                         if (freq_p > var_AC84) {
                             freq_p -= 3 * rated_power / 10000;
                         } else {
@@ -852,7 +852,7 @@ void freq_watt_update(void)
             }
         }
         if (var_A730 == 0) {
-            phase_mode = 0;
+            ramp_rate_mode = 0;
         }
         if (reconnect_ramp == 2) {
             var_AC74++;
@@ -870,9 +870,9 @@ void freq_watt_update(void)
                     }
                     ramp_p += step;
                 } else if (grid_code == 8) {
-                    if (phase_mode == 1) {
+                    if (ramp_rate_mode == 1) {
                         ramp_p += (6 * rated_power) / 10000;
-                    } else if (phase_mode == 2) {
+                    } else if (ramp_rate_mode == 2) {
                         ramp_p += 3 * rated_power / 10000;
                     } else {
                         ramp_p = rated_power;
@@ -1893,5 +1893,5 @@ void power_meas_clear(void)
     reactive_p = 0;
     load_percent = 0;
     load_percent_5k = 0;
-    var_A77E = 0;
+    pf_trim = 0;
 }

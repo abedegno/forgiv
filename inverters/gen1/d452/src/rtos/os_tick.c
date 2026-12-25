@@ -1,7 +1,6 @@
 // cflags: -Ooff
 /* The RTOS tick. */
 #include "os.h"
-#include "util.h"
 
 /* Counts each task's ticks; when a task with a period reaches it, the count restarts and the
    task gets EV_TICK. Runs in timer2_isr; it never switches tasks. */

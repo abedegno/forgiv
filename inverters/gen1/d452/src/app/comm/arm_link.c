@@ -693,10 +693,10 @@ void task4(void)
                         }
                         if (batt_power_mode == 1 && grid_connected == 1 && run_mode == 1) {
                             if (last_ct_age != (long)meter_ct_age) {
-                                ct_step_batt = 1;
+                                ct_step_mode1 = 1;
                             }
                         } else {
-                            ct_step_batt = 0;
+                            ct_step_mode1 = 0;
                         }
                         if (grid_connected == 1 && run_mode == 1) {
                             if (last_ct_age != (long)meter_ct_age) {
@@ -707,10 +707,10 @@ void task4(void)
                         }
                         if (grid_connected == 1 && run_mode == 1 && batt_power_mode == 0) {
                             if (last_ct_age != (long)meter_ct_age) {
-                                ct_step_eco = 1;
+                                ct_step_mode0 = 1;
                             }
                         } else {
-                            ct_step_eco = 0;
+                            ct_step_mode0 = 0;
                         }
                         last_ct_age = meter_ct_age;
                         arm_rx_parse(7);

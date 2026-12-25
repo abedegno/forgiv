@@ -1,7 +1,6 @@
 // cflags: -Ooff
 /* The first stack frame of a task (os_cpu_a.asm restores it). */
 #include "os.h"
-#include "util.h"
 
 /* Builds a new task's first frame at stk, the frame os_ctx_sw_isr and os_start_high restore,
    and returns the task's saved SP:

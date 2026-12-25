@@ -2,7 +2,6 @@
 /* The RTOS events: os_wait blocks the running task until an event bit it waits for is set,
    os_post and os_post_isr set one. */
 #include "os.h"
-#include "util.h"
 
 /* Waits for any event bit of the running task that is not in mask, returns those bits and clears
    them. With none pending it clears the task's ready bit and calls os_sched. */

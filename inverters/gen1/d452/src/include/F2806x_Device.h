@@ -1,6 +1,6 @@
 /* F2806x_Device.h: the part of TI's F2806x_Device.h this firmware uses: the CPU registers
    IER and IFR, the interrupt and EALLOW macros (EINT, DINT, ERTM, DRTM, EALLOW, EDIS, ESTOP0)
-   and TI's integer and float types. Users: nearly every source.
+   and TI's integer and float types.
    name: original, TI's file name; the peripheral headers it includes in TI's tree are separate
    includes here. */
 #ifndef F2806X_DEVICE_H

@@ -1,11 +1,10 @@
 /* os.h: the RTOS (src/rtos/): the task control block, the task ids and the functions.
-   Eight TCBs exist, seven tasks are created (main, os_main.c). The priority is the task id, 0
+   Eight tasks are created (create_tasks, os_main.c). The priority is the task id, 0
    highest; scheduling is cooperative (a task runs until it calls os_wait). */
 #ifndef OS_H
 #define OS_H
 
 #include "F2806x_Device.h"
-#include "util.h"
 
 /* A task's control block, 6 words */
 typedef struct {
@@ -61,7 +60,7 @@ extern OS_TCB *os_next_tcb;
 extern unsigned int *os_stack_free;
 extern OS_TCB os_tcb[OS_TASKS];
 
-/* os_tick.c, os_tick_isr.c */
+/* os_tick.c, isr.c */
 void os_sleep(unsigned int id, unsigned int ticks, unsigned int period);
 unsigned int *os_stack_init(void (*task)(void), unsigned int *sp);
 void os_tick(void);

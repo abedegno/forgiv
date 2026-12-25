@@ -4,7 +4,6 @@
    Data: os_unmap_tbl. */
 #include "os.h"
 #include "F2806x_SysCtrl.h"
-#include "util.h"
 #include "globals.h"
 
 void app_init(void)

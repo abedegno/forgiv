@@ -1,0 +1,1124 @@
+addr	name	evidence
+000880	DevEmuRegs	TI F2806x register frame
+000A80	FlashRegs	TI F2806x register frame
+000B00	AdcResult	TI F2806x register frame
+000C00	CpuTimer0Regs	TI F2806x register frame
+000C08	CpuTimer1Regs	TI F2806x register frame
+000C10	CpuTimer2Regs	TI F2806x register frame
+000CE0	PieCtrlRegs	TI F2806x register frame
+000D00	PieVectTable	TI F2806x register frame
+006100	ECanaMboxes	TI F2806x register frame
+006800	EPwm1Regs	TI F2806x register frame
+006880	EPwm3Regs	TI F2806x register frame
+0068C0	EPwm4Regs	TI F2806x register frame
+006900	EPwm5Regs	TI F2806x register frame
+006980	EPwm7Regs	TI F2806x register frame
+0069C0	EPwm8Regs	TI F2806x register frame
+006A00	ECap1Regs	TI F2806x register frame
+006A20	ECap2Regs	TI F2806x register frame
+006F80	GpioCtrlRegs	TI F2806x register frame
+006FC0	GpioDataRegs	TI F2806x register frame
+007010	SysCtrlRegs	TI F2806x register frame
+007050	SciaRegs	TI F2806x register frame
+007060	NmiIntruptRegs	TI F2806x register frame
+007100	AdcRegs	TI F2806x register frame
+007750	ScibRegs	TI F2806x register frame
+009AC0	os_stack	os_init_stack (as in D187)
+00A678	bms_relay_part	part of the relayed reply, 0 to 4
+00A679	bms_relay_idx	byte in the part
+00A67A	last_ct_age	meter_ct_age of the frame before
+00A67B	arm_rx_idle_cnt	passes without a frame
+00A67C	arm_last_crc	a frame with the same CRC is not read again
+00A67D	last_soc_force_adjust	soc_force_adjust before
+00A67E	arm_settings_ready	1 after all seven settings pages
+00A67F	meter_ct_age	A451 pages 2 to 5
+00A680	charge_batt_i	battery voltage loop
+00A681	charge_v_err_last	error before
+00A682	charge_batt_i_last	for the step limit
+00A683	charge_batt_i_rem	remainder below one unit
+00A684	charge_bus_i_rem	remainder below one unit
+00A685	charge_bus_i	bus voltage loop
+00A686	charge_v_err	error now
+00A687	charge_bus_i_last	for the step limit
+00A688	charge_duty	duty given to the PWM
+00A689	charge_duty_rem	remainder below one unit
+00A68A	charge_lv_duty	low-voltage bridge, ramped to 766
+00A68B	charge_duty_last	for the step limit
+00A68C	charge_i_err_last	error before
+00A68D	charge_i_err	error now
+00A68E	charge_duty_out	output of the current loop
+00A68F	charge_i_use	larger of the two
+00A690	discharge_bus_i_last	stored, not read here
+00A691	discharge_bus_i_rem	remainder below one unit
+00A692	discharge_i_err_last	error before
+00A693	discharge_i_err	error now
+00A694	discharge_bus_err	error now
+00A695	pv2_share_trim	equalises the currents in parallel
+00A696	discharge_bus_i	bus voltage loop
+00A697	discharge_bus_err_last	error before
+00A698	discharge_lv_duty	low-voltage bridge, ramped to 766
+00A699	discharge_duty_last	stored, not read here
+00A69A	charge_bus_err_last	error before
+00A69B	charge_bus_err	error now
+00A69C	discharge_duty_out	output of the current loop
+00A69D	discharge_i_use	reference in use
+00A69E	discharge_duty	duty given to the PWM
+00A69F	discharge_duty_rem	remainder below one unit
+00A6A0	grid_ff_scale	from a table by grid voltage
+00A6A1	bus_scale	from a table by bus voltage
+00A6A2	tbl_idx	table index
+00A6A3	tbl_diff	voltage difference for the index
+00A6A4	inv_i_ref	current reference
+00A6A5	inv_i_react	reactive part of the reference
+00A6A6	react_peak_last	for the step limit
+00A6A7	react_peak	reactive peak
+00A6A8	anti_island_off	1 stops the frequency shift
+00A6A9	freq_shift_on	active frequency shift
+00A6AB	hr115	HR115
+00A6AC	grid_present	1 while ECAP1 sees whole periods
+00A6AD	grid_v_derate_start	grid voltage at the connection
+00A6AE	island_found	stops the converters
+00A6AF	grid_period_ok_cnt	good periods in a row, up to 10
+00A6B0	eps_v_err	error now
+00A6B1	inv_i_peak_last	for the step limit
+00A6B2	eps_i_ref	output of the voltage loop
+00A6B3	eps_v_err_last	error before
+00A6B4	bus_v_err_last	error before
+00A6B5	bus_v_err	error now
+00A6B6	inv_i_peak_rem	remainder below one unit
+00A6B7	inv_i_peak	output of the bus loop
+00A6B8	inv_duty_rem	remainder below one unit
+00A6B9	inv_i_err_last2	stored, not read
+00A6BA	inv_i_active	active part of the reference
+00A6BB	inv_duty	duty with sign
+00A6BC	eps_i_ref_last	for the step limit
+00A6BD	eps_i_ref_rem	remainder below one unit
+00A6BE	inv_i_err_last	error before
+00A6BF	pv2_i_cap	ramped
+00A6C0	pv1_i_cap	ramped
+00A6C1	pv2_i_max	by pv_input_mode
+00A6C2	pv1_i_max	by pv_input_mode
+00A6C3	pv_both	4 when both inputs are up
+00A6C4	bus_v_extra	0 or 15.0 V after boost toggles too often
+00A6C5	inv_i_max	ramped
+00A6C6	pv_both_time	ticks, up to 20
+00A6C7	power_backoff	1 while over a power limit
+00A6C8	pv_i_max	11.00 A
+00A6C9	bus_ramp_state	0 to 2
+00A6CA	bus_ramp_from	bus voltage at the start of the ramp
+00A6CB	inv_i_limit	1800
+00A6CD	rated_i	rated current
+00A6CE	bus_v_derate_start	5500
+00A6CF	pv_input_mode	telemetry page 2 byte 1
+00A6D0	pv2_v_last	tracker's last voltage
+00A6D1	bus_v_ref	bus voltage reference
+00A6D2	pv_lead_input	which input is tracked when both are in parallel
+00A6D3	pv1_v_ref	tracker's reference
+00A6D4	pv_diff_cnt	passes with different voltages
+00A6D5	pv1_v_last	tracker's last voltage
+00A6D6	pv2_v_ref	tracker's reference
+00A6D7	pv2_bypass	input 2 tracked by the bus voltage
+00A6D8	pv1_bypass	input 1 tracked by the bus voltage
+00A6D9	pv2_boost_idle	boost not needed any more
+00A6DA	pv1_boost_idle	boost not needed any more
+00A6DB	bus_v_floor	lowest bus voltage from the grid peak
+00A6DC	bus_v_min_ref	bus_v_floor plus bus_v_extra
+00A6DD	pv_mode_state	1, 2 or 3
+00A6DE	mppt_state	1 restart, 2 started, 3 running
+00A6DF	pv2_i_ref	output of the voltage loop
+00A6E0	pv2_v_err_last	error before
+00A6E1	pv2_i_ref_last	for the step limit
+00A6E2	pv2_i_ref_rem	remainder below one unit
+00A6E3	pv1_duty_last	for the step limit
+00A6E4	pv1_duty	duty given to the PWM
+00A6E5	pv2_v_err	error now
+00A6E6	pv1_share_trim	equalises the currents in parallel
+00A6E7	pv2_duty	duty given to the PWM
+00A6E8	pv2_duty_rem	remainder below one unit
+00A6E9	inv_i_err	error now
+00A6EA	pv2_duty_last	for the step limit
+00A6ED	pv2_duty_out	output of the current loop
+00A6EF	pv_direct	0, or the input that sets the bus voltage itself
+00A6F0	low_power_starts	three give a 600 s wait
+00A6F1	pv1_v_err_last	error before
+00A6F2	pv1_v_err	error now
+00A6F3	bus_ramp_div	100 passes a step
+00A6F4	bus_ramp_drop	grows by 3.0 V
+00A6F5	phase_power_limit	A451 page 0 byte 14
+00A6F6	bus_ramp_done	3 when done
+00A6F7	pv1_i_ref_use	halved when in parallel
+00A6F8	pv1_i_err_last	error before
+00A6F9	pv1_duty_rem	remainder below one unit
+00A6FA	pv1_duty_out	output of the current loop
+00A6FB	pv1_i_ref_rem	remainder below one unit
+00A6FC	pv1_i_ref	output of the voltage loop
+00A6FD	pv1_i_err	error now
+00A6FE	peek_addr	HR24
+00A6FF	bms_hr14	BMS HR14, read when HR109 is 2
+00A700	soc_force_adjust	HR29
+00A701	peek_value	frame bytes 10 and 11
+00A702	bms_hr3	BMS HR3, read when HR109 is 2
+00A703	bms_hr2	BMS HR2, read when HR109 is 2
+00A704	bms_hr13	BMS HR13, read when HR109 is 2
+00A705	bms_hr4	BMS HR4, read when HR109 is 2
+00A706	hr176	HR176
+00A707	soc_min	HR114
+00A708	ups_force	change over although the grid voltage looks right
+00A709	pv_power_override	A451 page 4 byte 16
+00A70A	bms_full_poll	HR109
+00A70B	bms_status	BMS HR19
+00A70C	discharge_limit	HR112
+00A70D	charge_limit	HR111
+00A70E	bms_hr0	telemetry page 2 byte 21; BMS HR0, or HR1 when HR109 is 2
+00A70F	soc_low_latch	SoC at the last stop; discharge again above it
+00A710	bms_hr23	BMS HR23
+00A711	bms_hr22	BMS HR22
+00A712	bms_capacity	telemetry page 2; BMS capacity
+00A713	soc	state of charge in use; bms_soc, rate limited while calibrating
+00A714	full_soc	SoC when full; charge again 3 below
+00A715	bms_soc	telemetry page 0 byte 21; BMS HR21
+00A716	bms_hr31	BMS HR31, read when HR109 is 2
+00A717	bms_hr30	BMS HR30, read when HR109 is 2
+00A718	bms_hr29	BMS HR29, read when HR109 is 2
+00A719	bms_hr28	BMS HR28, read when HR109 is 2
+00A71A	bms_hr25	BMS HR25, the charge current limit
+00A71B	bms_temp_x10	telemetry page 0; BMS HR24 times 10
+00A71C	bms_good_cnt	good replies, up to 5
+00A71E	ct_step_mode0	1 for each new meter reading while HR27 is 0
+00A71F	bms_fc4_seen	function 4 replies
+00A720	overload_trace	which overload rule fired
+00A721	meter_link_state	A451 page 4 byte 21
+00A722	bms_fc4_crc	CRC of the last function 4 reply
+00A723	hr200_request	HR200
+00A724	bms_reply_cnt	good replies
+00A725	bms_fc4_words	register count of the last function 4 reply
+00A727	hv_precharge_duty	charges the high side from the bus
+00A728	ups_run_time2	counted, up to 10
+00A729	ups_run_time	25 before the voltage test
+00A72A	hr178	HR178
+00A72B	hr201_request	HR201
+00A72C	hv_precharge_done	GPIO41 is then left low
+00A72D	page4_byte22	D452 reads a 22nd byte that A451 does not write
+00A72E	bms_fw_version	telemetry page 2 byte 23
+00A72F	grid_lost	latched until the grid is back
+00A731	stop_trace	one bit for each reason to stop
+00A732	ups_count	number of change-overs
+00A733	ups_keep_relays	1 leaves the relays alone
+00A734	ups_pwm_on	1 after the bridge is back
+00A736	bms_update_pending	A451 page 4 byte 19
+00A738	bms_update_timer	resets after 600 ticks
+00A739	bms_update_request	telemetry page 4 byte 16
+00A73A	ramp_rate_mode	grid code 8: 1 or 2 choose the ramp, 0 none
+00A73C	bms_update_active	the ARM link stops while it is 1
+00A73D	grid_connected	telemetry page 0: sys_mode
+00A73E	dcdc_reset	epwm3 and control interrupts ask for a restart
+00A741	relay_pulse_cnt	pulses given
+00A742	eps_v_peak	off-grid voltage peak, raised and lowered with the bus
+00A743	run_enable	conditions to run are met
+00A744	grid_port_max_power	HR26
+00A745	batt_state_arm	telemetry page 3 byte 18
+00A746	discharge_active	A451 page 0 byte 16
+00A747	batt_low_v_raise	added to the low voltage limit after each stop
+00A748	batt_low_v_limit	HR97
+00A749	batt_ok	battery voltage above 20.00 V
+00A74A	pv_ok	a PV input above the start voltage
+00A74B	charge_active	A451 page 0 byte 15
+00A74C	batt_warning	low byte of the warning word (IR57)
+00A74D	reactive_on	reactive current allowed
+00A74E	inv_state	0 off, 1 grid, 2 off grid
+00A74F	pv1_boost_on	boost switching, input 1
+00A750	ct_sign	telemetry page 1 byte 21; multiplies the feed-forward
+00A751	output_permitted	frame byte 9
+00A752	pv1_i_ref_last	for the step limit
+00A753	mppt_running	1 once mppt_run has started
+00A754	output_relay_en	output_relay_on allowed
+00A755	adc_zero_ready	ADC zero offsets measured
+00A756	leak_test_ok	leakage self test passed
+00A757	grid_ff_gain	grid voltage feed-forward
+00A758	phase_offset	in steps of 1/384 period
+00A759	precharge_on	boost_precharge allowed
+00A75A	pv2_boost_on	boost switching, input 2
+00A75B	iso_ok	insulation test passed
+00A75C	reconnect_ramp	2 starts limit_ramp
+00A75D	bms_tx_idx	next byte of bms_tx_buf
+00A75E	bms_rx_expect	length of the BMS reply, CRC included
+00A75F	bms_tx_state	1 sending, 2 to 4 releasing the line
+00A760	bms_tx_len	length of the BMS request, CRC included
+00A761	overload_cnt	five overloads latch the fault
+00A762	pv_curtail	the trackers back off
+00A763	bms_rx_idx	next byte of bms_rx_buf
+00A764	overload_wait	battery task passes until the fault clears
+00A765	bms_alarm_masked	HR20 and 0x00F3
+00A766	bms_hr18	BMS HR18
+00A767	bms_present	telemetry page 4 byte 17
+00A768	bms_alarm	high byte of the warning word; BMS HR20
+00A769	battery_type	HR54: 1 lithium
+00A76A	batt_full	telemetry page 2 byte 16
+00A76B	bms_hr17	BMS HR17
+00A76C	batt_capacity	HR55, or the BMS's
+00A76D	batt_i_limit	from capacity, HR111 or HR112 and BMS HR25
+00A76E	batt_power_mode	HR27 (0 during a calibration)
+00A76F	ct_step_export	1 for each new meter reading
+00A770	dcdc_i_max	190 or 1900
+00A771	batt_high_v_96pct	96 percent of batt_high_v_limit as received
+00A772	batt_high_v_limit	HR98
+00A773	batt_high_v_set	batt_high_v_limit as received
+00A774	batt_v_target	charge voltage aimed at
+00A775	dcdc_running	telemetry page 3
+00A776	dcdc_mode	0 off, 1 charge, 2 discharge
+00A777	last_cal_request	batt_cal_request before
+00A778	batt_cal_request	HR175, 0 unless a PV input is at 155 V
+00A779	charge_i_ref	negative
+00A77A	ct_step_mode1	1 for each new meter reading while HR27 is 1
+00A77B	pv_stage_on	PV converters released
+00A77C	discharge_i_ref	positive
+00A77D	fault_code	telemetry page 3 byte 13
+00A77E	pf_trim	taken from the table index
+00A77F	phase_lead	in steps of 1/384 period
+00A780	limit_low_in	limit in use
+00A782	grid_i_rms	telemetry page 1
+00A783	limit_high_in	limit in use
+00A784	restart_after_fault	starts the ramp
+00A786	eps_freq	telemetry page 1
+00A787	hr122	HR122
+00A788	limit_low_out	limit in use
+00A789	limit_high_out	limit in use
+00A78A	pf_mode	HR122 in use
+00A78B	v_high_c	HR80
+00A78C	modulation_mode	0 in this version
+00A78D	f_high_c	HR82
+00A78E	pv_bus_mode_now	pv_bus_mode in use
+00A78F	pv_bus_mode	A451 page 0 byte 21
+00A790	v_low_c	HR79
+00A792	relay_v_rms	voltage on ADC channel 6, tested by relay_weld_check
+00A793	eps_v_rms	telemetry page 1
+00A794	grid_freq	telemetry page 1
+00A795	grid_v_rms	telemetry page 1
+00A796	f_low_c	HR81
+00A797	hr125	HR125
+00A798	grid_v_peak	mean of samples around the peak
+00A799	pv1_i	telemetry page 0
+00A79A	bus_v	telemetry page 1
+00A79B	dcdc_i	converter current
+00A79C	batt_p_now	battery power before averaging
+00A79D	batt_i	telemetry page 0
+00A79E	pv2_i	telemetry page 0
+00A79F	batt_p	telemetry page 0
+00A7A0	pv2_i_start	current before the start
+00A7A1	pv1_i_start	current before the start
+00A7A2	arm_tx_idx	next byte of arm_tx_frame
+00A7A3	pv2_i_raw	before calibration
+00A7A4	pv1_i_raw	before calibration
+00A7A5	arm_rx_idx	next byte of arm_rx_frame
+00A7A6	pf_word	telemetry page 1
+00A7AA	pf_index	0 to 250 in pf_react_tbl
+00A7AB	trip_timer	1 after a trip, counts to 100
+00A7AC	hr124	HR124
+00A7AD	hv_v	telemetry page 1: high bus voltage
+00A7AE	pv2_v	telemetry page 0
+00A7B0	enable_60hz	HR28
+00A7B2	batt_v	telemetry page 0
+00A7B3	hr144	HR144
+00A7B4	hr141	HR141
+00A7B5	hr142	HR142
+00A7B6	hr139	HR139
+00A7B7	hr138	HR138
+00A7B8	hr145	HR145
+00A7B9	hr140	HR140
+00A7BB	v10min_limit	HR83
+00A7BC	hr126	HR126
+00A7BD	hr128	HR128
+00A7BE	hr143	HR143
+00A7BF	hr121	HR121
+00A7C0	pf_curve_word	result of pf_curve_point
+00A7C1	pf_setting	HR52
+00A7C2	hr132	HR132
+00A7C3	active_rate	HR50, percent
+00A7C4	inverter_on	HR53
+00A7C5	hr130	HR130
+00A7C6	reactive_rate	HR51, percent
+00A7C7	hr135	HR135
+00A7C8	hr133	HR133
+00A7C9	hr123	HR123
+00A7CA	hr136	HR136
+00A7CB	hr134	HR134
+00A7CC	hr137	HR137
+00A7CD	hr131	HR131
+00A7CE	connect_step	step of the relay sequence
+00A7CF	batt_mode	frame byte 2: charge status; the battery converter's mode
+00A7D0	has_run	1 after the first start
+00A7D1	module_h	HR1
+00A7D2	model_code	low byte of HR2: 36, 46 or 50 select the rating
+00A7D3	unused_mode_byte	A451 page 0 byte 19; set to 1 whatever arrives
+00A7D4	run_mode	frame byte 1: 0 waiting, 1 running, 3 fault, 4 update
+00A7D5	pf_x1000	telemetry page 1 sends 10000 - 10 times this
+00A7D6	cfg_changed_flags	A451 page 2 byte 15
+00A7D7	pv1_v	telemetry page 0
+00A7D8	pwm_period	follows the grid period
+00A7D9	connect_countdown	telemetry page 0, in half seconds
+00A7DA	user_code	HR33
+00A7DB	iso_samples	1152
+00A7DC	grid_samples	samples in the last period
+00A7DE	pv_v_off	100.0 V
+00A7DF	pv_v_min	120.0 V
+00A7E0	peak_samples	samples of grid_v_peak
+00A7E1	dc_samples	samples in the last half period
+00A7E2	restart_delay	HR62 doubled
+00A7E3	start_delay	HR61 doubled
+00A7E5	freq_shift_step	0 to 30
+00A7E6	grid_cycle_cnt	up to 101
+00A7E7	grid_code	A451 sends the high byte of HR2 (grid country)
+00A7E8	dci_fault_timer	forgets them after 1200 ticks
+00A7E9	pv2_i_zero	ADC zero
+00A7EA	dci_mean	DC injection
+00A7EB	dci_fault_cnt	three set fault 0x100000
+00A7EC	dci_zero	ADC zero
+00A7ED	relay_v_zero	ADC zero
+00A7EE	pv1_i_zero	ADC zero
+00A7EF	dcdc_i_zero	ADC zero
+00A7F0	leak_rms	telemetry page 3
+00A7F1	reserved_page4_word	A451 page 4 bytes 3 and 4, always 0
+00A7F2	leak_mean	corrected
+00A7F3	leak_rms_raw	leakage current
+00A7F4	dci_limit_b	A451 page 4 bytes 7 and 8
+00A7F5	dci_limit	A451 page 4 bytes 5 and 6
+00A7F6	grid_code_byte_b	A451 page 3 byte 25
+00A7F7	grid_code_byte_a	A451 page 2 byte 16
+00A7F8	cal_offset6	HR4363
+00A7F9	cal_gain6	HR4106
+00A7FC	cal_offset4	HR4356
+00A7FD	cal_gain4	HR4099
+00A7FE	cal_offset5	HR4358
+00A7FF	cal_gain5	HR4101
+00A800	inv_i_zero	ADC zero
+00A801	clock_trim	1024
+00A802	eps_v_zero	ADC zero
+00A803	grid_v_zero	ADC zero
+00A804	cal_offset7	HR4366
+00A805	cal_gain7	HR4120
+00A806	cal_offset8	HR4378
+00A807	cal_gain8	HR4146
+00A808	v_high_out_time	HR68
+00A809	f_low_in_time	HR77
+00A80A	f_high_out_time	HR70
+00A80B	v_low_out_time	HR67
+00A80C	v_high_in_time	HR76
+00A80D	f_low_out	HR65
+00A80E	f_high_in_time	HR78
+00A80F	v_low_in_time	HR75
+00A810	leak_at_fault	telemetry page 3
+00A811	iso_at_fault	telemetry page 3
+00A812	temp_at_fault	telemetry page 3
+00A813	dci_at_fault	telemetry page 3
+00A814	grid_v_at_fault	telemetry page 3
+00A815	f_low_out_time	HR69
+00A816	pv_v_at_fault	telemetry page 3
+00A817	grid_freq_at_fault	telemetry page 3
+00A818	charger_temp	A451 page 0 byte 30
+00A819	iso_high	high limit, per mille of the PV voltage
+00A81A	batt_temp	A451 page 0 byte 34
+00A81B	heatsink_temp	A451 page 0 byte 32
+00A81D	leak_mean_raw	leakage current, mean
+00A81E	iso_low	low limit, per mille of the PV voltage
+00A81F	iso_adc	insulation test reading
+00A820	v_high_out	HR64
+00A821	f_low_in	HR73
+00A822	f_high_out	HR66
+00A823	v_low_out	HR63
+00A824	v_high_in	HR72
+00A825	bus_v_limit	5800 or 5000 by model
+00A826	f_high_in	HR74
+00A827	v_low_in	HR71
+00A828	load_percent	telemetry page 0 byte 17, as D187 sends there
+00A829	load_percent_5k	load against 5 kW
+00A82B	auto_test_set_limit	telemetry page 4
+00A82C	auto_test_result	telemetry page 4
+00A82D	auto_test_set_time	telemetry page 4
+00A82E	cal_offset1	HR4361
+00A82F	cal_gain2	HR4098
+00A830	cal_gain1	HR4104
+00A831	cal_gain0	HR4097
+00A832	cal_offset0	HR4354
+00A834	auto_test_state	A451 page 1 byte 35, answered in page 4
+00A835	auto_test_item	1 to 8, telemetry page 4
+00A836	p_active_arm	telemetry page 0 byte 19 (HR3)
+00A837	arm_tx_page	telemetry page that goes next
+00A838	arm_pages_seen	one bit for each settings page
+00A839	pv_start_v	HR60
+00A83A	auto_test_trip_val	telemetry page 4
+00A83B	auto_test_limit	telemetry page 4
+00A83C	auto_test_wait	passes in the test item
+00A83D	auto_test_trip_ms	telemetry page 4
+00A83E	auto_test_ms	counted by timer2_isr
+00A83F	cal_offset3	HR4362
+00A840	cal_gain3	HR4105
+00A841	cal_offset2	HR4355
+00A842	auto_test_time	telemetry page 4
+00A844	pv2_p_now	PV2 power
+00A846	ct_power	ARM frame bytes 3 to 6
+00A848	grid_v_sq_done	sum of the last period
+00A84A	adc_zero_cnt	768 samples
+00A84E	pv2_i_sq_done	sum of the last period
+00A850	dcdc_i_done	sum of the last period
+00A852	pv1_i_sq_done	sum of the last period
+00A854	inv_p_now	inverter power before averaging
+00A856	relay_v_sq_done	sum of the last period
+00A858	eps_v_sq_done	sum of the last period
+00A85A	pv1_p_now	PV1 power
+00A85C	inv_p_done	sum of the last period
+00A85E	rated_power	telemetry page 2: HR4 and HR5; 36000, 46000 or 50000
+00A860	ups_pass_total	passes with the bridge off, all together
+00A862	limit_restart	ramp after a fault
+00A868	inv_i_out_last2	stored, not read
+00A86A	inv_i_out_last	output before
+00A86C	leak_done	sum of the last period
+00A86E	limit_spare	always the rating
+00A870	bus_v_done	sum of the last half period
+00A872	q_target	reactive power wanted
+00A874	fault_word	frame bytes 3 to 6
+00A876	limit_active_rate	HR50 limit
+00A878	limit_phase	phase_power_limit
+00A87A	pv2_v_done	sum of the last half period
+00A87C	hv_v_done	sum of the last half period
+00A87E	discharge_p_max	batt_i_limit at 50 V
+00A880	pv1_v_done	sum of the last half period
+00A882	grid_v_peak_done	sum of the last period
+00A884	bms_relay_trace	one bit for each step
+00A886	inv_i_out	output of the current loop
+00A888	charge_p_max	batt_i_limit at 50 V
+00A88A	dcdc_p	hv_v times dcdc_i
+00A88C	batt_v_done	sum of the last half period
+00A88E	pv1_p	telemetry page 0
+00A892	inv_kp	current loop, error now
+00A894	pv2_p	telemetry page 2
+00A896	inv_ki	current loop, error before
+00A898	apparent_p	telemetry page 1
+00A89A	inverter_p	telemetry page 1
+00A89E	reactive_p	telemetry page 2 byte 17
+00A8A0	inv_q_now	reactive power before averaging
+00A8A2	inv_s_now	apparent power before averaging
+00A8A4	eps_p_arm	A451 page 1: p_eps_sample
+00A8AA	boost_kp	boost current loop, error now
+00A8B0	boost_ki	boost current loop, error before
+00A8B2	power_limit	least of the limits
+00A8B4	limit_pf	limit by the power factor
+00A8B6	dci_done	sum of the last period; grid_period_isr sets it to 0
+00A8B8	limit_export	export limit
+00A8BA	iso_done	sum of 1152 samples
+00A8BC	grid_period	90 MHz counts
+00A8BE	eps_period	90 MHz counts
+00A8C0	limit_ramp	ramp after an over-frequency
+00A8C2	limit_current	current limit
+00A8C4	limit_freq	over-frequency limit
+00A8C6	limit_temp	heatsink limit
+00A8C8	limit_grid_v	grid voltage limit
+00A8CA	rated_power_b	the same three ratings
+00A8CE	limit_bus_v	bus voltage limit
+00A8D0	update_tail	END closes a BMS update
+00A8D4	leak_sq_done	sum of the last period
+00A8D8	inv_i_sq_done	sum of the last period
+00A8DC	ups	struct ups_t; enable is HR177
+00A8E2	bms_serial	telemetry page 3 bytes 20 to 29
+00A900	grid_period_ext	[0] shortest and [9] longest period
+00A940	arm_tx_frame	45-byte frame to the ARM
+00A980	arm_rx_frame	45-byte frame from the ARM
+00A9C0	bms_rx_buf	Modbus reply of the BMS
+00AA40	bms_tx_buf	Modbus request to the BMS
+00AAC0	sci_rx_buf	2 x 150 words, ring_reset (as in D187)
+00AB40	bms_relay	the ARM's BMS request and its reply, pages 5 and 6
+00AC20	batt_over_v_cnt	three set the warning
+00AC21	discharge_step	5, 10, 20 or 50 by ct_power
+00AC22	charger_temp_cnt	up to 20
+00AC23	batt_v_good_cnt	250 clear the warning
+00AC24	taper_cnt	passes with a low charge current
+00AC25	last_run_mode	before
+00AC26	charge_step_mode0	5, 10, 20 or 50 by ct_power
+00AC27	charge_step_mode1	5, 10, 20 or 50 by ct_power
+00AC28	overload_cnt2	above 1.5 times the limit
+00AC29	overload_cnt3	above 1.1 times the limit
+00AC2A	batt_unused1	no reference in the image; the place comes from the order of the declarations
+00AC2C	last_cal_state	batt_cal_request before
+00AC2D	batt_temp_cnt	up to 20
+00AC2E	batt_ok_cnt	250 passes make batt_ok
+00AC2F	led_div	passes between led_set calls
+00AC30	overload_cnt1	above twice the limit
+00AC31	last_pv_ok	before
+00AC32	last_discharge_active	before
+00AC33	last_charge_active	before
+00AC34	last_batt_power_mode	before
+00AC35	batt_unused2	no reference in the image; the place comes from the order of the declarations
+00AC36	batt_i_calc	batt_i_limit before the clamps
+00AC38	full_time	passes since full
+00AC3A	discharge_p_ref	power that counts as full load
+00AC3C	no_overload_time	30000 passes clear overload_cnt
+00AC3E	charge_hold	passes in charge stages 3 and 4
+00AC66	leak_rms_zero	mean of the self test
+00AC67	leak_mean_zero	mean of the self test
+00AC6B	leak_test_step	100 readings, then the test current
+00AC72	freq_state	0, 2 to 4 returning, 11 derating
+00AC77	grid_v_avg	eight readings
+00AC80	restart_p	limit_restart being built
+00AC86	freq_p_start	power when the frequency rose
+00AC90	freq_p	limit_freq being built
+00AC92	ramp_p	limit_ramp being built
+00AC94	temp_p	limit_temp being built
+00AC96	grid_v_p	grid code 3
+00AC9E	derate_p	limit_grid_v being built
+00AD00	grid_v_hist	200 readings of 230.0 V at start
+00ADC8	pv1_step	15 to 50
+00ADC9	pv1_v_open	highest voltage seen
+00ADCA	pv1_mppt_div	15 passes a step
+00ADCB	pv1_p_band	10
+00ADCD	pv2_step_age	raises the divisor of pv2_step
+00ADCE	pv2_step	15 to 50
+00ADCF	pv2_p_band	10
+00ADD0	pv2_mppt_div	15 passes a step
+00ADD1	pv1_step_age	raises the divisor of pv1_step
+00ADD3	pv2_v_open	highest voltage seen
+00ADD4	pv1_score	0 and 3 move the reference
+00ADDA	pv2_flat_cnt	four flat results move the reference
+00ADE4	pv_v_diff0	voltage difference at the first start, within 20.0 V
+00ADE5	pv2_backoff	1 while curtailed
+00ADE8	pv1_v_80pct	80 percent of pv1_v_open
+00ADE9	pv2_score	0 and 3 move the reference
+00ADEA	pv1_backoff	1 while curtailed
+00ADEB	pv1_boost_last	pv1_boost_on before
+00ADEC	backoff_step	5 or 10
+00ADED	pv2_boost_last	pv2_boost_on before
+00ADEE	pv1_flat_cnt	four flat results move the reference
+00ADF0	pv2_v_80pct	80 percent of pv2_v_open
+00ADF1	pv2_move	last move, 1 to 4
+00ADF2	pv1_move	last move, 1 to 4
+00ADF4	pv2_p_sum	eight readings
+00ADF6	pv2_p_last	sum before
+00ADF8	pv1_p_last	sum before
+00ADFA	pv1_p_copy	stored, not read
+00ADFC	pv1_p_sum	eight readings
+00ADFE	pv2_p_copy	stored, not read
+00AE00	boot_rx_active	set when a byte arrives, boot_flash_loader (as in D187)
+00AE02	FlashStatus	last argument of Flash_Erase and Flash_Program (as in D187)
+00AE06	boot_reply	the reply frame boot_flash_loader sends (as in D187)
+00AE40	boot_prog_buf	the 64 words given to Flash_Program (as in D187)
+00AEC0	boot_rx_frame	the frame boot_flash_loader receives (as in D187)
+00AF4C	sci_relay_pos	same code as in D187
+00AF4E	sci_tx_state	2 blocks of 6 words, sci_send and sci_tx (as in D187)
+00AF5A	sci_rx_ring	2 blocks of 8 words, sci_rx and ring_read (as in D187)
+00AF6A	bms_poll_start	first register
+00AF6B	bms_cal_off	calibration ended: HR1 = 0 is written
+00AF6C	bms_cal_off_cnt	five writes
+00AF6D	bms_cal_on_div	every 21st request
+00AF6E	bms_cal_on	calibration started: HR1 = 1 is written
+00AF6F	bms_hr3_div	every 21st pass
+00AF70	bms_good_run	good replies in a row, lead-acid
+00AF71	bms_cal_off_sent	1 after the first pass
+00AF72	bms_hr2_div	every 11th pass
+00AF73	bms_mode_last	batt_mode before
+00AF75	bms_crc	CRC16
+00AF76	bms_fc4_count	number of registers, up to 26
+00AF77	bms_lost_cnt	1500 passes clear bms_present
+00AF78	bms_poll_round	of full poll 2
+00AF79	bms_mode_cnt	passes in the same batt_mode
+00AF7A	bms_poll_div	six passes a request
+00AF7B	bms_write_next	1: HR19 is written next
+00AF7C	bms_poll_count	number of registers
+00AF7D	temp_cal_offset	temp_sensor_cal
+00AF7E	temp_cal_slope	temp_sensor_cal
+00AF82	grid_sync	1 at a zero crossing
+00AF84	leak_adc	ADC channel 9
+00AF88	bus_v_ref_now	bus_v_ref with the start ramp
+00AF8A	i_sign	sign of inv_i_peak
+00AF8B	inv_phase_plain	grid_phase plus phase_offset
+00AF8E	ups_state_last	ups.state before
+00AF92	inv_cmp_neg	compare value of PWM 3
+00AF93	freq_shift	added to the PWM period
+00AF94	inv_cmp_pos	compare value of PWM 4
+00AF96	peak_sample_cnt	samples summed
+00AF97	grid_phase_q	grid_phase plus 90 degrees; not read
+00AF98	inv_phase_q	inv_phase plus 90 degrees
+00AF99	inv_phase	0 to 383, lead included
+00AF9B	grid_phase	0 to 383
+00AF9C	ups_pass_cnt	340 passes with the bridge off
+00AF9D	pv1_idle_cnt	1200 passes set pv1_boost_idle
+00AF9E	relay_pulse_div	passes between edges
+00AF9F	half_wave	1 in the positive half
+00AFA0	inv_pwm_on	0 loads the PWM force at once
+00AFA3	bus_low_cnt	48000 passes restart the converters
+00AFA4	pv2_idle_cnt	1200 passes set pv2_boost_idle
+00AFA5	discharge_v_div	voltage loop every 15 passes
+00AFA6	freq_shift_time	150 periods at most
+00AFA8	freq_shift_hits	four in a row mean an island
+00AFA9	ups_check_div	every 20 passes
+00AFAB	grid_v_high_cnt	two readings above 400.0 V restart the converters
+00AFAC	inv_i_high_cnt	two readings above 42 A restart the converters
+00AFAD	duty_sat_cnt	25 saturated passes restart the converters
+00AFAE	pwm4_low_on	low switch released
+00AFAF	pwm3_low_on	low switch released
+00AFB0	sample_cnt	samples summed
+00AFB1	pv2_i_smp	ADC channel 3 in epwm3_isr
+00AFB2	dcdc_i_smp	ADC channel 15 in epwm3_isr
+00AFB3	pv1_i_smp	ADC channel 2 in epwm3_isr
+00AFB4	dci_trim	taken from the current reference
+00AFB5	dci_adc	DC injection
+00AFB6	inv_i_smp2	ADC channel 7 in control_isr
+00AFB7	pv1_i_avg	mean of two samples
+00AFB8	dcdc_i_smp2	ADC channel 15 in control_isr
+00AFB9	pv1_i_smp2	ADC channel 2 in control_isr
+00AFBA	pv2_i_smp2	ADC channel 3 in control_isr
+00AFBB	eps_v_smp	ADC channel 11
+00AFBC	bus_v_smp	ADC channel 5
+00AFBD	grid_v_smp	ADC channel 10
+00AFBF	relay_v_smp	ADC channel 6
+00AFC0	batt_v_smp	ADC channel 14
+00AFC1	dci_smp	ADC channel 8
+00AFC2	hv_v_smp	ADC channel 12
+00AFC3	pv1_v_smp	ADC channel 0
+00AFC4	pv2_v_smp	ADC channel 1
+00AFC5	pv1_i_adc	amperes times a hundred
+00AFC6	pv2_i_adc	amperes times a hundred
+00AFC7	batt_v_adc	volts times a hundred
+00AFC8	pv2_v_adc	volts times ten
+00AFC9	hv_v_adc	volts times ten
+00AFCA	eps_v_adc	volts times ten
+00AFCB	relay_v_adc	volts times ten
+00AFCC	grid_v_adc	volts times ten
+00AFCD	dcdc_i_adc	amperes times a hundred
+00AFCE	inv_i_adc	amperes times a hundred
+00AFCF	inv_i_smp	ADC channel 7 in epwm3_isr
+00AFD0	iso_sample	ADC channel 4
+00AFD1	inv_i_avg	mean of two samples
+00AFD2	pv2_i_avg	mean of two samples
+00AFD3	dcdc_i_avg	mean of two samples
+00AFD4	bus_v_adc	volts times ten
+00AFD5	pv1_v_adc	volts times ten
+00AFD7	dc_sample_cnt	samples summed
+00AFD8	iso_sample_cnt	up to 1152
+00AFDA	inv_i_zero_sum	768 samples
+00AFDC	grid_v_zero_sum	768 samples
+00AFDE	dci_zero_sum	768 samples
+00AFE0	dcdc_i_zero_sum	768 samples
+00AFE2	eps_v_zero_sum	768 samples
+00AFE6	relay_v_zero_sum	768 samples
+00AFEC	pv1_i_zero_sum	768 samples
+00AFEE	pv2_i_zero_sum	768 samples
+00AFF0	discharge_ramp_div	100 passes a step
+00AFF2	adc_zero_wait	passes before the zero offsets are taken
+00AFF4	pi_acc	work value of the control loops
+00AFF6	bus_v_sum	sum
+00AFF8	pv1_v_sum	sum
+00AFFA	dci_trim_div	57616 passes a step
+00AFFC	leak_sum	sum
+00AFFE	iso_sum	sum
+00B000	grid_v_sq_sum	sum of squares
+00B002	grid_v_peak_sum	sum
+00B004	dci_sum	sum
+00B008	inv_p_sum	sum of voltage times current
+00B00A	charge_ramp_div	300 passes a step
+00B00C	eps_v_sq_sum	sum of squares
+00B00E	relay_v_sq_sum	sum of squares
+00B010	pv1_i_sq_sum	sum of squares
+00B014	hv_v_sum	sum
+00B016	batt_v_sum	sum
+00B018	pv2_v_sum	sum
+00B01E	dcdc_i_sum	sum
+00B020	pv2_i_sq_sum	sum of squares
+00B022	inv_i_sq_sum	sum of squares
+00B026	leak_sq_sum	sum of squares
+00B02A	os_unmap_tbl	16 word table read by os_highest (as in D187)
+00B040	os_cur	os_sched, os_start (as in D187)
+00B041	os_next	os_highest's result (as in D187)
+00B042	os_ready	bit per task, os_post sets, os_wait clears (as in D187)
+00B044	os_stack_free	os_task_create's stack allocator (as in D187)
+00B046	os_cur_tcb	os_cpu_a.asm (as in D187)
+00B048	os_next_tcb	os_cpu_a.asm (as in D187)
+00B04A	os_tcb	8 blocks of 8 words, os_init_tcbs (as in D187)
+00B08B	pv_ok_cnt	passes above the start voltage
+00B08E	pv_v_high	higher PV voltage
+00B095	precharge_duty	up to 700
+00B09C	CpuTimer1	TI's name
+00B0A4	CpuTimer2	TI's struct CPUTIMER_VARS filled by timer2_init (as in D187)
+00B0AC	CpuTimer0	TI's name
+00B0B4	relay_fail_cnt	five set fault 0x20000
+00B0C2	grid_period_hist	three periods
+00B0C8	eps_period_hist	three periods
+00B0CE	freq_hist	ten readings
+00B0D8	ups_v_amp	amplitude
+00B0D9	ups_v_last	sample before
+00B0DB	ups_v_q	quadrature part
+00B0DC	ups_v_avg	averaged amplitude
+00B0DE	ups_settle	0x17700 passes more
+00B0E0	ups_warmup	0x1C200 passes before the detector starts
+3E8000	version	D452 version word, 0x01C4
+3E8004	app_entry	jump to the start code
+3E8008	grid_period_isr	body read; the code matches the D922 function of this name at 85 % (as in D187)
+3E823C	ecap2_isr	the vector it is put in by init_system
+3E829C	epwm3_isr	the vector it is put in by init_system
+3E8BFB	control_isr	body read; the code matches the D922 function of this name at 83 % (as in D187)
+3E9A6D	InitFlash	body read; the code matches the D922 function of this name at 93 % (as in D187)
+3E9A88	DSP28x_usDelay	TI's name
+3EA9EE	sine_tbl	384 steps, 16384 is 1
+3EAB6E	auchCRCLo	Modbus CRC16 table
+3EAC6E	PieVectTableInit	TI's name
+3EAD6E	auchCRCHi	Modbus CRC16 table
+3EAE6E	pf_react_tbl	reactive share for power factors 1.000 to 0.750
+3EAF69	bus_scale_tbl	for 360.0 to 600.0 V
+3EAFB5	grid_ff_low_tbl	below 230.0 V
+3EAFE8	grid_ff_high_tbl	above 230.0 V
+3EC000	c_int00	run-time library member
+3EC056	pf_curve_point	interpolates between two points of the HR130 to HR137 curve
+3EC10E	volt_var_ctrl	reactive power from the grid voltage, HR138 to HR141
+3EC32A	reactive_mode_update	chooses pf_x1000 by HR122
+3EC603	rated_limits_update	limits from HR50, phase_power_limit and the power factor
+3EC67F	bus_v_derate	halves the limit as the bus nears its maximum
+3EC6C6	grid_v_derate	lowers the limit near the grid voltage limit
+3EC7A5	export_limit_update	export limit HR26 against ct_power
+3EC8D2	heatsink_protect	derating above 70.0 C, fault above 80.0 C
+3EC93A	restart_ramp_update	power ramp after a fault for grid code 2
+3EC9C7	spare_limit_update	sets the limit to the rating
+3EC9D2	freq_watt_update	over-frequency derating for grid codes 4, 7 and 8
+3ECDD0	current_limit_update	limit from the grid voltage and the rated current
+3ECE17	power_limit_update	calls the limit functions and takes the least
+3ECE68	auto_test_step	moves the test limit
+3ECEA0	auto_test_run	Italian auto test; called for grid code 4 only
+3ED054	grid_freq_check	sets fault 0x40000000
+3ED29D	grid_voltage_check	sets fault 0x20000000 and clears grid_connected
+3ED5EB	dci_check	DC injection against the HR limits of page 4
+3ED706	leak_check	leakage current: self test, 2.5 limits and steps
+3EDA01	bus_floor_update	lowest bus voltage from the grid peak
+3EDB03	phase_lead_update	phase lead by load
+3EDBE0	grid_ff_gain_update	no caller in the image
+3EDBFE	power_meas_clear	zeroes the power measurements
+3EDC24	task1	number given to os_task_create
+3EDFC4	pv_i_ref_preload	starts the PV current references at the measured current
+3EE00B	pv1_mppt_step	perturb and observe step
+3EE1E4	pv2_mppt_step	perturb and observe step
+3EE3BD	pv1_mppt_clear	clears the tracker state
+3EE3C6	pv2_mppt_clear	clears the tracker state
+3EE3CF	pv1_mppt	power averaging, curtailment, then pv1_mppt_step
+3EE59F	pv2_mppt	power averaging, curtailment, then pv2_mppt_step
+3EE76F	bus_v_ref_update	bus reference from the PV references
+3EEBC4	boost_select	boost on or bypassed by PV and bus reference
+3EED87	pv_input_mode_update	chooses pv_input_mode from the two PV voltages
+3EEEBC	current_ramp_update	ramps inv_i_max and the PV current caps
+3EEF5E	mppt_run	start and run of the trackers
+3EF0F4	crc16	Modbus CRC16 with tables
+3EF119	arm_tx_build	telemetry pages 0 to 5
+3EF5D9	model_limits_set	ratings by model_code
+3EF6A6	arm_rx_parse	settings pages 0 to 6
+3EFBC6	task5	number given to os_task_create
+3EFC6C	task4	body read; the code matches the D922 function of this name at 89 % (as in D187)
+3EFDA8	dcdc_off	clears dcdc_mode and the DC converter's loops
+3EFDAE	set_batt_mode	the only setter with the BMS alarm rules
+3EFDFE	batt_mode_select	chooses charge, discharge or idle
+3EFFD0	batt_mode0_idle	batt_mode 0
+3EFFE2	batt_mode1_charge	batt_mode 1
+3F0010	batt_mode2_charge	batt_mode 2
+3F0040	batt_mode3_charge	batt_mode 3
+3F00A8	batt_mode4_float	batt_mode 4
+3F00CB	batt_mode5_discharge	batt_mode 5
+3F0129	batt_mode6_fault	batt_mode 6
+3F0133	charge_i_ref_step	follows ct_power while charging
+3F029B	discharge_i_ref_step	follows ct_power while discharging
+3F0351	discharge_ctrl_clear	zeroes the discharge loops
+3F0379	charge_ctrl_clear	zeroes the charge loops
+3F03BB	dcdc_ctrl_clear	zeroes both
+3F03CD	dcdc_start_charge	dcdc_mode 1
+3F03D4	dcdc_start_discharge	dcdc_mode 2
+3F03DB	batt_over_v_check	warning bit 1
+3F040B	charger_temp_check	warning bit 7
+3F042E	batt_temp_check	warning bit 6; the limit is 5.0 C higher for lithium
+3F0465	batt_vars_clear	clears the BMS readings and latches
+3F04A0	task2	number given to os_task_create
+3F082E	iso_relay1_set	empty in this version
+3F0832	iso_relay2_set	empty in this version
+3F0836	iso_test_pv1	insulation test, PV input 1
+3F08BC	iso_test_pv2	insulation test, PV input 2
+3F0942	iso_check	runs the insulation tests before a start
+3F0B12	pv_over_v_check	fault 0x10000000
+3F0B67	bus_v_check	fault 0x400000, and overload when the bus sags off grid
+3F0BF2	boost_precharge	open-loop boost duty that lifts the bus
+3F0CC1	task3	number given to os_task_create
+3F0F67	init_system	body read; the code matches the D922 function of this name at 92 % (as in D187)
+3F1005	adc_setup	ADC start-of-conversion setup
+3F10A0	gpio_setup	output pins
+3F1110	rs485_dir_set	GPIO57: set before a BMS request, cleared after it
+3F1128	relay_drive_set	GPIO31: pulsed while the output is on
+3F1140	eps_relay_a_set	GPIO21: set by the off-grid start
+3F1158	eps_relay_b_set	GPIO53: set by the off-grid start
+3F1170	leak_test_set	GPIO52: on for part of the leakage self test
+3F1188	restart_pin_set	GPIO27: set only after everything is stopped (update, lost link, power gone); what it drives is not visible here
+3F11B9	led_set	GPIO22: toggled by the battery task
+3F11D1	eps_zero_set	GPIO10: toggled by ecap2_isr
+3F11E9	sci_setup	both SCI ports at 9600 baud
+3F120A	timer2_init	body read; the code matches the D922 function of this name at 95 % (as in D187)
+3F1219	ecap_setup	capture units 1 and 2
+3F1270	pwm_setup	PWM units
+3F1433	trip_setup_grid	one-shot trips
+3F1498	trip_setup_eps	cycle-by-cycle trips
+3F14ED	temp_sensor_cal	two-point calibration; no caller in the image
+3F152D	temp_sensor_read	uses that calibration; no caller in the image
+3F1546	bms_parse_hr	reads the BMS holding registers out of the reply
+3F1694	bms_relay_reply	keeps the reply for telemetry page 5
+3F16B0	task6	number given to os_task_create
+3F1B0E	min13	least of thirteen
+3F1B46	max3	largest of three
+3F1B5D	median3	middle of three
+3F1B7E	clamp	low, value, high
+3F1B90	cal_gain_check	1024 unless 512 to 1536; no caller in the image
+3F1B9D	cal_apply	gain over 1024 plus offset, unsigned
+3F1BB0	cal_apply_l	gain over 1024 plus offset, long
+3F1BC5	grid_freq_update	median of three periods
+3F1C12	eps_freq_update	median of three periods
+3F1C5F	freq_jump_check	frequency spread above 0.12 Hz
+3F1CF1	rms32	square root of a mean
+3F1D30	rms64	square root of a 64-bit mean
+3F1D94	mean_u	sum over count
+3F1DA4	mean_i	signed sum over count
+3F1DB2	scale_adc	no caller in the image
+3F1DCE	scale_adc_mean	no caller in the image
+3F1DF8	fault_set	sets fault_word bits and stops
+3F1E1B	fault_clear	clears fault_word bits unless HR176 bit 0 is set
+3F1E2B	fault_test	tests fault_word bits
+3F1E38	fault_any	any fault
+3F1E40	warning_set	sets batt_warning bits and batt_mode 6
+3F1E4F	warning_clear	clears batt_warning bits unless HR176 bit 0 is set
+3F1E5F	warning_test	tests batt_warning bits
+3F1E6A	warning_any	any warning
+3F1E72	inv_ctrl_clear	zeroes the inverter's loops
+3F1E92	pv1_boost_off	duty 0
+3F1EA0	pv2_boost_off	duty 0
+3F1EAE	pv_ctrl_clear	zeroes both PV inputs' loops
+3F1EE8	output_relay_off	drops relay_drive_set
+3F1EEF	output_relay_on	ten pulses, then epwm3_isr keeps it going
+3F1F0B	connect_restart	restarts connect_countdown
+3F1F43	num_to_ascii	no caller in the image
+3F1FB7	relay_weld_check	voltage after the relays against the step; fault 0x20000
+3F1FEC	ups_clear	clears the change-over detector
+3F1FF5	task0	number given to os_task_create
+3F211C	run_mode0_wait	run_mode 0
+3F2137	pv1_loop_clear	zeroes
+3F215F	pv2_loop_clear	zeroes
+3F2187	bus_loop_clear	zeroes
+3F2197	eps_loop_clear	zeroes
+3F21A7	current_loop_clear	zeroes
+3F21D0	pv_stage_stop	stops the PV converters
+3F21E6	inv_stage_stop	stops the inverter and drops the relays
+3F21F8	pv_stage_restart	clears loops for a new start
+3F2206	run_mode1_run	run_mode 1
+3F2249	set_run_mode	stops everything and enters a mode
+3F2295	run_mode3_fault	run_mode 3
+3F22A0	enter_update	stops, then calls the boot loader at 0x3F5000
+3F22BE	power_down_check	resets when PV, bus and battery are all gone
+3F22E5	connect_grid_step	relay sequence on grid
+3F234A	run_start	run_mode 1
+3F2372	connect_eps_step	relay sequence off grid
+3F23AE	INT13_ISR	body read; named here from what it does (as in D187)
+3F23B8	INT14_ISR	body read; named here from what it does (as in D187)
+3F23C2	DATALOG_ISR	body read; named here from what it does (as in D187)
+3F23CC	RTOSINT_ISR	body read; named here from what it does (as in D187)
+3F23D6	EMUINT_ISR	body read; named here from what it does (as in D187)
+3F23E0	NMI_ISR	body read; named here from what it does (as in D187)
+3F23EA	ILLEGAL_ISR	body read; named here from what it does (as in D187)
+3F23F4	USER1_ISR	body read; named here from what it does (as in D187)
+3F23FE	USER2_ISR	body read; named here from what it does (as in D187)
+3F2408	USER3_ISR	body read; named here from what it does (as in D187)
+3F2412	USER4_ISR	body read; named here from what it does (as in D187)
+3F241C	USER5_ISR	body read; named here from what it does (as in D187)
+3F2426	USER6_ISR	body read; named here from what it does (as in D187)
+3F2430	USER7_ISR	body read; named here from what it does (as in D187)
+3F243A	USER8_ISR	body read; named here from what it does (as in D187)
+3F2444	USER9_ISR	body read; named here from what it does (as in D187)
+3F244E	USER10_ISR	body read; named here from what it does (as in D187)
+3F2458	USER11_ISR	body read; named here from what it does (as in D187)
+3F2462	USER12_ISR	body read; named here from what it does (as in D187)
+3F246C	ADCINT1_ISR	body read; named here from what it does (as in D187)
+3F2476	ADCINT2_ISR	body read; named here from what it does (as in D187)
+3F2480	XINT1_ISR	body read; named here from what it does (as in D187)
+3F248A	XINT2_ISR	body read; named here from what it does (as in D187)
+3F2494	ADCINT9_ISR	body read; named here from what it does (as in D187)
+3F249E	TINT0_ISR	body read; named here from what it does (as in D187)
+3F24A8	WAKEINT_ISR	body read; named here from what it does (as in D187)
+3F24B2	EPWM1_TZINT_ISR	body read; named here from what it does (as in D187)
+3F24BC	EPWM2_TZINT_ISR	body read; named here from what it does (as in D187)
+3F24C6	EPWM3_TZINT_ISR	body read; named here from what it does (as in D187)
+3F24D0	EPWM4_TZINT_ISR	body read; named here from what it does (as in D187)
+3F24DA	EPWM5_TZINT_ISR	body read; named here from what it does (as in D187)
+3F24E4	EPWM6_TZINT_ISR	body read; named here from what it does (as in D187)
+3F24EE	EPWM7_TZINT_ISR	body read; named here from what it does (as in D187)
+3F24F8	EPWM8_TZINT_ISR	body read; named here from what it does (as in D187)
+3F2502	EPWM1_INT_ISR	body read; named here from what it does (as in D187)
+3F250C	EPWM2_INT_ISR	body read; named here from what it does (as in D187)
+3F2516	EPWM3_INT_ISR	body read; named here from what it does (as in D187)
+3F2520	EPWM4_INT_ISR	body read; named here from what it does (as in D187)
+3F252A	EPWM5_INT_ISR	body read; named here from what it does (as in D187)
+3F2534	EPWM6_INT_ISR	body read; named here from what it does (as in D187)
+3F253E	EPWM7_INT_ISR	body read; named here from what it does (as in D187)
+3F2548	EPWM8_INT_ISR	body read; named here from what it does (as in D187)
+3F2552	ECAP1_INT_ISR	body read; named here from what it does (as in D187)
+3F255C	ECAP2_INT_ISR	body read; named here from what it does (as in D187)
+3F2566	ECAP3_INT_ISR	body read; named here from what it does (as in D187)
+3F2570	HRCAP1_INT_ISR	body read; named here from what it does (as in D187)
+3F257A	HRCAP2_INT_ISR	body read; named here from what it does (as in D187)
+3F2584	EQEP1_INT_ISR	body read; named here from what it does (as in D187)
+3F258E	EQEP2_INT_ISR	body read; named here from what it does (as in D187)
+3F2598	HRCAP3_INT_ISR	body read; named here from what it does (as in D187)
+3F25A2	HRCAP4_INT_ISR	body read; named here from what it does (as in D187)
+3F25AC	USB0_INT_ISR	body read; named here from what it does (as in D187)
+3F25B6	SPIRXINTA_ISR	body read; named here from what it does (as in D187)
+3F25C0	SPITXINTA_ISR	body read; named here from what it does (as in D187)
+3F25CA	SPIRXINTB_ISR	body read; named here from what it does (as in D187)
+3F25D4	SPITXINTB_ISR	body read; named here from what it does (as in D187)
+3F25DE	MRINTA_ISR	body read; named here from what it does (as in D187)
+3F25E8	MXINTA_ISR	body read; named here from what it does (as in D187)
+3F25F2	DINTCH1_ISR	body read; named here from what it does (as in D187)
+3F25FC	DINTCH2_ISR	body read; named here from what it does (as in D187)
+3F2606	DINTCH3_ISR	body read; named here from what it does (as in D187)
+3F2610	DINTCH4_ISR	body read; named here from what it does (as in D187)
+3F261A	DINTCH5_ISR	body read; named here from what it does (as in D187)
+3F2624	DINTCH6_ISR	body read; named here from what it does (as in D187)
+3F262E	I2CINT1A_ISR	body read; named here from what it does (as in D187)
+3F2638	I2CINT2A_ISR	body read; named here from what it does (as in D187)
+3F2642	SCIRXINTA_ISR	body read; named here from what it does (as in D187)
+3F264C	SCITXINTA_ISR	body read; named here from what it does (as in D187)
+3F2656	SCIRXINTB_ISR	body read; named here from what it does (as in D187)
+3F2660	SCITXINTB_ISR	body read; named here from what it does (as in D187)
+3F266A	ECAN0INTA_ISR	body read; named here from what it does (as in D187)
+3F2674	ECAN1INTA_ISR	body read; named here from what it does (as in D187)
+3F267E	ADCINT3_ISR	body read; named here from what it does (as in D187)
+3F2688	ADCINT4_ISR	body read; named here from what it does (as in D187)
+3F2692	ADCINT5_ISR	body read; named here from what it does (as in D187)
+3F269C	ADCINT6_ISR	body read; named here from what it does (as in D187)
+3F26A6	ADCINT7_ISR	body read; named here from what it does (as in D187)
+3F26B0	ADCINT8_ISR	body read; named here from what it does (as in D187)
+3F26BA	CLA1_INT1_ISR	body read; named here from what it does (as in D187)
+3F26C4	CLA1_INT2_ISR	body read; named here from what it does (as in D187)
+3F26CE	CLA1_INT3_ISR	body read; named here from what it does (as in D187)
+3F26D8	CLA1_INT4_ISR	body read; named here from what it does (as in D187)
+3F26E2	CLA1_INT5_ISR	body read; named here from what it does (as in D187)
+3F26EC	CLA1_INT6_ISR	body read; named here from what it does (as in D187)
+3F26F6	CLA1_INT7_ISR	body read; named here from what it does (as in D187)
+3F2700	CLA1_INT8_ISR	body read; named here from what it does (as in D187)
+3F270A	XINT3_ISR	body read; named here from what it does (as in D187)
+3F2714	LVF_ISR	body read; named here from what it does (as in D187)
+3F271E	LUF_ISR	body read; named here from what it does (as in D187)
+3F2728	EMPTY_ISR	body read; named here from what it does (as in D187)
+3F2735	PIE_RESERVED	body read; named here from what it does (as in D187)
+3F273F	rsvd_ISR	body read; named here from what it does (as in D187)
+3F2749	connect_tick	countdown and choice of start
+3F28D1	lowest_bit	1 to 32, 0 for none
+3F28EF	update_watch	resets after END or 600 ticks of a BMS update
+3F291F	link_loss_watch	resets after a lost ARM link
+3F2936	task7	number given to os_task_create
+3F29AC	InitAdc	TI's InitAdc
+3F29D7	InitAdcAio	TI's InitAdcAio
+3F29F9	AdcOffsetSelfCal	TI's AdcOffsetSelfCal
+3F2A20	AdcChanSelect	TI's AdcChanSelect
+3F2A95	AdcConversion	TI's AdcConversion
+3F2BE6	ring_reset	body read; named here from what it does (as in D187)
+3F2C20	sci_rx	body read; named here from what it does (as in D187)
+3F2D22	sci_tx	body read; named here from what it does (as in D187)
+3F2D6A	ring_read	body read; named here from what it does (as in D187)
+3F2D98	sci_send	body read; named here from what it does (as in D187)
+3F2DBB	sci_rx_ready	same code as in D187
+3F2DD9	sci_tx_ready	same code as in D187
+3F2DF7	sci_putc	same code as in D187
+3F2E0D	sci_getc	same code as in D187
+3F2E1F	ups_transfer	change-over to off-grid running when the grid voltage dips
+3F2FF0	short_delay	three empty loops
+3F2FFC	InitSysCtrl	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F3016	ServiceDog	TI's ServiceDog
+3F3020	DisableDog	TI's DisableDog
+3F3028	InitPll	TI's InitPll
+3F307D	InitPll2	TI's InitPll2
+3F30AB	InitPeripheralClocks	TI's InitPeripheralClocks
+3F3101	IntOsc1Sel	TI's IntOsc1Sel
+3F3111	IntOsc2Sel	TI's IntOsc2Sel
+3F3125	XtalOscSel	TI's XtalOscSel
+3F3139	ExtOscSel	TI's ExtOscSel
+3F314F	tz_trip_isr	body read; the code matches the D922 function of this name at 78 % (as in D187)
+3F3175	timer2_isr	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F31AA	scia_rx_isr	body read; the code matches the D922 function of this name at 73 % (as in D187)
+3F31DC	scia_tx_isr	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F320E	scib_rx_isr	body read; the code matches the D922 function of this name at 71 % (as in D187)
+3F3240	scib_tx_isr	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F3272	LL$$DIV	run-time library member
+3F32AE	LL$$MOD	run-time library member
+3F32E8	ULL$$DIV	run-time library member
+3F3317	ULL$$MOD	run-time library member
+3F3379	InitEPwm	TI's InitEPwm
+3F337A	InitEPwmGpio	TI's InitEPwmGpio
+3F338B	InitEPwm1Gpio	TI's InitEPwm1Gpio
+3F339D	InitEPwm2Gpio	TI's InitEPwm2Gpio
+3F33AF	InitEPwm3Gpio	TI's InitEPwm3Gpio
+3F33C3	InitEPwm4Gpio	TI's InitEPwm4Gpio
+3F33D7	InitEPwm5Gpio	TI's InitEPwm5Gpio
+3F33E9	InitEPwm6Gpio	TI's InitEPwm6Gpio
+3F33FB	InitEPwm7Gpio	TI's InitEPwm7Gpio
+3F3409	InitEPwm8Gpio	TI's InitEPwm8Gpio
+3F341B	InitEPwmSyncGpio	TI's InitEPwmSyncGpio
+3F342C	InitTzGpio	TI's InitTzGpio
+3F343C	os_stack_init	called by os_task_create with the task entry and the stack; builds the first frame (as in D187)
+3F34F7	ups_rms32	a second copy of rms32
+3F3536	ups_v_detect	grid voltage amplitude from two samples
+3F35AB	os_wait	body read; the code matches the D922 function of this name at 76 % (as in D187)
+3F35DC	os_take_events	body read; named here from what it does (as in D187)
+3F35E9	os_post	body read; the code matches the D922 function of this name at 76 % (as in D187)
+3F3608	os_post_flag	body read; the code matches the D922 function of this name at 67 % (as in D187)
+3F361C	os_post_isr	body read; the code matches the D922 function of this name at 76 % (as in D187)
+3F3638	os_highest	body read; the code matches the D922 function of this name at 93 % (as in D187)
+3F366A	os_sched	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F3684	os_init_stack	body read; named here from what it does (as in D187)
+3F368A	os_init_vars	body read; the code matches the D922 function of this name at 67 % (as in D187)
+3F369B	os_init_tcbs	body read; the code matches the D922 function of this name at 48 % (as in D187)
+3F36B8	app_init	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F36CA	main	body read; the code matches the D922 function of this name at 86 % (as in D187)
+3F36D5	create_tasks	same code as in D187
+3F3731	start	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F3736	InitCpuTimers	TI's name
+3F3771	ConfigCpuTimer	body read; the code matches the D922 function of this name at 85 % (as in D187)
+3F37AC	os_init	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F37B3	os_start	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F37C6	os_task_create	body read; the code matches the D922 function of this name at 56 % (as in D187)
+3F37ED	os_sched_isr	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F3803	os_tick	called by timer2_isr; counts the ticks of the 8 TCBs (as in D187)
+3F3825	os_sleep	sets a TCB's period, waits, sets it again (no caller) (as in D187)
+3F384C	os_start_high	same code as in D187
+3F385C	os_ctx_sw_isr	the vector it is put in by init_system
+3F387F	os_int_ctx_sw	same code as in D187
+3F3882	InitECap	TI's InitECap
+3F3883	InitECapGpio	TI's InitECapGpio
+3F388A	InitECap1Gpio	TI's InitECap1Gpio
+3F3898	InitECap2Gpio	TI's InitECap2Gpio
+3F38A6	InitECap3Gpio	TI's InitECap3Gpio
+3F38B2	InitSci	TI's InitSci
+3F38B3	InitSciGpio	TI's InitSciGpio
+3F38B8	InitSciaGpio	TI's InitSciaGpio
+3F38CE	InitScibGpio	TI's InitScibGpio
+3F38E0	L$$DIV	run-time library member
+3F38EF	L$$MOD	run-time library member
+3F38FD	UL$$DIV	run-time library member
+3F3904	UL$$MOD	run-time library member
+3F390A	abort	run-time library member
+3F390C	exit	run-time library member
+3F3933	InitPieCtrl	body read; the code matches the D922 function of this name at 100 % (as in D187)
+3F3952	EnableInterrupts	TI's name
+3F395B	InitPieVectTable	body read; the code matches the D922 function of this name at 50 % (as in D187)
+3F3981	copy_in	run-time library member
+3F39A5	I$$DIV	run-time library member
+3F39B6	I$$MOD	run-time library member
+3F39C7	LL$$CMP	run-time library member
+3F39D9	ULL$$CMP	run-time library member
+3F39E5	memcpy	run-time library member
+3F3A03	_args_main	run-time library member
+3F3A1C	LL$$MPY	run-time library member
+3F3A30	_register_unlock	run-time library member
+3F3A34	_register_lock	run-time library member
+3F3A38	_nop	run-time library member
+3F3A39	os_cpu_sr_save	same code as in D187
+3F3A3D	os_cpu_sr_restore	same code as in D187
+3F3A40	setDBGIER	TI's name
+3F3A43	_system_pre_init	run-time library member
+3F3A45	_system_post_cinit	run-time library member
+3F3FFC	app_valid	0x00AA, the same word as in D187
+3F7F80	csm_rsvd	TI's name
+3F7FF6	codestart	TI's name
+3F7FF8	CsmPwl	TI's name

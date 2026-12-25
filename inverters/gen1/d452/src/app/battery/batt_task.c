@@ -7,33 +7,33 @@ extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
 // ebss-begin
-unsigned int var_AC34 = 0;
-unsigned int var_AC31 = 0;
-unsigned int var_AC30 = 0;
-unsigned int var_AC33 = 0;
-unsigned int var_AC32 = 0;
-unsigned int var_AC25 = 0;
-unsigned int var_AC24 = 0;
-unsigned int var_AC27 = 1;
-unsigned int var_AC26 = 1;
-int var_AC21 = 1;
-unsigned int var_AC20 = 0;
-unsigned int var_AC23 = 0;
-unsigned int var_AC22 = 0;
-unsigned int var_AC2D = 0;
-unsigned int var_AC2C = 0;
-unsigned int var_AC2F = 0;
+unsigned int last_batt_power_mode = 0;
+unsigned int last_pv_ok = 0;
+unsigned int overload_cnt1 = 0;
+unsigned int last_charge_active = 0;
+unsigned int last_discharge_active = 0;
+unsigned int last_run_mode = 0;
+unsigned int taper_cnt = 0;
+unsigned int charge_step_mode1 = 1;
+unsigned int charge_step_mode0 = 1;
+int discharge_step = 1;
+unsigned int batt_over_v_cnt = 0;
+unsigned int batt_v_good_cnt = 0;
+unsigned int charger_temp_cnt = 0;
+unsigned int batt_temp_cnt = 0;
+unsigned int last_cal_state = 0;
+unsigned int led_div = 0;
 unsigned int batt_ok_cnt = 0;
-unsigned int var_AC29 = 0;
-unsigned int var_AC28 = 0;
+unsigned int overload_cnt3 = 0;
+unsigned int overload_cnt2 = 0;
 unsigned int var_AC2B = 0;
-unsigned int var_AC2A;
-unsigned int var_AC35;
+unsigned int batt_unused1;
+unsigned int batt_unused2;
 unsigned long batt_i_calc = 0;
 unsigned long full_time = 0;
 unsigned long charge_hold = 0;
-long var_AC3A = 0;
-unsigned long var_AC3C = 0;
+long discharge_p_ref = 0;
+unsigned long no_overload_time = 0;
 // ebss-end
 
 /* clears dcdc_mode and the DC converter's loops */
@@ -78,14 +78,14 @@ void batt_mode_select(void)
             if (batt_mode == 0 || batt_mode > 4) {
                 set_batt_mode(1);
             }
-            var_AC31 = 0;
-            var_AC33 = 0;
-            var_AC32 = 0;
-            var_AC34 = 0;
-            var_AC25 = 0;
+            last_pv_ok = 0;
+            last_charge_active = 0;
+            last_discharge_active = 0;
+            last_batt_power_mode = 0;
+            last_run_mode = 0;
         } else {
             if (grid_connected == 0) {
-                if (batt_mode == 0 || (var_AC31 != (long)pv_ok && run_mode != 1)) {
+                if (batt_mode == 0 || (last_pv_ok != (long)pv_ok && run_mode != 1)) {
                     if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == 1 && soc >= soc_low_latch + 1) || battery_type == 0) && batt_state_arm < 3) {
                         if (batt_mode != 5) {
                             set_batt_mode(5);
@@ -99,7 +99,7 @@ void batt_mode_select(void)
                     }
                 }
             } else if (charge_active == 1) {
-                if (batt_mode == 0 || var_AC33 != (long)charge_active || var_AC25 != (long)run_mode) {
+                if (batt_mode == 0 || last_charge_active != (long)charge_active || last_run_mode != (long)run_mode) {
                     if (batt_full == 0) {
                         if (run_mode == 1 || pv_ok == 1) {
                             if (batt_mode == 0 || batt_mode > 4) {
@@ -113,7 +113,7 @@ void batt_mode_select(void)
                     }
                 }
             } else if (discharge_active == 1) {
-                if (batt_mode == 0 || var_AC32 != (long)discharge_active) {
+                if (batt_mode == 0 || last_discharge_active != (long)discharge_active) {
                     if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == 1 && soc >= soc_low_latch + 1) || battery_type == 0) && batt_state_arm < 3) {
                         if (batt_mode != 5) {
                             set_batt_mode(5);
@@ -142,7 +142,7 @@ void batt_mode_select(void)
                 } else if (batt_mode != 0) {
                     set_batt_mode(0);
                 }
-            } else if (batt_mode == 0 || var_AC31 != (long)pv_ok || var_AC33 != (long)charge_active || var_AC32 != (long)discharge_active || var_AC34 != (long)batt_power_mode) {
+            } else if (batt_mode == 0 || last_pv_ok != (long)pv_ok || last_charge_active != (long)charge_active || last_discharge_active != (long)discharge_active || last_batt_power_mode != (long)batt_power_mode) {
                 if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == 1 && soc >= soc_low_latch + 1) || battery_type == 0) && batt_state_arm < 3 && batt_power_mode == 1) {
                     if (batt_mode != 5) {
                         set_batt_mode(5);
@@ -151,11 +151,11 @@ void batt_mode_select(void)
                     set_batt_mode(0);
                 }
             }
-            var_AC31 = pv_ok;
-            var_AC33 = charge_active;
-            var_AC32 = discharge_active;
-            var_AC34 = batt_power_mode;
-            var_AC25 = run_mode;
+            last_pv_ok = pv_ok;
+            last_charge_active = charge_active;
+            last_discharge_active = discharge_active;
+            last_batt_power_mode = batt_power_mode;
+            last_run_mode = run_mode;
         }
     }
 }
@@ -218,9 +218,9 @@ void batt_mode3_charge(void)
     }
     if (charge_batt_i > -100) {
         if (charge_i_ref < charge_batt_i - 50) {
-            var_AC24++;
-            if (var_AC24 > 15000) {
-                var_AC24 = 0;
+            taper_cnt++;
+            if (taper_cnt > 15000) {
+                taper_cnt = 0;
                 charge_hold = 0;
                 if (battery_type == 1) {
                     batt_full = 1;
@@ -231,10 +231,10 @@ void batt_mode3_charge(void)
                 }
             }
         } else {
-            var_AC24 = 0;
+            taper_cnt = 0;
         }
     } else {
-        var_AC24 = 0;
+        taper_cnt = 0;
     }
 }
 
@@ -310,67 +310,67 @@ void charge_i_ref_step(void)
             if (dcdc_i_max > -charge_i_ref) {
                 charge_i_ref--;
             }
-        } else if (ct_step_batt != 0) {
-            if (ct_step_batt == 1) {
-                ct_step_batt = 2;
+        } else if (ct_step_mode1 != 0) {
+            if (ct_step_mode1 == 1) {
+                ct_step_mode1 = 2;
                 if (ct_power < 0 || (inv_p_now < 0 && pv_power_override <= 300)) {
                     if (ct_power < -5000) {
-                        var_AC27 = 50;
+                        charge_step_mode1 = 50;
                     } else if (ct_power < -2000) {
-                        var_AC27 = 20;
+                        charge_step_mode1 = 20;
                     } else if (ct_power < -1000) {
-                        var_AC27 = 10;
+                        charge_step_mode1 = 10;
                     } else {
-                        var_AC27 = 5;
+                        charge_step_mode1 = 5;
                     }
-                    charge_i_ref += var_AC27;
+                    charge_i_ref += charge_step_mode1;
                     if (charge_i_ref > 0) {
                         charge_i_ref = 0;
                     }
                 } else {
                     if (ct_power > 5000) {
-                        var_AC27 = 50;
+                        charge_step_mode1 = 50;
                     } else if (ct_power > 2000) {
-                        var_AC27 = 20;
+                        charge_step_mode1 = 20;
                     } else if (ct_power > 1000) {
-                        var_AC27 = 10;
+                        charge_step_mode1 = 10;
                     } else {
-                        var_AC27 = 5;
+                        charge_step_mode1 = 5;
                     }
-                    charge_i_ref -= var_AC27;
+                    charge_i_ref -= charge_step_mode1;
                     if (dcdc_i_max < -charge_i_ref) {
                         charge_i_ref = -dcdc_i_max;
                     }
                 }
             }
         } else if (batt_power_mode == 0) {
-            if (ct_step_eco == 1) {
-                ct_step_eco = 2;
+            if (ct_step_mode0 == 1) {
+                ct_step_mode0 = 2;
                 if (ct_power <= 0) {
                     if (ct_power < -5000) {
-                        var_AC26 = 50;
+                        charge_step_mode0 = 50;
                     } else if (ct_power < -2000) {
-                        var_AC26 = 20;
+                        charge_step_mode0 = 20;
                     } else if (ct_power < -1000) {
-                        var_AC26 = 10;
+                        charge_step_mode0 = 10;
                     } else {
-                        var_AC26 = 5;
+                        charge_step_mode0 = 5;
                     }
-                    charge_i_ref += var_AC26;
+                    charge_i_ref += charge_step_mode0;
                     if (charge_i_ref > 0) {
                         charge_i_ref = 0;
                     }
                 } else {
                     if (ct_power > 5000) {
-                        var_AC26 = 50;
+                        charge_step_mode0 = 50;
                     } else if (ct_power > 2000) {
-                        var_AC26 = 20;
+                        charge_step_mode0 = 20;
                     } else if (ct_power > 1000) {
-                        var_AC26 = 10;
+                        charge_step_mode0 = 10;
                     } else {
-                        var_AC26 = 5;
+                        charge_step_mode0 = 5;
                     }
-                    charge_i_ref -= var_AC26;
+                    charge_i_ref -= charge_step_mode0;
                     if (dcdc_i_max < -charge_i_ref) {
                         charge_i_ref = -dcdc_i_max;
                     }
@@ -404,35 +404,35 @@ void discharge_i_ref_step(void)
             discharge_i_ref = 0;
         }
     } else if (dcdc_p < discharge_p_max && batt_i < batt_i_limit && bus_v < bus_v_ref + 200) {
-        if (ct_step_batt != 0) {
-            if (ct_step_batt == 1) {
-                ct_step_batt = 2;
+        if (ct_step_mode1 != 0) {
+            if (ct_step_mode1 == 1) {
+                ct_step_mode1 = 2;
                 if (ct_power > 0) {
                     if (ct_power > 5000) {
-                        var_AC21 = 50;
+                        discharge_step = 50;
                     } else if (ct_power > 2000) {
-                        var_AC21 = 20;
+                        discharge_step = 20;
                     } else if (ct_power > 1000) {
-                        var_AC21 = 10;
+                        discharge_step = 10;
                     } else {
-                        var_AC21 = 5;
+                        discharge_step = 5;
                     }
-                    if (discharge_i_ref > var_AC21) {
-                        discharge_i_ref -= var_AC21;
+                    if (discharge_i_ref > discharge_step) {
+                        discharge_i_ref -= discharge_step;
                     } else {
                         discharge_i_ref = 0;
                     }
                 } else {
                     if (ct_power < -5000) {
-                        var_AC21 = 50;
+                        discharge_step = 50;
                     } else if (ct_power < -2000) {
-                        var_AC21 = 20;
+                        discharge_step = 20;
                     } else if (ct_power < -1000) {
-                        var_AC21 = 10;
+                        discharge_step = 10;
                     } else {
-                        var_AC21 = 5;
+                        discharge_step = 5;
                     }
-                    discharge_i_ref += var_AC21;
+                    discharge_i_ref += discharge_step;
                     if (discharge_i_ref > dcdc_i_max) {
                         discharge_i_ref = dcdc_i_max;
                     }
@@ -452,18 +452,18 @@ void discharge_i_ref_step(void)
 /* zeroes the discharge loops */
 void discharge_ctrl_clear(void)
 {
-    var_A694 = 0;
-    var_A697 = 0;
+    discharge_bus_err = 0;
+    discharge_bus_err_last = 0;
     discharge_bus_i = 0;
-    var_A691 = 0;
-    var_A690 = 0;
+    discharge_bus_i_rem = 0;
+    discharge_bus_i_last = 0;
     discharge_i_err = 0;
-    var_A692 = 0;
+    discharge_i_err_last = 0;
     discharge_i_use = 0;
     discharge_duty_out = 0;
-    var_A69F = 0;
+    discharge_duty_rem = 0;
     discharge_duty = 0;
-    var_A699 = 0;
+    discharge_duty_last = 0;
     discharge_lv_duty = 0;
 }
 
@@ -471,23 +471,23 @@ void discharge_ctrl_clear(void)
 void charge_ctrl_clear(void)
 {
     charge_v_err = 0;
-    var_A681 = 0;
+    charge_v_err_last = 0;
     charge_batt_i = 0;
-    var_A683 = 0;
-    var_A682 = 0;
+    charge_batt_i_rem = 0;
+    charge_batt_i_last = 0;
     charge_i_err = 0;
-    var_A68C = 0;
+    charge_i_err_last = 0;
     charge_i_use = 0;
     charge_duty_out = 0;
-    var_A689 = 0;
+    charge_duty_rem = 0;
     charge_duty = 0;
-    var_A68B = 0;
+    charge_duty_last = 0;
     charge_lv_duty = 0;
-    var_A69B = 0;
-    var_A69A = 0;
+    charge_bus_err = 0;
+    charge_bus_err_last = 0;
     charge_bus_i = 0;
-    var_A684 = 0;
-    var_A687 = 0;
+    charge_bus_i_rem = 0;
+    charge_bus_i_last = 0;
     if (dcdc_mode != 2) {
         hv_precharge_duty = 0;
         hv_precharge_done = 0;
@@ -523,22 +523,22 @@ void dcdc_start_discharge(void)
 void batt_over_v_check(void)
 {
     if (batt_v > batt_high_v_set) {
-        var_AC20++;
-        if (var_AC20 == 3) {
+        batt_over_v_cnt++;
+        if (batt_over_v_cnt == 3) {
             warning_set(WARN_BATT_V);
-            var_AC20 = 0;
+            batt_over_v_cnt = 0;
         }
     } else {
-        var_AC20 = 0;
+        batt_over_v_cnt = 0;
     }
     if (batt_high_v_set > batt_v + 100) {
-        var_AC23++;
-        if (var_AC23 == 250) {
+        batt_v_good_cnt++;
+        if (batt_v_good_cnt == 250) {
             warning_clear(WARN_BATT_V);
-            var_AC23 = 0;
+            batt_v_good_cnt = 0;
         }
     } else {
-        var_AC23 = 0;
+        batt_v_good_cnt = 0;
     }
 }
 
@@ -546,16 +546,16 @@ void batt_over_v_check(void)
 void charger_temp_check(void)
 {
     if (charger_temp > 800) {
-        if (var_AC22 >= 20) {
+        if (charger_temp_cnt >= 20) {
             warning_set(WARN_CHARGER_TEMP);
-        } else if (var_AC22 < 20) {
-            var_AC22++;
+        } else if (charger_temp_cnt < 20) {
+            charger_temp_cnt++;
         }
     } else if (charger_temp + 50 < 800) {
-        if (var_AC22 == 0) {
+        if (charger_temp_cnt == 0) {
             warning_clear(WARN_CHARGER_TEMP);
-        } else if (var_AC22 != 0) {
-            var_AC22--;
+        } else if (charger_temp_cnt != 0) {
+            charger_temp_cnt--;
         }
     }
 }
@@ -566,16 +566,16 @@ void batt_temp_check(void)
     if ((module_h & 16)) {
         warning_clear(WARN_BATT_TEMP);
     } else if (batt_temp > battery_type * 50 + 500) {
-        if (var_AC2D >= 20) {
+        if (batt_temp_cnt >= 20) {
             warning_set(WARN_BATT_TEMP);
-        } else if (var_AC2D < 20) {
-            var_AC2D++;
+        } else if (batt_temp_cnt < 20) {
+            batt_temp_cnt++;
         }
     } else if (batt_temp + 30 < (int)((unsigned int)battery_type * 50 + 500)) {
-        if (var_AC2D == 0) {
+        if (batt_temp_cnt == 0) {
             warning_clear(WARN_BATT_TEMP);
-        } else if (var_AC2D != 0) {
-            var_AC2D--;
+        } else if (batt_temp_cnt != 0) {
+            batt_temp_cnt--;
         }
     }
 }
@@ -613,12 +613,12 @@ void task2(void)
     set_batt_mode(0);
     for (;;) {
         events = os_wait(0);
-        var_AC2F++;
-        if ((var_AC2F >= 15 && battery_type == 1) || (var_AC2F >= 50 && battery_type == 0)) {
-            var_AC2F = 0;
+        led_div++;
+        if ((led_div >= 15 && battery_type == 1) || (led_div >= 50 && battery_type == 0)) {
+            led_div = 0;
             led_set(2);
         }
-        if (batt_cal_request != (long)var_AC2C) {
+        if (batt_cal_request != (long)last_cal_state) {
             set_run_mode(0);
             set_batt_mode(0);
             stop_trace |= 1;
@@ -626,8 +626,8 @@ void task2(void)
         if (batt_cal_request == 1) {
             bms_good_cnt = 5;
         }
-        var_AC2C = batt_cal_request;
-        if (batt_v > 2000 || var_AC2C == 1) {
+        last_cal_state = batt_cal_request;
+        if (batt_v > 2000 || last_cal_state == 1) {
             if (batt_ok_cnt < 250) {
                 batt_ok_cnt++;
             } else {
@@ -759,32 +759,32 @@ void task2(void)
             dcdc_i_max = 1900;
         }
         if (grid_connected == 0) {
-            var_AC3A = discharge_p_max;
+            discharge_p_ref = discharge_p_max;
         } else {
-            var_AC3A = 25000;
+            discharge_p_ref = 25000;
         }
         if (inv_state == 2 && grid_connected == 0 && run_mode == 1) {
             if (ups.active == 1) {
                 ups_run_time = 0;
-                var_A728 = 0;
+                ups_run_time2 = 0;
             } else {
                 if (ups_run_time < 25) {
                     ups_run_time++;
                 }
-                if (var_A728 < 10) {
-                    var_A728++;
+                if (ups_run_time2 < 10) {
+                    ups_run_time2++;
                 }
             }
         } else if (run_mode != 1) {
             ups_run_time = 0;
-            var_A728 = 0;
+            ups_run_time2 = 0;
         }
-        if (dcdc_p > (20 * var_AC3A) / 10 || (relay_v_rms < 1700 && ups_run_time >= 25 && ups.enable != 1)) {
+        if (dcdc_p > (20 * discharge_p_ref) / 10 || (relay_v_rms < 1700 && ups_run_time >= 25 && ups.enable != 1)) {
             if (ups.active != 1) {
-                if (var_AC30 < 4) {
-                    var_AC30++;
+                if (overload_cnt1 < 4) {
+                    overload_cnt1++;
                 } else {
-                    var_AC30 = 0;
+                    overload_cnt1 = 0;
                     if (fault_test(FAULT_OVERLOAD) == 0 && overload_cnt < 5) {
                         overload_cnt++;
                     }
@@ -793,12 +793,12 @@ void task2(void)
                     overload_trace |= 2;
                 }
             }
-        } else if (dcdc_p > (15 * var_AC3A) / 10 || eps_p_arm > (15 * var_AC3A) / 10) {
+        } else if (dcdc_p > (15 * discharge_p_ref) / 10 || eps_p_arm > (15 * discharge_p_ref) / 10) {
             if (ups.active != 1) {
-                if (var_AC28 < 250) {
-                    var_AC28++;
+                if (overload_cnt2 < 250) {
+                    overload_cnt2++;
                 } else {
-                    var_AC28 = 0;
+                    overload_cnt2 = 0;
                     overload_wait = 1000;
                     if (fault_test(FAULT_OVERLOAD) == 0 && overload_cnt < 5) {
                         overload_cnt++;
@@ -807,12 +807,12 @@ void task2(void)
                     overload_trace |= 4;
                 }
             }
-        } else if (dcdc_p > 11 * var_AC3A / 10 || eps_p_arm > 11 * var_AC3A / 10) {
+        } else if (dcdc_p > 11 * discharge_p_ref / 10 || eps_p_arm > 11 * discharge_p_ref / 10) {
             if (ups.active != 1) {
-                if (var_AC29 < 500) {
-                    var_AC29++;
+                if (overload_cnt3 < 500) {
+                    overload_cnt3++;
                 } else {
-                    var_AC29 = 0;
+                    overload_cnt3 = 0;
                     overload_wait = 500;
                     if (fault_test(FAULT_OVERLOAD) == 0 && overload_cnt < 5) {
                         overload_cnt++;
@@ -822,17 +822,17 @@ void task2(void)
                 }
             }
         } else {
-            var_AC29 = 0;
-            var_AC28 = 0;
+            overload_cnt3 = 0;
+            overload_cnt2 = 0;
             var_AC2B = 0;
             if (run_mode == 1) {
-                if (var_AC3C < 30000) {
-                    var_AC3C += 1;
+                if (no_overload_time < 30000) {
+                    no_overload_time += 1;
                 } else {
                     overload_cnt = 0;
                 }
             } else {
-                var_AC3C = 0;
+                no_overload_time = 0;
             }
             if (overload_wait != 0) {
                 overload_wait--;

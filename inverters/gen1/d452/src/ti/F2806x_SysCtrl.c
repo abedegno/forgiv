@@ -7,7 +7,7 @@
 #define Device_cal (void (*)(void))0x3D7C80
 
 #pragma CODE_SECTION(InitFlash, "ramfuncs");
-/* TI's InitFlash with OTPWAIT 3; must run from RAM, as it changes the flash timing. */
+/* TI's InitFlash with OTPWAIT 5; must run from RAM, as it changes the flash timing. */
 void InitFlash(void)
 {
     EALLOW;

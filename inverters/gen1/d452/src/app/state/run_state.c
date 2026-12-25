@@ -152,10 +152,10 @@ void current_loop_clear(void)
 {
     inv_i_err = 0;
     inv_i_err_last = 0;
-    var_A6B9 = 0;
+    inv_i_err_last2 = 0;
     inv_i_out = 0;
     inv_i_out_last = 0;
-    var_A868 = 0;
+    inv_i_out_last2 = 0;
     inv_duty_rem = 0;
     inv_duty = 0;
     inv_i_active = 0;
@@ -172,9 +172,9 @@ void pv_stage_stop(void)
     mppt_state = 1;
     pv_stage_on = 0;
     precharge_on = 0;
-    var_ADEA = 0;
-    var_ADE5 = 0;
-    var_A6C7 = 0;
+    pv1_backoff = 0;
+    pv2_backoff = 0;
+    power_backoff = 0;
 }
 
 /* stops the inverter and drops the relays */

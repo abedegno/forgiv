@@ -1,6 +1,6 @@
-/* F2806x_ECap.h: TI's eCAP register layout: ECap1Regs at 0x6A00, the grid period capture.
-   Users: drivers/device_init.c (InitECap) and the grid period interrupt.
-   name: original, TI's file name; only eCAP1 is declared. */
+/* F2806x_ECap.h: TI's eCAP register layout: ECap1Regs at 0x6A00, the grid period, and
+   ECap2Regs, the off-grid period.
+   name: original, TI's file name; eCAP1 and eCAP2 are declared. */
 #ifndef F2806X_ECAP_H
 #define F2806X_ECAP_H
 

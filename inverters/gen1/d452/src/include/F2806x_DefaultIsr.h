@@ -1,5 +1,5 @@
 /* F2806x_DefaultIsr.h: TI's declarations of the default interrupt handlers of
-   F2806x_DefaultIsr.c. Users: ti/F2806x_PieVect.c (PieVectTableInit).
+   F2806x_DefaultIsr.c.
    name: original, TI's file name; unchanged as far as I know. */
 #ifndef F2806x_DEFAULT_ISR_H
 #define F2806x_DEFAULT_ISR_H

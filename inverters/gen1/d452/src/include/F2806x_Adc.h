@@ -1,6 +1,5 @@
 /* F2806x_Adc.h: TI's ADC register layout (F2806x_Adc.h): AdcRegs at 0x7100 and the result
-   registers AdcResult at 0x0B00. Users: drivers/device_init.c (InitAdc, the TI calibration
-   functions, adc_offset_measure) and the measurement code that reads AdcResult.
+   registers AdcResult at 0x0B00.
    name: original, TI's file name; only the registers this firmware uses have bit fields. */
 #ifndef F2806X_ADC_H
 #define F2806X_ADC_H

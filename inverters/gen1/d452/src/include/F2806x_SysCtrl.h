@@ -2,8 +2,6 @@
    peripheral clocks), the flash registers FlashRegs (as TI has them in this file) and the code
    security module (CsmRegs at 0x0AE0, the password locations CsmPwl at 0x3F7FF8). Registers this
    firmware does not use bit by bit are plain words; the offsets are TI's.
-   Users: drivers/device_init.c, ti/F2806x_SysCtrl.c (InitFlash), boot/ (CsmUnlock, the update
-   routine's clock and flash set-up), rtos/os_main.c (start).
    name: original, TI's file name. */
 #ifndef F2806X_SYSCTRL_H
 #define F2806X_SYSCTRL_H

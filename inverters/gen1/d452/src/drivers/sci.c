@@ -1,7 +1,6 @@
 // cflags: -Ooff
 #include "F2806x_Device.h"
 #include "F2806x_Sci.h"
-#include "util.h"
 #include "os.h"
 #include "globals.h"
 #include "sci.h"

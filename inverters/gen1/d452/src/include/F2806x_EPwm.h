@@ -1,6 +1,5 @@
 /* F2806x_EPwm.h: TI's ePWM register layout (EPwm1Regs at 0x6800, then every 0x40 words to
-   EPwm8Regs). Users: drivers/device_init.c (InitEPwm, the trip zones), drivers/pwm_force.c and
-   the control code.
+   EPwm8Regs).
    name: original, TI's file name. */
 #ifndef F2806X_EPWM_H
 #define F2806X_EPWM_H

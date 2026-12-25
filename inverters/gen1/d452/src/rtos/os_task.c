@@ -1,7 +1,6 @@
 // cflags: -Ooff
 /* Task creation and the scheduler's state. */
 #include "os.h"
-#include "util.h"
 
 /* ebss-begin */
 volatile unsigned int os_cur;

@@ -1,8 +1,6 @@
 /* F2806x_Gpio.h: TI's GPIO registers: the control registers GpioCtrlRegs at 0x6F80 (mux,
    direction, pull-up, qualification) and the data registers GpioDataRegs at 0x6FC0 (DAT, SET,
    CLEAR, TOGGLE). Writing 0 to a SET or CLEAR bit does nothing.
-   Users: drivers/device_init.c (InitGpio), drivers/sci.c (GPIO57), boot_flash_loader.c and the
-   application's output pins.
    name: original, TI's file name. */
 #ifndef F2806X_GPIO_H
 #define F2806X_GPIO_H

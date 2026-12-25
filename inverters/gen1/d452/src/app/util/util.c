@@ -397,7 +397,7 @@ void inv_ctrl_clear(void)
     phase_lead = 0;
     bus_ramp_state = 0;
     bus_ramp_drop = 0;
-    var_A6F3 = 0;
+    bus_ramp_div = 0;
     bus_ramp_done = 0;
     inv_state = 0;
     bus_loop_clear();
@@ -428,10 +428,10 @@ void pv_ctrl_clear(void)
     pv1_duty_last = 0;
     pv2_duty = 0;
     pv2_duty_last = 0;
-    var_ADF8 = 0;
+    pv1_p_last = 0;
     pv1_boost_on = 0;
     pv1_mppt_clear();
-    var_ADF6 = 0;
+    pv2_p_last = 0;
     pv2_boost_on = 0;
     pv2_mppt_clear();
     pv1_loop_clear();

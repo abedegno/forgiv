@@ -1,6 +1,5 @@
 /* F2806x_CpuTimers.h: TI's CPU timer registers (CpuTimer2Regs at 0x0C10) and TI's
    CPUTIMER_VARS, which ConfigCpuTimer fills for timer 2 (CpuTimer2), the RTOS's 1 ms tick.
-   Users: drivers/device_init.c (timer2_init, ConfigCpuTimer).
    name: original, TI's file name; only timer 2 is declared. */
 #ifndef F2806X_CPUTIMERS_H
 #define F2806X_CPUTIMERS_H

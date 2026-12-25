@@ -1,6 +1,5 @@
 /* F2806x_Sci.h: TI's SCI register layout: SciaRegs at 0x7050 (the ARM link) and ScibRegs at
-   0x7750 (the BMS bus). Users: drivers/sci.c, drivers/sci_isr.c, drivers/device_init.c
-   (sci_init), app/comm/arm_link.c (SCIHBAUD), boot_flash_loader.c.
+   0x7750 (the BMS bus).
    name: original, TI's file name. */
 #ifndef F2806X_SCI_H
 #define F2806X_SCI_H

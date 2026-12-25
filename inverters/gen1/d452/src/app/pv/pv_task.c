@@ -456,34 +456,34 @@ void task3(void)
             inv_i_limit = 1800;
             if (adc_zero_cnt == 768) {
                 adc_zero_cnt += 1;
-                inv_i_zero = var_AFDA / 768;
-                dci_zero = var_AFDE / 768;
-                grid_v_zero = var_AFDC / 768;
-                eps_v_zero = var_AFE2 / 768;
-                relay_v_zero = var_AFE6 / 768;
-                dcdc_i_zero = var_AFE0 / 768;
-                pv1_i_zero = var_AFEC / 768;
-                pv2_i_zero = var_AFEE / 768;
-                var_AFDA = 0;
-                var_AFDE = 0;
-                var_AFDC = 0;
-                var_AFE2 = 0;
-                var_AFE6 = 0;
-                var_AFE0 = 0;
-                var_AFEC = 0;
-                var_AFEE = 0;
+                inv_i_zero = inv_i_zero_sum / 768;
+                dci_zero = dci_zero_sum / 768;
+                grid_v_zero = grid_v_zero_sum / 768;
+                eps_v_zero = eps_v_zero_sum / 768;
+                relay_v_zero = relay_v_zero_sum / 768;
+                dcdc_i_zero = dcdc_i_zero_sum / 768;
+                pv1_i_zero = pv1_i_zero_sum / 768;
+                pv2_i_zero = pv2_i_zero_sum / 768;
+                inv_i_zero_sum = 0;
+                dci_zero_sum = 0;
+                grid_v_zero_sum = 0;
+                eps_v_zero_sum = 0;
+                relay_v_zero_sum = 0;
+                dcdc_i_zero_sum = 0;
+                pv1_i_zero_sum = 0;
+                pv2_i_zero_sum = 0;
                 adc_zero_ready = 1;
             }
-            pv1_v = mean_u(var_A880, dc_samples);
+            pv1_v = mean_u(pv1_v_done, dc_samples);
             pv1_v = cal_apply((long)cal_offset0 * 10, pv1_v, cal_gain0);
-            pv2_v = mean_u(var_A87A, (int)dc_samples);
+            pv2_v = mean_u(pv2_v_done, (int)dc_samples);
             pv2_v = cal_apply((long)cal_offset2 * 10, pv2_v, cal_gain2);
-            hv_v = mean_u(var_A87C, (int)dc_samples);
-            batt_v = mean_u(var_A88C, (int)dc_samples);
+            hv_v = mean_u(hv_v_done, (int)dc_samples);
+            batt_v = mean_u(batt_v_done, (int)dc_samples);
             batt_v = cal_apply((long)cal_offset8 * 100, batt_v, cal_gain8);
-            bus_v = mean_u(var_A870, (int)dc_samples);
+            bus_v = mean_u(bus_v_done, (int)dc_samples);
             bus_v = cal_apply((long)cal_offset4 * 10, bus_v, cal_gain4);
-            iso_adc = mean_u(var_A8BA, iso_samples);
+            iso_adc = mean_u(iso_done, iso_samples);
             pv1_p_now = (unsigned long)pv1_v * pv1_i / 100;
             pv2_p_now = (unsigned long)pv2_v * pv2_i / 100;
             if (pv_stage_on == 0) {
@@ -529,19 +529,19 @@ void task3(void)
                 var_A8CC += pv2_p_now;
                 var_A833++;
             }
-            var_A6A3 = bus_v - 3600;
-            if (var_A6A3 <= 0) {
-                var_A6A3 = 0;
-            } else if (var_A6A3 >= 2400) {
-                var_A6A3 = 2400;
+            tbl_diff = bus_v - 3600;
+            if (tbl_diff <= 0) {
+                tbl_diff = 0;
+            } else if (tbl_diff >= 2400) {
+                tbl_diff = 2400;
             }
-            var_A6A2 = var_A6A3 >> 5;
-            if (var_A6A2 >= 75) {
-                var_A6A2 = 75;
-            } else if (var_A6A2 == 0) {
-                var_A6A2 = 0;
+            tbl_idx = tbl_diff >> 5;
+            if (tbl_idx >= 75) {
+                tbl_idx = 75;
+            } else if (tbl_idx == 0) {
+                tbl_idx = 0;
             }
-            bus_scale = bus_scale_tbl[var_A6A2];
+            bus_scale = bus_scale_tbl[tbl_idx];
             if (var_B088 < 5) {
                 var_B088++;
             }

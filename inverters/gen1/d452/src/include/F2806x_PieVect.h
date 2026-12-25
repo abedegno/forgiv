@@ -1,6 +1,5 @@
 /* F2806x_PieVect.h: TI's PIE vector table, 128 interrupt vectors (0x0D00 .. 0x0DFF in the
    device), and PieVectTableInit, its first contents in flash (F2806x_PieVect.c).
-   Users: drivers/device_init.c (InitPieVectTable, init_system's vectors), ti/F2806x_PieVect.c.
    name: original, TI's file name. */
 #ifndef F2806x_PIE_VECT_H
 #define F2806x_PIE_VECT_H

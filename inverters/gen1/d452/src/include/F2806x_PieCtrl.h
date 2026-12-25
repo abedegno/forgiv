@@ -1,7 +1,6 @@
 /* F2806x_PieCtrl.h: the part of TI's F2806x_PieCtrl.h this firmware uses: PieCtrlRegs at
    0x0CE0 (PIECTRL, PIEACK and each group's enable and flag registers) and TI's PIEACK_GROUPn
-   masks. Users: drivers/device_init.c, drivers/sci_isr.c, the other interrupts and
-   boot_flash_loader.c.
+   masks.
    name: original, TI's file name. */
 #ifndef F2806X_PIECTRL_H
 #define F2806X_PIECTRL_H

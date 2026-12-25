@@ -13,10 +13,10 @@ unsigned int var_AF89;
 int i_sign = 1;
 unsigned int var_AF8F;
 unsigned int var_AF8D;
-unsigned int var_AF8E;
-int var_AF8B = 0;
+unsigned int ups_state_last;
+int inv_phase_plain = 0;
 unsigned int leak_adc = 0;
-unsigned int var_AF82 = 0;
+unsigned int grid_sync = 0;
 unsigned int var_AF83 = 0;
 unsigned int var_AF80 = 0;
 unsigned int var_AF81 = 0;
@@ -25,32 +25,32 @@ unsigned int var_AF87 = 0;
 unsigned int bus_v_ref_now = 0;
 unsigned int var_AF85 = 0;
 unsigned int var_AF86 = 0;
-int var_AFC0 = 0;
-int var_AFC1 = 0;
+int batt_v_smp = 0;
+int dci_smp = 0;
 unsigned int var_AFBE = 0;
-int var_AFBF = 0;
+int relay_v_smp = 0;
 int pv2_i_adc = 0;
-unsigned int var_AFC4 = 0;
+unsigned int pv2_v_smp = 0;
 int pv1_i_adc = 0;
-unsigned int var_AFC2 = 0;
-int var_AFB9 = 0;
+unsigned int hv_v_smp = 0;
+int pv1_i_smp2 = 0;
 int pv1_i_avg = 0;
-int var_AFB8 = 0;
+int dcdc_i_smp2 = 0;
 int dci_adc = 0;
-int var_AFB6 = 0;
-unsigned int var_AFC3 = 0;
-unsigned int var_AFBC = 0;
-int var_AFBD = 0;
-int var_AFBA = 0;
-int var_AFBB = 0;
+int inv_i_smp2 = 0;
+unsigned int pv1_v_smp = 0;
+unsigned int bus_v_smp = 0;
+int grid_v_smp = 0;
+int pv2_i_smp2 = 0;
+int eps_v_smp = 0;
 unsigned int bus_v_adc = 0;
 int pv2_i_avg = 0;
 int dcdc_i_avg = 0;
 unsigned int iso_sample = 0;
 int inv_i_avg = 0;
 unsigned int var_AFD9 = 0;
-unsigned int var_AFD7 = 0;
-unsigned int var_AFD8 = 0;
+unsigned int dc_sample_cnt = 0;
+unsigned int iso_sample_cnt = 0;
 unsigned int pv1_v_adc = 0;
 int relay_v_adc = 0;
 unsigned int hv_v_adc = 0;
@@ -59,84 +59,84 @@ unsigned int batt_v_adc = 0;
 unsigned int pv2_v_adc = 0;
 unsigned int var_AFD6 = 0;
 int inv_i_adc;
-int var_AFCF = 0;
+int inv_i_smp = 0;
 int grid_v_adc = 0;
-unsigned int var_AF9D = 0;
+unsigned int pv1_idle_cnt = 0;
 int grid_phase = 0;
-unsigned int var_AF9C = 0;
+unsigned int ups_pass_cnt = 0;
 int inv_phase = 0;
 unsigned int var_AF9A = 0;
 unsigned int var_AFA2 = 0;
-unsigned int var_AFA0 = 0;
+unsigned int inv_pwm_on = 0;
 unsigned int var_AFA1 = 0;
-unsigned int var_AF9E = 0;
+unsigned int relay_pulse_div = 0;
 int inv_cmp_pos = 0;
 int inv_cmp_neg = 0;
-unsigned int var_AF93 = 0;
+unsigned int freq_shift = 0;
 unsigned int var_AF90;
 unsigned int var_AF91;
-unsigned int var_AF9F = 0;
+unsigned int half_wave = 0;
 int grid_phase_q = 96;
 int inv_phase_q = 0;
 unsigned int var_AF95 = 0;
-unsigned int var_AF96 = 0;
-unsigned int var_AFB0 = 0;
-unsigned int var_AFAE = 0;
-unsigned int var_AFAF = 0;
-unsigned int var_AFAC = 0;
-unsigned int var_AFAD = 0;
+unsigned int peak_sample_cnt = 0;
+unsigned int sample_cnt = 0;
+unsigned int pwm4_low_on = 0;
+unsigned int pwm3_low_on = 0;
+unsigned int inv_i_high_cnt = 0;
+unsigned int duty_sat_cnt = 0;
 int dcdc_i_adc = 0;
-int var_AFB3 = 0;
+int pv1_i_smp = 0;
 int dci_trim = 0;
-int var_AFB1 = 0;
+int pv2_i_smp = 0;
 unsigned int var_AFA7 = 0;
-unsigned int var_AFA5 = 0;
-unsigned int var_AFA6 = 0;
-unsigned int var_AFA3 = 0;
-unsigned int var_AFA4 = 0;
-int var_AFB2 = 0;
+unsigned int discharge_v_div = 0;
+unsigned int freq_shift_time = 0;
+unsigned int bus_low_cnt = 0;
+unsigned int pv2_idle_cnt = 0;
+int dcdc_i_smp = 0;
 unsigned int var_AFAA = 0;
-unsigned int var_AFAB = 0;
-unsigned int var_AFA8 = 0;
-unsigned int var_AFA9 = 0;
-long var_AFF6 = 0;
-long var_AFE2 = 0;
-long var_AFDE = 0;
-long var_AFE0 = 0;
-long var_AFDA = 0;
-long var_AFDC = 0;
-long var_AFF8 = 0;
+unsigned int grid_v_high_cnt = 0;
+unsigned int freq_shift_hits = 0;
+unsigned int ups_check_div = 0;
+long bus_v_sum = 0;
+long eps_v_zero_sum = 0;
+long dci_zero_sum = 0;
+long dcdc_i_zero_sum = 0;
+long inv_i_zero_sum = 0;
+long grid_v_zero_sum = 0;
+long pv1_v_sum = 0;
 long var_AFE8;
 long var_AFEA;
 long var_AFE4;
-long var_AFE6 = 0;
+long relay_v_zero_sum = 0;
 long var_B012 = 0;
-long var_B014 = 0;
-long var_B00E = 0;
-long var_B010 = 0;
-long var_B020 = 0;
+long hv_v_sum = 0;
+long relay_v_sq_sum = 0;
+long pv1_i_sq_sum = 0;
+long pv2_i_sq_sum = 0;
 long var_B01C = 0;
-long var_B01E = 0;
-long var_B018 = 0;
-long var_B004 = 0;
-long var_B000 = 0;
-long var_B002 = 0;
-long var_AFFC = 0;
-long var_AFFE = 0;
+long dcdc_i_sum = 0;
+long pv2_v_sum = 0;
+long dci_sum = 0;
+long grid_v_sq_sum = 0;
+long grid_v_peak_sum = 0;
+long leak_sum = 0;
+long iso_sum = 0;
 long var_B01A = 0;
-unsigned long var_B00A = 0;
-long var_B00C = 0;
+unsigned long charge_ramp_div = 0;
+long eps_v_sq_sum = 0;
 long var_B006 = 0;
-long var_B008 = 0;
-unsigned long var_AFFA = 0;
-long var_B016 = 0;
-long var_AFEE = 0;
-long var_AFEC = 0;
-unsigned long var_AFF2 = 0;
-unsigned long var_AFF0 = 0;
+long inv_p_sum = 0;
+unsigned long dci_trim_div = 0;
+long batt_v_sum = 0;
+long pv2_i_zero_sum = 0;
+long pv1_i_zero_sum = 0;
+unsigned long adc_zero_wait = 0;
+unsigned long discharge_ramp_div = 0;
 long pi_acc = 0;
-unsigned long long var_B026 = 0;
-unsigned long long var_B022 = 0;
+unsigned long long leak_sq_sum = 0;
+unsigned long long inv_i_sq_sum = 0;
 // ebss-end
 
 /* change-over to off-grid running when the grid voltage dips */
@@ -148,9 +148,9 @@ void ups_transfer(void)
     ups_v_detect(&ups);
     var_A735 = ups.enable;
     if (grid_connected == 0 && run_mode == 1 && connect_step == 0) {
-        var_AFA9++;
-        if (var_AFA9 > 20) {
-            var_AFA9 = 0;
+        ups_check_div++;
+        if (ups_check_div > 20) {
+            ups_check_div = 0;
             if ((pv_ok == 1 || batt_ok == 1) && bus_v_adc < bus_v_floor - 200) {
                 if (batt_mode != 5) {
                     ups_force = 1;
@@ -161,26 +161,26 @@ void ups_transfer(void)
             }
         }
     } else {
-        var_AFA9 = 0;
+        ups_check_div = 0;
     }
     if (ups.enable == 1 || ups_force == 1) {
-        if ((ups.state == 1 && var_AF8E == 2 && inv_state != 2 && ups.active == 0 && hv_v > 2000) || (ups_force == 1 && ups.active == 0)) {
+        if ((ups.state == 1 && ups_state_last == 2 && inv_state != 2 && ups.active == 0 && hv_v > 2000) || (ups_force == 1 && ups.active == 0)) {
             if (ups_force == 1) {
                 ups_force = 0;
-                var_A733 = 1;
+                ups_keep_relays = 1;
             }
             GpioDataRegs.GPBSET.bit.GPIO56 = 1;
-            var_A732++;
+            ups_count++;
             ups.active = 1;
             ups_run_time = 0;
-            var_A728 = 0;
+            ups_run_time2 = 0;
             var_A726 = 0;
             inv_i_active = 0;
             inv_i_max = 1800;
             phase_lead = 0;
             bus_ramp_state = 2;
             bus_ramp_drop = 0;
-            var_A6F3 = 0;
+            bus_ramp_div = 0;
             bus_ramp_done = 3;
             eps_v_err = 0;
             eps_v_err_last = 0;
@@ -189,10 +189,10 @@ void ups_transfer(void)
             eps_i_ref_last = 0;
             inv_i_err = 0;
             inv_i_err_last = 0;
-            var_A6B9 = 0;
+            inv_i_err_last2 = 0;
             inv_i_out = 0;
             inv_i_out_last = 0;
-            var_A868 = 0;
+            inv_i_out_last2 = 0;
             inv_duty_rem = 0;
             inv_duty = 0;
             inv_i_ref = 0;
@@ -229,7 +229,7 @@ void ups_transfer(void)
                 batt_mode = 5;
             }
             grid_connected = 0;
-            if (var_A733 == 0) {
+            if (ups_keep_relays == 0) {
                 eps_relay_a_set(1);
                 eps_relay_b_set(1);
                 output_relay_en = 0;
@@ -245,11 +245,11 @@ void ups_transfer(void)
             inv_state = 2;
             mppt_state = 0;
             dcdc_reset = 0;
-            var_A734 = 0;
+            ups_pwm_on = 0;
             trip_timer = 0;
             connect_countdown = 0;
         }
-        var_AF8E = ups.state;
+        ups_state_last = ups.state;
     }
 }
 
@@ -279,35 +279,35 @@ interrupt void grid_period_isr(void)
     if (period >= 1285714) {
         if (grid_period_ok_cnt >= 10) {
             grid_present = 1;
-            var_A86C = var_AFFC;
-            var_A8D4 = var_B026;
-            var_AFFC = 0;
-            var_B026 = 0;
-            var_A852 = var_B010;
-            var_A84E = var_B020;
-            var_A850 = var_B01E;
-            var_B010 = 0;
-            var_B020 = 0;
-            var_B01E = 0;
-            var_B004 = 0;
-            var_A856 = var_B00E;
-            var_B00E = 0;
-            var_A8D8 = var_B022;
-            var_B022 = 0;
-            var_AF82 = 1;
-            var_A85C = var_B008;
-            var_B008 = 0;
-            grid_samples = var_AFB0;
-            var_AFB0 = 0;
-            var_A882 = var_B002;
-            var_B002 = 0;
-            peak_samples = var_AF96;
-            var_AF96 = 0;
-            var_A848 = var_B000;
-            var_B000 = 0;
-            var_A858 = var_B00C;
-            var_B00C = 0;
-            var_A8B6 = 0;
+            leak_done = leak_sum;
+            leak_sq_done = leak_sq_sum;
+            leak_sum = 0;
+            leak_sq_sum = 0;
+            pv1_i_sq_done = pv1_i_sq_sum;
+            pv2_i_sq_done = pv2_i_sq_sum;
+            dcdc_i_done = dcdc_i_sum;
+            pv1_i_sq_sum = 0;
+            pv2_i_sq_sum = 0;
+            dcdc_i_sum = 0;
+            dci_sum = 0;
+            relay_v_sq_done = relay_v_sq_sum;
+            relay_v_sq_sum = 0;
+            inv_i_sq_done = inv_i_sq_sum;
+            inv_i_sq_sum = 0;
+            grid_sync = 1;
+            inv_p_done = inv_p_sum;
+            inv_p_sum = 0;
+            grid_samples = sample_cnt;
+            sample_cnt = 0;
+            grid_v_peak_done = grid_v_peak_sum;
+            grid_v_peak_sum = 0;
+            peak_samples = peak_sample_cnt;
+            peak_sample_cnt = 0;
+            grid_v_sq_done = grid_v_sq_sum;
+            grid_v_sq_sum = 0;
+            eps_v_sq_done = eps_v_sq_sum;
+            eps_v_sq_sum = 0;
+            dci_done = 0;
             if (grid_cycle_cnt < 101) {
                 grid_cycle_cnt++;
             }
@@ -322,90 +322,90 @@ interrupt void grid_period_isr(void)
             if (run_mode == 1 && grid_connected == 1) {
                 if (freq_shift_on == 1) {
                     freq_shift_step++;
-                    if (var_AFA6 < 150) {
-                        var_AFA6++;
+                    if (freq_shift_time < 150) {
+                        freq_shift_time++;
                     } else {
                         if (hr115 == 0) {
                             anti_island_off = 1;
                         }
                         freq_shift_on = 0;
                         var_A6AA = 0;
-                        var_AFA6 = 0;
-                        var_AFA8 = 0;
-                        var_A6AE = 0;
+                        freq_shift_time = 0;
+                        freq_shift_hits = 0;
+                        island_found = 0;
                     }
                 } else {
-                    var_AFA6 = 0;
-                    var_AFA8 = 0;
+                    freq_shift_time = 0;
+                    freq_shift_hits = 0;
                     freq_shift_step = 16;
                     grid_period_ext[0] = grid_period;
                     grid_period_ext[9] = grid_period_ext[0];
                 }
                 if (freq_shift_step > 15) {
                     if (freq_shift_on == 1) {
-                        var_AF93 = 24;
+                        freq_shift = 24;
                     } else {
-                        var_AF93 = 12;
+                        freq_shift = 12;
                     }
                     if (grid_period_ext[9] < grid_period) {
                         grid_period_ext[9] = grid_period;
                     }
                     if (freq_shift_step == 30) {
                         freq_shift_step = 0;
-                        if (var_AFA8 == 0) {
+                        if (freq_shift_hits == 0) {
                             if (grid_period_ext[9] > grid_period_ext[0] && grid_period_ext[9] - grid_period_ext[0] > 5000) {
-                                if (var_AFA8 < 4) {
-                                    var_AFA8++;
+                                if (freq_shift_hits < 4) {
+                                    freq_shift_hits++;
                                 }
                             } else {
-                                var_AFA8 = 0;
+                                freq_shift_hits = 0;
                             }
                         } else if (grid_period_ext[9] > grid_period_ext[0] && grid_period_ext[9] - grid_period_ext[0] > 5000) {
-                            if (var_AFA8 < 4) {
-                                var_AFA8++;
+                            if (freq_shift_hits < 4) {
+                                freq_shift_hits++;
                             }
                         } else {
-                            var_AFA8 = 0;
+                            freq_shift_hits = 0;
                         }
                         grid_period_ext[0] = grid_period_ext[9];
                     }
                 } else if (freq_shift_step != 0) {
                     if (freq_shift_on == 1) {
-                        var_AF93 = 65512;
+                        freq_shift = 65512;
                     } else {
-                        var_AF93 = 65524;
+                        freq_shift = 65524;
                     }
                     if (grid_period_ext[0] > grid_period) {
                         grid_period_ext[0] = grid_period;
                     }
                     if (freq_shift_step == 15) {
-                        if (var_AFA8 == 0) {
+                        if (freq_shift_hits == 0) {
                             if (grid_period_ext[9] > grid_period_ext[0] && grid_period_ext[9] - grid_period_ext[0] > 5000) {
-                                if (var_AFA8 < 4) {
-                                    var_AFA8++;
+                                if (freq_shift_hits < 4) {
+                                    freq_shift_hits++;
                                 }
                             } else {
-                                var_AFA8 = 0;
+                                freq_shift_hits = 0;
                             }
                         } else if (grid_period_ext[9] > grid_period_ext[0] && grid_period_ext[9] - grid_period_ext[0] > 5000) {
-                            if (var_AFA8 < 4) {
-                                var_AFA8++;
+                            if (freq_shift_hits < 4) {
+                                freq_shift_hits++;
                             }
                         } else {
-                            var_AFA8 = 0;
+                            freq_shift_hits = 0;
                         }
                         grid_period_ext[9] = grid_period_ext[0];
                     }
                 }
-                if (var_AFA8 >= 4 && var_A6AE == 0) {
+                if (freq_shift_hits >= 4 && island_found == 0) {
                     mppt_state = 1;
                     dcdc_reset = 1;
-                    var_A6AE = 1;
+                    island_found = 1;
                 }
             } else {
-                var_AF93 = 0;
+                freq_shift = 0;
             }
-            pwm_period += var_AF93;
+            pwm_period += freq_shift;
             EPwm1Regs.TBPRD = pwm_period;
             EPwm3Regs.TBPRD = pwm_period;
             EPwm4Regs.TBPRD = pwm_period;
@@ -462,10 +462,10 @@ interrupt void epwm3_isr(void)
         output_relay_off();
     }
     if (grid_connected == 0) {
-        ct_step_batt = 0;
+        ct_step_mode1 = 0;
     }
     if (inv_state == 0) {
-        var_AFA0 = 0;
+        inv_pwm_on = 0;
         i_sign = 1;
         EPwm3Regs.AQSFRC.bit.RLDCSF = 2;
         EPwm4Regs.AQSFRC.bit.RLDCSF = 2;
@@ -477,13 +477,13 @@ interrupt void epwm3_isr(void)
         EPwm3Regs.AQCSFRC.bit.CSFB = 1;
         EPwm4Regs.AQCSFRC.bit.CSFA = 1;
         EPwm4Regs.AQCSFRC.bit.CSFB = 1;
-        var_AFAE = 0;
-        var_AFAF = 0;
+        pwm4_low_on = 0;
+        pwm3_low_on = 0;
         inv_duty = 0;
     }
     if (ups.active == 1) {
-        if (var_AF9C < 340) {
-            var_AF9C++;
+        if (ups_pass_cnt < 340) {
+            ups_pass_cnt++;
             EPwm3Regs.AQSFRC.bit.RLDCSF = 2;
             EPwm4Regs.AQSFRC.bit.RLDCSF = 2;
             EPwm3Regs.DBCTL.bit.OUT_MODE = 0;
@@ -499,7 +499,7 @@ interrupt void epwm3_isr(void)
             phase_lead = 0;
             bus_ramp_state = 2;
             bus_ramp_drop = 0;
-            var_A6F3 = 0;
+            bus_ramp_div = 0;
             bus_ramp_done = 3;
             eps_v_err = 0;
             eps_v_err_last = 0;
@@ -508,17 +508,17 @@ interrupt void epwm3_isr(void)
             eps_i_ref_last = 0;
             inv_i_err = 0;
             inv_i_err_last = 0;
-            var_A6B9 = 0;
+            inv_i_err_last2 = 0;
             inv_i_out = 0;
             inv_i_out_last = 0;
-            var_A868 = 0;
+            inv_i_out_last2 = 0;
             inv_duty_rem = 0;
             inv_duty = 0;
             inv_i_ref = 0;
             react_peak = 0;
             react_peak_last = 0;
             grid_connected = 0;
-            if (var_A733 == 0) {
+            if (ups_keep_relays == 0) {
                 eps_relay_a_set(1);
                 eps_relay_b_set(1);
                 output_relay_en = 0;
@@ -531,7 +531,7 @@ interrupt void epwm3_isr(void)
             power_limit = rated_power;
             charge_i_ref = 0;
             discharge_i_ref = 0;
-            var_A734 = 0;
+            ups_pwm_on = 0;
             trip_timer = 0;
             trip_timer = 0;
             dcdc_mode = 2;
@@ -540,9 +540,9 @@ interrupt void epwm3_isr(void)
             discharge_i_ref = 1800;
             batt_mode = 5;
             connect_countdown = 0;
-            var_A860 += 1;
+            ups_pass_total += 1;
         } else {
-            var_A733 = 0;
+            ups_keep_relays = 0;
             ups.active = 0;
             grid_connected = 0;
             inv_state = 2;
@@ -557,9 +557,9 @@ interrupt void epwm3_isr(void)
             connect_step = 0;
             inv_i_max = 1800;
             connect_countdown = 0;
-            if (var_A734 == 0) {
-                var_AFA0 = 0;
-                var_A734 = 1;
+            if (ups_pwm_on == 0) {
+                inv_pwm_on = 0;
+                ups_pwm_on = 1;
                 EPwm3Regs.AQSFRC.bit.RLDCSF = 3;
                 EPwm4Regs.AQSFRC.bit.RLDCSF = 3;
             } else {
@@ -572,19 +572,19 @@ interrupt void epwm3_isr(void)
         charge_ctrl_clear();
         relay_pulse_cnt = 10;
     } else {
-        var_AF9C = 0;
+        ups_pass_cnt = 0;
         var_A726 = 1;
     }
     if (relay_pulse_cnt >= 10) {
-        if (var_AF9E < 2) {
-            var_AF9E++;
+        if (relay_pulse_div < 2) {
+            relay_pulse_div++;
             relay_drive_set(1);
         } else {
-            var_AF9E = 0;
+            relay_pulse_div = 0;
             relay_drive_set(0);
         }
     } else {
-        var_AF9E = 0;
+        relay_pulse_div = 0;
     }
     if (connect_countdown == 0 && connect_step == 0) {
         if (pv_ok == 1) {
@@ -600,51 +600,51 @@ interrupt void epwm3_isr(void)
     }
     while (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0);
     AdcRegs.ADCINTFLGCLR.bit.ADCINT1 = 1;
-    var_AFB3 = AdcResult.ADCRESULT2;
-    var_AFB1 = AdcResult.ADCRESULT3;
+    pv1_i_smp = AdcResult.ADCRESULT2;
+    pv2_i_smp = AdcResult.ADCRESULT3;
     iso_sample = AdcResult.ADCRESULT4;
-    var_AFBF = AdcResult.ADCRESULT6;
-    var_AFCF = AdcResult.ADCRESULT7;
-    var_AFC1 = AdcResult.ADCRESULT8;
+    relay_v_smp = AdcResult.ADCRESULT6;
+    inv_i_smp = AdcResult.ADCRESULT7;
+    dci_smp = AdcResult.ADCRESULT8;
     leak_adc = AdcResult.ADCRESULT9;
-    var_AFBD = AdcResult.ADCRESULT10;
-    var_AFBB = AdcResult.ADCRESULT11;
-    var_AFB2 = AdcResult.ADCRESULT15;
-    if (var_AFF2 < 0x12C00 && arm_pages_seen == 127) {
-        var_AFF2 += 1;
+    grid_v_smp = AdcResult.ADCRESULT10;
+    eps_v_smp = AdcResult.ADCRESULT11;
+    dcdc_i_smp = AdcResult.ADCRESULT15;
+    if (adc_zero_wait < 0x12C00 && arm_pages_seen == 127) {
+        adc_zero_wait += 1;
     }
-    if (run_mode != 1 && var_AFF2 >= 0x12C00 && adc_zero_cnt < 768) {
+    if (run_mode != 1 && adc_zero_wait >= 0x12C00 && adc_zero_cnt < 768) {
         adc_zero_cnt += 1;
-        var_AFDA += (long)var_AFCF;
-        var_AFDE += (long)var_AFC1;
-        var_AFE6 += (long)var_AFBF;
-        var_AFDC += (long)var_AFBD;
-        var_AFE2 += (long)var_AFBB;
-        var_AFE0 += (long)var_AFB2;
-        var_AFEC += (long)var_AFB3;
-        var_AFEE += (long)var_AFB1;
+        inv_i_zero_sum += (long)inv_i_smp;
+        dci_zero_sum += (long)dci_smp;
+        relay_v_zero_sum += (long)relay_v_smp;
+        grid_v_zero_sum += (long)grid_v_smp;
+        eps_v_zero_sum += (long)eps_v_smp;
+        dcdc_i_zero_sum += (long)dcdc_i_smp;
+        pv1_i_zero_sum += (long)pv1_i_smp;
+        pv2_i_zero_sum += (long)pv2_i_smp;
     }
-    var_AFB3 -= pv1_i_zero;
-    if (var_AFB3 < 0) {
-        var_AFB3 = 0;
+    pv1_i_smp -= pv1_i_zero;
+    if (pv1_i_smp < 0) {
+        pv1_i_smp = 0;
     }
-    var_AFB1 -= pv2_i_zero;
-    if (var_AFB1 < 0) {
-        var_AFB1 = 0;
+    pv2_i_smp -= pv2_i_zero;
+    if (pv2_i_smp < 0) {
+        pv2_i_smp = 0;
     }
-    var_AFBD -= grid_v_zero;
-    var_AFBB -= eps_v_zero;
-    var_AFBF -= relay_v_zero;
-    var_AFCF -= inv_i_zero;
-    var_AFB2 -= dcdc_i_zero;
-    var_AFC1 -= dci_zero;
-    inv_i_avg = (var_AFB6 + var_AFCF) >> 1;
+    grid_v_smp -= grid_v_zero;
+    eps_v_smp -= eps_v_zero;
+    relay_v_smp -= relay_v_zero;
+    inv_i_smp -= inv_i_zero;
+    dcdc_i_smp -= dcdc_i_zero;
+    dci_smp -= dci_zero;
+    inv_i_avg = (inv_i_smp2 + inv_i_smp) >> 1;
     if (run_mode == 1) {
-        if (var_AFFA < 57616) {
-            var_AFFA += 1;
+        if (dci_trim_div < 57616) {
+            dci_trim_div += 1;
         }
-        if (var_AFFA == 57616) {
-            var_AFFA = 0;
+        if (dci_trim_div == 57616) {
+            dci_trim_div = 0;
             if (dci_mean > 150) {
                 dci_trim++;
             } else if (dci_mean < -150) {
@@ -659,42 +659,42 @@ interrupt void epwm3_isr(void)
         }
     } else {
         dci_trim = 0;
-        var_AFFA = 0;
+        dci_trim_div = 0;
     }
-    grid_v_adc = (long)var_AFBD * 2104 >> 10;
-    eps_v_adc = (long)var_AFBB * 2104 >> 10;
-    relay_v_adc = (long)var_AFBF * 2104 >> 10;
+    grid_v_adc = (long)grid_v_smp * 2104 >> 10;
+    eps_v_adc = (long)eps_v_smp * 2104 >> 10;
+    relay_v_adc = (long)relay_v_smp * 2104 >> 10;
     if ((unsigned long)fabs((float)grid_v_adc) > 4000 || (unsigned long)fabs((float)relay_v_adc) > 4000) {
-        var_AFAB++;
-        if (var_AFAB >= 2) {
-            var_AFAB = 0;
+        grid_v_high_cnt++;
+        if (grid_v_high_cnt >= 2) {
+            grid_v_high_cnt = 0;
             if (grid_connected == 1) {
                 mppt_state = 1;
                 dcdc_reset = 1;
             }
         }
     } else {
-        var_AFAB = 0;
+        grid_v_high_cnt = 0;
     }
-    if (var_AFC1 > 2400) {
-        var_AFC1 = 2400;
+    if (dci_smp > 2400) {
+        dci_smp = 2400;
     }
     inv_i_adc = (long)inv_i_avg * 2146 >> 10;
-    dci_adc = (long)var_AFC1 * 33500 >> 12;
+    dci_adc = (long)dci_smp * 33500 >> 12;
     if (grid_connected == 1) {
         if (inv_i_adc > 4200 || inv_i_adc < -4200) {
-            if (var_AFAC == 0) {
-                var_AFAC++;
+            if (inv_i_high_cnt == 0) {
+                inv_i_high_cnt++;
             } else {
-                var_AFAC = 0;
+                inv_i_high_cnt = 0;
                 mppt_state = 1;
                 dcdc_reset = 1;
             }
         } else {
-            var_AFAC = 0;
+            inv_i_high_cnt = 0;
         }
     } else {
-        var_AFAC = 0;
+        inv_i_high_cnt = 0;
     }
     inv_cmp_pos = 0;
     inv_cmp_neg = 0;
@@ -776,26 +776,26 @@ interrupt void epwm3_isr(void)
             }
             if (reactive_on == 1 && inv_i_peak > 0) {
                 if (pf_x1000 > 0) {
-                    var_A7AA = 1000 - pf_x1000 - var_A77E;
-                    if (var_A7AA < 0) {
-                        var_A7AA = 0;
+                    pf_index = 1000 - pf_x1000 - pf_trim;
+                    if (pf_index < 0) {
+                        pf_index = 0;
                     }
-                    if (var_A7AA > 250) {
-                        var_A7AA = 250;
+                    if (pf_index > 250) {
+                        pf_index = 250;
                     }
-                    if (pv_bus_mode_now == 0 && var_A7AA <= 250) {
-                        react_peak = (long)inv_i_peak * pf_react_tbl[var_A7AA] >> 10;
+                    if (pv_bus_mode_now == 0 && pf_index <= 250) {
+                        react_peak = (long)inv_i_peak * pf_react_tbl[pf_index] >> 10;
                     }
                 } else {
-                    var_A7AA = 1000 - (var_A77E - pf_x1000);
-                    if (var_A7AA < 0) {
-                        var_A7AA = 0;
+                    pf_index = 1000 - (pf_trim - pf_x1000);
+                    if (pf_index < 0) {
+                        pf_index = 0;
                     }
-                    if (var_A7AA > 250) {
-                        var_A7AA = 250;
+                    if (pf_index > 250) {
+                        pf_index = 250;
                     }
-                    if (pv_bus_mode_now == 0 && var_A7AA <= 250) {
-                        react_peak = -(int)((long)inv_i_peak * pf_react_tbl[var_A7AA] >> 10);
+                    if (pv_bus_mode_now == 0 && pf_index <= 250) {
+                        react_peak = -(int)((long)inv_i_peak * pf_react_tbl[pf_index] >> 10);
                     }
                 }
             } else {
@@ -807,13 +807,13 @@ interrupt void epwm3_isr(void)
                 react_peak = react_peak_last - 20;
             }
             inv_i_react = (long)react_peak * sine_tbl[inv_phase_q] >> 14;
-            if (modulation_mode == 1 && (var_AF8B == 192 || var_AF8B == 0)) {
+            if (modulation_mode == 1 && (inv_phase_plain == 192 || inv_phase_plain == 0)) {
                 inv_i_out = 0;
                 inv_i_out_last = 0;
-                var_A868 = 0;
+                inv_i_out_last2 = 0;
                 inv_i_err = 0;
                 inv_i_err_last = 0;
-                var_A6B9 = 0;
+                inv_i_err_last2 = 0;
                 inv_duty_rem = 0;
             }
             inv_i_ref = inv_i_active + ct_sign * inv_i_react;
@@ -828,9 +828,9 @@ interrupt void epwm3_isr(void)
                 } else if (eps_v_peak < 1514) {
                     eps_v_peak += 2;
                 }
-                eps_v_err = (int)((long)sine_tbl[inv_phase] * eps_v_peak >> 14) - var_AFBB;
+                eps_v_err = (int)((long)sine_tbl[inv_phase] * eps_v_peak >> 14) - eps_v_smp;
             } else {
-                eps_v_err = var_AFBD - var_AFBF;
+                eps_v_err = grid_v_smp - relay_v_smp;
             }
             eps_i_ref_last = eps_i_ref;
             pi_acc = ((long)eps_i_ref << 12) + (long)eps_v_err * 3000 - (long)eps_v_err_last * 2500 + (long)eps_i_ref_rem;
@@ -858,10 +858,10 @@ interrupt void epwm3_isr(void)
         } else {
             inv_i_ref = 0;
         }
-        var_A6B9 = inv_i_err_last;
+        inv_i_err_last2 = inv_i_err_last;
         inv_i_err_last = inv_i_err;
         inv_i_err = inv_i_ref - inv_i_avg;
-        var_A868 = inv_i_out_last;
+        inv_i_out_last2 = inv_i_out_last;
         inv_i_out_last = inv_i_out;
         pi_acc = (inv_i_out_last << 14) + (long)inv_i_err * inv_kp - (long)inv_i_err_last * inv_ki + (long)inv_duty_rem;
         if (pi_acc >= 2147483645) {
@@ -887,22 +887,22 @@ interrupt void epwm3_isr(void)
             inv_i_out = inv_i_out_last - 200;
         }
         if (inv_state == 1) {
-            inv_duty = inv_i_out + ((long long)var_AFBD * (unsigned int)grid_ff_scale * grid_ff_gain >> 22);
+            inv_duty = inv_i_out + ((long long)grid_v_smp * (unsigned int)grid_ff_scale * grid_ff_gain >> 22);
         } else if (inv_state == 2) {
             inv_duty = inv_i_out;
         }
         inv_duty = (long)inv_duty * bus_scale >> 12;
         if (inv_duty > pwm_period || inv_duty < -pwm_period) {
-            var_AFAD++;
-            if (var_AFAD > 25) {
-                var_AFAD = 0;
+            duty_sat_cnt++;
+            if (duty_sat_cnt > 25) {
+                duty_sat_cnt = 0;
                 if (grid_connected == 1) {
                     mppt_state = 1;
                     dcdc_reset = 1;
                 }
             }
         } else {
-            var_AFAD = 0;
+            duty_sat_cnt = 0;
         }
         if (inv_duty > pwm_period) {
             inv_duty = pwm_period;
@@ -911,33 +911,33 @@ interrupt void epwm3_isr(void)
             inv_duty = -pwm_period;
         }
         if (modulation_mode == 1) {
-            if (var_AF8B >= 0 && var_AF8B < 192) {
+            if (inv_phase_plain >= 0 && inv_phase_plain < 192) {
                 if (inv_duty < 0) {
-                    var_A6B9 = 0;
+                    inv_i_err_last2 = 0;
                     inv_i_out = 0;
                     inv_i_out_last = 0;
                     inv_i_err = 0;
                     inv_i_err_last = 0;
                     inv_duty_rem = 0;
-                    var_A868 = 0;
+                    inv_i_out_last2 = 0;
                     inv_duty = 0;
                 }
             } else if (inv_duty > 0) {
-                var_A868 = 0;
+                inv_i_out_last2 = 0;
                 inv_i_out = 0;
                 inv_i_out_last = 0;
                 inv_i_err_last = 0;
-                var_A6B9 = 0;
+                inv_i_err_last2 = 0;
                 inv_i_err = 0;
                 inv_duty_rem = 0;
                 inv_duty = 0;
             }
         }
-        if (inv_duty > 0 || (inv_duty == 0 && var_AF8B >= 0 && var_AF8B < 192)) {
+        if (inv_duty > 0 || (inv_duty == 0 && inv_phase_plain >= 0 && inv_phase_plain < 192)) {
             inv_cmp_pos = inv_duty;
             inv_cmp_neg = 0;
-            if (var_AF9F == 1) {
-                var_AF9F = 0;
+            if (half_wave == 1) {
+                half_wave = 0;
                 if (inv_cmp_pos > pwm_period - 450) {
                     inv_cmp_pos = pwm_period - 450;
                 }
@@ -946,20 +946,20 @@ interrupt void epwm3_isr(void)
                 EPwm3Regs.DBCTL.bit.OUT_MODE = 0;
                 EPwm3Regs.AQCSFRC.bit.CSFA = 0;
                 EPwm3Regs.AQCSFRC.bit.CSFB = 1;
-                var_AFAF = 0;
-                if (var_AFAE == 0) {
+                pwm3_low_on = 0;
+                if (pwm4_low_on == 0) {
                     short_delay();
-                    var_AFAE = 1;
+                    pwm4_low_on = 1;
                 }
                 EPwm4Regs.DBCTL.bit.OUT_MODE = 3;
                 EPwm4Regs.AQCSFRC.bit.CSFA = 0;
                 EPwm4Regs.AQCSFRC.bit.CSFB = 0;
             }
-        } else if (inv_duty < 0 || (inv_duty == 0 && var_AF8B >= 192)) {
+        } else if (inv_duty < 0 || (inv_duty == 0 && inv_phase_plain >= 192)) {
             inv_cmp_pos = 0;
             inv_cmp_neg = (unsigned long)fabs((float)inv_duty);
-            if (var_AF9F == 0) {
-                var_AF9F = 1;
+            if (half_wave == 0) {
+                half_wave = 1;
                 if (inv_cmp_neg > pwm_period - 450) {
                     inv_cmp_neg = pwm_period - 450;
                 }
@@ -968,10 +968,10 @@ interrupt void epwm3_isr(void)
                 EPwm4Regs.DBCTL.bit.OUT_MODE = 0;
                 EPwm4Regs.AQCSFRC.bit.CSFA = 0;
                 EPwm4Regs.AQCSFRC.bit.CSFB = 1;
-                var_AFAE = 0;
-                if (var_AFAF == 0) {
+                pwm4_low_on = 0;
+                if (pwm3_low_on == 0) {
                     short_delay();
-                    var_AFAF = 1;
+                    pwm3_low_on = 1;
                 }
                 EPwm3Regs.DBCTL.bit.OUT_MODE = 3;
                 EPwm3Regs.AQCSFRC.bit.CSFA = 0;
@@ -981,29 +981,29 @@ interrupt void epwm3_isr(void)
     }
     EPwm4Regs.CMPA.half.CMPA = inv_cmp_pos;
     EPwm3Regs.CMPA.half.CMPA = inv_cmp_neg;
-    var_AFFC += (long)leak_adc;
-    var_B026 += (unsigned long)leak_adc * leak_adc;
-    var_B022 += (unsigned long)((long)inv_i_adc * inv_i_adc);
-    var_B000 += (long)grid_v_adc * grid_v_adc;
-    var_B00C += (long)eps_v_adc * eps_v_adc;
-    var_B00E += (long)relay_v_adc * relay_v_adc;
+    leak_sum += (long)leak_adc;
+    leak_sq_sum += (unsigned long)leak_adc * leak_adc;
+    inv_i_sq_sum += (unsigned long)((long)inv_i_adc * inv_i_adc);
+    grid_v_sq_sum += (long)grid_v_adc * grid_v_adc;
+    eps_v_sq_sum += (long)eps_v_adc * eps_v_adc;
+    relay_v_sq_sum += (long)relay_v_adc * relay_v_adc;
     if (grid_present == 1) {
-        var_B008 += (long)grid_v_adc * inv_i_adc;
+        inv_p_sum += (long)grid_v_adc * inv_i_adc;
     } else {
-        var_B008 += (long)eps_v_adc * inv_i_adc;
+        inv_p_sum += (long)eps_v_adc * inv_i_adc;
     }
-    var_B010 += (long)pv1_i_adc * pv1_i_adc;
-    var_B020 += (long)pv2_i_adc * pv2_i_adc;
-    var_B01E += (long)dcdc_i_adc;
-    var_B004 += (long)dci_adc;
-    var_AFB0++;
+    pv1_i_sq_sum += (long)pv1_i_adc * pv1_i_adc;
+    pv2_i_sq_sum += (long)pv2_i_adc * pv2_i_adc;
+    dcdc_i_sum += (long)dcdc_i_adc;
+    dci_sum += (long)dci_adc;
+    sample_cnt++;
     if ((grid_phase >= 90 && grid_phase <= 94) || (grid_phase >= 282 && grid_phase <= 286)) {
-        var_B002 += (unsigned long)fabs((float)grid_v_adc);
-        var_AF96++;
+        grid_v_peak_sum += (unsigned long)fabs((float)grid_v_adc);
+        peak_sample_cnt++;
     }
     if (inv_state != 0) {
-        if (var_AFA0 == 0) {
-            var_AFA0 = 1;
+        if (inv_pwm_on == 0) {
+            inv_pwm_on = 1;
             EPwm3Regs.AQSFRC.bit.RLDCSF = 3;
             EPwm4Regs.AQSFRC.bit.RLDCSF = 3;
         } else {
@@ -1046,13 +1046,13 @@ interrupt void control_isr(void)
         EPwm1Regs.AQCSFRC.bit.CSFB = 0;
     }
     bus_v_ref_now = bus_v_ref;
-    if (var_AF82 == 0 && grid_phase == 0 && grid_present == 1) {
+    if (grid_sync == 0 && grid_phase == 0 && grid_present == 1) {
         grid_phase = 0;
     } else {
         grid_phase++;
-        if (var_AF82 == 1) {
+        if (grid_sync == 1) {
             grid_phase = 1;
-            var_AF82 = 0;
+            grid_sync = 0;
         }
     }
     if (grid_phase == 384) {
@@ -1067,34 +1067,34 @@ interrupt void control_isr(void)
             EPwm3Regs.TBPRD = pwm_period;
             EPwm4Regs.TBPRD = pwm_period;
             EPwm5Regs.TBPRD = pwm_period;
-            var_A852 = var_B010;
-            var_A84E = var_B020;
-            var_A850 = var_B01E;
-            var_B010 = 0;
-            var_B020 = 0;
-            var_B01E = 0;
-            var_A86C = var_AFFC;
-            var_A8D4 = var_B026;
-            var_AFFC = 0;
-            var_B026 = 0;
-            var_A848 = var_B000;
-            var_B000 = 0;
-            var_A858 = var_B00C;
-            var_B00C = 0;
-            var_A8B6 = var_B004;
-            var_B004 = 0;
-            var_A856 = var_B00E;
-            var_B00E = 0;
-            var_A85C = var_B008;
-            var_B008 = 0;
-            grid_samples = var_AFB0;
-            var_AFB0 = 0;
-            var_A882 = var_B002;
-            var_B002 = 0;
-            peak_samples = var_AF96;
-            var_AF96 = 0;
-            var_A8D8 = var_B022;
-            var_B022 = 0;
+            pv1_i_sq_done = pv1_i_sq_sum;
+            pv2_i_sq_done = pv2_i_sq_sum;
+            dcdc_i_done = dcdc_i_sum;
+            pv1_i_sq_sum = 0;
+            pv2_i_sq_sum = 0;
+            dcdc_i_sum = 0;
+            leak_done = leak_sum;
+            leak_sq_done = leak_sq_sum;
+            leak_sum = 0;
+            leak_sq_sum = 0;
+            grid_v_sq_done = grid_v_sq_sum;
+            grid_v_sq_sum = 0;
+            eps_v_sq_done = eps_v_sq_sum;
+            eps_v_sq_sum = 0;
+            dci_done = dci_sum;
+            dci_sum = 0;
+            relay_v_sq_done = relay_v_sq_sum;
+            relay_v_sq_sum = 0;
+            inv_p_done = inv_p_sum;
+            inv_p_sum = 0;
+            grid_samples = sample_cnt;
+            sample_cnt = 0;
+            grid_v_peak_done = grid_v_peak_sum;
+            grid_v_peak_sum = 0;
+            peak_samples = peak_sample_cnt;
+            peak_sample_cnt = 0;
+            inv_i_sq_done = inv_i_sq_sum;
+            inv_i_sq_sum = 0;
             os_post_isr(1, 2);
         }
     }
@@ -1106,9 +1106,9 @@ interrupt void control_isr(void)
             inv_state = 2;
         }
     }
-    var_AF8B = grid_phase + phase_offset;
-    if (var_AF8B >= 384) {
-        var_AF8B -= 384;
+    inv_phase_plain = grid_phase + phase_offset;
+    if (inv_phase_plain >= 384) {
+        inv_phase_plain -= 384;
     }
     inv_phase = grid_phase + phase_offset * (i_sign + 1) + phase_lead * i_sign;
     if (inv_phase < 0) {
@@ -1138,7 +1138,7 @@ interrupt void control_isr(void)
                         bus_ramp_done = 3;
                         bus_ramp_state = 2;
                     }
-                    if (var_A6F3 == 0) {
+                    if (bus_ramp_div == 0) {
                         if (bus_ramp_drop < 3000) {
                             bus_ramp_drop += 30;
                         } else {
@@ -1146,11 +1146,11 @@ interrupt void control_isr(void)
                             bus_ramp_state = 2;
                         }
                     }
-                    if (var_A6F3 < 100) {
-                        var_A6F3++;
+                    if (bus_ramp_div < 100) {
+                        bus_ramp_div++;
                     }
-                    if (var_A6F3 == 100) {
-                        var_A6F3 = 0;
+                    if (bus_ramp_div == 100) {
+                        bus_ramp_div = 0;
                     }
                     if (bus_v_ref_now < bus_ramp_from - bus_ramp_drop) {
                         bus_v_ref_now = bus_ramp_from - bus_ramp_drop;
@@ -1213,44 +1213,44 @@ interrupt void control_isr(void)
     }
     while (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0);
     AdcRegs.ADCINTFLGCLR.bit.ADCINT1 = 1;
-    var_AFC3 = AdcResult.ADCRESULT0;
-    var_AFC4 = AdcResult.ADCRESULT1;
-    var_AFB9 = AdcResult.ADCRESULT2;
-    var_AFBA = AdcResult.ADCRESULT3;
-    var_AFBC = AdcResult.ADCRESULT5;
-    var_AFB6 = AdcResult.ADCRESULT7;
-    var_AFC2 = AdcResult.ADCRESULT12;
-    var_AFC0 = AdcResult.ADCRESULT14;
-    var_AFB8 = AdcResult.ADCRESULT15;
-    var_AFB9 -= pv1_i_zero;
-    if (var_AFB9 < 0) {
-        var_AFB9 = 0;
+    pv1_v_smp = AdcResult.ADCRESULT0;
+    pv2_v_smp = AdcResult.ADCRESULT1;
+    pv1_i_smp2 = AdcResult.ADCRESULT2;
+    pv2_i_smp2 = AdcResult.ADCRESULT3;
+    bus_v_smp = AdcResult.ADCRESULT5;
+    inv_i_smp2 = AdcResult.ADCRESULT7;
+    hv_v_smp = AdcResult.ADCRESULT12;
+    batt_v_smp = AdcResult.ADCRESULT14;
+    dcdc_i_smp2 = AdcResult.ADCRESULT15;
+    pv1_i_smp2 -= pv1_i_zero;
+    if (pv1_i_smp2 < 0) {
+        pv1_i_smp2 = 0;
     }
-    var_AFBA -= pv2_i_zero;
-    if (var_AFBA < 0) {
-        var_AFBA = 0;
+    pv2_i_smp2 -= pv2_i_zero;
+    if (pv2_i_smp2 < 0) {
+        pv2_i_smp2 = 0;
     }
-    var_AFB6 -= inv_i_zero;
-    var_AFC0 -= 2048;
-    if (var_AFC0 < 0) {
-        var_AFC0 = 0;
+    inv_i_smp2 -= inv_i_zero;
+    batt_v_smp -= 2048;
+    if (batt_v_smp < 0) {
+        batt_v_smp = 0;
     }
-    var_AFB8 -= dcdc_i_zero;
-    pv1_i_avg = (var_AFB9 + var_AFB3) >> 1;
-    pv2_i_avg = (var_AFBA + var_AFB1) >> 1;
-    dcdc_i_avg = (var_AFB8 + var_AFB2) >> 1;
-    pv1_v_adc = (unsigned long)var_AFC3 * 1516 >> 10;
-    pv2_v_adc = (unsigned long)var_AFC4 * 1516 >> 10;
-    hv_v_adc = (unsigned long)var_AFC2 * 1516 >> 10;
+    dcdc_i_smp2 -= dcdc_i_zero;
+    pv1_i_avg = (pv1_i_smp2 + pv1_i_smp) >> 1;
+    pv2_i_avg = (pv2_i_smp2 + pv2_i_smp) >> 1;
+    dcdc_i_avg = (dcdc_i_smp2 + dcdc_i_smp) >> 1;
+    pv1_v_adc = (unsigned long)pv1_v_smp * 1516 >> 10;
+    pv2_v_adc = (unsigned long)pv2_v_smp * 1516 >> 10;
+    hv_v_adc = (unsigned long)hv_v_smp * 1516 >> 10;
     if (0) {
         /* match: a disabled statement; what it was is not known */
         mppt_state = 1;
     }
-    batt_v_adc = (unsigned long)var_AFC0 * 3182 >> 10;
+    batt_v_adc = (unsigned long)batt_v_smp * 3182 >> 10;
     pv1_i_adc = (long)pv1_i_avg * 827 >> 10;
     pv2_i_adc = (long)pv2_i_avg * 827 >> 10;
     dcdc_i_adc = (long)dcdc_i_avg * 980 >> 10;
-    bus_v_adc = (unsigned long)var_AFBC * 1516 >> 10;
+    bus_v_adc = (unsigned long)bus_v_smp * 1516 >> 10;
     if (bus_v_adc > 1000) {
         if (bus_v_adc > bus_v_limit + 100 && var_A7AF >= 5) {
             fault_set(FAULT_BUS_V);
@@ -1274,17 +1274,17 @@ interrupt void control_isr(void)
                 dcdc_reset = 1;
             }
             if (bus_v_floor > bus_v + 150) {
-                var_AFA3++;
-                if (var_AFA3 >= 48000) {
+                bus_low_cnt++;
+                if (bus_low_cnt >= 48000) {
                     mppt_state = 1;
                     dcdc_reset = 1;
-                    var_AFA3 = 0;
+                    bus_low_cnt = 0;
                 }
             } else {
-                var_AFA3 = 0;
+                bus_low_cnt = 0;
             }
         } else {
-            var_AFA3 = 0;
+            bus_low_cnt = 0;
             if (0) {
                 /* match: a disabled statement; what it was is not known */
                 mppt_state = 1;
@@ -1351,7 +1351,7 @@ interrupt void control_isr(void)
                 if (pv_input_mode == 3 && pv_bus_mode_now < 10) {
                     pv1_i_ref_use = pv1_i_ref >> 1;
                     if (pv_lead_input == 2) {
-                        var_AF9D = 0;
+                        pv1_idle_cnt = 0;
                         pv1_i_ref_use = pv2_i_ref >> 1;
                         pv1_i_ref_use += pv1_share_trim;
                     }
@@ -1387,24 +1387,24 @@ interrupt void control_isr(void)
                 pv1_duty_out = 0;
             }
             if (pv1_duty_out == 0 && (unsigned long)fabs((float)(int)(bus_v_ref_now - pv1_v)) < 100 && pv_bus_mode_now == 0) {
-                if (var_AF9D < 1200) {
-                    var_AF9D++;
+                if (pv1_idle_cnt < 1200) {
+                    pv1_idle_cnt++;
                 }
-                if (var_AF9D >= 1200) {
+                if (pv1_idle_cnt >= 1200) {
                     pv1_boost_idle = 1;
                 }
             } else {
-                var_AF9D = 0;
+                pv1_idle_cnt = 0;
             }
             pv1_duty = pv1_duty_out;
             if (pv_bus_mode_now > 10 && pv_bus_mode_now < 30 && pv1_i_ref == 0) {
                 pv1_duty = 0;
             }
         } else {
-            var_AF9D = 0;
+            pv1_idle_cnt = 0;
         }
     } else {
-        var_AF9D = 0;
+        pv1_idle_cnt = 0;
     }
     if (pv1_boost_on == 0) {
         pv1_boost_off();
@@ -1469,7 +1469,7 @@ interrupt void control_isr(void)
                 if (pv_input_mode == 3 && pv_bus_mode_now < 10) {
                     var_A6EE = pv2_i_ref >> 1;
                     if (pv_lead_input == 1) {
-                        var_AFA4 = 0;
+                        pv2_idle_cnt = 0;
                         var_A6EE = pv1_i_ref >> 1;
                         var_A6EE += pv2_share_trim;
                     }
@@ -1505,24 +1505,24 @@ interrupt void control_isr(void)
                 pv2_duty_out = 0;
             }
             if (pv2_duty_out == 0 && (unsigned long)fabs((float)(int)(bus_v_ref_now - pv2_v)) < 100 && pv_bus_mode_now == 0) {
-                if (var_AFA4 < 1200) {
-                    var_AFA4++;
+                if (pv2_idle_cnt < 1200) {
+                    pv2_idle_cnt++;
                 }
-                if (var_AFA4 >= 1200) {
+                if (pv2_idle_cnt >= 1200) {
                     pv2_boost_idle = 1;
                 }
             } else {
-                var_AFA4 = 0;
+                pv2_idle_cnt = 0;
             }
             pv2_duty = pv2_duty_out;
             if (pv_bus_mode_now > 10 && pv_bus_mode_now < 30 && pv2_i_ref == 0) {
                 pv2_duty = 0;
             }
         } else {
-            var_AFA4 = 0;
+            pv2_idle_cnt = 0;
         }
     } else {
-        var_AFA4 = 0;
+        pv2_idle_cnt = 0;
     }
     if (pv2_boost_on == 0) {
         pv2_boost_off();
@@ -1534,13 +1534,13 @@ interrupt void control_isr(void)
         EPwm1Regs.CMPB = pwm_period - pv2_duty;
     }
     if (dcdc_mode == 1 && dcdc_reset == 0 && bus_v_adc > bus_v_floor - 400 && trip_timer == 0 && ups.active != 1) {
-        var_AFF0 = 0;
+        discharge_ramp_div = 0;
         discharge_ctrl_clear();
-        if (var_B00A < 300) {
-            var_B00A += 1;
+        if (charge_ramp_div < 300) {
+            charge_ramp_div += 1;
         } else {
             charge_lv_duty++;
-            var_B00A = 0;
+            charge_ramp_div = 0;
         }
         if (charge_lv_duty > 766) {
             charge_lv_duty = 766;
@@ -1554,29 +1554,29 @@ interrupt void control_isr(void)
                     if (charge_bus_i == -10000) {
                         charge_bus_i = 0;
                     }
-                    var_A687 = charge_bus_i;
-                    var_A69A = var_A69B;
-                    var_A69B = -bus_v_err;
-                    pi_acc = ((long)charge_bus_i << 12) + (long)var_A69B * (-1700) + (long)var_A69A * 1500 + var_A684;
+                    charge_bus_i_last = charge_bus_i;
+                    charge_bus_err_last = charge_bus_err;
+                    charge_bus_err = -bus_v_err;
+                    pi_acc = ((long)charge_bus_i << 12) + (long)charge_bus_err * (-1700) + (long)charge_bus_err_last * 1500 + charge_bus_i_rem;
                     if (pi_acc >= 0) {
                         charge_bus_i = pi_acc >> 12;
-                        var_A684 = pi_acc & 4095;
+                        charge_bus_i_rem = pi_acc & 4095;
                     } else {
                         pi_acc = -pi_acc;
                         charge_bus_i = pi_acc >> 12;
-                        var_A684 = pi_acc & 4095;
+                        charge_bus_i_rem = pi_acc & 4095;
                         charge_bus_i = -charge_bus_i;
-                        var_A684 = -var_A684;
+                        charge_bus_i_rem = -charge_bus_i_rem;
                     }
                     if (charge_bus_i < charge_i_ref) {
                         charge_bus_i = charge_i_ref;
                     } else if (charge_bus_i > 50) {
                         charge_bus_i = 50;
                     }
-                    if (charge_bus_i > var_A687 + 200) {
-                        charge_bus_i = var_A687 + 200;
-                    } else if (charge_bus_i < var_A687 - 200) {
-                        charge_bus_i = var_A687 - 200;
+                    if (charge_bus_i > charge_bus_i_last + 200) {
+                        charge_bus_i = charge_bus_i_last + 200;
+                    } else if (charge_bus_i < charge_bus_i_last - 200) {
+                        charge_bus_i = charge_bus_i_last - 200;
                     }
                 } else {
                     charge_bus_i = 55536;
@@ -1585,8 +1585,8 @@ interrupt void control_isr(void)
                         charge_i_ref = 0;
                     }
                 }
-                var_A682 = charge_batt_i;
-                var_A681 = charge_v_err;
+                charge_batt_i_last = charge_batt_i;
+                charge_v_err_last = charge_v_err;
                 if (battery_type == 0) {
                     if (batt_mode <= 3) {
                         charge_v_err = batt_v - batt_high_v_limit;
@@ -1596,26 +1596,26 @@ interrupt void control_isr(void)
                 } else {
                     charge_v_err = batt_v - batt_v_target;
                 }
-                pi_acc = ((long)charge_batt_i << 12) + (long)charge_v_err * 500 - (long)var_A681 * 400 + (long)var_A683;
+                pi_acc = ((long)charge_batt_i << 12) + (long)charge_v_err * 500 - (long)charge_v_err_last * 400 + (long)charge_batt_i_rem;
                 if (pi_acc >= 0) {
                     charge_batt_i = pi_acc >> 12;
-                    var_A683 = pi_acc & 4095;
+                    charge_batt_i_rem = pi_acc & 4095;
                 } else {
                     pi_acc = -pi_acc;
                     charge_batt_i = pi_acc >> 12;
-                    var_A683 = pi_acc & 4095;
+                    charge_batt_i_rem = pi_acc & 4095;
                     charge_batt_i = -charge_batt_i;
-                    var_A683 = -var_A683;
+                    charge_batt_i_rem = -charge_batt_i_rem;
                 }
                 if (charge_batt_i < charge_i_ref) {
                     charge_batt_i = charge_i_ref;
                 } else if (charge_batt_i > 50) {
                     charge_batt_i = 50;
                 }
-                if (charge_batt_i > var_A682 + 200) {
-                    charge_batt_i = var_A682 + 200;
-                } else if (charge_batt_i < var_A682 - 200) {
-                    charge_batt_i = var_A682 - 200;
+                if (charge_batt_i > charge_batt_i_last + 200) {
+                    charge_batt_i = charge_batt_i_last + 200;
+                } else if (charge_batt_i < charge_batt_i_last - 200) {
+                    charge_batt_i = charge_batt_i_last - 200;
                 }
                 if (charge_batt_i > charge_bus_i) {
                     charge_i_use = charge_batt_i;
@@ -1623,24 +1623,24 @@ interrupt void control_isr(void)
                     charge_i_use = charge_bus_i;
                 }
             }
-            var_A68C = charge_i_err;
+            charge_i_err_last = charge_i_err;
             charge_i_err = dcdc_i_avg - charge_i_use;
-            var_A68B = charge_duty_out;
-            pi_acc = ((long)charge_duty_out << 12) + (long)charge_i_err * 200 - (long)var_A68C * 150 + (long)var_A689;
+            charge_duty_last = charge_duty_out;
+            pi_acc = ((long)charge_duty_out << 12) + (long)charge_i_err * 200 - (long)charge_i_err_last * 150 + (long)charge_duty_rem;
             if (pi_acc >= 0) {
                 charge_duty_out = pi_acc >> 12;
-                var_A689 = pi_acc & 4095;
+                charge_duty_rem = pi_acc & 4095;
             } else {
                 pi_acc = -pi_acc;
                 charge_duty_out = pi_acc >> 12;
-                var_A689 = pi_acc & 4095;
+                charge_duty_rem = pi_acc & 4095;
                 charge_duty_out = -charge_duty_out;
-                var_A689 = -var_A689;
+                charge_duty_rem = -charge_duty_rem;
             }
-            if (charge_duty_out > var_A68B + 300) {
-                charge_duty_out = var_A68B + 300;
-            } else if (charge_duty_out < var_A68B - 300) {
-                charge_duty_out = var_A68B - 300;
+            if (charge_duty_out > charge_duty_last + 300) {
+                charge_duty_out = charge_duty_last + 300;
+            } else if (charge_duty_out < charge_duty_last - 300) {
+                charge_duty_out = charge_duty_last - 300;
             }
             if (charge_duty_out >= pwm_period - 200) {
                 charge_duty_out = pwm_period - 200;
@@ -1665,7 +1665,7 @@ interrupt void control_isr(void)
         EPwm8Regs.CMPB = 0;
         EPwm5Regs.CMPB = pwm_period;
     } else if ((dcdc_mode == 2 && dcdc_reset == 0 && trip_timer == 0) || ups.active == 1 || (hv_v <= 2400 && dcdc_reset == 0 && trip_timer == 0 && ups.active == 0 && ups.enable == 1)) {
-        var_B00A = 0;
+        charge_ramp_div = 0;
         charge_ctrl_clear();
         if (grid_connected == 0 && dcdc_reset == 0 && bus_v_adc > 2900 && trip_timer == 0 && hv_v_adc < 2800 && hv_precharge_done == 0) {
             discharge_ctrl_clear();
@@ -1716,17 +1716,17 @@ interrupt void control_isr(void)
             hv_precharge_done = 1;
             GpioDataRegs.GPBCLEAR.bit.GPIO41 = 1;
             if (hv_v_adc >= 2500 && grid_connected == 0) {
-                var_AFF0 = 100;
+                discharge_ramp_div = 100;
                 if (discharge_lv_duty < 766) {
                     discharge_lv_duty += 10;
                 } else {
                     discharge_lv_duty = 766;
                 }
-            } else if (var_AFF0 < 100) {
-                var_AFF0 += 1;
+            } else if (discharge_ramp_div < 100) {
+                discharge_ramp_div += 1;
             } else {
                 discharge_lv_duty++;
-                var_AFF0 = 0;
+                discharge_ramp_div = 0;
             }
             if (hv_v_adc < 1500 && discharge_lv_duty < 766 && ups.active != 1 && discharge_lv_duty > 30) {
                 discharge_lv_duty = 30;
@@ -1743,10 +1743,10 @@ interrupt void control_isr(void)
                     dcdc_running = 1;
                 }
                 batt_full = 0;
-                if (var_AFA5 < 15) {
-                    var_AFA5++;
+                if (discharge_v_div < 15) {
+                    discharge_v_div++;
                 } else {
-                    var_AFA5 = 0;
+                    discharge_v_div = 0;
                 }
                 if (run_mode == 1 && grid_connected == 1 && ups.active != 1) {
                     discharge_i_use = discharge_i_ref;
@@ -1754,20 +1754,20 @@ interrupt void control_isr(void)
                         discharge_i_use = 0;
                         discharge_i_ref = 0;
                     }
-                } else if (var_AFA5 == 1 || ups.active == 1) {
-                    var_A697 = var_A694;
-                    var_A694 = bus_v_ref - bus_v_adc;
-                    var_A690 = discharge_bus_i;
-                    pi_acc = ((long)discharge_bus_i << 12) + (long)var_A694 * 8000 - (long)var_A697 * 6000 + (long)var_A691;
+                } else if (discharge_v_div == 1 || ups.active == 1) {
+                    discharge_bus_err_last = discharge_bus_err;
+                    discharge_bus_err = bus_v_ref - bus_v_adc;
+                    discharge_bus_i_last = discharge_bus_i;
+                    pi_acc = ((long)discharge_bus_i << 12) + (long)discharge_bus_err * 8000 - (long)discharge_bus_err_last * 6000 + (long)discharge_bus_i_rem;
                     if (pi_acc >= 0) {
                         discharge_bus_i = pi_acc >> 12;
-                        var_A691 = pi_acc & 4095;
+                        discharge_bus_i_rem = pi_acc & 4095;
                     } else {
                         pi_acc = -pi_acc;
                         discharge_bus_i = pi_acc >> 12;
-                        var_A691 = pi_acc & 4095;
+                        discharge_bus_i_rem = pi_acc & 4095;
                         discharge_bus_i = -discharge_bus_i;
-                        var_A691 = -var_A691;
+                        discharge_bus_i_rem = -discharge_bus_i_rem;
                     }
                     if (discharge_bus_i >= discharge_i_ref) {
                         discharge_bus_i = discharge_i_ref;
@@ -1776,19 +1776,19 @@ interrupt void control_isr(void)
                     }
                     discharge_i_use = discharge_bus_i;
                 }
-                var_A692 = discharge_i_err;
+                discharge_i_err_last = discharge_i_err;
                 discharge_i_err = discharge_i_use - dcdc_i_avg;
-                var_A699 = discharge_duty_out;
-                pi_acc = ((long)discharge_duty_out << 12) + (long)discharge_i_err * 700 - (long)var_A692 * 500 + (long)var_A69F;
+                discharge_duty_last = discharge_duty_out;
+                pi_acc = ((long)discharge_duty_out << 12) + (long)discharge_i_err * 700 - (long)discharge_i_err_last * 500 + (long)discharge_duty_rem;
                 if (pi_acc >= 0) {
                     discharge_duty_out = pi_acc >> 12;
-                    var_A69F = pi_acc & 4095;
+                    discharge_duty_rem = pi_acc & 4095;
                 } else {
                     pi_acc = -pi_acc;
                     discharge_duty_out = pi_acc >> 12;
-                    var_A69F = pi_acc & 4095;
+                    discharge_duty_rem = pi_acc & 4095;
                     discharge_duty_out = -discharge_duty_out;
-                    var_A69F = -var_A69F;
+                    discharge_duty_rem = -discharge_duty_rem;
                 }
                 if (discharge_duty_out >= pwm_period - 200) {
                     discharge_duty_out = pwm_period - 200;
@@ -1819,15 +1819,15 @@ interrupt void control_isr(void)
         }
     } else {
         dcdc_running = 0;
-        var_AFA5 = 0;
+        discharge_v_div = 0;
         if (dcdc_reset == 1) {
             dcdc_reset = 0;
             if (dcdc_mode != 0 && mppt_running == 0) {
                 inv_ctrl_clear();
             }
         }
-        var_AFF0 = 0;
-        var_B00A = 0;
+        discharge_ramp_div = 0;
+        charge_ramp_div = 0;
         discharge_ctrl_clear();
         charge_ctrl_clear();
         EPwm5Regs.AQCSFRC.bit.CSFA = 1;
@@ -1843,35 +1843,35 @@ interrupt void control_isr(void)
         EPwm8Regs.CMPB = 0;
         EPwm5Regs.CMPB = pwm_period;
     }
-    var_AFF8 += (long)pv1_v_adc;
-    var_B018 += (long)pv2_v_adc;
-    var_AFF6 += (long)bus_v_adc;
-    var_B014 += (long)hv_v_adc;
-    var_B016 += (long)batt_v_adc;
-    var_AFD7++;
+    pv1_v_sum += (long)pv1_v_adc;
+    pv2_v_sum += (long)pv2_v_adc;
+    bus_v_sum += (long)bus_v_adc;
+    hv_v_sum += (long)hv_v_adc;
+    batt_v_sum += (long)batt_v_adc;
+    dc_sample_cnt++;
     if (inv_phase == 96 || inv_phase == 288) {
-        var_A880 = var_AFF8;
-        var_A87A = var_B018;
-        var_A870 = var_AFF6;
-        var_A87C = var_B014;
-        var_A88C = var_B016;
-        dc_samples = var_AFD7;
-        var_AFF8 = 0;
-        var_B018 = 0;
-        var_AFF6 = 0;
-        var_B014 = 0;
-        var_B016 = 0;
-        var_AFD7 = 0;
+        pv1_v_done = pv1_v_sum;
+        pv2_v_done = pv2_v_sum;
+        bus_v_done = bus_v_sum;
+        hv_v_done = hv_v_sum;
+        batt_v_done = batt_v_sum;
+        dc_samples = dc_sample_cnt;
+        pv1_v_sum = 0;
+        pv2_v_sum = 0;
+        bus_v_sum = 0;
+        hv_v_sum = 0;
+        batt_v_sum = 0;
+        dc_sample_cnt = 0;
         os_post_isr(3, 1);
     }
-    if (var_AFD8 < 1152) {
-        var_AFD8++;
-        var_AFFE += (long)iso_sample;
-    } else if (var_AFD8 == 1152) {
-        iso_samples = var_AFD8;
-        var_AFD8 = 0;
-        var_A8BA = var_AFFE;
-        var_AFFE = 0;
+    if (iso_sample_cnt < 1152) {
+        iso_sample_cnt++;
+        iso_sum += (long)iso_sample;
+    } else if (iso_sample_cnt == 1152) {
+        iso_samples = iso_sample_cnt;
+        iso_sample_cnt = 0;
+        iso_done = iso_sum;
+        iso_sum = 0;
     }
     EPwm4Regs.ETCLR.bit.INT = 1;
     PieCtrlRegs.PIEACK.all = 4;
