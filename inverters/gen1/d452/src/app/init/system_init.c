@@ -15,10 +15,10 @@ unsigned int temp_cal_offset = 0;
 /* called from main before the tasks start */
 void init_system(void)
 {
-    long s2;
-    unsigned int s3;
-    s2 = 0;
-    s3 = 0;
+    long dead;
+    unsigned int i;
+    dead = 0;
+    i = 0;
     InitSysCtrl();
     DINT;
     InitPieCtrl();
@@ -33,7 +33,7 @@ void init_system(void)
     adc_setup();
     pwm_setup();
     timer2_init();
-    ring_reset(0, 45);
+    ring_reset(0, ARM_FRAME_LEN);
     ring_reset(1, 60);
     modulation_mode = 0;
     grid_ff_gain = 550;
@@ -42,8 +42,8 @@ void init_system(void)
     boost_kp = 100;
     boost_ki = 80;
     p_active_arm = 513;
-    for (s3 = 0; s3 < 10; s3++) {
-        bms_serial[s3] = 0;
+    for (i = 0; i < 10; i++) {
+        bms_serial[i] = 0;
     }
     EALLOW;
     PieVectTable.TINT2 = &timer2_isr;
@@ -165,11 +165,11 @@ void gpio_setup(void)
 /* GPIO57: set before a BMS request, cleared after it */
 void rs485_dir_set(unsigned int level)
 {
-    if (level == 0) {
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPBCLEAR.bit.GPIO57 = 1;
-    } else if (level == 1) {
+    } else if (level == PIN_SET) {
         GpioDataRegs.GPBSET.bit.GPIO57 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPBTOGGLE.bit.GPIO57 = 1;
     }
 }
@@ -177,11 +177,11 @@ void rs485_dir_set(unsigned int level)
 /* GPIO31: pulsed while the output is on */
 void relay_drive_set(unsigned int level)
 {
-    if (level == 0) {
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPACLEAR.bit.GPIO31 = 1;
-    } else if (level == 1) {
+    } else if (level == PIN_SET) {
         GpioDataRegs.GPASET.bit.GPIO31 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPATOGGLE.bit.GPIO31 = 1;
     }
 }
@@ -189,11 +189,11 @@ void relay_drive_set(unsigned int level)
 /* GPIO21: set by the off-grid start */
 void eps_relay_a_set(unsigned int level)
 {
-    if (level == 0) {
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPACLEAR.bit.GPIO21 = 1;
-    } else if (level == 1) {
+    } else if (level == PIN_SET) {
         GpioDataRegs.GPASET.bit.GPIO21 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPATOGGLE.bit.GPIO21 = 1;
     }
 }
@@ -201,11 +201,11 @@ void eps_relay_a_set(unsigned int level)
 /* GPIO53: set by the off-grid start */
 void eps_relay_b_set(unsigned int level)
 {
-    if (level == 0) {
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPBCLEAR.bit.GPIO53 = 1;
-    } else if (level == 1) {
+    } else if (level == PIN_SET) {
         GpioDataRegs.GPBSET.bit.GPIO53 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPBTOGGLE.bit.GPIO53 = 1;
     }
 }
@@ -213,11 +213,11 @@ void eps_relay_b_set(unsigned int level)
 /* GPIO52: on for part of the leakage self test */
 void leak_test_set(unsigned int level)
 {
-    if (level == 0) {
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPBCLEAR.bit.GPIO52 = 1;
-    } else if (level == 1) {
+    } else if (level == PIN_SET) {
         GpioDataRegs.GPBSET.bit.GPIO52 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPBTOGGLE.bit.GPIO52 = 1;
     }
 }
@@ -225,19 +225,19 @@ void leak_test_set(unsigned int level)
 /* GPIO27: set only after everything is stopped (update, lost link, power gone); what it drives is not visible here */
 void restart_pin_set(unsigned int level)
 {
-    unsigned long s2;
-    s2 = 0;
-    if (level == 0) {
+    unsigned long pass;
+    pass = 0;
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPACLEAR.bit.GPIO27 = 1;
-    } else if (level == 1) {
-        while (s2 < 100000) {
-            set_run_mode(0);
-            set_batt_mode(0);
-            stop_trace |= 256;
-            s2 = 1 + s2;
+    } else if (level == PIN_SET) {
+        while (pass < 100000) {
+            set_run_mode(RUN_WAIT);
+            set_batt_mode(BATT_IDLE);
+            stop_trace |= STOP_RESTART_PIN;
+            pass = 1 + pass;
         }
         GpioDataRegs.GPASET.bit.GPIO27 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPATOGGLE.bit.GPIO27 = 1;
     }
 }
@@ -245,11 +245,11 @@ void restart_pin_set(unsigned int level)
 /* GPIO22: toggled by the battery task */
 void led_set(unsigned int level)
 {
-    if (level == 0) {
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPACLEAR.bit.GPIO22 = 1;
-    } else if (level == 1) {
+    } else if (level == PIN_SET) {
         GpioDataRegs.GPASET.bit.GPIO22 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPATOGGLE.bit.GPIO22 = 1;
     }
 }
@@ -257,11 +257,11 @@ void led_set(unsigned int level)
 /* GPIO10: toggled by ecap2_isr */
 void eps_zero_set(unsigned int level)
 {
-    if (level == 0) {
+    if (level == PIN_CLEAR) {
         GpioDataRegs.GPACLEAR.bit.GPIO10 = 1;
-    } else if (level == 1) {
+    } else if (level == PIN_SET) {
         GpioDataRegs.GPASET.bit.GPIO10 = 1;
-    } else if (level == 2) {
+    } else if (level == PIN_TOGGLE) {
         GpioDataRegs.GPATOGGLE.bit.GPIO10 = 1;
     }
 }
@@ -477,12 +477,12 @@ void pwm_setup(void)
     EPwm8Regs.AQCSFRC.bit.CSFB = 1;
     EPwm8Regs.AQCTLB.bit.CBU = 1;
     EPwm8Regs.AQCTLB.bit.CBD = 2;
-    EPwm1Regs.TBPRD = 2344;
-    EPwm3Regs.TBPRD = 2344;
-    EPwm4Regs.TBPRD = 2344;
-    EPwm5Regs.TBPRD = 2344;
-    EPwm7Regs.TBPRD = 1666;
-    EPwm8Regs.TBPRD = 1666;
+    EPwm1Regs.TBPRD = PWM_PERIOD_50HZ;
+    EPwm3Regs.TBPRD = PWM_PERIOD_50HZ;
+    EPwm4Regs.TBPRD = PWM_PERIOD_50HZ;
+    EPwm5Regs.TBPRD = PWM_PERIOD_50HZ;
+    EPwm7Regs.TBPRD = LV_PWM_PERIOD;
+    EPwm8Regs.TBPRD = LV_PWM_PERIOD;
     trip_setup_eps();
     EALLOW;
     SysCtrlRegs.PCLKCR0.bit.TBCLKSYNC = 1;
@@ -600,12 +600,12 @@ void temp_sensor_cal(void)
 /* uses that calibration; no caller in the image */
 int temp_sensor_read(unsigned int raw)
 {
-    int s2;
-    s2 = 0;
-    s2 = raw - temp_cal_offset;
-    if (s2 < 0) {
-        s2 = 0;
+    int v;
+    v = 0;
+    v = raw - temp_cal_offset;
+    if (v < 0) {
+        v = 0;
     }
-    s2 = (unsigned long)temp_cal_slope * s2 >> 14;
-    return s2 > 4096 ? 4096 : s2;
+    v = (unsigned long)temp_cal_slope * v >> 14;
+    return v > 4096 ? 4096 : v;
 }

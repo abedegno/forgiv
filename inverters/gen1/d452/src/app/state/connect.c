@@ -17,7 +17,7 @@ void connect_tick(void)
     if (trip_timer != 0 && trip_timer < 100) {
         trip_timer++;
     }
-    if (pv_both == 4) {
+    if (pv_both == PV_BOTH_YES) {
         if (pv_stage_on == 1) {
             if (pv_both_time < 20) {
                 pv_both_time++;
@@ -27,7 +27,7 @@ void connect_tick(void)
         }
     }
     if (run_enable == 1) {
-        if (auto_test_state == 0 && grid_connected == 1 && pv_bus_mode_now == 0) {
+        if (auto_test_state == AT_OFF && grid_connected == 1 && pv_bus_mode_now == PV_BUS_NORMAL) {
             if (grid_v_rms > v_high_c || grid_v_rms < v_low_c || grid_freq > f_high_c || grid_freq < f_low_c) {
                 if (connect_good_cnt < 4) {
                     connect_good_cnt = 0;
@@ -52,7 +52,7 @@ void connect_tick(void)
             }
         }
         if (connect_countdown != 0 || connect_step != 0) {
-            if (pv_ok == 1 && (grid_connected == 1 || (grid_connected == 0 && batt_mode != 0 && batt_mode <= 4))) {
+            if (pv_ok == 1 && (grid_connected == 1 || (grid_connected == 0 && batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT))) {
                 if (connect_countdown == 2) {
                     if (iso_ok == 1) {
                         precharge_on = 1;
@@ -63,13 +63,13 @@ void connect_tick(void)
                         connect_countdown = 3;
                     }
                 }
-            } else if (batt_ok == 1 && dcdc_mode == 0 && connect_countdown == 2 && batt_mode == 5) {
+            } else if (batt_ok == 1 && dcdc_mode == DCDC_OFF && connect_countdown == 2 && batt_mode == BATT_DISCHARGE) {
                 dcdc_start_discharge();
             }
             if (connect_countdown >= 2) {
                 connect_countdown--;
             }
-            if ((batt_cal_request != 1 || grid_connected != 1) && precharge_on != 1 && dcdc_mode != 2 && connect_countdown < 2) {
+            if ((batt_cal_request != 1 || grid_connected != 1) && precharge_on != 1 && dcdc_mode != DCDC_DISCHARGE && connect_countdown < 2) {
                 connect_countdown = 2;
             }
             if (batt_cal_request == 1 && connect_countdown <= 2 && grid_connected == 1) {
@@ -87,19 +87,19 @@ void connect_tick(void)
                     }
                     if (ups.active != 1) {
                         connect_grid_step(connect_step);
-                        stop_trace |= 32;
+                        stop_trace |= STOP_GRID_START;
                     }
                 } else if (grid_connected == 0) {
                     if (pv_ok == 1) {
                         if (batt_ok == 1) {
-                            if (batt_mode != 0 && batt_mode <= 4) {
+                            if (batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT) {
                                 connect_step = 0;
                                 pv_stage_stop();
                                 if (pv_ok == 1) {
                                     pv_stage_on = 1;
                                 }
                                 dcdc_start_charge();
-                            } else if (batt_mode == 5) {
+                            } else if (batt_mode == BATT_DISCHARGE) {
                                 if (connect_step == 0) {
                                     connect_step = 1;
                                 }
@@ -131,19 +131,19 @@ void connect_tick(void)
 /* 1 to 32, 0 for none */
 unsigned int lowest_bit(long word)
 {
-    long s4;
-    unsigned int s5;
+    long mask;
+    unsigned int bit;
     if (word == 0) {
         return 0;
     } else {
-        s5 = 1;
-        s4 = 1;
-        while (s5 <= 32) {
-            if ((word & s4) != 0) {
-                return s5;
+        bit = 1;
+        mask = 1;
+        while (bit <= 32) {
+            if ((word & mask) != 0) {
+                return bit;
             }
-            s5++;
-            s4 = s4 << 1;
+            bit++;
+            mask = mask << 1;
         }
         return 0;
     }
@@ -192,13 +192,13 @@ void link_loss_watch(void)
 void task7(void)
 {
     unsigned int events;
-    while (arm_pages_seen != 127) {
+    while (arm_pages_seen != ARM_PAGES_ALL) {
         link_loss_watch();
         os_wait(0);
     }
     for (;;) {
         events = os_wait(0);
-        if ((events & 1)) {
+        if ((events & EVM_TICK)) {
             if (power_check_wait < 8) {
                 power_check_wait++;
             } else {

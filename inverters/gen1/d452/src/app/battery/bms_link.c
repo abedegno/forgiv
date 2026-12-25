@@ -32,9 +32,9 @@ void bms_parse_hr(unsigned int len, unsigned int dev, unsigned int *buf)
     unsigned int i;
     off = 0;
     i = 0;
-    if (bms_full_poll == 0) {
+    if (bms_full_poll == BMS_POLL_SHORT) {
         off = 0;
-    } else if (bms_full_poll == 1) {
+    } else if (bms_full_poll == BMS_POLL_FULL) {
         off = 34;
         bms_hr0 = (bms_rx_buf[3] << 8) + bms_rx_buf[4];
         i = 0;
@@ -48,7 +48,7 @@ void bms_parse_hr(unsigned int len, unsigned int dev, unsigned int *buf)
         }
         bms_fw_version = (bms_rx_buf[29] << 8) + bms_rx_buf[30];
         bms_update_request = (bms_rx_buf[31] << 8) + bms_rx_buf[32];
-    } else if (bms_full_poll == 2) {
+    } else if (bms_full_poll == BMS_POLL_SPLIT) {
         off = 0;
         if (bms_poll_start == 1) {
             bms_hr0 = (bms_rx_buf[3] << 8) + bms_rx_buf[4];
@@ -81,7 +81,7 @@ void bms_parse_hr(unsigned int len, unsigned int dev, unsigned int *buf)
     bms_status = (bms_rx_buf[off + 7] << 8) + bms_rx_buf[off + 8];
     bms_alarm_masked = (bms_rx_buf[off + 9] << 8) + bms_rx_buf[off + 10];
     bms_alarm = bms_alarm_masked;
-    bms_alarm_masked &= 243;
+    bms_alarm_masked &= BMS_ALARM_SHOWN;
     bms_soc = bms_rx_buf[off + 12];
     soc = bms_soc;
     if (soc_force_adjust != 0) {
@@ -119,13 +119,13 @@ void task6(void)
     unsigned int empty;
     unsigned int c;
     unsigned int i;
-    while (arm_pages_seen != 127) {
+    while (arm_pages_seen != ARM_PAGES_ALL) {
         os_wait(0);
     }
     for (;;) {
         events = os_wait(0);
         if (bms_update_active != 1 && batt_ok == 1) {
-            if (battery_type == 1) {
+            if (battery_type == BATT_TYPE_LITHIUM) {
                 bms_good_run = 0;
                 while ((empty = ring_read(1, &c)) == 0) {
                     switch (bms_rx_idx) {
@@ -142,8 +142,8 @@ void task6(void)
                     }
                     break;
                     case 1:
-                    if (c == 3 || c == 4) {
-                        if (c == 4) {
+                    if (c == MB_READ_HOLDING || c == MB_READ_INPUT) {
+                        if (c == MB_READ_INPUT) {
                             bms_fc4_seen++;
                         }
                         bms_rx_buf[bms_rx_idx] = c;
@@ -157,11 +157,11 @@ void task6(void)
                     }
                     break;
                     default:
-                    if (bms_rx_buf[1] == 3 || bms_rx_buf[1] == 4) {
+                    if (bms_rx_buf[1] == MB_READ_HOLDING || bms_rx_buf[1] == MB_READ_INPUT) {
                         bms_lost_cnt = 0;
-                        if (bms_rx_buf[1] == 3) {
+                        if (bms_rx_buf[1] == MB_READ_HOLDING) {
                             bms_rx_expect = (bms_poll_count << 1) + 5;
-                        } else if (bms_rx_buf[1] == 4) {
+                        } else if (bms_rx_buf[1] == MB_READ_INPUT) {
                             bms_relay_trace |= 1;
                             bms_rx_expect = (bms_fc4_count << 1) + 6;
                             bms_fc4_words = bms_fc4_count;
@@ -179,13 +179,13 @@ void task6(void)
                         if (bms_rx_idx == (unsigned long)bms_rx_expect) {
                             bms_lost_cnt = 0;
                             bms_crc = crc16(bms_rx_buf, bms_rx_expect - 2);
-                            if (bms_rx_buf[1] == 4) {
+                            if (bms_rx_buf[1] == MB_READ_INPUT) {
                                 bms_fc4_crc = bms_crc;
                             }
                             if (bms_crc >> 8 == (unsigned long)bms_rx_buf[bms_rx_expect - 1] && (bms_crc & 255) == (unsigned long)bms_rx_buf[bms_rx_expect - 2]) {
                                 bms_present = 1;
                                 bms_reply_cnt++;
-                                if (bms_rx_buf[1] == 4) {
+                                if (bms_rx_buf[1] == MB_READ_INPUT) {
                                     bms_relay_reply();
                                     bms_rx_idx = 0;
                                     bms_relay_trace |= 4;
@@ -205,7 +205,7 @@ void task6(void)
                     break;
                     }
                 }
-                if (bms_lost_cnt >= 1500) {
+                if (bms_lost_cnt >= BMS_LOST_PASSES) {
                     bms_lost_cnt = 0;
                     ring_reset(1, 60);
                     if (soc_force_adjust == 0) {
@@ -220,13 +220,13 @@ void task6(void)
                     bms_poll_div = 0;
                     bms_rx_idx = 0;
                     ring_reset(1, 60);
-                    if (bms_full_poll == 0) {
+                    if (bms_full_poll == BMS_POLL_SHORT) {
                         bms_poll_start = 17;
                         bms_poll_count = 9;
-                    } else if (bms_full_poll == 1) {
+                    } else if (bms_full_poll == BMS_POLL_FULL) {
                         bms_poll_start = 0;
                         bms_poll_count = 26;
-                    } else if (bms_full_poll == 2) {
+                    } else if (bms_full_poll == BMS_POLL_SPLIT) {
                         if (bms_poll_round < 10) {
                             bms_poll_round++;
                             bms_poll_start = 17;
@@ -261,25 +261,25 @@ void task6(void)
                         rs485_dir_set(1);
                         if (bms_cal_on_div == 20) {
                             bms_tx_len = 8;
-                            bms_tx_buf[0] = 1;
-                            bms_tx_buf[1] = 6;
+                            bms_tx_buf[0] = BMS_ADDR;
+                            bms_tx_buf[1] = MB_WRITE_ONE;
                             bms_tx_buf[2] = 0;
-                            bms_tx_buf[3] = 1;
+                            bms_tx_buf[3] = BMS_HR_CAL;
                             bms_tx_buf[4] = 0;
                             bms_tx_buf[5] = 1;
                         } else if (bms_cal_off_cnt == 2 || bms_cal_off_cnt == 4 || bms_cal_off_cnt == 6 || bms_cal_off_cnt == 8 || bms_cal_off_cnt == 10) {
                             bms_tx_len = 8;
-                            bms_tx_buf[0] = 1;
-                            bms_tx_buf[1] = 6;
+                            bms_tx_buf[0] = BMS_ADDR;
+                            bms_tx_buf[1] = MB_WRITE_ONE;
                             bms_tx_buf[2] = 0;
-                            bms_tx_buf[3] = 1;
+                            bms_tx_buf[3] = BMS_HR_CAL;
                             bms_tx_buf[4] = 0;
                             bms_tx_buf[5] = 0;
                         } else if (hr201_request == 1) {
-                            bms_tx_buf[0] = 1;
-                            bms_tx_buf[1] = 6;
+                            bms_tx_buf[0] = BMS_ADDR;
+                            bms_tx_buf[1] = MB_WRITE_ONE;
                             bms_tx_buf[2] = 0;
-                            bms_tx_buf[3] = 4;
+                            bms_tx_buf[3] = BMS_HR_201;
                             bms_tx_buf[4] = 0;
                             bms_tx_buf[5] = 1;
                         } else {
@@ -295,19 +295,19 @@ void task6(void)
                             if (bms_update_pending != 0 && bms_hr2_div++ >= 10) {
                                     bms_hr2_div = 0;
                                     bms_tx_len = 8;
-                                    bms_tx_buf[0] = 1;
-                                    bms_tx_buf[1] = 6;
+                                    bms_tx_buf[0] = BMS_ADDR;
+                                    bms_tx_buf[1] = MB_WRITE_ONE;
                                     bms_tx_buf[2] = 0;
-                                    bms_tx_buf[3] = 2;
+                                    bms_tx_buf[3] = BMS_HR_UPDATE;
                                     bms_tx_buf[4] = 0;
                                     bms_tx_buf[5] = bms_update_pending;
                             } else if (hr200_request != 0 && bms_hr3_div++ > 20) {
                                     bms_hr3_div = 0;
                                     bms_tx_len = 8;
-                                    bms_tx_buf[0] = 1;
-                                    bms_tx_buf[1] = 6;
+                                    bms_tx_buf[0] = BMS_ADDR;
+                                    bms_tx_buf[1] = MB_WRITE_ONE;
                                     bms_tx_buf[2] = 0;
-                                    bms_tx_buf[3] = 3;
+                                    bms_tx_buf[3] = BMS_HR_200;
                                     bms_tx_buf[4] = 0;
                                     bms_tx_buf[5] = hr200_request;
                             } else if (bms_relay.request == 1) {
@@ -325,17 +325,17 @@ void task6(void)
                                 }
                                 bms_relay_trace |= 16;
                             } else if (bms_write_next == 0) {
-                                if (((unsigned int)bms_status & 768) >> 8 == 2 && bms_full_poll == 2 && bms_poll_round < 8) {
+                                if (((unsigned int)bms_status & 768) >> 8 == 2 && bms_full_poll == BMS_POLL_SPLIT && bms_poll_round < 8) {
                                     bms_write_next = 1;
                                 }
                                 bms_tx_len = 8;
-                                bms_tx_buf[0] = 1;
-                                bms_tx_buf[1] = 3;
+                                bms_tx_buf[0] = BMS_ADDR;
+                                bms_tx_buf[1] = MB_READ_HOLDING;
                                 bms_tx_buf[2] = 0;
                                 bms_tx_buf[3] = bms_poll_start;
                                 bms_tx_buf[4] = 0;
                                 bms_tx_buf[5] = bms_poll_count;
-                            } else if (bms_full_poll == 2) {
+                            } else if (bms_full_poll == BMS_POLL_SPLIT) {
                                 bms_write_next = 0;
                                 if (bms_mode_last != (long)batt_mode) {
                                     bms_mode_cnt = 0;
@@ -344,19 +344,19 @@ void task6(void)
                                     bms_mode_cnt++;
                                 }
                                 bms_tx_len = 11;
-                                bms_tx_buf[0] = 1;
-                                bms_tx_buf[1] = 16;
+                                bms_tx_buf[0] = BMS_ADDR;
+                                bms_tx_buf[1] = MB_WRITE_MANY;
                                 bms_tx_buf[2] = 0;
-                                bms_tx_buf[3] = 19;
+                                bms_tx_buf[3] = BMS_HR_MODE;
                                 bms_tx_buf[4] = 0;
                                 bms_tx_buf[5] = 1;
                                 bms_tx_buf[6] = 2;
-                                if (batt_mode == 5 && bms_mode_cnt >= 6) {
-                                    bms_tx_buf[7] = 12;
-                                } else if (batt_mode != 0 && batt_mode <= 4 && bms_mode_cnt >= 6) {
-                                    bms_tx_buf[7] = 8;
+                                if (batt_mode == BATT_DISCHARGE && bms_mode_cnt >= 6) {
+                                    bms_tx_buf[7] = BMS_MODE_DISCHARGE;
+                                } else if (batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT && bms_mode_cnt >= 6) {
+                                    bms_tx_buf[7] = BMS_MODE_CHARGE;
                                 } else {
-                                    bms_tx_buf[7] = 4;
+                                    bms_tx_buf[7] = BMS_MODE_IDLE;
                                 }
                                 bms_tx_buf[8] = 0;
                                 bms_mode_last = batt_mode;
@@ -367,13 +367,13 @@ void task6(void)
                         bms_tx_buf[bms_tx_len - 2] = bms_crc & 255;
                         bms_tx_buf[bms_tx_len - 1] = bms_crc >> 8;
                         bms_tx_idx = 0;
-                        bms_tx_state = 1;
+                        bms_tx_state = BMS_TX_SENDING;
                         ScibRegs.SCICTL2.bit.TXINTENA = 1;
                         ScibRegs.SCITXBUF = bms_tx_buf[bms_tx_idx];
                         bms_tx_idx++;
                     }
                 }
-            } else if (battery_type == 0) {
+            } else if (battery_type == BATT_TYPE_LEAD) {
                 bms_good_cnt = 0;
                 hr201_request = 0;
                 while ((empty = ring_read(1, &c)) == 0) {
@@ -391,7 +391,7 @@ void task6(void)
                     }
                     break;
                     case 1:
-                    if (c == 3 || c == 4) {
+                    if (c == MB_READ_HOLDING || c == MB_READ_INPUT) {
                         bms_rx_buf[bms_rx_idx] = c;
                         if (bms_rx_idx < 200) {
                             bms_rx_idx++;
@@ -403,11 +403,11 @@ void task6(void)
                     }
                     break;
                     default:
-                    if (bms_rx_buf[1] == 3 || bms_rx_buf[1] == 4) {
+                    if (bms_rx_buf[1] == MB_READ_HOLDING || bms_rx_buf[1] == MB_READ_INPUT) {
                         bms_lost_cnt = 0;
-                        if (bms_rx_buf[1] == 3) {
+                        if (bms_rx_buf[1] == MB_READ_HOLDING) {
                             bms_rx_expect = 57;
-                        } else if (bms_rx_buf[1] == 4) {
+                        } else if (bms_rx_buf[1] == MB_READ_INPUT) {
                             bms_rx_expect = (bms_fc4_count << 1) + 6;
                             bms_fc4_words = bms_fc4_count;
                         }
@@ -442,7 +442,7 @@ void task6(void)
                     break;
                     }
                 }
-                if (bms_lost_cnt >= 1500) {
+                if (bms_lost_cnt >= BMS_LOST_PASSES) {
                     bms_lost_cnt = 0;
                     ring_reset(1, 60);
                     if (soc_force_adjust == 0) {
@@ -464,8 +464,8 @@ void task6(void)
                     if (ScibRegs.SCIHBAUD != 2) {
                         rs485_dir_set(1);
                         bms_tx_len = 8;
-                        bms_tx_buf[0] = 1;
-                        bms_tx_buf[1] = 3;
+                        bms_tx_buf[0] = BMS_ADDR;
+                        bms_tx_buf[1] = MB_READ_HOLDING;
                         bms_tx_buf[2] = 0;
                         bms_tx_buf[3] = 0;
                         bms_tx_buf[4] = 0;
@@ -474,7 +474,7 @@ void task6(void)
                         bms_tx_buf[bms_tx_len - 2] = bms_crc & 255;
                         bms_tx_buf[bms_tx_len - 1] = bms_crc >> 8;
                         bms_tx_idx = 0;
-                        bms_tx_state = 1;
+                        bms_tx_state = BMS_TX_SENDING;
                         ScibRegs.SCICTL2.bit.TXINTENA = 1;
                         ScibRegs.SCITXBUF = bms_tx_buf[bms_tx_idx];
                         bms_tx_idx++;

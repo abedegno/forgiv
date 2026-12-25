@@ -92,18 +92,18 @@ void sci_rx(unsigned int port)
                     break;
                 }
             } else {
-                ev = os_tcb[4].events &= 8;
+                ev = os_tcb[4].events &= EVM_ARM_FRAME;
                 if (ev == 0) {
                     r->buf[r->wr] = sci_getc(port);
-                    if (sci_rx_buf[port][0] == 'C') {
+                    if (sci_rx_buf[port][0] == ARM_FRAME_FROM_ARM) {
                         r->wr++;
                         if (r->wr >= r->size)
                             r->wr = 0;
                         if (r->count < r->size)
                             r->count++;
                         r->empty = 0;
-                        if (r->count == 45) {
-                            os_tcb[4].events |= 8;
+                        if (r->count == ARM_FRAME_LEN) {
+                            os_tcb[4].events |= EVM_ARM_FRAME;
                             os_ready |= 0x10;
                         }
                     } else {
@@ -134,7 +134,7 @@ void sci_rx(unsigned int port)
 void sci_tx(unsigned int port)
 {
     if (port == 0) {
-        if (arm_tx_idx < 45) {
+        if (arm_tx_idx < ARM_FRAME_LEN) {
             SciaRegs.SCICTL2.bit.TXINTENA = 1;
             SciaRegs.SCITXBUF = arm_tx_frame[arm_tx_idx];
             arm_tx_idx++;
@@ -150,8 +150,8 @@ void sci_tx(unsigned int port)
         } else {
             bms_tx_idx = 0;
             ScibRegs.SCICTL2.bit.TXINTENA = 0;
-            if (bms_tx_state == 1)
-                bms_tx_state = 2;
+            if (bms_tx_state == BMS_TX_SENDING)
+                bms_tx_state = BMS_TX_SENT;
         }
     }
 }

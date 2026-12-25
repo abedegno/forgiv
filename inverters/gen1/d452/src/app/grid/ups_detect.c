@@ -43,12 +43,12 @@ unsigned int ups_rms32(unsigned long sum, unsigned int count)
 /* grid voltage amplitude from two samples */
 void ups_v_detect(struct ups_t *p)
 {
-    long long s4;
-    s4 = 0;
-    s4 = (long)(ups_v_q + ups_v_last) * 4032 - (long)p->v * 3969;
-    ups_v_q = s4 >> 12;
-    s4 = (unsigned long)p->v * p->v + (unsigned long)ups_v_q * ups_v_q;
-    ups_v_amp = ups_rms32(s4, 1);
+    long long acc;
+    acc = 0;
+    acc = (long)(ups_v_q + ups_v_last) * 4032 - (long)p->v * 3969;
+    ups_v_q = acc >> 12;
+    acc = (unsigned long)p->v * p->v + (unsigned long)ups_v_q * ups_v_q;
+    ups_v_amp = ups_rms32(acc, 1);
     ups_v_avg = (ups_v_amp >> 3) + ((unsigned long)7 * ups_v_avg >> 3);
     ups_v_last = p->v;
     p->v_avg = ups_v_avg;
@@ -58,9 +58,9 @@ void ups_v_detect(struct ups_t *p)
         ups_settle += 1;
     } else {
         if (ups_v_avg <= 1000 || ups_v_avg >= 4000) {
-            p->state = 1;
+            p->state = UPS_V_BAD;
         } else if (ups_v_avg >= 2500 && ups_v_avg <= 3500) {
-            p->state = 2;
+            p->state = UPS_V_GOOD;
         }
         if (p->active == 1) {
             if (ups_active_cnt++ >= 768) {

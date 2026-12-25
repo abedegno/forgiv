@@ -19,6 +19,15 @@ typedef struct {
 
 /* Event 0 is every task's periodic tick (os_tick) */
 #define EV_TICK 0
+/* The other events: EV_ is the bit number os_post_isr takes, EVM_ the mask in os_wait's result */
+#define EV_GRID_PERIOD 1  /* task1, from grid_period_isr: a grid period is complete */
+#define EV_NO_GRID     2  /* task1, from control_isr: 384 steps without a grid */
+#define EV_DC_SUMS     1  /* task3, from control_isr: the DC voltage sums of half a period are ready */
+#define EVM_TICK        1
+#define EVM_GRID_PERIOD 2
+#define EVM_NO_GRID     4
+#define EVM_DC_SUMS     2
+#define EVM_ARM_FRAME   8 /* task4, from sci_rx: a whole frame from the ARM */
 
 void task0(void);
 void task1(void);
@@ -62,7 +71,7 @@ extern OS_TCB os_tcb[OS_TASKS];
 
 /* os_tick.c, isr.c */
 void os_sleep(unsigned int id, unsigned int ticks, unsigned int period);
-unsigned int *os_stack_init(void (*task)(void), unsigned int *sp);
+unsigned int *os_stack_init(void (*task)(void), unsigned int *stk);
 void os_tick(void);
 interrupt void timer2_isr(void);
 

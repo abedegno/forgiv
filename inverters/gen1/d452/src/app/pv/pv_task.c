@@ -4,13 +4,13 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int pv_ov_cnt = 0;
 unsigned int iso_pv1_ratio = 0;
-unsigned int iso_pv1_used = 0;
-unsigned int iso_pv1_cnt = 0;
-unsigned int iso_pv2_cnt = 0;
-unsigned int iso_pv2_used = 0;
 unsigned int iso_pv2_ratio = 0;
+unsigned int iso_pv1_used = 0;
+unsigned int iso_pv2_cnt = 0;
+unsigned int pv_v_high = 0;
+unsigned int iso_pv2_used = 0;
+unsigned int iso_pv1_cnt = 0;
 unsigned int iso_pv2_ok = 1;
 unsigned int iso_pv1_low = 0;
 unsigned int unused_B09B;
@@ -18,20 +18,20 @@ unsigned int iso_pv1_done = 0;
 unsigned int precharge_duty = 0;
 unsigned int iso_pv1_ok = 1;
 unsigned int iso_pv2_low = 0;
-unsigned int iso_pv2_done = 0;
 unsigned int iso_mode_last = 0;
-unsigned int iso_pv1_time = 0;
-unsigned int bus_ov_cnt = 0;
-unsigned int iso_settle_cnt = 0;
-unsigned int iso_pv2_time = 0;
 unsigned int pv_ov_clear_cnt = 0;
-unsigned int bus_sag_cnt = 0;
+unsigned int iso_pv2_time = 0;
+unsigned int iso_settle_cnt = 0;
+unsigned int pv_ov_cnt = 0;
+unsigned int iso_pv2_done = 0;
+unsigned int bus_ov_cnt = 0;
 unsigned int pv_ok_cnt = 0;
-unsigned int pv_v_high = 0;
-unsigned int precharge_mode_last = 0;
-unsigned int pv_check_wait = 0;
-unsigned int bus_ov_clear_cnt = 0;
 unsigned int pv_run_mode_last = 0;
+unsigned int bus_ov_clear_cnt = 0;
+unsigned int pv_check_wait = 0;
+unsigned int iso_pv1_time = 0;
+unsigned int bus_sag_cnt = 0;
+unsigned int precharge_mode_last = 0;
 // ebss-end
 
 /* empty in this version */
@@ -111,12 +111,12 @@ void iso_check(void)
 {
     iso_pv1_ratio = (unsigned long)iso_adc * 1000 / pv1_v;
     iso_pv2_ratio = (unsigned long)iso_adc * 1000 / pv2_v;
-    if ((module_h & 1) || iso_mode_last != (long)pv_input_mode || iso_ok == 1 || run_mode == 1 || (pv_input_mode >= 3 && (unsigned int)fabs((float)(int)(pv1_v - pv2_v)) > 1500)) {
+    if ((module_h & MODH_NO_ISO) || iso_mode_last != (long)pv_input_mode || iso_ok == 1 || run_mode == RUN_ON || (pv_input_mode >= PV_IN_PARALLEL && (unsigned int)fabs((float)(int)(pv1_v - pv2_v)) > 1500)) {
         iso_relay1_set(0);
         iso_relay2_set(0);
-        if ((module_h & 1) || (pv_input_mode >= 3 && (unsigned int)fabs((float)(int)(pv1_v - pv2_v)) > 1500)) {
+        if ((module_h & MODH_NO_ISO) || (pv_input_mode >= PV_IN_PARALLEL && (unsigned int)fabs((float)(int)(pv1_v - pv2_v)) > 1500)) {
             iso_ok = 1;
-        } else if (run_mode == 1 || iso_mode_last != (long)pv_input_mode) {
+        } else if (run_mode == RUN_ON || iso_mode_last != (long)pv_input_mode) {
             iso_ok = 0;
         }
         fault_clear(FAULT_ISOLATION);
@@ -138,9 +138,9 @@ void iso_check(void)
         if (iso_settle_cnt < 200) {
             iso_settle_cnt++;
         } else {
-            if (pv_input_mode == 1 || pv_input_mode >= 3) {
+            if (pv_input_mode == PV_IN_ONE || pv_input_mode >= PV_IN_PARALLEL) {
                 iso_pv1_used = 1;
-                if (pv_input_mode == 1) {
+                if (pv_input_mode == PV_IN_ONE) {
                     iso_pv2_used = 0;
                     iso_pv2_done = 1;
                 }
@@ -166,9 +166,9 @@ void iso_check(void)
                 iso_pv1_done = 1;
                 iso_pv1_low = 0;
             }
-            if (pv_input_mode == 2 || pv_input_mode >= 3) {
+            if (pv_input_mode == PV_IN_TWO || pv_input_mode >= PV_IN_PARALLEL) {
                 iso_pv2_used = 1;
-                if (pv_input_mode == 2) {
+                if (pv_input_mode == PV_IN_TWO) {
                     iso_pv1_used = 0;
                     iso_pv1_done = 1;
                 }
@@ -304,23 +304,23 @@ void bus_v_check(void)
     } else {
         bus_ov_clear_cnt = 0;
     }
-    if (bus_v_floor > bus_v + 600 && (bus_ramp_state == 2 || dcdc_mode == 1) && (batt_cal_request == 0 || (batt_cal_request == 1 && dcdc_running == 1))) {
+    if (bus_v_floor > bus_v + 600 && (bus_ramp_state == BUS_RAMP_DONE || dcdc_mode == DCDC_CHARGE) && (batt_cal_request == 0 || (batt_cal_request == 1 && dcdc_running == 1))) {
         bus_sag_cnt++;
         if (bus_sag_cnt >= 5) {
             bus_sag_cnt = 0;
-            if (grid_connected == 0 && batt_mode == 5) {
+            if (grid_connected == 0 && batt_mode == BATT_DISCHARGE) {
                 if (ups.active != 1) {
                     overload_wait = 1000;
                     if (fault_test(FAULT_OVERLOAD) == 0 && overload_cnt < 5) {
                         overload_cnt++;
                     }
                     fault_set(FAULT_OVERLOAD);
-                    overload_trace |= 1;
+                    overload_trace |= OVL_BUS_SAG;
                 }
             } else {
-                set_run_mode(0);
-                set_batt_mode(0);
-                stop_trace |= 2048;
+                set_run_mode(RUN_WAIT);
+                set_batt_mode(BATT_IDLE);
+                stop_trace |= STOP_BUS_SAG;
             }
         }
     } else {
@@ -357,7 +357,7 @@ void boost_precharge(void)
             } else {
                 precharge_duty = 700;
             }
-            if (pv_input_mode >= 3) {
+            if (pv_input_mode >= PV_IN_PARALLEL) {
                 if (pv1_v > pv2_v) {
                     pv1_duty = precharge_duty;
                     pv2_duty = 0;
@@ -369,12 +369,12 @@ void boost_precharge(void)
                     pv1_boost_on = 0;
                     pv2_boost_on = 1;
                 }
-            } else if (pv_input_mode == 2) {
+            } else if (pv_input_mode == PV_IN_TWO) {
                 pv1_duty = 0;
                 pv2_duty = precharge_duty;
                 pv1_boost_on = 0;
                 pv2_boost_on = 1;
-            } else if (pv_input_mode == 1) {
+            } else if (pv_input_mode == PV_IN_ONE) {
                 pv1_duty = precharge_duty;
                 pv2_duty = 0;
                 pv1_boost_on = 1;
@@ -402,12 +402,12 @@ void task3(void)
     unsigned int events;
     unsigned int pv_wait;
     pv_wait = 0;
-    while (arm_pages_seen != 127) {
+    while (arm_pages_seen != ARM_PAGES_ALL) {
         os_wait(0);
     }
     for (;;) {
         events = os_wait(0);
-        if ((events & 2)) {
+        if ((events & EVM_DC_SUMS)) {
             if (pv_wait_long == 1) {
                 pv_wait = 30000;
             } else {
@@ -446,7 +446,7 @@ void task3(void)
             if (power_check_on == 1) {
                 power_down_check();
             }
-            if (pv_input_mode == 3) {
+            if (pv_input_mode == PV_IN_PARALLEL) {
                 pv1_i_max = pv_i_max << 2;
                 pv2_i_max = pv_i_max << 2;
             } else {
@@ -490,7 +490,7 @@ void task3(void)
                 pv1_p_now = 0;
                 pv2_p_now = 0;
             }
-            if (pv_input_mode == 3 && pv_stage_on == 1) {
+            if (pv_input_mode == PV_IN_PARALLEL && pv_stage_on == 1) {
                 if (pv_lead_input == 1) {
                     if (pv1_i > pv2_i) {
                         pv2_share_trim++;
@@ -550,7 +550,7 @@ void task3(void)
                 bus_v_check();
                 pv_input_mode_update();
                 pv_over_v_check();
-                if (pv_input_mode != 0 && pv_ok == 1) {
+                if (pv_input_mode != PV_IN_NONE && pv_ok == 1) {
                     iso_check();
                     boost_precharge();
                     mppt_run();
@@ -564,10 +564,10 @@ void task3(void)
                 }
             }
         }
-        if (bms_tx_state >= 2) {
+        if (bms_tx_state >= BMS_TX_SENT) {
             bms_tx_state++;
             if (bms_tx_state >= 4) {
-                bms_tx_state = 0;
+                bms_tx_state = BMS_TX_IDLE;
                 rs485_dir_set(0);
             }
         }

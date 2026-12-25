@@ -38,66 +38,66 @@ void InitAdcAio(void)
 
 void AdcOffsetSelfCal(void)
 {
-    unsigned int s1;
+    unsigned int AdcConvMean;
     EALLOW;
     AdcRegs.ADCCTL1.bit.ADCREFSEL = 0;
     AdcRegs.ADCCTL1.bit.VREFLOCONV = 1;
     AdcChanSelect(13);
     AdcRegs.ADCOFFTRIM.bit.OFFTRIM = 80;
-    s1 = AdcConversion();
-    AdcRegs.ADCOFFTRIM.bit.OFFTRIM = 80 - s1;
+    AdcConvMean = AdcConversion();
+    AdcRegs.ADCOFFTRIM.bit.OFFTRIM = 80 - AdcConvMean;
     AdcRegs.ADCCTL1.bit.VREFLOCONV = 0;
     EDIS;
 }
 
-void AdcChanSelect(unsigned int a1)
+void AdcChanSelect(unsigned int ch_no)
 {
-    AdcRegs.ADCSOC0CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC1CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC2CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC3CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC4CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC5CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC6CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC7CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC8CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC9CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC10CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC11CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC12CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC13CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC14CTL.bit.CHSEL = a1;
-    AdcRegs.ADCSOC15CTL.bit.CHSEL = a1;
+    AdcRegs.ADCSOC0CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC1CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC2CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC3CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC4CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC5CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC6CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC7CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC8CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC9CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC10CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC11CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC12CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC13CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC14CTL.bit.CHSEL = ch_no;
+    AdcRegs.ADCSOC15CTL.bit.CHSEL = ch_no;
 }
 
 unsigned int AdcConversion(void)
 {
-    unsigned long s2;
-    unsigned int s3;
-    unsigned int s4;
-    unsigned int s5;
-    unsigned int s6;
-    s3 = 0;
-    s4 = 256;
-    s2 = 0;
-    s5 = 999;
-    s6 = 6;
-    AdcRegs.ADCSOC0CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC1CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC2CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC3CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC4CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC5CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC6CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC7CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC8CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC9CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC10CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC11CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC12CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC13CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC14CTL.bit.ACQPS = s6;
-    AdcRegs.ADCSOC15CTL.bit.ACQPS = s6;
+    unsigned long Sum;
+    unsigned int index;
+    unsigned int SampleSize;
+    unsigned int Mean;
+    unsigned int ACQPS_Value;
+    index = 0;
+    SampleSize = 256;
+    Sum = 0;
+    Mean = 999;
+    ACQPS_Value = 6;
+    AdcRegs.ADCSOC0CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC1CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC2CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC3CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC4CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC5CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC6CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC7CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC8CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC9CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC10CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC11CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC12CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC13CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC14CTL.bit.ACQPS = ACQPS_Value;
+    AdcRegs.ADCSOC15CTL.bit.ACQPS = ACQPS_Value;
     AdcRegs.INTSEL1N2.bit.INT1E = 1;
     AdcRegs.INTSEL1N2.bit.INT2E = 1;
     AdcRegs.INTSEL1N2.bit.INT1CONT = 0;
@@ -123,33 +123,33 @@ unsigned int AdcConversion(void)
     AdcRegs.ADCINTSOCSEL2.bit.SOC15 = 1;
     DSP28x_usDelay(17998);
     AdcRegs.ADCSOCFRC1.all = 255;
-    while (s3 < s4) {
+    while (index < SampleSize) {
         L_3F2B68:;
         if (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0) {
             goto L_3F2B68;
         }
         AdcRegs.ADCINTFLGCLR.bit.ADCINT1 = 1;
-        s2 = (long)AdcResult.ADCRESULT0 + s2;
-        s2 = (long)AdcResult.ADCRESULT1 + s2;
-        s2 = (long)AdcResult.ADCRESULT2 + s2;
-        s2 = (long)AdcResult.ADCRESULT3 + s2;
-        s2 = (long)AdcResult.ADCRESULT4 + s2;
-        s2 = (long)AdcResult.ADCRESULT5 + s2;
-        s2 = (long)AdcResult.ADCRESULT6 + s2;
+        Sum = (long)AdcResult.ADCRESULT0 + Sum;
+        Sum = (long)AdcResult.ADCRESULT1 + Sum;
+        Sum = (long)AdcResult.ADCRESULT2 + Sum;
+        Sum = (long)AdcResult.ADCRESULT3 + Sum;
+        Sum = (long)AdcResult.ADCRESULT4 + Sum;
+        Sum = (long)AdcResult.ADCRESULT5 + Sum;
+        Sum = (long)AdcResult.ADCRESULT6 + Sum;
         while (AdcRegs.ADCSOCFLG1.bit.SOC9 == 1);
-        s2 = (long)AdcResult.ADCRESULT7 + s2;
+        Sum = (long)AdcResult.ADCRESULT7 + Sum;
         while (AdcRegs.ADCINTFLG.bit.ADCINT2 == 0);
         AdcRegs.ADCINTFLGCLR.bit.ADCINT2 = 1;
-        s2 = (long)AdcResult.ADCRESULT8 + s2;
-        s2 = (long)AdcResult.ADCRESULT9 + s2;
-        s2 = (long)AdcResult.ADCRESULT10 + s2;
-        s2 = (long)AdcResult.ADCRESULT11 + s2;
-        s2 = (long)AdcResult.ADCRESULT12 + s2;
-        s2 = (long)AdcResult.ADCRESULT13 + s2;
-        s2 = (long)AdcResult.ADCRESULT14 + s2;
+        Sum = (long)AdcResult.ADCRESULT8 + Sum;
+        Sum = (long)AdcResult.ADCRESULT9 + Sum;
+        Sum = (long)AdcResult.ADCRESULT10 + Sum;
+        Sum = (long)AdcResult.ADCRESULT11 + Sum;
+        Sum = (long)AdcResult.ADCRESULT12 + Sum;
+        Sum = (long)AdcResult.ADCRESULT13 + Sum;
+        Sum = (long)AdcResult.ADCRESULT14 + Sum;
         while (AdcRegs.ADCSOCFLG1.bit.SOC1 == 1);
-        s2 = (long)AdcResult.ADCRESULT15 + s2;
-        s3 += 16;
+        Sum = (long)AdcResult.ADCRESULT15 + Sum;
+        index += 16;
     }
     AdcRegs.INTSEL1N2.bit.INT1E = 0;
     AdcRegs.INTSEL1N2.bit.INT2E = 0;
@@ -162,6 +162,6 @@ unsigned int AdcConversion(void)
     while ((AdcRegs.SOCPRICTL.all & 31) != 1);
     AdcRegs.SOCPRICTL.bit.SOCPRIORITY = 0;
     while ((AdcRegs.SOCPRICTL.all & 31) != 0);
-    s5 = s2 / s4;
-    return s5;
+    Mean = Sum / SampleSize;
+    return Mean;
 }

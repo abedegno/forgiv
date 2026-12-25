@@ -15,10 +15,10 @@ unsigned int run_pv_ok_last = 0;
 /* every pass: conditions to run, then the run_mode functions */
 void task0(void)
 {
-    while (arm_pages_seen != 127) {
+    while (arm_pages_seen != ARM_PAGES_ALL) {
         os_wait(0);
     }
-    set_run_mode(0);
+    set_run_mode(RUN_WAIT);
     ups_clear();
     for (;;) {
         os_wait(0);
@@ -31,44 +31,44 @@ void task0(void)
             }
             trip_timer = 0;
         }
-        if ((((batt_ok != (long)run_batt_ok_last || pv_ok != (long)run_pv_ok_last) && run_mode != 1) || grid_connected != (long)run_grid_last) && ups.active == 0 && ups.active != 1) {
-            set_run_mode(0);
-            set_batt_mode(0);
-            stop_trace |= 64;
+        if ((((batt_ok != (long)run_batt_ok_last || pv_ok != (long)run_pv_ok_last) && run_mode != RUN_ON) || grid_connected != (long)run_grid_last) && ups.active == 0 && ups.active != 1) {
+            set_run_mode(RUN_WAIT);
+            set_batt_mode(BATT_IDLE);
+            stop_trace |= STOP_SOURCE_CHANGE;
             if (grid_connected != (long)run_grid_last) {
-                stop_trace |= 0x1000;
+                stop_trace |= STOP_GRID_CHANGE;
             }
             if (batt_ok != (long)run_batt_ok_last) {
-                stop_trace |= 0x2000;
+                stop_trace |= STOP_BATT_CHANGE;
             }
             if (pv_ok != (long)run_pv_ok_last) {
-                stop_trace |= 0x4000;
+                stop_trace |= STOP_PV_CHANGE;
             }
         }
         run_batt_ok_last = batt_ok;
         run_grid_last = grid_connected;
         run_pv_ok_last = pv_ok;
         bms_present_copy = bms_present;
-        if (((pv_ok == 1 && run_mode <= 1 && grid_connected == 1) || (batt_ok == 1 && batt_mode != 0 && batt_mode <= 5 && run_mode <= 1) || (pv_ok == 1 && run_mode == 1 && grid_connected == 0 && batt_ok == 1) || ups.active == 1) && (unused_mode_byte == 1 || unused_mode_byte == 2) && inverter_on == 1 && adc_zero_ready == 1) {
+        if (((pv_ok == 1 && run_mode <= RUN_ON && grid_connected == 1) || (batt_ok == 1 && batt_mode != BATT_IDLE && batt_mode <= BATT_DISCHARGE && run_mode <= RUN_ON) || (pv_ok == 1 && run_mode == RUN_ON && grid_connected == 0 && batt_ok == 1) || ups.active == 1) && (unused_mode_byte == 1 || unused_mode_byte == 2) && inverter_on == 1 && adc_zero_ready == 1) {
             run_enable = 1;
         } else if (ups.active != 1) {
             run_enable = 0;
-            set_run_mode(0);
-            set_batt_mode(0);
-            stop_trace |= 128;
+            set_run_mode(RUN_WAIT);
+            set_batt_mode(BATT_IDLE);
+            stop_trace |= STOP_NOT_ENABLED;
         }
         if (bms_update_pending != 0) {
-            set_run_mode(0);
-            set_batt_mode(0);
+            set_run_mode(RUN_WAIT);
+            set_batt_mode(BATT_IDLE);
         }
         switch (run_mode) {
-        case 0:
+        case RUN_WAIT:
             run_mode0_wait();
             break;
-        case 1:
+        case RUN_ON:
             run_mode1_run();
             break;
-        case 3:
+        case RUN_FAULT:
             run_mode3_fault();
             break;
         default:
@@ -86,9 +86,9 @@ void task0(void)
 void run_mode0_wait(void)
 {
     if (fault_any() != 0) {
-        set_run_mode(3);
+        set_run_mode(RUN_FAULT);
         if (warning_any() == 0) {
-            set_batt_mode(0);
+            set_batt_mode(BATT_IDLE);
         }
     }
     if (pv_bus_mode != (long)pv_bus_mode_now) {
@@ -169,7 +169,7 @@ void current_loop_clear(void)
 void pv_stage_stop(void)
 {
     pv_ctrl_clear();
-    mppt_state = 1;
+    mppt_state = MPPT_RESTART;
     pv_stage_on = 0;
     precharge_on = 0;
     pv1_backoff = 0;
@@ -201,17 +201,17 @@ void pv_stage_restart(void)
 void run_mode1_run(void)
 {
     if (fault_any() != 0) {
-        set_run_mode(3);
+        set_run_mode(RUN_FAULT);
         if (warning_any() == 0) {
-            set_batt_mode(0);
+            set_batt_mode(BATT_IDLE);
         }
     } else if (pv_bus_mode != (long)pv_bus_mode_now) {
-        mppt_state = 1;
+        mppt_state = MPPT_RESTART;
         dcdc_reset = 1;
         pv_bus_mode_now = pv_bus_mode;
     }
     if ((unsigned long)fabs((float)inv_p_now) > (unsigned long)(1200 * rated_power) >> 10) {
-        mppt_state = 1;
+        mppt_state = MPPT_RESTART;
         dcdc_reset = 1;
     }
 }
@@ -239,8 +239,8 @@ void set_run_mode(unsigned int mode)
     grid_v_derate_start = 2300;
     var_A7A9 = 0;
     clock_trim = 1024;
-    if (run_mode == 3) {
-        reconnect_ramp = 2;
+    if (run_mode == RUN_FAULT) {
+        reconnect_ramp = RAMP_ON;
     }
 }
 
@@ -248,20 +248,20 @@ void set_run_mode(unsigned int mode)
 void run_mode3_fault(void)
 {
     if (fault_any() == 0) {
-        set_run_mode(0);
-        set_batt_mode(0);
+        set_run_mode(RUN_WAIT);
+        set_batt_mode(BATT_IDLE);
     }
 }
 
 /* stops, then calls the boot loader at 0x3F5000 */
 void enter_update(void)
 {
-    unsigned long s2;
-    s2 = 0;
-    while (s2 < 100000) {
-        set_run_mode(0);
-        set_batt_mode(0);
-        s2 = 1 + s2;
+    unsigned long pass;
+    pass = 0;
+    while (pass < 100000) {
+        set_run_mode(RUN_WAIT);
+        set_batt_mode(BATT_IDLE);
+        pass = 1 + pass;
     }
     DINT;
     sub_3F5000();
@@ -314,9 +314,9 @@ void connect_grid_step(unsigned int step)
         if (batt_cal_request == 0) {
             relay_weld_check(1);
             if (bus_v_min_ref > bus_v + 200) {
-                set_run_mode(0);
-                set_batt_mode(0);
-                stop_trace |= 1024;
+                set_run_mode(RUN_WAIT);
+                set_batt_mode(BATT_IDLE);
+                stop_trace |= STOP_BUS_LOW_START;
                 return;
             }
         }
@@ -328,13 +328,13 @@ void connect_grid_step(unsigned int step)
 /* run_mode 1 */
 void run_start(void)
 {
-    run_mode = 1;
+    run_mode = RUN_ON;
     connect_step = 0;
     relay_fail_cnt = 0;
     power_limit = rated_power;
     fault_code = 0;
     has_run = 1;
-    if (reconnect_ramp < 2) {
+    if (reconnect_ramp < RAMP_ON) {
         reconnect_ramp++;
     }
     charge_i_ref = 0;
@@ -360,8 +360,8 @@ void connect_eps_step(unsigned int step)
         return;
     case 4:
         if (bus_v_min_ref > bus_v + 200) {
-            set_run_mode(0);
-            set_batt_mode(0);
+            set_run_mode(RUN_WAIT);
+            set_batt_mode(BATT_IDLE);
             return;
         }
         run_start();

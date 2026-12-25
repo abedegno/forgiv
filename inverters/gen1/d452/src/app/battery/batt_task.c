@@ -7,11 +7,11 @@ extern void warning_set(unsigned int bits);
 extern void warning_clear(unsigned int bits);
 
 // ebss-begin
-unsigned int last_batt_power_mode = 0;
-unsigned int last_pv_ok = 0;
-unsigned int overload_cnt1 = 0;
-unsigned int last_charge_active = 0;
 unsigned int last_discharge_active = 0;
+unsigned int last_pv_ok = 0;
+unsigned int last_batt_power_mode = 0;
+unsigned int last_charge_active = 0;
+unsigned int batt_unused2;
 unsigned int last_run_mode = 0;
 unsigned int taper_cnt = 0;
 unsigned int charge_step_mode1 = 1;
@@ -28,44 +28,44 @@ unsigned int overload_cnt3 = 0;
 unsigned int overload_cnt2 = 0;
 unsigned int var_AC2B = 0;
 unsigned int batt_unused1;
-unsigned int batt_unused2;
-unsigned long batt_i_calc = 0;
-unsigned long full_time = 0;
+unsigned int overload_cnt1 = 0;
 unsigned long charge_hold = 0;
 long discharge_p_ref = 0;
 unsigned long no_overload_time = 0;
+unsigned long batt_i_calc = 0;
+unsigned long full_time = 0;
 // ebss-end
 
 /* clears dcdc_mode and the DC converter's loops */
 void dcdc_off(void)
 {
-    dcdc_mode = 0;
+    dcdc_mode = DCDC_OFF;
     dcdc_ctrl_clear();
 }
 
 /* the only setter with the BMS alarm rules */
 void set_batt_mode(unsigned int mode)
 {
-    if ((bms_alarm & 8) && mode == 5 && charge_active != 1) {
+    if ((bms_alarm & BMS_ALARM_NO_DISCHARGE) && mode == BATT_DISCHARGE && charge_active != 1) {
         return;
     }
-    if ((bms_alarm & 4)) {
-        if (mode != 0 && mode <= 4) {
+    if ((bms_alarm & BMS_ALARM_NO_CHARGE)) {
+        if (mode != BATT_IDLE && mode <= BATT_FLOAT) {
             return;
         }
-        if (charge_active == 1 && mode == 5) {
+        if (charge_active == 1 && mode == BATT_DISCHARGE) {
             return;
         } else {
             ;
         }
     }
-    if (run_mode != 1 && batt_mode != (long)mode && (pv_ok != 1 || run_enable != 1 || grid_connected != 1 || (hr176 & 4))) {
+    if (run_mode != RUN_ON && batt_mode != (long)mode && (pv_ok != 1 || run_enable != 1 || grid_connected != 1 || (hr176 & HR176_NO_WAIT))) {
         connect_restart();
     }
     if (batt_ok == 1) {
         batt_mode = mode;
     } else {
-        batt_mode = 7;
+        batt_mode = BATT_ABSENT;
     }
     dcdc_off();
 }
@@ -75,8 +75,8 @@ void batt_mode_select(void)
 {
     if (fault_any() == 0 && warning_any() == 0) {
         if (batt_cal_request == 1) {
-            if (batt_mode == 0 || batt_mode > 4) {
-                set_batt_mode(1);
+            if (batt_mode == BATT_IDLE || batt_mode > BATT_FLOAT) {
+                set_batt_mode(BATT_CHARGE_START);
             }
             last_pv_ok = 0;
             last_charge_active = 0;
@@ -85,70 +85,70 @@ void batt_mode_select(void)
             last_run_mode = 0;
         } else {
             if (grid_connected == 0) {
-                if (batt_mode == 0 || (last_pv_ok != (long)pv_ok && run_mode != 1)) {
-                    if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == 1 && soc >= soc_low_latch + 1) || battery_type == 0) && batt_state_arm < 3) {
-                        if (batt_mode != 5) {
-                            set_batt_mode(5);
+                if (batt_mode == BATT_IDLE || (last_pv_ok != (long)pv_ok && run_mode != RUN_ON)) {
+                    if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == BATT_TYPE_LITHIUM && soc >= soc_low_latch + 1) || battery_type == BATT_TYPE_LEAD) && batt_state_arm < 3) {
+                        if (batt_mode != BATT_DISCHARGE) {
+                            set_batt_mode(BATT_DISCHARGE);
                         }
                     } else if (pv_ok == 1 && batt_full == 0) {
-                        if (batt_mode == 0 || batt_mode > 4) {
-                            set_batt_mode(1);
+                        if (batt_mode == BATT_IDLE || batt_mode > BATT_FLOAT) {
+                            set_batt_mode(BATT_CHARGE_START);
                         }
-                    } else if (batt_mode != 0) {
-                        set_batt_mode(0);
+                    } else if (batt_mode != BATT_IDLE) {
+                        set_batt_mode(BATT_IDLE);
                     }
                 }
             } else if (charge_active == 1) {
-                if (batt_mode == 0 || last_charge_active != (long)charge_active || last_run_mode != (long)run_mode) {
+                if (batt_mode == BATT_IDLE || last_charge_active != (long)charge_active || last_run_mode != (long)run_mode) {
                     if (batt_full == 0) {
-                        if (run_mode == 1 || pv_ok == 1) {
-                            if (batt_mode == 0 || batt_mode > 4) {
-                                set_batt_mode(1);
+                        if (run_mode == RUN_ON || pv_ok == 1) {
+                            if (batt_mode == BATT_IDLE || batt_mode > BATT_FLOAT) {
+                                set_batt_mode(BATT_CHARGE_START);
                             }
-                        } else if (batt_mode != 5) {
-                            set_batt_mode(5);
+                        } else if (batt_mode != BATT_DISCHARGE) {
+                            set_batt_mode(BATT_DISCHARGE);
                         }
-                    } else if (batt_mode != 0) {
-                        set_batt_mode(0);
+                    } else if (batt_mode != BATT_IDLE) {
+                        set_batt_mode(BATT_IDLE);
                     }
                 }
             } else if (discharge_active == 1) {
-                if (batt_mode == 0 || last_discharge_active != (long)discharge_active) {
-                    if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == 1 && soc >= soc_low_latch + 1) || battery_type == 0) && batt_state_arm < 3) {
-                        if (batt_mode != 5) {
-                            set_batt_mode(5);
+                if (batt_mode == BATT_IDLE || last_discharge_active != (long)discharge_active) {
+                    if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == BATT_TYPE_LITHIUM && soc >= soc_low_latch + 1) || battery_type == BATT_TYPE_LEAD) && batt_state_arm < 3) {
+                        if (batt_mode != BATT_DISCHARGE) {
+                            set_batt_mode(BATT_DISCHARGE);
                         }
-                    } else if (batt_mode != 0) {
-                        set_batt_mode(0);
+                    } else if (batt_mode != BATT_IDLE) {
+                        set_batt_mode(BATT_IDLE);
                     }
                 }
             } else if (pv_ok == 1) {
                 if (batt_full == 0) {
-                    if (batt_mode == 0 || batt_mode > 4) {
-                        set_batt_mode(1);
+                    if (batt_mode == BATT_IDLE || batt_mode > BATT_FLOAT) {
+                        set_batt_mode(BATT_CHARGE_START);
                     }
-                } else if (batt_mode != 0) {
-                    set_batt_mode(0);
+                } else if (batt_mode != BATT_IDLE) {
+                    set_batt_mode(BATT_IDLE);
                 }
             } else if (pv_power_override > 300) {
                 if (batt_full == 0) {
-                    if (run_mode == 1) {
-                        if (batt_mode == 0 || batt_mode > 4) {
-                            set_batt_mode(1);
+                    if (run_mode == RUN_ON) {
+                        if (batt_mode == BATT_IDLE || batt_mode > BATT_FLOAT) {
+                            set_batt_mode(BATT_CHARGE_START);
                         }
-                    } else if (batt_mode != 5) {
-                        set_batt_mode(5);
+                    } else if (batt_mode != BATT_DISCHARGE) {
+                        set_batt_mode(BATT_DISCHARGE);
                     }
-                } else if (batt_mode != 0) {
-                    set_batt_mode(0);
+                } else if (batt_mode != BATT_IDLE) {
+                    set_batt_mode(BATT_IDLE);
                 }
-            } else if (batt_mode == 0 || last_pv_ok != (long)pv_ok || last_charge_active != (long)charge_active || last_discharge_active != (long)discharge_active || last_batt_power_mode != (long)batt_power_mode) {
-                if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == 1 && soc >= soc_low_latch + 1) || battery_type == 0) && batt_state_arm < 3 && batt_power_mode == 1) {
-                    if (batt_mode != 5) {
-                        set_batt_mode(5);
+            } else if (batt_mode == BATT_IDLE || last_pv_ok != (long)pv_ok || last_charge_active != (long)charge_active || last_discharge_active != (long)discharge_active || last_batt_power_mode != (long)batt_power_mode) {
+                if (batt_v >= batt_low_v_limit + batt_low_v_raise && ((battery_type == BATT_TYPE_LITHIUM && soc >= soc_low_latch + 1) || battery_type == BATT_TYPE_LEAD) && batt_state_arm < 3 && batt_power_mode == 1) {
+                    if (batt_mode != BATT_DISCHARGE) {
+                        set_batt_mode(BATT_DISCHARGE);
                     }
-                } else if (batt_mode != 0) {
-                    set_batt_mode(0);
+                } else if (batt_mode != BATT_IDLE) {
+                    set_batt_mode(BATT_IDLE);
                 }
             }
             last_pv_ok = pv_ok;
@@ -164,9 +164,9 @@ void batt_mode_select(void)
 void batt_mode0_idle(void)
 {
     if (warning_any() != 0) {
-        set_batt_mode(6);
+        set_batt_mode(BATT_STOPPED);
     } else if (fault_any() != 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     dcdc_off();
 }
@@ -175,14 +175,14 @@ void batt_mode0_idle(void)
 void batt_mode1_charge(void)
 {
     if (warning_any() != 0) {
-        set_batt_mode(6);
+        set_batt_mode(BATT_STOPPED);
     } else if (fault_any() != 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     batt_v_target = batt_high_v_limit;
     charge_hold = 0;
     if (batt_v >= (unsigned int)((unsigned long)batt_high_v_limit * 80 / 100)) {
-        batt_mode = 2;
+        batt_mode = BATT_CHARGE_MAIN;
     }
 }
 
@@ -190,13 +190,13 @@ void batt_mode1_charge(void)
 void batt_mode2_charge(void)
 {
     if (warning_any() != 0) {
-        set_batt_mode(6);
+        set_batt_mode(BATT_STOPPED);
     } else if (fault_any() != 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     charge_hold = 0;
-    if (batt_v >= batt_high_v_limit || (battery_type == 1 && soc == 100)) {
-        batt_mode = 3;
+    if (batt_v >= batt_high_v_limit || (battery_type == BATT_TYPE_LITHIUM && soc == 100)) {
+        batt_mode = BATT_CHARGE_END;
         batt_v_target = batt_v + 10;
     }
 }
@@ -205,16 +205,16 @@ void batt_mode2_charge(void)
 void batt_mode3_charge(void)
 {
     if (warning_any() != 0) {
-        set_batt_mode(6);
+        set_batt_mode(BATT_STOPPED);
     } else if (fault_any() != 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     charge_hold += 1;
-    if (battery_type == 1 && soc == 100 && charge_hold > 30000) {
+    if (battery_type == BATT_TYPE_LITHIUM && soc == 100 && charge_hold > 30000) {
         charge_hold = 0;
         batt_full = 1;
         full_soc = soc;
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     if (charge_batt_i > -100) {
         if (charge_i_ref < charge_batt_i - 50) {
@@ -222,12 +222,12 @@ void batt_mode3_charge(void)
             if (taper_cnt > 15000) {
                 taper_cnt = 0;
                 charge_hold = 0;
-                if (battery_type == 1) {
+                if (battery_type == BATT_TYPE_LITHIUM) {
                     batt_full = 1;
                     full_soc = soc;
-                    set_batt_mode(0);
+                    set_batt_mode(BATT_IDLE);
                 } else {
-                    batt_mode = 4;
+                    batt_mode = BATT_FLOAT;
                 }
             }
         } else {
@@ -242,15 +242,15 @@ void batt_mode3_charge(void)
 void batt_mode4_float(void)
 {
     if (warning_any() != 0) {
-        set_batt_mode(6);
+        set_batt_mode(BATT_STOPPED);
     } else if (fault_any() != 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     charge_hold += 1;
     if (charge_hold > 30000) {
         charge_hold = 0;
         batt_full = 1;
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
 }
 
@@ -258,14 +258,14 @@ void batt_mode4_float(void)
 void batt_mode5_discharge(void)
 {
     if (warning_any() != 0) {
-        set_batt_mode(6);
+        set_batt_mode(BATT_STOPPED);
     } else if (fault_any() != 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
-    if (run_mode == 1) {
-        if (battery_type == 1 && soc <= soc_min) {
+    if (run_mode == RUN_ON) {
+        if (battery_type == BATT_TYPE_LITHIUM && soc <= soc_min) {
             soc_low_latch = soc_min;
-            set_batt_mode(0);
+            set_batt_mode(BATT_IDLE);
         } else if (batt_v < batt_low_v_limit) {
             soc_low_latch = soc;
             if (soc_low_latch >= soc_min + 3) {
@@ -277,7 +277,7 @@ void batt_mode5_discharge(void)
             if (batt_state_arm < 10) {
                 batt_state_arm++;
             }
-            set_batt_mode(0);
+            set_batt_mode(BATT_IDLE);
             batt_low_v_raise += 100;
             if (batt_low_v_raise > 300) {
                 batt_low_v_raise = 300;
@@ -290,7 +290,7 @@ void batt_mode5_discharge(void)
 void batt_mode6_fault(void)
 {
     if (warning_any() == 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     dcdc_off();
 }
@@ -310,9 +310,9 @@ void charge_i_ref_step(void)
             if (dcdc_i_max > -charge_i_ref) {
                 charge_i_ref--;
             }
-        } else if (ct_step_mode1 != 0) {
-            if (ct_step_mode1 == 1) {
-                ct_step_mode1 = 2;
+        } else if (ct_step_mode1 != CT_STEP_OFF) {
+            if (ct_step_mode1 == CT_STEP_NEW) {
+                ct_step_mode1 = CT_STEP_USED;
                 if (ct_power < 0 || (inv_p_now < 0 && pv_power_override <= 300)) {
                     if (ct_power < -5000) {
                         charge_step_mode1 = 50;
@@ -344,8 +344,8 @@ void charge_i_ref_step(void)
                 }
             }
         } else if (batt_power_mode == 0) {
-            if (ct_step_mode0 == 1) {
-                ct_step_mode0 = 2;
+            if (ct_step_mode0 == CT_STEP_NEW) {
+                ct_step_mode0 = CT_STEP_USED;
                 if (ct_power <= 0) {
                     if (ct_power < -5000) {
                         charge_step_mode0 = 50;
@@ -404,9 +404,9 @@ void discharge_i_ref_step(void)
             discharge_i_ref = 0;
         }
     } else if (dcdc_p < discharge_p_max && batt_i < batt_i_limit && bus_v < bus_v_ref + 200) {
-        if (ct_step_mode1 != 0) {
-            if (ct_step_mode1 == 1) {
-                ct_step_mode1 = 2;
+        if (ct_step_mode1 != CT_STEP_OFF) {
+            if (ct_step_mode1 == CT_STEP_NEW) {
+                ct_step_mode1 = CT_STEP_USED;
                 if (ct_power > 0) {
                     if (ct_power > 5000) {
                         discharge_step = 50;
@@ -488,7 +488,7 @@ void charge_ctrl_clear(void)
     charge_bus_i = 0;
     charge_bus_i_rem = 0;
     charge_bus_i_last = 0;
-    if (dcdc_mode != 2) {
+    if (dcdc_mode != DCDC_DISCHARGE) {
         hv_precharge_duty = 0;
         hv_precharge_done = 0;
     }
@@ -509,14 +509,14 @@ void dcdc_ctrl_clear(void)
 void dcdc_start_charge(void)
 {
     dcdc_ctrl_clear();
-    dcdc_mode = 1;
+    dcdc_mode = DCDC_CHARGE;
 }
 
 /* dcdc_mode 2 */
 void dcdc_start_discharge(void)
 {
     dcdc_ctrl_clear();
-    dcdc_mode = 2;
+    dcdc_mode = DCDC_DISCHARGE;
 }
 
 /* warning bit 1 */
@@ -563,7 +563,7 @@ void charger_temp_check(void)
 /* warning bit 6; the limit is 5.0 C higher for lithium */
 void batt_temp_check(void)
 {
-    if ((module_h & 16)) {
+    if ((module_h & MODH_NO_BATT_TEMP)) {
         warning_clear(WARN_BATT_TEMP);
     } else if (batt_temp > battery_type * 50 + 500) {
         if (batt_temp_cnt >= 20) {
@@ -607,21 +607,21 @@ void batt_vars_clear(void)
 void task2(void)
 {
     unsigned int events;
-    while (arm_pages_seen != 127) {
+    while (arm_pages_seen != ARM_PAGES_ALL) {
         os_wait(0);
     }
-    set_batt_mode(0);
+    set_batt_mode(BATT_IDLE);
     for (;;) {
         events = os_wait(0);
         led_div++;
-        if ((led_div >= 15 && battery_type == 1) || (led_div >= 50 && battery_type == 0)) {
+        if ((led_div >= 15 && battery_type == BATT_TYPE_LITHIUM) || (led_div >= 50 && battery_type == BATT_TYPE_LEAD)) {
             led_div = 0;
-            led_set(2);
+            led_set(PIN_TOGGLE);
         }
         if (batt_cal_request != (long)last_cal_state) {
-            set_run_mode(0);
-            set_batt_mode(0);
-            stop_trace |= 1;
+            set_run_mode(RUN_WAIT);
+            set_batt_mode(BATT_IDLE);
+            stop_trace |= STOP_CAL_CHANGE;
         }
         if (batt_cal_request == 1) {
             bms_good_cnt = 5;
@@ -636,37 +636,37 @@ void task2(void)
                     if (full_time < 900000) {
                         full_time += 1;
                     }
-                    if ((battery_type == 1 && full_soc > soc + 2) || (battery_type == 0 && batt_v < (unsigned int)((unsigned long)batt_high_v_limit * 93 / 100)) || full_time >= 900000) {
+                    if ((battery_type == BATT_TYPE_LITHIUM && full_soc > soc + 2) || (battery_type == BATT_TYPE_LEAD && batt_v < (unsigned int)((unsigned long)batt_high_v_limit * 93 / 100)) || full_time >= 900000) {
                         batt_full = 0;
                     }
                 } else {
                     full_time = 0;
                 }
-                if ((battery_type == 1 && bms_good_cnt >= 5 && (bms_status & 3) > 0) || battery_type == 0 || batt_cal_request == 1) {
+                if ((battery_type == BATT_TYPE_LITHIUM && bms_good_cnt >= 5 && (bms_status & BMS_STATUS_LOW2) > 0) || battery_type == BATT_TYPE_LEAD || batt_cal_request == 1) {
                     batt_mode_select();
                 }
                 pv_curtail = 0;
-                if (dcdc_mode == 1 && charge_lv_duty == 766) {
+                if (dcdc_mode == DCDC_CHARGE && charge_lv_duty == LV_DUTY_FULL) {
                     charge_i_ref_step();
-                } else if (dcdc_mode == 2 && discharge_lv_duty == 766) {
+                } else if (dcdc_mode == DCDC_DISCHARGE && discharge_lv_duty == LV_DUTY_FULL) {
                     discharge_i_ref_step();
                 } else {
                     charge_i_ref = 0;
                     discharge_i_ref = 0;
                 }
-                if (battery_type == 1 && bms_good_cnt >= 5 && (bms_status & 3) == 0 && batt_cal_request == 0) {
+                if (battery_type == BATT_TYPE_LITHIUM && bms_good_cnt >= 5 && (bms_status & BMS_STATUS_LOW2) == 0 && batt_cal_request == 0) {
                     warning_set(WARN_BMS_STATUS);
                 } else {
                     warning_clear(WARN_BMS_STATUS);
                 }
-                if (battery_type == 1) {
-                    if ((batt_mode != 0 && batt_mode <= 4) || charge_active == 1) {
-                        if ((bms_alarm & 4)) {
+                if (battery_type == BATT_TYPE_LITHIUM) {
+                    if ((batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT) || charge_active == 1) {
+                        if ((bms_alarm & BMS_ALARM_NO_CHARGE)) {
                             batt_full = 1;
                             full_soc = soc;
-                            set_batt_mode(0);
+                            set_batt_mode(BATT_IDLE);
                         }
-                    } else if (batt_mode == 5 && charge_active == 0 && (bms_alarm & 8)) {
+                    } else if (batt_mode == BATT_DISCHARGE && charge_active == 0 && (bms_alarm & BMS_ALARM_NO_DISCHARGE)) {
                         soc_low_latch = soc;
                         if (soc_low_latch >= soc_min + 3) {
                             soc_low_latch = soc_min + 3;
@@ -674,29 +674,29 @@ void task2(void)
                         if (soc_low_latch <= soc_min) {
                             soc_low_latch = soc_min;
                         }
-                        set_batt_mode(0);
+                        set_batt_mode(BATT_IDLE);
                     }
                 }
                 switch (batt_mode) {
-                case 0:
+                case BATT_IDLE:
                     batt_mode0_idle();
                     break;
-                case 1:
+                case BATT_CHARGE_START:
                     batt_mode1_charge();
                     break;
-                case 2:
+                case BATT_CHARGE_MAIN:
                     batt_mode2_charge();
                     break;
-                case 3:
+                case BATT_CHARGE_END:
                     batt_mode3_charge();
                     break;
-                case 4:
+                case BATT_FLOAT:
                     batt_mode4_float();
                     break;
-                case 5:
+                case BATT_DISCHARGE:
                     batt_mode5_discharge();
                     break;
-                case 6:
+                case BATT_STOPPED:
                     batt_mode6_fault();
                     break;
                 default:
@@ -713,11 +713,11 @@ void task2(void)
             batt_warning = 0;
             batt_ok = 0;
             batt_vars_clear();
-            if (batt_mode != 7) {
-                set_batt_mode(7);
+            if (batt_mode != BATT_ABSENT) {
+                set_batt_mode(BATT_ABSENT);
             }
         }
-        if (batt_mode == 5) {
+        if (batt_mode == BATT_DISCHARGE) {
             batt_i_calc = (long)batt_capacity * discharge_limit;
         } else {
             if (batt_v <= 4800) {
@@ -734,13 +734,13 @@ void task2(void)
         }
         batt_i_limit = batt_i_calc;
         batt_i_limit = clamp(0, batt_i_limit, 5000);
-        if (batt_cal_request == 0 && battery_type == 1 && ((bms_full_poll == 1 && batt_mode != 0 && batt_mode <= 4) || bms_full_poll == 2) && batt_i_limit > bms_hr25) {
+        if (batt_cal_request == 0 && battery_type == BATT_TYPE_LITHIUM && ((bms_full_poll == BMS_POLL_FULL && batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT) || bms_full_poll == BMS_POLL_SPLIT) && batt_i_limit > bms_hr25) {
             batt_i_limit = bms_hr25;
         }
-        if (batt_mode == 5) {
+        if (batt_mode == BATT_DISCHARGE) {
             discharge_p_max = (long)batt_i_limit * 50 / 10;
             charge_p_max = 25000;
-        } else if (batt_mode != 0 && batt_mode <= 4) {
+        } else if (batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT) {
             discharge_p_max = 25000;
             charge_p_max = (long)batt_i_limit * 50 / 10;
         } else {
@@ -753,7 +753,7 @@ void task2(void)
         if (charge_p_max > 25000) {
             charge_p_max = 25000;
         }
-        if (batt_mode == 1 || (batt_mode == 5 && run_mode != 1)) {
+        if (batt_mode == BATT_CHARGE_START || (batt_mode == BATT_DISCHARGE && run_mode != RUN_ON)) {
             dcdc_i_max = 190;
         } else {
             dcdc_i_max = 1900;
@@ -763,7 +763,7 @@ void task2(void)
         } else {
             discharge_p_ref = 25000;
         }
-        if (inv_state == 2 && grid_connected == 0 && run_mode == 1) {
+        if (inv_state == INV_EPS && grid_connected == 0 && run_mode == RUN_ON) {
             if (ups.active == 1) {
                 ups_run_time = 0;
                 ups_run_time2 = 0;
@@ -775,7 +775,7 @@ void task2(void)
                     ups_run_time2++;
                 }
             }
-        } else if (run_mode != 1) {
+        } else if (run_mode != RUN_ON) {
             ups_run_time = 0;
             ups_run_time2 = 0;
         }
@@ -790,7 +790,7 @@ void task2(void)
                     }
                     fault_set(FAULT_OVERLOAD);
                     overload_wait = 2000;
-                    overload_trace |= 2;
+                    overload_trace |= OVL_200;
                 }
             }
         } else if (dcdc_p > (15 * discharge_p_ref) / 10 || eps_p_arm > (15 * discharge_p_ref) / 10) {
@@ -804,7 +804,7 @@ void task2(void)
                         overload_cnt++;
                     }
                     fault_set(FAULT_OVERLOAD);
-                    overload_trace |= 4;
+                    overload_trace |= OVL_150;
                 }
             }
         } else if (dcdc_p > 11 * discharge_p_ref / 10 || eps_p_arm > 11 * discharge_p_ref / 10) {
@@ -818,14 +818,14 @@ void task2(void)
                         overload_cnt++;
                     }
                     fault_set(FAULT_OVERLOAD);
-                    overload_trace |= 8;
+                    overload_trace |= OVL_110;
                 }
             }
         } else {
             overload_cnt3 = 0;
             overload_cnt2 = 0;
             var_AC2B = 0;
-            if (run_mode == 1) {
+            if (run_mode == RUN_ON) {
                 if (no_overload_time < 30000) {
                     no_overload_time += 1;
                 } else {

@@ -6,12 +6,12 @@
 #include "globals.h"
 
 // ebss-begin
-unsigned int arm_settings_ready = 0;
+unsigned int meter_ct_age = 0;
 unsigned int last_ct_age = 0;
 unsigned int last_soc_force_adjust = 0;
 unsigned int bms_relay_part = 0;
 unsigned int bms_relay_idx = 0;
-unsigned int meter_ct_age = 0;
+unsigned int arm_settings_ready = 0;
 unsigned int arm_rx_idle_cnt = 0;
 unsigned int arm_last_crc = 0;
 // ebss-end
@@ -103,7 +103,7 @@ void arm_tx_build(unsigned int off, unsigned int page)
         arm_tx_frame[off++] = (int)(rated_power >> 16) & 255;
         arm_tx_frame[off++] = (int)(rated_power >> 8) & 255;
         arm_tx_frame[off++] = rated_power & 255;
-        if (battery_type == 1 && bms_full_poll != 0) {
+        if (battery_type == BATT_TYPE_LITHIUM && bms_full_poll != BMS_POLL_SHORT) {
             arm_tx_frame[off++] = (bms_capacity & 0xFF00) >> 8;
             arm_tx_frame[off++] = bms_capacity & 255;
         } else {
@@ -154,11 +154,11 @@ void arm_tx_build(unsigned int off, unsigned int page)
         arm_tx_frame[off++] = bms_serial[8] & 255;
         arm_tx_frame[off++] = bms_serial[9] & 255;
     } else if (arm_tx_page == 4) {
-        if (auto_test_result == 5) {
-            auto_test_state = 0;
+        if (auto_test_result == AT_FINISHED) {
+            auto_test_state = AT_OFF;
         }
-        if (auto_test_result == 3 || auto_test_result == 4) {
-            auto_test_state = 0;
+        if (auto_test_result == AT_NOT_TESTED || auto_test_result == AT_FAILED) {
+            auto_test_state = AT_OFF;
         }
         arm_tx_frame[off++] = auto_test_state & 255;
         arm_tx_frame[off++] = auto_test_item & 255;
@@ -261,23 +261,23 @@ void model_limits_set(void)
     connect_restart();
     fault_word = 0;
     batt_warning = 0;
-    set_run_mode(0);
-    set_batt_mode(0);
+    set_run_mode(RUN_WAIT);
+    set_batt_mode(BATT_IDLE);
     batt_vars_clear();
     grid_v_hyst = 20;
     grid_f_hyst = 0;
-    if (grid_code == 4) {
-        reconnect_ramp = 2;
+    if (grid_code == GRID_CODE_ITALY) {
+        reconnect_ramp = RAMP_ON;
     } else {
-        reconnect_ramp = 0;
+        reconnect_ramp = RAMP_NONE;
     }
 }
 
 /* settings pages 0 to 6 */
 void arm_rx_parse(unsigned int off)
 {
-    unsigned int s2;
-    s2 = 0;
+    unsigned int relay_flag;
+    relay_flag = 0;
     if (arm_rx_frame[off] == 0) {
         off++;
         grid_code = arm_rx_frame[off];
@@ -331,7 +331,7 @@ void arm_rx_parse(unsigned int off)
         off++;
         batt_capacity = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
         off += 2;
-        if (battery_type == 1 && bms_full_poll != 0 && bms_good_cnt >= 5) {
+        if (battery_type == BATT_TYPE_LITHIUM && bms_full_poll != BMS_POLL_SHORT && bms_good_cnt >= 5) {
             batt_capacity = bms_capacity;
         }
         charger_temp = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
@@ -340,7 +340,7 @@ void arm_rx_parse(unsigned int off)
         off += 2;
         batt_temp = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
         off += 2;
-        arm_pages_seen |= 1;
+        arm_pages_seen |= ARM_PAGE0_SEEN;
     } else if (arm_rx_frame[off] == 1) {
         off++;
         eps_p_arm = ((unsigned long)((arm_rx_frame[off] << 8) + arm_rx_frame[off + 1]) << 16 & 0xFFFF0000) + ((arm_rx_frame[off + 2] << 8) + arm_rx_frame[off + 3]);
@@ -381,13 +381,13 @@ void arm_rx_parse(unsigned int off)
         off += 2;
         f_high_in_time = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
         off += 2;
-        if (auto_test_state == 0) {
+        if (auto_test_state == AT_OFF) {
             auto_test_state = arm_rx_frame[off];
             off++;
         } else {
             off++;
         }
-        arm_pages_seen |= 2;
+        arm_pages_seen |= ARM_PAGE1_SEEN;
     } else if (arm_rx_frame[off] == 2) {
         off++;
         f_low_in_time = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
@@ -429,7 +429,7 @@ void arm_rx_parse(unsigned int off)
         enable_60hz = arm_rx_frame[off];
         off++;
         soc_force_adjust = arm_rx_frame[off];
-        if (battery_type == 0) {
+        if (battery_type == BATT_TYPE_LEAD) {
             soc_force_adjust = 0;
         }
         if (soc_force_adjust != 0 && last_soc_force_adjust == 0) {
@@ -439,7 +439,7 @@ void arm_rx_parse(unsigned int off)
         off++;
         meter_ct_age = arm_rx_frame[off];
         off++;
-        arm_pages_seen |= 4;
+        arm_pages_seen |= ARM_PAGE2_SEEN;
     } else if (arm_rx_frame[off] == 3) {
         off++;
         hr130 = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
@@ -480,7 +480,7 @@ void arm_rx_parse(unsigned int off)
         off++;
         hr178 = arm_rx_frame[off];
         off++;
-        arm_pages_seen |= 8;
+        arm_pages_seen |= ARM_PAGE3_SEEN;
     } else if (arm_rx_frame[off] == 4) {
         off++;
         meter_ct_age = arm_rx_frame[off];
@@ -519,7 +519,7 @@ void arm_rx_parse(unsigned int off)
         off++;
         page4_byte22 = arm_rx_frame[off];
         off++;
-        arm_pages_seen |= 16;
+        arm_pages_seen |= ARM_PAGE4_SEEN;
     } else if (arm_rx_frame[off] == 5) {
         off++;
         cal_gain0 = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
@@ -550,7 +550,7 @@ void arm_rx_parse(unsigned int off)
         off++;
         hr201_request = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
         off += 2;
-        arm_pages_seen |= 32;
+        arm_pages_seen |= ARM_PAGE5_SEEN;
     } else if (arm_rx_frame[off] == 6) {
         off++;
         cal_gain6 = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
@@ -565,9 +565,9 @@ void arm_rx_parse(unsigned int off)
         off += 2;
         cal_offset8 = (arm_rx_frame[off] << 8) + arm_rx_frame[off + 1];
         off += 2;
-        s2 = arm_rx_frame[off];
+        relay_flag = arm_rx_frame[off];
         off++;
-        if (s2 == 1) {
+        if (relay_flag == 1) {
             bms_relay.request = 1;
             bms_relay.dev = arm_rx_frame[off];
             off++;
@@ -582,7 +582,7 @@ void arm_rx_parse(unsigned int off)
             bms_relay.count_l = arm_rx_frame[off];
             off++;
         }
-        arm_pages_seen |= 64;
+        arm_pages_seen |= ARM_PAGE6_SEEN;
     }
 }
 
@@ -600,11 +600,11 @@ void task5(void)
             os_tcb[5].count = 0;
             os_tcb[5].period = 60;
         } else {
-            for (i = 0; i < 45; i++) {
+            for (i = 0; i < ARM_FRAME_LEN; i++) {
                 arm_tx_frame[i] = 0;
             }
             if (SciaRegs.SCIHBAUD != 2) {
-                arm_tx_frame[0] = 68;
+                arm_tx_frame[0] = ARM_FRAME_TO_ARM;
                 arm_tx_frame[1] = run_mode;
                 arm_tx_frame[2] = batt_mode;
                 arm_tx_frame[3] = (fault_word >> 24) & 255;
@@ -620,15 +620,15 @@ void task5(void)
                 arm_tx_frame[11] = peek_value & 255;
                 arm_tx_build(12, arm_tx_page);
                 arm_tx_page++;
-                if (arm_tx_page > 5) {
-                    if (auto_test_state == 0) {
+                if (arm_tx_page > ARM_TX_LAST_PAGE) {
+                    if (auto_test_state == AT_OFF) {
                         arm_tx_page = 0;
-                    } else if (arm_tx_page > 5) {
+                    } else if (arm_tx_page > ARM_TX_LAST_PAGE) {
                         arm_tx_page = 0;
                     }
                 }
-                crc = crc16(arm_tx_frame, 43);
-                arm_tx_frame[43] = crc >> 8;
+                crc = crc16(arm_tx_frame, ARM_FRAME_CRC);
+                arm_tx_frame[ARM_FRAME_CRC] = crc >> 8;
                 arm_tx_frame[44] = crc & 255;
                 arm_tx_idx = 0;
                 SciaRegs.SCICTL2.bit.TXINTENA = 1;
@@ -644,22 +644,22 @@ void task5(void)
 /* receives settings frames; fault FAULT_ARM_LINK after a silence */
 void task4(void)
 {
-    unsigned int s1;
+    unsigned int events;
     unsigned int empty;
     unsigned int c;
     unsigned int crc;
     unsigned int good;
     good = 0;
-    ring_reset(0, 45);
+    ring_reset(0, ARM_FRAME_LEN);
     for (;;) {
-        s1 = os_wait(0);
+        events = os_wait(0);
         if (bms_update_active == 1) {
             fault_clear(FAULT_ARM_LINK);
         } else {
-            if ((s1 & 8)) {
+            if ((events & EVM_ARM_FRAME)) {
                 while ((empty = ring_read(0, &c)) == 0) {
                     if (arm_rx_idx == 0) {
-                        if (c == 'C') {
+                        if (c == ARM_FRAME_FROM_ARM) {
                             arm_rx_frame[0] = c;
                             if (arm_rx_idx < 200) {
                                 arm_rx_idx++;
@@ -667,59 +667,59 @@ void task4(void)
                                 arm_rx_idx = 0;
                             }
                         }
-                    } else if (arm_rx_idx < 45) {
+                    } else if (arm_rx_idx < ARM_FRAME_LEN) {
                         arm_rx_frame[arm_rx_idx] = c;
                         arm_rx_idx++;
                     }
                 }
-                crc = (arm_rx_frame[43] << 8) + arm_rx_frame[44];
-                if (crc == (long)crc16(arm_rx_frame, 43)) {
+                crc = (arm_rx_frame[ARM_FRAME_CRC] << 8) + arm_rx_frame[44];
+                if (crc == (long)crc16(arm_rx_frame, ARM_FRAME_CRC)) {
                     if (arm_last_crc != (long)crc) {
                         arm_last_crc = crc;
-                        if (arm_rx_frame[1] == 4) {
+                        if (arm_rx_frame[1] == RUN_UPDATE) {
                             enter_update();
                         }
-                        fault_word = (fault_word & 0xFFFFF03F) + (arm_rx_frame[2] << 4);
+                        fault_word = (fault_word & FAULT_DSP_BITS) + (arm_rx_frame[2] << 4);
                         if (fault_any() != 0) {
-                            set_run_mode(3);
+                            set_run_mode(RUN_FAULT);
                             if (warning_any() == 0) {
-                                set_batt_mode(0);
+                                set_batt_mode(BATT_IDLE);
                             }
                         }
                         ct_power = ((unsigned long)((arm_rx_frame[3] << 8) + arm_rx_frame[4]) << 16 & 0xFFFF0000) + ((arm_rx_frame[5] << 8) + arm_rx_frame[6]);
                         if (meter_link_state == 1 && hr178 == 1) {
-                            set_run_mode(0);
-                            set_batt_mode(0);
+                            set_run_mode(RUN_WAIT);
+                            set_batt_mode(BATT_IDLE);
                         }
-                        if (batt_power_mode == 1 && grid_connected == 1 && run_mode == 1) {
+                        if (batt_power_mode == 1 && grid_connected == 1 && run_mode == RUN_ON) {
                             if (last_ct_age != (long)meter_ct_age) {
-                                ct_step_mode1 = 1;
+                                ct_step_mode1 = CT_STEP_NEW;
                             }
                         } else {
-                            ct_step_mode1 = 0;
+                            ct_step_mode1 = CT_STEP_OFF;
                         }
-                        if (grid_connected == 1 && run_mode == 1) {
+                        if (grid_connected == 1 && run_mode == RUN_ON) {
                             if (last_ct_age != (long)meter_ct_age) {
-                                ct_step_export = 1;
+                                ct_step_export = CT_STEP_NEW;
                             }
                         } else {
-                            ct_step_export = 0;
+                            ct_step_export = CT_STEP_OFF;
                         }
-                        if (grid_connected == 1 && run_mode == 1 && batt_power_mode == 0) {
+                        if (grid_connected == 1 && run_mode == RUN_ON && batt_power_mode == 0) {
                             if (last_ct_age != (long)meter_ct_age) {
-                                ct_step_mode0 = 1;
+                                ct_step_mode0 = CT_STEP_NEW;
                             }
                         } else {
-                            ct_step_mode0 = 0;
+                            ct_step_mode0 = CT_STEP_OFF;
                         }
                         last_ct_age = meter_ct_age;
                         arm_rx_parse(7);
-                        if (arm_settings_ready == 0 && arm_pages_seen == 127) {
+                        if (arm_settings_ready == 0 && arm_pages_seen == ARM_PAGES_ALL) {
                             model_limits_set();
                             arm_settings_ready = 1;
                         }
                     } else {
-                        ring_reset(0, 45);
+                        ring_reset(0, ARM_FRAME_LEN);
                     }
                     arm_rx_idle_cnt = 100;
                     if (fault_test(FAULT_ARM_LINK) != 0) {
@@ -735,7 +735,7 @@ void task4(void)
                 arm_rx_idle_cnt++;
                 if (arm_rx_idle_cnt > 152) {
                     arm_rx_idle_cnt = 100;
-                    ring_reset(0, 45);
+                    ring_reset(0, ARM_FRAME_LEN);
                     fault_set(FAULT_ARM_LINK);
                     arm_rx_idx = 0;
                 }

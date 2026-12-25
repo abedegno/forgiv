@@ -9,17 +9,17 @@ extern void warning_clear(unsigned int bits);
 
 // ebss-begin
 unsigned int pv1_step = 0;
-unsigned int pv1_v_open = 0;
-unsigned int pv2_backoff = 0;
 int pv_v_diff0 = 0;
-unsigned int var_ADE6 = 0;
-unsigned int pv1_v_80pct = 0;
-unsigned int var_ADE7 = 0;
-unsigned int boost_sel2_last = 0;
-unsigned int mppt_start_cnt = 0;
-unsigned int bus_margin = 0;
 unsigned int boost_sel2_cnt = 0;
+unsigned int pv2_backoff = 0;
+unsigned int var_ADE7 = 0;
+unsigned int var_ADE6 = 0;
+unsigned int mppt_start_cnt = 0;
+unsigned int pv_v_diff0_set = 0;
+unsigned int boost_sel2_last = 0;
 unsigned int boost_sel_time = 0;
+unsigned int bus_margin = 0;
+unsigned int pv1_v_80pct = 0;
 unsigned int var_ADEF = 0;
 unsigned int pv1_flat_cnt = 0;
 unsigned int pv2_v_80pct = 0;
@@ -30,17 +30,17 @@ unsigned int pv2_score = 0;
 unsigned int pv1_boost_last = 0;
 unsigned int pv2_boost_last = 0;
 int backoff_step = 10;
-unsigned int unused_ADF3;
-unsigned int pv2_mppt_div = 0;
 int pv2_p_band = 0;
-unsigned int pv1_step_age = 0;
-unsigned int pv2_v_open = 0;
-unsigned int unused_ADD2 = 0;
-int pv1_p_band = 0;
-unsigned int pv1_mppt_div = 0;
-unsigned int unused_ADCC = 0;
 unsigned int pv2_step = 0;
+unsigned int pv2_mppt_div = 0;
+unsigned int unused_ADD2 = 0;
+unsigned int pv1_step_age = 0;
+unsigned int pv1_mppt_div = 0;
+unsigned int pv1_v_open = 0;
+int pv1_p_band = 0;
 unsigned int pv2_step_age = 0;
+unsigned int unused_ADCC = 0;
+unsigned int pv2_v_open = 0;
 unsigned int pv2_flat_cnt = 0;
 unsigned int bus_margin_on = 0;
 unsigned int pv_input_mode_last = 0;
@@ -51,36 +51,36 @@ unsigned int pv1_score = 0;
 unsigned int bus_margin_max = 0;
 unsigned int boost_sel1_last = 0;
 unsigned int boost_sel1_cnt = 0;
-unsigned int pv_v_diff0_set = 0;
-long pv2_p_last = 0;
+unsigned int unused_ADF3;
 long pv2_p_sum = 0;
-long pv1_p_sum = 0;
+long pv2_p_last = 0;
 long pv1_p_copy = 0;
-long pv2_p_copy = 0;
 long pv1_p_last = 0;
+long pv2_p_copy = 0;
+long pv1_p_sum = 0;
 // ebss-end
 
 /* after each grid period */
 void task1(void)
 {
     unsigned int events;
-    while (arm_pages_seen != 127) {
+    while (arm_pages_seen != ARM_PAGES_ALL) {
         os_wait(0);
     }
     for (;;) {
         events = os_wait(0);
-        if ((events & 2) || (events & 4)) {
-            if ((events & 2)) {
+        if ((events & EVM_GRID_PERIOD) || (events & EVM_NO_GRID)) {
+            if ((events & EVM_GRID_PERIOD)) {
                 if (grid_period_ok_cnt < 10) {
                     grid_period_ok_cnt += 2;
                 }
-            } else if ((events & 4) && grid_period_ok_cnt != 0) {
+            } else if ((events & EVM_NO_GRID) && grid_period_ok_cnt != 0) {
                 grid_period_ok_cnt--;
             }
             if (grid_present == 1) {
                 grid_v_rms = rms32(grid_v_sq_done, grid_samples);
                 grid_v_rms = cal_apply((long)cal_offset5 * 10, grid_v_rms, cal_gain5);
-                if (run_mode == 1 && grid_connected == 1 && grid_v_rms > 1000) {
+                if (run_mode == RUN_ON && grid_connected == 1 && grid_v_rms > 1000) {
                     grid_v_rms -= (unsigned int)(20 * (unsigned long)fabs((float)inverter_p) / 50000);
                 }
                 leak_mean_raw = mean_u(leak_done, grid_samples);
@@ -133,11 +133,11 @@ void task1(void)
             pv2_i_raw = pv2_i;
             pv2_i = cal_apply((long)cal_offset3 * 100, pv2_i, cal_gain3);
             dcdc_i = mean_i(dcdc_i_done, grid_samples);
-            if (batt_mode != 0 && batt_mode <= 4) {
+            if (batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT) {
                 if (dcdc_i > 0) {
                     dcdc_i = 0;
                 }
-            } else if (batt_mode == 5) {
+            } else if (batt_mode == BATT_DISCHARGE) {
                 if (dcdc_i < 0) {
                     dcdc_i = 0;
                 }
@@ -159,9 +159,9 @@ void task1(void)
             } else {
                 inv_q_now = 0;
             }
-            if (batt_mode != 0 && batt_mode <= 4) {
+            if (batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT) {
                 batt_i = 970 * dcdc_p / batt_v;
-            } else if (batt_mode == 5) {
+            } else if (batt_mode == BATT_DISCHARGE) {
                 batt_i = 1140 * dcdc_p / batt_v;
             } else {
                 batt_i = 1000 * dcdc_p / batt_v;
@@ -203,7 +203,7 @@ void task1(void)
                 inv_s_avg_sum = 0;
                 power_avg_cnt = 0;
             }
-        } else if ((events & 1)) {
+        } else if ((events & EVM_TICK)) {
             grid_silent_cnt++;
             if (grid_silent_cnt == 1) {
                 grid_silent_cnt = 0;
@@ -222,12 +222,12 @@ void task1(void)
                 power_meas_clear();
             }
         }
-        if (run_mode != 1) {
+        if (run_mode != RUN_ON) {
             power_meas_clear();
         }
         grid_freq_update();
         eps_freq_update();
-        if (grid_code == 4) {
+        if (grid_code == GRID_CODE_ITALY) {
             auto_test_run();
         }
         if (grid_check_wait < 5) {
@@ -239,7 +239,7 @@ void task1(void)
             bus_floor_update();
             power_limit_update();
             phase_lead_update();
-            if ((module_h & 8)) {
+            if ((module_h & MODH_NO_RELAY)) {
                 fault_clear(FAULT_RELAY);
             }
         }
@@ -251,7 +251,7 @@ void task1(void)
 /* starts the PV current references at the measured current */
 void pv_i_ref_preload(void)
 {
-    if (pv_input_mode == 3) {
+    if (pv_input_mode == PV_IN_PARALLEL) {
         pv1_i_cap = pv1_i_avg << 1;
         pv2_i_cap = pv2_i_avg << 1;
         pv1_i_ref = pv1_i_avg << 1;
@@ -293,7 +293,7 @@ void pv1_mppt_step(void)
             pv1_score = 3;
         }
     }
-    if (pv_input_mode != 3) {
+    if (pv_input_mode != PV_IN_PARALLEL) {
         if (pv1_i < pv1_i_start + 30 && pv1_v > pv1_v_80pct) {
             pv1_score = 0;
             pv1_v_last = pv1_v_ref + 5;
@@ -415,7 +415,7 @@ void pv2_mppt_step(void)
             pv2_score = 3;
         }
     }
-    if (pv_input_mode != 3) {
+    if (pv_input_mode != PV_IN_PARALLEL) {
         if (pv2_i < pv2_i_start + 30 && pv2_v > pv2_v_80pct) {
             pv2_score = 0;
             pv2_v_last = pv2_v_ref + 5;
@@ -543,7 +543,7 @@ void pv1_mppt(void)
         margin = 0;
         check_s = 0;
     }
-    if ((((long)pv_i_max << 10 >> 10 < pv1_i || bus_v > bus_v_ref + 200 || (unsigned long)fabs((float)inv_p_now) > (power_limit << 10) >> 10 || (rated_power_b < (unsigned long)margin + inv_s_now && ct_sign != 0 && check_s != 0) || rated_power < (unsigned long)fabs((float)inv_p_now) + margin) && ((bus_ramp_state == 2 && discharge_bus_i <= 0) || (grid_connected == 0 && dcdc_mode == 1))) || pv_curtail == 1) {
+    if ((((long)pv_i_max << 10 >> 10 < pv1_i || bus_v > bus_v_ref + 200 || (unsigned long)fabs((float)inv_p_now) > (power_limit << 10) >> 10 || (rated_power_b < (unsigned long)margin + inv_s_now && ct_sign != 0 && check_s != 0) || rated_power < (unsigned long)fabs((float)inv_p_now) + margin) && ((bus_ramp_state == BUS_RAMP_DONE && discharge_bus_i <= 0) || (grid_connected == 0 && dcdc_mode == DCDC_CHARGE))) || pv_curtail == 1) {
         if ((long)pv_i_max << 10 >> 10 < pv1_i || bus_v > bus_v_ref + 200 || pv_curtail == 1) {
             pv1_backoff = 1;
         }
@@ -586,7 +586,7 @@ void pv1_mppt(void)
     if (pv1_mppt_div < 15) {
         pv1_mppt_div++;
         if (pv1_mppt_div + 7 >= 15) {
-            if (pv_input_mode == 3) {
+            if (pv_input_mode == PV_IN_PARALLEL) {
                 pv1_p_sum = pv1_p_sum + pv1_p_now + pv2_p_now;
             } else {
                 pv1_p_sum += pv1_p_now;
@@ -633,7 +633,7 @@ void pv2_mppt(void)
         margin = 0;
         check_s = 0;
     }
-    if ((((long)pv_i_max << 10 >> 10 < pv2_i || bus_v > bus_v_ref + 200 || (unsigned long)fabs((float)inv_p_now) > (power_limit << 10) >> 10 || (rated_power_b < (unsigned long)margin + inv_s_now && ct_sign != 0 && check_s != 0) || rated_power < (unsigned long)fabs((float)inv_p_now) + margin) && ((bus_ramp_state == 2 && discharge_bus_i <= 0) || (grid_connected == 0 && dcdc_mode == 1))) || pv_curtail == 1) {
+    if ((((long)pv_i_max << 10 >> 10 < pv2_i || bus_v > bus_v_ref + 200 || (unsigned long)fabs((float)inv_p_now) > (power_limit << 10) >> 10 || (rated_power_b < (unsigned long)margin + inv_s_now && ct_sign != 0 && check_s != 0) || rated_power < (unsigned long)fabs((float)inv_p_now) + margin) && ((bus_ramp_state == BUS_RAMP_DONE && discharge_bus_i <= 0) || (grid_connected == 0 && dcdc_mode == DCDC_CHARGE))) || pv_curtail == 1) {
         if ((long)pv_i_max << 10 >> 10 < pv2_i || bus_v > bus_v_ref + 200 || pv_curtail == 1) {
             pv2_backoff = 1;
         }
@@ -676,7 +676,7 @@ void pv2_mppt(void)
     if (pv2_mppt_div < 15) {
         pv2_mppt_div++;
         if (pv2_mppt_div + 7 >= 15) {
-            if (pv_input_mode == 3) {
+            if (pv_input_mode == PV_IN_PARALLEL) {
                 pv2_p_sum = pv2_p_sum + pv1_p_now + pv2_p_now;
             } else {
                 pv2_p_sum += pv2_p_now;
@@ -713,7 +713,7 @@ void pv2_mppt(void)
 /* bus reference from the PV references */
 void bus_v_ref_update(void)
 {
-    if (grid_connected == 0 && run_mode == 1) {
+    if (grid_connected == 0 && run_mode == RUN_ON) {
         if (pv1_v_ref > pv2_v_ref) {
             bus_v_ref_eps = pv1_v_ref + 100;
         } else {
@@ -745,7 +745,7 @@ void bus_v_ref_update(void)
         } else {
             bus_margin = 0;
         }
-        if (pv_input_mode == 1) {
+        if (pv_input_mode == PV_IN_ONE) {
             if (pv1_boost_on == 0) {
                 if (pv1_v_ref >= bus_v_min_ref - 70) {
                     bus_v_ref = pv1_v_ref;
@@ -774,7 +774,7 @@ void bus_v_ref_update(void)
                 pv1_boost_idle = 0;
                 bus_v_ref = pv1_v_ref;
             }
-        } else if (pv_input_mode == 2) {
+        } else if (pv_input_mode == PV_IN_TWO) {
             if (pv2_boost_on == 0) {
                 if (pv2_v_ref >= bus_v_min_ref - 70) {
                     bus_v_ref = pv2_v_ref;
@@ -803,7 +803,7 @@ void bus_v_ref_update(void)
                 pv2_boost_idle = 0;
                 bus_v_ref = pv2_v_ref;
             }
-        } else if (pv_input_mode == 3) {
+        } else if (pv_input_mode == PV_IN_PARALLEL) {
             if (pv_lead_input == 1) {
                 if (pv1_boost_on == 0 && pv2_boost_on == 0) {
                     if (pv1_v_ref >= bus_v_min_ref - 70) {
@@ -859,7 +859,7 @@ void bus_v_ref_update(void)
                     bus_v_ref = pv2_v_ref;
                 }
             }
-        } else if (pv_input_mode == 4) {
+        } else if (pv_input_mode == PV_IN_SEPARATE) {
             if (pv1_v_ref >= pv2_v_ref) {
                 if (pv1_boost_on == 0) {
                     if (pv1_v_ref >= bus_v_min_ref - 70) {
@@ -939,7 +939,7 @@ void boost_select(void)
         boost_sel1_cnt = 0;
         boost_sel2_cnt = 0;
     }
-    if (pv_input_mode == 1) {
+    if (pv_input_mode == PV_IN_ONE) {
         pv1_bypass = 0;
         pv2_bypass = 0;
         if (pv1_v_ref < bus_v_ref) {
@@ -967,7 +967,7 @@ void boost_select(void)
             }
         }
         boost_sel1_last = pv1_boost_on;
-    } else if (pv_input_mode == 2) {
+    } else if (pv_input_mode == PV_IN_TWO) {
         pv1_bypass = 0;
         pv2_bypass = 0;
         if (pv2_v_ref < bus_v_ref) {
@@ -995,7 +995,7 @@ void boost_select(void)
             }
         }
         boost_sel2_last = pv2_boost_on;
-    } else if (pv_input_mode == 4) {
+    } else if (pv_input_mode == PV_IN_SEPARATE) {
         if (pv1_v_ref < bus_v_ref) {
             pv1_boost_on = 1;
             pv1_bypass = 0;
@@ -1039,7 +1039,7 @@ void boost_select(void)
             }
         }
         boost_sel2_last = boost_sel1_last;
-    } else if (pv_input_mode == 3) {
+    } else if (pv_input_mode == PV_IN_PARALLEL) {
         pv1_bypass = 0;
         pv2_bypass = 0;
         if (pv_lead_input == 1) {
@@ -1110,68 +1110,68 @@ void boost_select(void)
 void pv_input_mode_update(void)
 {
     if (pv1_v > pv_v_min - 100 && pv2_v > pv_v_min - 100) {
-        pv_both = 4;
+        pv_both = PV_BOTH_YES;
         if (pv_both_time < 20) {
             bus_floor_update();
-            pv_mode_state = 2;
-            pv_input_mode = 2;
-        } else if (pv_input_mode < 3 && grid_connected == 1) {
-            mppt_state = 1;
-            pv_mode_state = 3;
-            pv_input_mode = 3;
+            pv_mode_state = PV_MODE_WAIT;
+            pv_input_mode = PV_IN_TWO;
+        } else if (pv_input_mode < PV_IN_PARALLEL && grid_connected == 1) {
+            mppt_state = MPPT_RESTART;
+            pv_mode_state = PV_MODE_SET;
+            pv_input_mode = PV_IN_PARALLEL;
             pv_diff_cnt = 0;
         }
     } else if (pv1_v > pv_v_min - 100) {
-        if (pv_input_mode >= 3 && grid_connected == 1) {
-            mppt_state = 1;
+        if (pv_input_mode >= PV_IN_PARALLEL && grid_connected == 1) {
+            mppt_state = MPPT_RESTART;
         }
-        pv_mode_state = 3;
-        pv_input_mode = 1;
+        pv_mode_state = PV_MODE_SET;
+        pv_input_mode = PV_IN_ONE;
         pv_diff_cnt = 0;
         pv_both_time = 0;
-        pv_both = 0;
+        pv_both = PV_BOTH_NO;
     } else if (pv2_v > pv_v_min - 100) {
-        if (pv_input_mode >= 3 && grid_connected == 1) {
-            mppt_state = 1;
+        if (pv_input_mode >= PV_IN_PARALLEL && grid_connected == 1) {
+            mppt_state = MPPT_RESTART;
         }
-        pv_mode_state = 3;
-        pv_input_mode = 2;
+        pv_mode_state = PV_MODE_SET;
+        pv_input_mode = PV_IN_TWO;
         pv_diff_cnt = 0;
         pv_both_time = 0;
-        pv_both = 0;
+        pv_both = PV_BOTH_NO;
     } else {
-        pv_mode_state = 1;
-        pv_input_mode = 0;
+        pv_mode_state = PV_MODE_NONE;
+        pv_input_mode = PV_IN_NONE;
         pv_diff_cnt = 0;
         pv_both_time = 0;
-        pv_both = 0;
+        pv_both = PV_BOTH_NO;
     }
-    if (pv_bus_mode_now == 0 && inverter_on != 0) {
+    if (pv_bus_mode_now == PV_BUS_NORMAL && inverter_on != 0) {
         if (grid_connected == 0) {
             return;
-        } else if (pv_mode_state == 2) {
+        } else if (pv_mode_state == PV_MODE_WAIT) {
             if ((unsigned int)(unsigned long)fabs((float)(int)(pv1_v - pv2_v - pv_v_diff0)) > 90) {
                 if (pv_diff_cnt < 10) {
                     pv_diff_cnt++;
                 } else {
-                    pv_input_mode = 4;
-                    mppt_state = 1;
+                    pv_input_mode = PV_IN_SEPARATE;
+                    mppt_state = MPPT_RESTART;
                     pv_both_time = 20;
-                    pv_mode_state = 3;
+                    pv_mode_state = PV_MODE_SET;
                     pv_diff_cnt = 0;
                 }
             } else {
                 pv_diff_cnt = 0;
             }
-        } else if (pv_mode_state == 3 && pv_input_mode == 3) {
+        } else if (pv_mode_state == PV_MODE_SET && pv_input_mode == PV_IN_PARALLEL) {
             if ((unsigned int)(unsigned long)fabs((float)(int)(pv1_v - pv2_v - pv_v_diff0)) > 150) {
                 if (pv_diff_cnt < 20) {
                     pv_diff_cnt++;
                 } else {
-                    pv_input_mode = 4;
-                    mppt_state = 1;
+                    pv_input_mode = PV_IN_SEPARATE;
+                    mppt_state = MPPT_RESTART;
                     pv_both_time = 20;
-                    pv_mode_state = 3;
+                    pv_mode_state = PV_MODE_SET;
                 }
             } else {
                 pv_diff_cnt = 0;
@@ -1187,12 +1187,12 @@ void current_ramp_update(void)
 {
     unsigned int wait1;
     unsigned int wait2;
-    if (inv_state == 1) {
+    if (inv_state == INV_GRID) {
         inv_i_max += 5;
         if (inv_i_max > inv_i_limit) {
             inv_i_max = inv_i_limit;
         }
-    } else if (inv_state == 2) {
+    } else if (inv_state == INV_EPS) {
         inv_i_max = inv_i_limit;
     } else {
         inv_i_max = 200;
@@ -1211,7 +1211,7 @@ void current_ramp_update(void)
         } else {
             wait2 = 2;
         }
-        if (pv_input_mode == 3) {
+        if (pv_input_mode == PV_IN_PARALLEL) {
             if (pv_lead_input == 1) {
                 wait2 = wait1;
             } else {
@@ -1220,7 +1220,7 @@ void current_ramp_update(void)
         }
         if (pv1_i_cap_div >= wait1) {
             pv1_i_cap_div = 0;
-            if (pv_input_mode == 4) {
+            if (pv_input_mode == PV_IN_SEPARATE) {
                 pv1_i_cap++;
             } else {
                 pv1_i_cap += 2;
@@ -1228,7 +1228,7 @@ void current_ramp_update(void)
         }
         if (pv2_i_cap_div >= wait2) {
             pv2_i_cap_div = 0;
-            if (pv_input_mode == 4) {
+            if (pv_input_mode == PV_IN_SEPARATE) {
                 pv2_i_cap++;
             } else {
                 pv2_i_cap += 2;
@@ -1250,7 +1250,7 @@ void current_ramp_update(void)
 void mppt_run(void)
 {
     if (pv_stage_on == 0) {
-        mppt_state = 1;
+        mppt_state = MPPT_RESTART;
         mppt_start_cnt = 0;
         var_ADE7 = 0;
         mppt_running = 0;
@@ -1259,7 +1259,7 @@ void mppt_run(void)
         pv1_v_ref = 0;
         pv2_v_ref = 0;
     } else {
-        if (mppt_state == 1) {
+        if (mppt_state == MPPT_RESTART) {
             pv_stage_restart();
             if (mppt_start_cnt < 10) {
                 mppt_start_cnt++;
@@ -1274,7 +1274,7 @@ void mppt_run(void)
             var_ADE6 = 0;
             var_ADEF = 0;
             var_ADE7 = 0;
-            mppt_state = 2;
+            mppt_state = MPPT_STARTED;
             pv1_step_age = 1;
             pv2_step_age = 1;
             pv1_move = 0;
@@ -1305,7 +1305,7 @@ void mppt_run(void)
                     pv_v_diff0 = 65336;
                 }
             }
-            if (pv_input_mode >= 3 && pv_input_mode == 3) {
+            if (pv_input_mode >= PV_IN_PARALLEL && pv_input_mode == PV_IN_PARALLEL) {
                 if (pv1_v >= pv2_v && pv2_v > pv_v_min + 100) {
                     pv_lead_input = 2;
                 } else {
@@ -1342,7 +1342,7 @@ void mppt_run(void)
             if (pv2_v_80pct < pv_v_min + 50) {
                 pv2_v_80pct = pv_v_min + 50;
             }
-            if (mppt_state == 2) {
+            if (mppt_state == MPPT_STARTED) {
                 mppt_state++;
             }
             if (power_limit < 7000) {
@@ -1350,17 +1350,17 @@ void mppt_run(void)
             } else {
                 backoff_step = 10;
             }
-            if (pv_input_mode == 1) {
+            if (pv_input_mode == PV_IN_ONE) {
                 pv1_mppt();
-            } else if (pv_input_mode == 2) {
+            } else if (pv_input_mode == PV_IN_TWO) {
                 pv2_mppt();
-            } else if (pv_input_mode == 3) {
+            } else if (pv_input_mode == PV_IN_PARALLEL) {
                 if (pv_lead_input == 1) {
                     pv1_mppt();
                 } else if (pv_lead_input == 2) {
                     pv2_mppt();
                 }
-            } else if (pv_input_mode == 4) {
+            } else if (pv_input_mode == PV_IN_SEPARATE) {
                 if (pv1_bypass == 1) {
                     pv2_mppt();
                     pv1_mppt();

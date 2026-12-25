@@ -14,46 +14,46 @@ unsigned int freq_hist[10] = {0};
 // ebss-end
 
 /* least of thirteen */
-long min13(long first, long sa4, long sa6, long sa8, long sa10, long sa12, long sa14, long sa16, long sa18, long sa20, long sa22, long sa24, long sa26)
+long min13(long first, long v2, long v3, long v4, long v5, long v6, long v7, long v8, long v9, long v10, long v11, long v12, long v13)
 {
     long least;
     least = 0;
     least = first;
-    if (sa4 < least) {
-        least = sa4;
+    if (v2 < least) {
+        least = v2;
     }
-    if (sa6 < least) {
-        least = sa6;
+    if (v3 < least) {
+        least = v3;
     }
-    if (sa8 < least) {
-        least = sa8;
+    if (v4 < least) {
+        least = v4;
     }
-    if (sa10 < least) {
-        least = sa10;
+    if (v5 < least) {
+        least = v5;
     }
-    if (sa12 < least) {
-        least = sa12;
+    if (v6 < least) {
+        least = v6;
     }
-    if (sa14 < least) {
-        least = sa14;
+    if (v7 < least) {
+        least = v7;
     }
-    if (sa16 < least) {
-        least = sa16;
+    if (v8 < least) {
+        least = v8;
     }
-    if (sa18 < least) {
-        least = sa18;
+    if (v9 < least) {
+        least = v9;
     }
-    if (sa20 < least) {
-        least = sa20;
+    if (v10 < least) {
+        least = v10;
     }
-    if (sa22 < least) {
-        least = sa22;
+    if (v11 < least) {
+        least = v11;
     }
-    if (sa24 < least) {
-        least = sa24;
+    if (v12 < least) {
+        least = v12;
     }
-    if (sa26 < least) {
-        least = sa26;
+    if (v13 < least) {
+        least = v13;
     }
     return least;
 }
@@ -142,7 +142,7 @@ void grid_freq_update(void)
     if (grid_freq < 3800) {
         grid_freq = 0;
     }
-    grid_period = 2432432;
+    grid_period = PERIOD_LOST;
 }
 
 /* median of three periods */
@@ -162,7 +162,7 @@ void eps_freq_update(void)
     if (eps_freq < 3800) {
         eps_freq = 0;
     }
-    eps_period = 2432432;
+    eps_period = PERIOD_LOST;
 }
 
 /* frequency spread above 0.12 Hz */
@@ -182,7 +182,7 @@ void freq_jump_check(void)
         } while (i != 0);
     }
     freq_hist[i] = (unsigned long long)clock_trim * 9000000000LL / (long long)grid_period >> 10;
-    if (run_mode == 1 && grid_connected == 1) {
+    if (run_mode == RUN_ON && grid_connected == 1) {
         if (freq_check_wait < 250) {
             freq_check_wait++;
         } else if (freq_shift_on != 1) {
@@ -279,28 +279,28 @@ unsigned int mean_i(long sum, unsigned int count)
 }
 
 /* no caller in the image */
-unsigned int scale_adc(unsigned int a1, unsigned int a2, unsigned int a3)
+unsigned int scale_adc(unsigned int adc, unsigned int gain, unsigned int ref)
 {
-    long s2;
-    s2 = (long)a1;
-    s2 = (long)(unsigned int)((unsigned long)a3 * s2 >> 13);
-    a1 = (unsigned long)a2 * s2 / 1000;
-    return a1;
+    long v;
+    v = (long)adc;
+    v = (long)(unsigned int)((unsigned long)ref * v >> 13);
+    adc = (unsigned long)gain * v / 1000;
+    return adc;
 }
 
 /* no caller in the image */
-long scale_adc_mean(long a1, unsigned int a2, unsigned int a3, unsigned int sa3)
+long scale_adc_mean(long sum, unsigned int n, unsigned int gain, unsigned int ref)
 {
-    long s4;
-    s4 = 0;
-    if (a2 == 0 || a1 <= 0) {
+    long v;
+    v = 0;
+    if (n == 0 || sum <= 0) {
         return 0;
     } else {
-        s4 = a1;
-        s4 = (unsigned long)s4 / a2;
-        s4 = (unsigned long)sa3 * s4 >> 13;
-        s4 = (unsigned long)a3 * s4 / 10000;
-        return s4;
+        v = sum;
+        v = (unsigned long)v / n;
+        v = (unsigned long)ref * v >> 13;
+        v = (unsigned long)gain * v / 10000;
+        return v;
     }
 }
 
@@ -309,14 +309,14 @@ void fault_set(unsigned long bits)
 {
     DINT;
     fault_word |= bits;
-    set_run_mode(3);
+    set_run_mode(RUN_FAULT);
     if (warning_any() == 0) {
-        set_batt_mode(0);
+        set_batt_mode(BATT_IDLE);
     }
     pv1_boost_on = 0;
     pv2_boost_on = 0;
-    inv_state = 0;
-    stop_trace |= 2;
+    inv_state = INV_OFF;
+    stop_trace |= STOP_FAULT;
     EINT;
 }
 
@@ -324,7 +324,7 @@ void fault_set(unsigned long bits)
 void fault_clear(unsigned long bits)
 {
     DINT;
-    if ((hr176 & 1) == 0) {
+    if ((hr176 & HR176_KEEP_FAULTS) == 0) {
         fault_word &= ~bits;
     }
     EINT;
@@ -355,7 +355,7 @@ void warning_set(long bits)
 {
     DINT;
     batt_warning |= bits;
-    set_batt_mode(6);
+    set_batt_mode(BATT_STOPPED);
     EINT;
 }
 
@@ -363,7 +363,7 @@ void warning_set(long bits)
 void warning_clear(long bits)
 {
     DINT;
-    if ((hr176 & 1) == 0) {
+    if ((hr176 & HR176_KEEP_FAULTS) == 0) {
         batt_warning &= ~bits;
     }
     EINT;
@@ -395,11 +395,11 @@ void inv_ctrl_clear(void)
     inv_i_active = 0;
     inv_i_max = 200;
     phase_lead = 0;
-    bus_ramp_state = 0;
+    bus_ramp_state = BUS_RAMP_OFF;
     bus_ramp_drop = 0;
     bus_ramp_div = 0;
     bus_ramp_done = 0;
-    inv_state = 0;
+    inv_state = INV_OFF;
     bus_loop_clear();
     eps_loop_clear();
     current_loop_clear();
@@ -488,62 +488,62 @@ void connect_restart(void)
 /* no caller in the image */
 unsigned int num_to_ascii(unsigned int value, int exponent, unsigned int *out)
 {
-    unsigned long s4;
-    unsigned int s12[8];
-    unsigned int s15;
-    int s16;
-    int s17;
-    s15 = 0;
-    s16 = 0;
+    unsigned long rest;
+    unsigned int rev[8];
+    unsigned int len;
+    int i;
+    int d;
+    len = 0;
+    i = 0;
     if (value == 0 || (value != 0 && exponent < -6)) {
         *out = 48;
-        s15 = 1;
+        len = 1;
     } else {
-        s4 = value;
-        for (s17 = 0; s17 < (int)(unsigned int)exponent; s17++) {
-            if (s4 <= 9999999) {
-                s4 = s4 * 10;
+        rest = value;
+        for (d = 0; d < (int)(unsigned int)exponent; d++) {
+            if (rest <= 9999999) {
+                rest = rest * 10;
             } else {
-                s4 = 0x5F5E0FF;
+                rest = 0x5F5E0FF;
             }
         }
-        while (s4 != 0 || exponent < 0) {
-            s17 = s4 % 10;
-            s4 = s4 / 10;
-            s12[s16] = s17 + 48;
-            s16++;
+        while (rest != 0 || exponent < 0) {
+            d = rest % 10;
+            rest = rest / 10;
+            rev[i] = d + 48;
+            i++;
             exponent++;
             if (exponent == 0) {
-                s12[s16] = 46;
-                s16++;
-                if (s4 == 0) {
-                    s12[s16] = 48;
-                    s16++;
+                rev[i] = 46;
+                i++;
+                if (rest == 0) {
+                    rev[i] = 48;
+                    i++;
                 }
             }
         }
-        s15 = 0;
-        for (s16--; s16 >= 0; s16--) {
-            out[s15] = s12[s16];
-            s15++;
+        len = 0;
+        for (i--; i >= 0; i--) {
+            out[len] = rev[i];
+            len++;
         }
     }
-    return s15;
+    return len;
 }
 
 /* voltage after the relays against the step; fault 0x20000 */
 void relay_weld_check(unsigned int closed)
 {
-    if ((module_h & 8)) {
+    if ((module_h & MODH_NO_RELAY)) {
         fault_clear(FAULT_RELAY);
     } else if ((relay_v_rms < 1600 && closed == 1) || (relay_v_rms > 1600 && closed == 0) || eps_v_rms < 1000) {
         relay_fail_cnt++;
         if (relay_fail_cnt >= 5) {
             fault_set(FAULT_RELAY);
         } else {
-            set_run_mode(0);
-            set_batt_mode(0);
-            stop_trace |= 512;
+            set_run_mode(RUN_WAIT);
+            set_batt_mode(BATT_IDLE);
+            stop_trace |= STOP_RELAY_CHECK;
         }
     }
 }

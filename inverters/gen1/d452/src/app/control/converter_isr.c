@@ -10,54 +10,54 @@ extern void warning_clear(unsigned int bits);
 
 // ebss-begin
 unsigned int unused_AF89;
-int i_sign = 1;
-unsigned int unused_AF8F;
-unsigned int unused_AF8D;
 unsigned int ups_state_last;
-int inv_phase_plain = 0;
+unsigned int ctl_div16 = 0;
+unsigned int unused_AF8D;
+int i_sign = 1;
 unsigned int leak_adc = 0;
 unsigned int grid_sync = 0;
 unsigned int unused_AF83 = 0;
 unsigned int unused_AF80 = 0;
 unsigned int unused_AF81 = 0;
-unsigned int ctl_div16 = 0;
+int inv_phase_plain = 0;
 unsigned int unused_AF87 = 0;
 unsigned int bus_v_ref_now = 0;
 unsigned int unused_AF85 = 0;
 unsigned int unused_AF86 = 0;
-int batt_v_smp = 0;
 int dci_smp = 0;
-unsigned int unused_AFBE = 0;
 int relay_v_smp = 0;
+int batt_v_smp = 0;
+int grid_v_smp = 0;
+unsigned int unused_AFBE = 0;
 int pv2_i_adc = 0;
 unsigned int pv2_v_smp = 0;
 int pv1_i_adc = 0;
 unsigned int hv_v_smp = 0;
-int pv1_i_smp2 = 0;
-int pv1_i_avg = 0;
 int dcdc_i_smp2 = 0;
-int dci_adc = 0;
 int inv_i_smp2 = 0;
+int pv1_i_avg = 0;
+int dci_trim = 0;
+int dci_adc = 0;
 unsigned int pv1_v_smp = 0;
-unsigned int bus_v_smp = 0;
-int grid_v_smp = 0;
-int pv2_i_smp2 = 0;
 int eps_v_smp = 0;
+unsigned int bus_v_smp = 0;
+int pv1_i_smp2 = 0;
+int pv2_i_smp2 = 0;
 unsigned int bus_v_adc = 0;
 int pv2_i_avg = 0;
 int dcdc_i_avg = 0;
 unsigned int iso_sample = 0;
 int inv_i_avg = 0;
-long unused_B01C = 0;
+long batt_v_sum = 0;
 unsigned int unused_AFD9 = 0;
-long pv2_v_sum = 0;
-long ecap2_last = 0;
+long unused_B012 = 0;
+long hv_v_sum = 0;
 unsigned long long leak_sq_sum = 0;
 unsigned long long inv_i_sq_sum = 0;
-long hv_v_sum = 0;
+long pv2_v_sum = 0;
 unsigned int dc_sample_cnt = 0;
-long batt_v_sum = 0;
-long pv2_i_sq_sum = 0;
+long ecap2_last = 0;
+long eps_v_sq_sum = 0;
 unsigned int iso_sample_cnt = 0;
 unsigned int pv1_v_adc = 0;
 int relay_v_adc = 0;
@@ -66,105 +66,105 @@ int eps_v_adc = 0;
 unsigned int batt_v_adc = 0;
 unsigned int pv2_v_adc = 0;
 unsigned int unused_AFD6 = 0;
-long unused_B012 = 0;
-long dcdc_i_sum = 0;
+long relay_v_sq_sum = 0;
+long pv1_i_sq_sum = 0;
 int inv_i_adc;
 int inv_i_smp = 0;
 int grid_v_adc = 0;
-unsigned int pv1_idle_cnt = 0;
-int grid_phase = 0;
 unsigned int ups_pass_cnt = 0;
-int inv_phase = 0;
 unsigned int unused_AF9A = 0;
-unsigned int hv_precharge_down_div = 0;
-unsigned int inv_pwm_on = 0;
-unsigned int hv_precharge_up_div = 0;
-unsigned int relay_pulse_div = 0;
-int inv_cmp_pos = 0;
-int inv_cmp_neg = 0;
-unsigned int freq_shift = 0;
-unsigned int unused_AF90;
-unsigned int unused_AF91;
-unsigned int half_wave = 0;
-int grid_phase_q = 96;
+int grid_phase = 0;
 int inv_phase_q = 0;
-unsigned int unused_AF95 = 0;
+int inv_phase = 0;
+unsigned int hv_precharge_up_div = 0;
+unsigned int half_wave = 0;
+unsigned int inv_pwm_on = 0;
+unsigned int pv1_idle_cnt = 0;
+unsigned int freq_shift = 0;
+unsigned int unused_AF91;
+int inv_cmp_neg = 0;
+unsigned int unused_AF8F;
+unsigned int unused_AF90;
+unsigned int relay_pulse_div = 0;
 unsigned int peak_sample_cnt = 0;
-unsigned int sample_cnt = 0;
-unsigned int pwm4_low_on = 0;
+int grid_phase_q = PHASE_QUARTER;
+int inv_cmp_pos = 0;
+unsigned int unused_AF95 = 0;
 unsigned int pwm3_low_on = 0;
-unsigned int inv_i_high_cnt = 0;
 unsigned int duty_sat_cnt = 0;
-int dcdc_i_adc = 0;
-int pv1_i_smp = 0;
-int dci_trim = 0;
-int pv2_i_smp = 0;
-long pv1_i_zero_sum = 0;
-long dci_zero_sum = 0;
-long dcdc_i_zero_sum = 0;
-long grid_v_zero_sum = 0;
-long inv_i_zero_sum = 0;
-long pv2_i_zero_sum = 0;
-long unused_AFE8;
-long unused_AFEA;
-unsigned int ecap2_ovf_cnt = 0;
-unsigned int discharge_v_div = 0;
-long relay_v_zero_sum = 0;
-unsigned int freq_shift_time = 0;
-unsigned int bus_low_cnt = 0;
-long eps_v_zero_sum = 0;
-unsigned int pv2_idle_cnt = 0;
-int dcdc_i_smp = 0;
-unsigned int ecap1_ovf_cnt = 0;
-long unused_AFE4;
-long dci_sum = 0;
-long ecap1_last = 0;
+unsigned int pwm4_low_on = 0;
 unsigned int grid_v_high_cnt = 0;
-long grid_v_sq_sum = 0;
-long grid_v_peak_sum = 0;
-long pv1_i_sq_sum = 0;
-unsigned int freq_shift_hits = 0;
-long eps_v_sq_sum = 0;
-long relay_v_sq_sum = 0;
-long inv_p_sum = 0;
-long pv1_v_sum = 0;
-long pi_acc = 0;
-long bus_v_sum = 0;
-unsigned long discharge_ramp_div = 0;
-unsigned long adc_zero_wait = 0;
-unsigned long charge_ramp_div = 0;
-long leak_sum = 0;
+unsigned int inv_i_high_cnt = 0;
+int dcdc_i_adc = 0;
+int dcdc_i_smp = 0;
+int pv1_i_smp = 0;
+unsigned int sample_cnt = 0;
+long grid_v_zero_sum = 0;
+long dci_zero_sum = 0;
+long pv2_i_sq_sum = 0;
 long iso_sum = 0;
-unsigned int ups_check_div = 0;
+long grid_v_sq_sum = 0;
 unsigned long dci_trim_div = 0;
+long leak_sum = 0;
+long ecap1_last = 0;
+unsigned int freq_shift_time = 0;
+unsigned int pv2_idle_cnt = 0;
+long dci_sum = 0;
+unsigned int discharge_v_div = 0;
+unsigned int hv_precharge_down_div = 0;
+long unused_AFEA;
+unsigned int bus_low_cnt = 0;
+int pv2_i_smp = 0;
+unsigned int ups_check_div = 0;
+unsigned long adc_zero_wait = 0;
+long pi_acc = 0;
+long pv1_v_sum = 0;
+unsigned int ecap1_ovf_cnt = 0;
+long bus_v_sum = 0;
+long pv1_i_zero_sum = 0;
+unsigned long discharge_ramp_div = 0;
+unsigned int ecap2_ovf_cnt = 0;
+long pv2_i_zero_sum = 0;
+long grid_v_peak_sum = 0;
+long inv_p_sum = 0;
+long eps_v_zero_sum = 0;
+long dcdc_i_zero_sum = 0;
+long unused_AFE8;
+long unused_AFE4;
+long relay_v_zero_sum = 0;
+long inv_i_zero_sum = 0;
+unsigned long charge_ramp_div = 0;
+long unused_B01C = 0;
+unsigned int freq_shift_hits = 0;
+long dcdc_i_sum = 0;
 // ebss-end
 
 /* change-over to off-grid running when the grid voltage dips */
 void ups_transfer(void)
 {
-    long long s4;
-    s4 = 0;
+    long long dead;
+    dead = 0;
     ups.v = grid_v_adc;
     ups_v_detect(&ups);
     ups_enable_copy = ups.enable;
-    if (grid_connected == 0 && run_mode == 1 && connect_step == 0) {
+    if (grid_connected == 0 && run_mode == RUN_ON && connect_step == 0) {
         ups_check_div++;
         if (ups_check_div > 20) {
             ups_check_div = 0;
             if ((pv_ok == 1 || batt_ok == 1) && bus_v_adc < bus_v_floor - 200) {
-                if (batt_mode != 5) {
+                if (batt_mode != BATT_DISCHARGE) {
                     ups_force = 1;
-                    set_batt_mode(5);
+                    set_batt_mode(BATT_DISCHARGE);
                 }
-            } else if (bus_ramp_state == 2 && discharge_bus_i <= -50 && pv_stage_on == 1 && batt_full == 0 && bus_v > bus_v_ref + 200 && hv_v_adc > 2800 && batt_ok == 1 && (batt_mode == 0 || batt_mode > 4)) {
-                set_batt_mode(1);
+            } else if (bus_ramp_state == BUS_RAMP_DONE && discharge_bus_i <= -50 && pv_stage_on == 1 && batt_full == 0 && bus_v > bus_v_ref + 200 && hv_v_adc > 2800 && batt_ok == 1 && (batt_mode == BATT_IDLE || batt_mode > BATT_FLOAT)) {
+                set_batt_mode(BATT_CHARGE_START);
             }
         }
     } else {
         ups_check_div = 0;
     }
     if (ups.enable == 1 || ups_force == 1) {
-        if ((ups.state == 1 && ups_state_last == 2 && inv_state != 2 && ups.active == 0 && hv_v > 2000) || (ups_force == 1 && ups.active == 0)) {
+        if ((ups.state == UPS_V_BAD && ups_state_last == UPS_V_GOOD && inv_state != INV_EPS && ups.active == 0 && hv_v > 2000) || (ups_force == 1 && ups.active == 0)) {
             if (ups_force == 1) {
                 ups_force = 0;
                 ups_keep_relays = 1;
@@ -178,7 +178,7 @@ void ups_transfer(void)
             inv_i_active = 0;
             inv_i_max = 1800;
             phase_lead = 0;
-            bus_ramp_state = 2;
+            bus_ramp_state = BUS_RAMP_DONE;
             bus_ramp_drop = 0;
             bus_ramp_div = 0;
             bus_ramp_done = 3;
@@ -208,7 +208,7 @@ void ups_transfer(void)
             EPwm3Regs.AQCSFRC.bit.CSFB = 1;
             EPwm4Regs.AQCSFRC.bit.CSFA = 1;
             EPwm4Regs.AQCSFRC.bit.CSFB = 1;
-            if (dcdc_mode != 2 || batt_mode != 5) {
+            if (dcdc_mode != DCDC_DISCHARGE || batt_mode != BATT_DISCHARGE) {
                 discharge_ctrl_clear();
                 charge_ctrl_clear();
                 EPwm5Regs.AQCSFRC.bit.CSFA = 1;
@@ -217,16 +217,16 @@ void ups_transfer(void)
                 EPwm7Regs.AQCSFRC.bit.CSFB = 1;
                 EPwm8Regs.AQCSFRC.bit.CSFA = 1;
                 EPwm8Regs.AQCSFRC.bit.CSFB = 1;
-                EPwm7Regs.CMPA.half.CMPA = 1666;
+                EPwm7Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
                 EPwm7Regs.CMPB = 0;
                 EPwm5Regs.CMPA.half.CMPA = pwm_period;
-                EPwm8Regs.CMPA.half.CMPA = 1666;
+                EPwm8Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
                 EPwm8Regs.CMPB = 0;
                 EPwm5Regs.CMPB = pwm_period;
             }
-            if (batt_mode != 5) {
+            if (batt_mode != BATT_DISCHARGE) {
                 dcdc_start_discharge();
-                batt_mode = 5;
+                batt_mode = BATT_DISCHARGE;
             }
             grid_connected = 0;
             if (ups_keep_relays == 0) {
@@ -237,13 +237,13 @@ void ups_transfer(void)
                 output_permitted = 0;
                 relay_pulse_cnt = 0;
             }
-            run_mode = 1;
+            run_mode = RUN_ON;
             connect_step = 0;
             power_limit = rated_power;
             charge_i_ref = 0;
             discharge_i_ref = 0;
-            inv_state = 2;
-            mppt_state = 0;
+            inv_state = INV_EPS;
+            mppt_state = MPPT_NONE;
             dcdc_reset = 0;
             ups_pwm_on = 0;
             trip_timer = 0;
@@ -256,8 +256,8 @@ void ups_transfer(void)
 /* three empty loops */
 void short_delay(void)
 {
-    unsigned int s1 = 0;
-    for (s1 = 0; s1 < 3; s1++) {
+    unsigned int i = 0;
+    for (i = 0; i < 3; i++) {
     }
 }
 
@@ -276,7 +276,7 @@ interrupt void grid_period_isr(void)
     period = now - ecap1_last;
     ecap1_ovf_cnt = 0;
     ecap1_last = now;
-    if (period >= 1285714) {
+    if (period >= PERIOD_70HZ) {
         if (grid_period_ok_cnt >= 10) {
             grid_present = 1;
             leak_done = leak_sum;
@@ -319,7 +319,7 @@ interrupt void grid_period_isr(void)
             if (pwm_period > 2930) {
                 pwm_period = 2930;
             }
-            if (run_mode == 1 && grid_connected == 1) {
+            if (run_mode == RUN_ON && grid_connected == 1) {
                 if (freq_shift_on == 1) {
                     freq_shift_step++;
                     if (freq_shift_time < 150) {
@@ -398,7 +398,7 @@ interrupt void grid_period_isr(void)
                     }
                 }
                 if (freq_shift_hits >= 4 && island_found == 0) {
-                    mppt_state = 1;
+                    mppt_state = MPPT_RESTART;
                     dcdc_reset = 1;
                     island_found = 1;
                 }
@@ -411,7 +411,7 @@ interrupt void grid_period_isr(void)
             EPwm4Regs.TBPRD = pwm_period;
             EPwm5Regs.TBPRD = pwm_period;
         }
-        os_post_isr(1, 1);
+        os_post_isr(1, EV_GRID_PERIOD);
     }
     ECap1Regs.ECCLR.bit.CEVT1 = 1;
     ECap1Regs.ECCLR.bit.INT = 1;
@@ -431,11 +431,11 @@ interrupt void ecap2_isr(void)
             ecap2_ovf_cnt++;
         }
     }
-    eps_zero_set(2);
+    eps_zero_set(PIN_TOGGLE);
     period = now - ecap2_last;
     ecap2_ovf_cnt = 0;
     ecap2_last = now;
-    if (period >= 1285714) {
+    if (period >= PERIOD_70HZ) {
         eps_period = period;
     }
     ECap2Regs.ECCLR.bit.CEVT1 = 1;
@@ -451,20 +451,20 @@ interrupt void epwm3_isr(void)
         AdcRegs.ADCSOCFRC1.all = 36828;
     }
     if (trip_timer != 0) {
-        mppt_state = 1;
+        mppt_state = MPPT_RESTART;
         dcdc_reset = 1;
     }
     ups_transfer();
-    if (mppt_state == 1 && precharge_on == 0 && mppt_running == 1) {
+    if (mppt_state == MPPT_RESTART && precharge_on == 0 && mppt_running == 1) {
         pv_stage_restart();
     }
     if (output_relay_en == 0) {
         output_relay_off();
     }
     if (grid_connected == 0) {
-        ct_step_mode1 = 0;
+        ct_step_mode1 = CT_STEP_OFF;
     }
-    if (inv_state == 0) {
+    if (inv_state == INV_OFF) {
         inv_pwm_on = 0;
         i_sign = 1;
         EPwm3Regs.AQSFRC.bit.RLDCSF = 2;
@@ -497,7 +497,7 @@ interrupt void epwm3_isr(void)
             inv_i_active = 0;
             inv_i_max = 1800;
             phase_lead = 0;
-            bus_ramp_state = 2;
+            bus_ramp_state = BUS_RAMP_DONE;
             bus_ramp_drop = 0;
             bus_ramp_div = 0;
             bus_ramp_done = 3;
@@ -526,7 +526,7 @@ interrupt void epwm3_isr(void)
                 output_permitted = 0;
                 relay_pulse_cnt = 0;
             }
-            run_mode = 1;
+            run_mode = RUN_ON;
             connect_step = 0;
             power_limit = rated_power;
             charge_i_ref = 0;
@@ -534,26 +534,26 @@ interrupt void epwm3_isr(void)
             ups_pwm_on = 0;
             trip_timer = 0;
             trip_timer = 0;
-            dcdc_mode = 2;
+            dcdc_mode = DCDC_DISCHARGE;
             dcdc_reset = 0;
             grid_connected = 0;
             discharge_i_ref = 1800;
-            batt_mode = 5;
+            batt_mode = BATT_DISCHARGE;
             connect_countdown = 0;
             ups_pass_total += 1;
         } else {
             ups_keep_relays = 0;
             ups.active = 0;
             grid_connected = 0;
-            inv_state = 2;
-            mppt_state = 0;
+            inv_state = INV_EPS;
+            mppt_state = MPPT_NONE;
             dcdc_reset = 0;
-            run_mode = 1;
+            run_mode = RUN_ON;
             trip_timer = 0;
-            dcdc_mode = 2;
+            dcdc_mode = DCDC_DISCHARGE;
             dcdc_reset = 0;
             discharge_i_ref = 1800;
-            batt_mode = 5;
+            batt_mode = BATT_DISCHARGE;
             connect_step = 0;
             inv_i_max = 1800;
             connect_countdown = 0;
@@ -590,10 +590,10 @@ interrupt void epwm3_isr(void)
         if (pv_ok == 1) {
             pv_stage_on = 1;
         }
-        if (batt_ok == 1 && dcdc_mode == 0) {
-            if (batt_mode != 0 && batt_mode <= 4) {
+        if (batt_ok == 1 && dcdc_mode == DCDC_OFF) {
+            if (batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT) {
                 dcdc_start_charge();
-            } else if (batt_mode == 5) {
+            } else if (batt_mode == BATT_DISCHARGE) {
                 dcdc_start_discharge();
             }
         }
@@ -610,10 +610,10 @@ interrupt void epwm3_isr(void)
     grid_v_smp = AdcResult.ADCRESULT10;
     eps_v_smp = AdcResult.ADCRESULT11;
     dcdc_i_smp = AdcResult.ADCRESULT15;
-    if (adc_zero_wait < 0x12C00 && arm_pages_seen == 127) {
+    if (adc_zero_wait < 0x12C00 && arm_pages_seen == ARM_PAGES_ALL) {
         adc_zero_wait += 1;
     }
-    if (run_mode != 1 && adc_zero_wait >= 0x12C00 && adc_zero_cnt < 768) {
+    if (run_mode != RUN_ON && adc_zero_wait >= 0x12C00 && adc_zero_cnt < 768) {
         adc_zero_cnt += 1;
         inv_i_zero_sum += (long)inv_i_smp;
         dci_zero_sum += (long)dci_smp;
@@ -639,7 +639,7 @@ interrupt void epwm3_isr(void)
     dcdc_i_smp -= dcdc_i_zero;
     dci_smp -= dci_zero;
     inv_i_avg = (inv_i_smp2 + inv_i_smp) >> 1;
-    if (run_mode == 1) {
+    if (run_mode == RUN_ON) {
         if (dci_trim_div < 57616) {
             dci_trim_div += 1;
         }
@@ -669,7 +669,7 @@ interrupt void epwm3_isr(void)
         if (grid_v_high_cnt >= 2) {
             grid_v_high_cnt = 0;
             if (grid_connected == 1) {
-                mppt_state = 1;
+                mppt_state = MPPT_RESTART;
                 dcdc_reset = 1;
             }
         }
@@ -687,7 +687,7 @@ interrupt void epwm3_isr(void)
                 inv_i_high_cnt++;
             } else {
                 inv_i_high_cnt = 0;
-                mppt_state = 1;
+                mppt_state = MPPT_RESTART;
                 dcdc_reset = 1;
             }
         } else {
@@ -698,9 +698,9 @@ interrupt void epwm3_isr(void)
     }
     inv_cmp_pos = 0;
     inv_cmp_neg = 0;
-    if (inv_state != 0) {
-        if (inv_state == 1) {
-            if (inv_phase == 0 || inv_phase == 192) {
+    if (inv_state != INV_OFF) {
+        if (inv_state == INV_GRID) {
+            if (inv_phase == 0 || inv_phase == PHASE_HALF) {
                 if (pv1_boost_on == 0 && pv2_boost_on == 0 && pv_bus_mode_now > 10) {
                     if (inv_p_now < power_limit) {
                         if (inv_i_peak < inv_i_limit) {
@@ -713,7 +713,7 @@ interrupt void epwm3_isr(void)
                     inv_i_peak_last = inv_i_peak;
                     if (0) {
                         /* match: a disabled statement; what it was is not known */
-                        mppt_state = 1;
+                        mppt_state = MPPT_RESTART;
                     }
                     if (bus_v_adc > bus_v_limit - 100 || bus_v > bus_v_ref_now + 200) {
                         pi_acc = ((long)inv_i_peak << 12) + (long)bus_v_err * (-3500) + (long)bus_v_err_last * 3000 + inv_i_peak_rem;
@@ -747,7 +747,7 @@ interrupt void epwm3_isr(void)
                     i_sign = 0xFFFF;
                 }
                 if (fabs((float)inv_i_peak) < 300 || enable_60hz == 1) {
-                    if ((hr176 & 2)) {
+                    if ((hr176 & HR176_LOW_GAIN)) {
                         inv_kp = 36180;
                         inv_ki = 32770;
                     } else {
@@ -755,14 +755,14 @@ interrupt void epwm3_isr(void)
                         inv_ki = 32770;
                     }
                 } else if (fabs((float)inv_i_peak) < 800) {
-                    if ((hr176 & 2)) {
+                    if ((hr176 & HR176_LOW_GAIN)) {
                         inv_kp = 28770;
                         inv_ki = 26210;
                     } else {
                         inv_kp = 32900;
                         inv_ki = 29490;
                     }
-                } else if ((hr176 & 2)) {
+                } else if ((hr176 & HR176_LOW_GAIN)) {
                     inv_kp = 27920;
                     inv_ki = 26210;
                 } else {
@@ -783,7 +783,7 @@ interrupt void epwm3_isr(void)
                     if (pf_index > 250) {
                         pf_index = 250;
                     }
-                    if (pv_bus_mode_now == 0 && pf_index <= 250) {
+                    if (pv_bus_mode_now == PV_BUS_NORMAL && pf_index <= 250) {
                         react_peak = (long)inv_i_peak * pf_react_tbl[pf_index] >> 10;
                     }
                 } else {
@@ -794,7 +794,7 @@ interrupt void epwm3_isr(void)
                     if (pf_index > 250) {
                         pf_index = 250;
                     }
-                    if (pv_bus_mode_now == 0 && pf_index <= 250) {
+                    if (pv_bus_mode_now == PV_BUS_NORMAL && pf_index <= 250) {
                         react_peak = -(int)((long)inv_i_peak * pf_react_tbl[pf_index] >> 10);
                     }
                 }
@@ -807,7 +807,7 @@ interrupt void epwm3_isr(void)
                 react_peak = react_peak_last - 20;
             }
             inv_i_react = (long)react_peak * sine_tbl[inv_phase_q] >> 14;
-            if (modulation_mode == 1 && (inv_phase_plain == 192 || inv_phase_plain == 0)) {
+            if (modulation_mode == 1 && (inv_phase_plain == PHASE_HALF || inv_phase_plain == 0)) {
                 inv_i_out = 0;
                 inv_i_out_last = 0;
                 inv_i_out_last2 = 0;
@@ -817,7 +817,7 @@ interrupt void epwm3_isr(void)
                 inv_duty_rem = 0;
             }
             inv_i_ref = inv_i_active + ct_sign * inv_i_react;
-        } else if (inv_state == 2) {
+        } else if (inv_state == INV_EPS) {
             i_sign = 1;
             eps_v_err_last = eps_v_err;
             if (connect_step == 0) {
@@ -886,9 +886,9 @@ interrupt void epwm3_isr(void)
         if (inv_i_out < inv_i_out_last - 200) {
             inv_i_out = inv_i_out_last - 200;
         }
-        if (inv_state == 1) {
+        if (inv_state == INV_GRID) {
             inv_duty = inv_i_out + ((long long)grid_v_smp * (unsigned int)grid_ff_scale * grid_ff_gain >> 22);
-        } else if (inv_state == 2) {
+        } else if (inv_state == INV_EPS) {
             inv_duty = inv_i_out;
         }
         inv_duty = (long)inv_duty * bus_scale >> 12;
@@ -897,7 +897,7 @@ interrupt void epwm3_isr(void)
             if (duty_sat_cnt > 25) {
                 duty_sat_cnt = 0;
                 if (grid_connected == 1) {
-                    mppt_state = 1;
+                    mppt_state = MPPT_RESTART;
                     dcdc_reset = 1;
                 }
             }
@@ -911,7 +911,7 @@ interrupt void epwm3_isr(void)
             inv_duty = -pwm_period;
         }
         if (modulation_mode == 1) {
-            if (inv_phase_plain >= 0 && inv_phase_plain < 192) {
+            if (inv_phase_plain >= 0 && inv_phase_plain < PHASE_HALF) {
                 if (inv_duty < 0) {
                     inv_i_err_last2 = 0;
                     inv_i_out = 0;
@@ -933,7 +933,7 @@ interrupt void epwm3_isr(void)
                 inv_duty = 0;
             }
         }
-        if (inv_duty > 0 || (inv_duty == 0 && inv_phase_plain >= 0 && inv_phase_plain < 192)) {
+        if (inv_duty > 0 || (inv_duty == 0 && inv_phase_plain >= 0 && inv_phase_plain < PHASE_HALF)) {
             inv_cmp_pos = inv_duty;
             inv_cmp_neg = 0;
             if (half_wave == 1) {
@@ -955,7 +955,7 @@ interrupt void epwm3_isr(void)
                 EPwm4Regs.AQCSFRC.bit.CSFA = 0;
                 EPwm4Regs.AQCSFRC.bit.CSFB = 0;
             }
-        } else if (inv_duty < 0 || (inv_duty == 0 && inv_phase_plain >= 192)) {
+        } else if (inv_duty < 0 || (inv_duty == 0 && inv_phase_plain >= PHASE_HALF)) {
             inv_cmp_pos = 0;
             inv_cmp_neg = (unsigned long)fabs((float)inv_duty);
             if (half_wave == 0) {
@@ -1001,7 +1001,7 @@ interrupt void epwm3_isr(void)
         grid_v_peak_sum += (unsigned long)fabs((float)grid_v_adc);
         peak_sample_cnt++;
     }
-    if (inv_state != 0) {
+    if (inv_state != INV_OFF) {
         if (inv_pwm_on == 0) {
             inv_pwm_on = 1;
             EPwm3Regs.AQSFRC.bit.RLDCSF = 3;
@@ -1055,13 +1055,13 @@ interrupt void control_isr(void)
             grid_sync = 0;
         }
     }
-    if (grid_phase == 384) {
+    if (grid_phase == PHASE_STEPS) {
         grid_phase = 0;
         if (grid_present == 0) {
             if (enable_60hz == 0) {
-                pwm_period = 2344;
+                pwm_period = PWM_PERIOD_50HZ;
             } else {
-                pwm_period = 1953;
+                pwm_period = PWM_PERIOD_60HZ;
             }
             EPwm1Regs.TBPRD = pwm_period;
             EPwm3Regs.TBPRD = pwm_period;
@@ -1095,32 +1095,32 @@ interrupt void control_isr(void)
             peak_sample_cnt = 0;
             inv_i_sq_done = inv_i_sq_sum;
             inv_i_sq_sum = 0;
-            os_post_isr(1, 2);
+            os_post_isr(1, EV_NO_GRID);
         }
     }
-    if (grid_phase == 2 && bus_ramp_state == 2 && inv_state == 0 && trip_timer == 0) {
+    if (grid_phase == 2 && bus_ramp_state == BUS_RAMP_DONE && inv_state == INV_OFF && trip_timer == 0) {
         if (((mppt_running == 1 && pv_ok == 1) || pv_ok == 0) && relay_v_rms > 1600 && output_relay_en == 1 && grid_connected == 1) {
-            inv_state = 1;
+            inv_state = INV_GRID;
             grid_v_derate_start = grid_v_rms;
-        } else if (((mppt_running == 1 && pv_ok == 1) || pv_ok == 0) && inv_state != 2 && grid_connected == 0 && dcdc_running == 1) {
-            inv_state = 2;
+        } else if (((mppt_running == 1 && pv_ok == 1) || pv_ok == 0) && inv_state != INV_EPS && grid_connected == 0 && dcdc_running == 1) {
+            inv_state = INV_EPS;
         }
     }
     inv_phase_plain = grid_phase + phase_offset;
-    if (inv_phase_plain >= 384) {
-        inv_phase_plain -= 384;
+    if (inv_phase_plain >= PHASE_STEPS) {
+        inv_phase_plain -= PHASE_STEPS;
     }
     inv_phase = grid_phase + phase_offset * (i_sign + 1) + phase_lead * i_sign;
     if (inv_phase < 0) {
-        inv_phase += 384;
+        inv_phase += PHASE_STEPS;
     }
-    if (inv_phase >= 384) {
-        inv_phase -= 384;
+    if (inv_phase >= PHASE_STEPS) {
+        inv_phase -= PHASE_STEPS;
     }
-    if ((inv_phase == 0 || inv_phase == 192) && run_mode == 1) {
+    if ((inv_phase == 0 || inv_phase == PHASE_HALF) && run_mode == RUN_ON) {
         if (grid_connected == 1) {
             if (pv1_boost_on == 1 || pv2_boost_on == 1) {
-                if (bus_ramp_state == 0) {
+                if (bus_ramp_state == BUS_RAMP_OFF) {
                     bus_ramp_from = bus_v;
                     if (bus_ramp_from < bus_v_min_ref + 100) {
                         bus_ramp_from = bus_v_min_ref + 100;
@@ -1128,22 +1128,22 @@ interrupt void control_isr(void)
                     if (bus_ramp_from > bus_v_limit) {
                         bus_ramp_from = bus_v_limit;
                     }
-                    bus_ramp_state = 1;
+                    bus_ramp_state = BUS_RAMP_ON;
                 }
                 if (bus_v > bus_ramp_from) {
-                    bus_ramp_state = 2;
+                    bus_ramp_state = BUS_RAMP_DONE;
                 }
                 if (bus_ramp_done < 3) {
-                    if (pv_input_mode == 4 && (pv1_boost_on != 1 || pv2_boost_on != 1)) {
+                    if (pv_input_mode == PV_IN_SEPARATE && (pv1_boost_on != 1 || pv2_boost_on != 1)) {
                         bus_ramp_done = 3;
-                        bus_ramp_state = 2;
+                        bus_ramp_state = BUS_RAMP_DONE;
                     }
                     if (bus_ramp_div == 0) {
                         if (bus_ramp_drop < 3000) {
                             bus_ramp_drop += 30;
                         } else {
                             bus_ramp_done = 3;
-                            bus_ramp_state = 2;
+                            bus_ramp_state = BUS_RAMP_DONE;
                         }
                     }
                     if (bus_ramp_div < 100) {
@@ -1161,11 +1161,11 @@ interrupt void control_isr(void)
                 }
             } else {
                 bus_ramp_done = 3;
-                bus_ramp_state = 2;
+                bus_ramp_state = BUS_RAMP_DONE;
             }
         } else {
             bus_ramp_done = 3;
-            bus_ramp_state = 2;
+            bus_ramp_state = BUS_RAMP_DONE;
         }
     }
     if (ctl_div16 < 15) {
@@ -1174,10 +1174,10 @@ interrupt void control_isr(void)
         ctl_div16 = 0;
         if (0) {
             /* match: a disabled statement; what it was is not known */
-            mppt_state = 1;
+            mppt_state = MPPT_RESTART;
         }
     }
-    if (inv_phase == 0 || inv_phase == 192) {
+    if (inv_phase == 0 || inv_phase == PHASE_HALF) {
         bus_v_err_last = bus_v_err;
         if (pv_direct == 1) {
             bus_v_err = bus_v_ref_now - pv1_v;
@@ -1197,19 +1197,19 @@ interrupt void control_isr(void)
     if (bus_v_err <= -1000) {
         bus_v_err = 64536;
     }
-    inv_phase_q = grid_phase + (i_sign + 1) * phase_offset + phase_lead * i_sign + 96;
+    inv_phase_q = grid_phase + (i_sign + 1) * phase_offset + phase_lead * i_sign + PHASE_QUARTER;
     if (inv_phase_q < 0) {
-        inv_phase_q += 384;
+        inv_phase_q += PHASE_STEPS;
     }
-    if (inv_phase_q >= 384) {
-        inv_phase_q -= 384;
+    if (inv_phase_q >= PHASE_STEPS) {
+        inv_phase_q -= PHASE_STEPS;
     }
     if (inv_phase == 45 && output_relay_en == 1) {
         output_relay_on();
     }
-    grid_phase_q = grid_phase + 96;
-    if (grid_phase_q >= 384) {
-        grid_phase_q -= 384;
+    grid_phase_q = grid_phase + PHASE_QUARTER;
+    if (grid_phase_q >= PHASE_STEPS) {
+        grid_phase_q -= PHASE_STEPS;
     }
     while (AdcRegs.ADCINTFLG.bit.ADCINT1 == 0);
     AdcRegs.ADCINTFLGCLR.bit.ADCINT1 = 1;
@@ -1244,7 +1244,7 @@ interrupt void control_isr(void)
     hv_v_adc = (unsigned long)hv_v_smp * 1516 >> 10;
     if (0) {
         /* match: a disabled statement; what it was is not known */
-        mppt_state = 1;
+        mppt_state = MPPT_RESTART;
     }
     batt_v_adc = (unsigned long)batt_v_smp * 3182 >> 10;
     pv1_i_adc = (long)pv1_i_avg * 827 >> 10;
@@ -1254,29 +1254,29 @@ interrupt void control_isr(void)
     if (bus_v_adc > 1000) {
         if (bus_v_adc > bus_v_limit + 100 && bus_ov_wait >= 5) {
             fault_set(FAULT_BUS_V);
-            stop_trace |= 16;
+            stop_trace |= STOP_BUS_OVER_V;
         }
         if ((bus_v_adc > bus_v_ref + 500 || bus_v_adc > bus_v_limit + 50) && bus_ov_wait >= 5) {
             bus_high = 1;
-            if (batt_mode != 0 && batt_mode <= 4 && charge_active == 1) {
-                set_run_mode(0);
-                set_batt_mode(0);
-                stop_trace |= 8;
+            if (batt_mode != BATT_IDLE && batt_mode <= BATT_FLOAT && charge_active == 1) {
+                set_run_mode(RUN_WAIT);
+                set_batt_mode(BATT_IDLE);
+                stop_trace |= STOP_BUS_HIGH;
             }
         } else {
             bus_high = 0;
         }
     }
-    if (grid_connected == 1 && inv_state != 0) {
+    if (grid_connected == 1 && inv_state != INV_OFF) {
         if (((pv_stage_on == 1 && mppt_running == 1) || (pv_stage_on == 0 && dcdc_running == 1)) && (batt_cal_request == 0 || (batt_cal_request == 1 && dcdc_running == 1))) {
             if (bus_v_floor > bus_v_adc + 350) {
-                mppt_state = 1;
+                mppt_state = MPPT_RESTART;
                 dcdc_reset = 1;
             }
             if (bus_v_floor > bus_v + 150) {
                 bus_low_cnt++;
                 if (bus_low_cnt >= 48000) {
-                    mppt_state = 1;
+                    mppt_state = MPPT_RESTART;
                     dcdc_reset = 1;
                     bus_low_cnt = 0;
                 }
@@ -1287,7 +1287,7 @@ interrupt void control_isr(void)
             bus_low_cnt = 0;
             if (0) {
                 /* match: a disabled statement; what it was is not known */
-                mppt_state = 1;
+                mppt_state = MPPT_RESTART;
             }
         }
     }
@@ -1299,13 +1299,13 @@ interrupt void control_isr(void)
     }
     if (pv_stage_on == 1 && mppt_running == 1) {
         if (pv1_boost_on == 1) {
-            if (inv_phase == 0 || inv_phase == 192) {
+            if (inv_phase == 0 || inv_phase == PHASE_HALF) {
                 pv1_i_ref_last = pv1_i_ref;
-                if (pv_bus_mode_now == 0) {
+                if (pv_bus_mode_now == PV_BUS_NORMAL) {
                     pv1_v_err_last = pv1_v_err;
                     if (0) {
                         /* match: a disabled statement; what it was is not known */
-                        mppt_state = 1;
+                        mppt_state = MPPT_RESTART;
                     }
                     pv1_v_err = pv1_v_ref - pv1_v;
                     pi_acc = ((long)pv1_i_ref << 12) + (long)pv1_v_err * (-1700) + (long)pv1_v_err_last * 1500 + pv1_i_ref_rem;
@@ -1319,7 +1319,7 @@ interrupt void control_isr(void)
                         pv1_i_ref = -pv1_i_ref;
                         pv1_i_ref_rem = -pv1_i_ref_rem;
                     }
-                } else if (pv_bus_mode_now == 11) {
+                } else if (pv_bus_mode_now == PV_BUS_RAMP_ONE) {
                     if (inv_p_now < power_limit && pv1_i < pv_i_max) {
                         if (pv1_i_ref < pv1_i_max) {
                             pv1_i_ref += 2;
@@ -1327,7 +1327,7 @@ interrupt void control_isr(void)
                     } else if ((inv_p_now > 200 + power_limit || pv1_i > pv_i_max + 20) && pv1_i_ref > -100) {
                         pv1_i_ref -= 2;
                     }
-                } else if (pv_bus_mode_now == 31) {
+                } else if (pv_bus_mode_now == PV_BUS_RAMP_BOTH) {
                     if (inv_p_now < power_limit && pv1_i < pv_i_max) {
                         if (pv1_i_ref < pv1_i_max) {
                             pv1_i_ref++;
@@ -1348,7 +1348,7 @@ interrupt void control_isr(void)
                 } else if (pv1_i_ref < pv1_i_ref_last - 300) {
                     pv1_i_ref = pv1_i_ref_last - 300;
                 }
-                if (pv_input_mode == 3 && pv_bus_mode_now < 10) {
+                if (pv_input_mode == PV_IN_PARALLEL && pv_bus_mode_now < 10) {
                     pv1_i_ref_use = pv1_i_ref >> 1;
                     if (pv_lead_input == 2) {
                         pv1_idle_cnt = 0;
@@ -1386,7 +1386,7 @@ interrupt void control_isr(void)
             } else if (pv1_duty_out <= 0) {
                 pv1_duty_out = 0;
             }
-            if (pv1_duty_out == 0 && (unsigned long)fabs((float)(int)(bus_v_ref_now - pv1_v)) < 100 && pv_bus_mode_now == 0) {
+            if (pv1_duty_out == 0 && (unsigned long)fabs((float)(int)(bus_v_ref_now - pv1_v)) < 100 && pv_bus_mode_now == PV_BUS_NORMAL) {
                 if (pv1_idle_cnt < 1200) {
                     pv1_idle_cnt++;
                 }
@@ -1417,13 +1417,13 @@ interrupt void control_isr(void)
     }
     if (pv_stage_on == 1 && mppt_running == 1) {
         if (pv2_boost_on == 1) {
-            if (inv_phase == 0 || inv_phase == 192) {
+            if (inv_phase == 0 || inv_phase == PHASE_HALF) {
                 pv2_i_ref_last = pv2_i_ref;
-                if (pv_bus_mode_now == 0) {
+                if (pv_bus_mode_now == PV_BUS_NORMAL) {
                     pv2_v_err_last = pv2_v_err;
                     if (0) {
                         /* match: a disabled statement; what it was is not known */
-                        mppt_state = 1;
+                        mppt_state = MPPT_RESTART;
                     }
                     pv2_v_err = pv2_v_ref - pv2_v;
                     pi_acc = ((long)pv2_i_ref << 12) + (long)pv2_v_err * (-1700) + (long)pv2_v_err_last * 1500 + pv2_i_ref_rem;
@@ -1437,7 +1437,7 @@ interrupt void control_isr(void)
                         pv2_i_ref = -pv2_i_ref;
                         pv2_i_ref_rem = -pv2_i_ref_rem;
                     }
-                } else if (pv_bus_mode_now == 21) {
+                } else if (pv_bus_mode_now == PV_BUS_RAMP_TWO) {
                     if (inv_p_now < power_limit && pv2_i < pv_i_max) {
                         if (pv2_i_ref < pv2_i_max) {
                             pv2_i_ref += 2;
@@ -1445,7 +1445,7 @@ interrupt void control_isr(void)
                     } else if ((inv_p_now > 200 + power_limit || pv2_i > pv_i_max + 20) && pv2_i_ref > -100) {
                         pv2_i_ref -= 2;
                     }
-                } else if (pv_bus_mode_now == 31) {
+                } else if (pv_bus_mode_now == PV_BUS_RAMP_BOTH) {
                     if (pv2_i < pv1_i) {
                         if (pv2_i_ref < pv2_i_max) {
                             pv2_i_ref++;
@@ -1466,7 +1466,7 @@ interrupt void control_isr(void)
                 } else if (pv2_i_ref < pv2_i_ref_last - 300) {
                     pv2_i_ref = pv2_i_ref_last - 300;
                 }
-                if (pv_input_mode == 3 && pv_bus_mode_now < 10) {
+                if (pv_input_mode == PV_IN_PARALLEL && pv_bus_mode_now < 10) {
                     pv2_i_ref_use = pv2_i_ref >> 1;
                     if (pv_lead_input == 1) {
                         pv2_idle_cnt = 0;
@@ -1504,7 +1504,7 @@ interrupt void control_isr(void)
             } else if (pv2_duty_out <= 0) {
                 pv2_duty_out = 0;
             }
-            if (pv2_duty_out == 0 && (unsigned long)fabs((float)(int)(bus_v_ref_now - pv2_v)) < 100 && pv_bus_mode_now == 0) {
+            if (pv2_duty_out == 0 && (unsigned long)fabs((float)(int)(bus_v_ref_now - pv2_v)) < 100 && pv_bus_mode_now == PV_BUS_NORMAL) {
                 if (pv2_idle_cnt < 1200) {
                     pv2_idle_cnt++;
                 }
@@ -1533,7 +1533,7 @@ interrupt void control_isr(void)
         }
         EPwm1Regs.CMPB = pwm_period - pv2_duty;
     }
-    if (dcdc_mode == 1 && dcdc_reset == 0 && bus_v_adc > bus_v_floor - 400 && trip_timer == 0 && ups.active != 1) {
+    if (dcdc_mode == DCDC_CHARGE && dcdc_reset == 0 && bus_v_adc > bus_v_floor - 400 && trip_timer == 0 && ups.active != 1) {
         discharge_ramp_div = 0;
         discharge_ctrl_clear();
         if (charge_ramp_div < 300) {
@@ -1542,14 +1542,14 @@ interrupt void control_isr(void)
             charge_lv_duty++;
             charge_ramp_div = 0;
         }
-        if (charge_lv_duty > 766) {
-            charge_lv_duty = 766;
+        if (charge_lv_duty > LV_DUTY_FULL) {
+            charge_lv_duty = LV_DUTY_FULL;
         }
-        if (charge_lv_duty == 766 && (dcdc_running == 1 || bus_v_adc > bus_v_floor - 50)) {
+        if (charge_lv_duty == LV_DUTY_FULL && (dcdc_running == 1 || bus_v_adc > bus_v_floor - 50)) {
             batt_state_arm = 0;
             batt_low_v_raise = 0;
             dcdc_running = 1;
-            if (inv_phase == 0 || inv_phase == 192) {
+            if (inv_phase == 0 || inv_phase == PHASE_HALF) {
                 if (grid_connected == 0) {
                     if (charge_bus_i == -10000) {
                         charge_bus_i = 0;
@@ -1580,15 +1580,15 @@ interrupt void control_isr(void)
                     }
                 } else {
                     charge_bus_i = 55536;
-                    if (inv_state == 0) {
+                    if (inv_state == INV_OFF) {
                         charge_bus_i = 0;
                         charge_i_ref = 0;
                     }
                 }
                 charge_batt_i_last = charge_batt_i;
                 charge_v_err_last = charge_v_err;
-                if (battery_type == 0) {
-                    if (batt_mode <= 3) {
+                if (battery_type == BATT_TYPE_LEAD) {
+                    if (batt_mode <= BATT_CHARGE_END) {
                         charge_v_err = batt_v - batt_high_v_limit;
                     } else {
                         charge_v_err = batt_v - batt_high_v_96pct;
@@ -1658,13 +1658,13 @@ interrupt void control_isr(void)
         EPwm7Regs.AQCSFRC.bit.CSFB = 0;
         EPwm8Regs.AQCSFRC.bit.CSFA = 1;
         EPwm8Regs.AQCSFRC.bit.CSFB = 1;
-        EPwm7Regs.CMPA.half.CMPA = 1666 - charge_lv_duty;
+        EPwm7Regs.CMPA.half.CMPA = LV_PWM_PERIOD - charge_lv_duty;
         EPwm7Regs.CMPB = charge_lv_duty;
         EPwm5Regs.CMPA.half.CMPA = pwm_period - charge_duty;
-        EPwm8Regs.CMPA.half.CMPA = 1666;
+        EPwm8Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
         EPwm8Regs.CMPB = 0;
         EPwm5Regs.CMPB = pwm_period;
-    } else if ((dcdc_mode == 2 && dcdc_reset == 0 && trip_timer == 0) || ups.active == 1 || (hv_v <= 2400 && dcdc_reset == 0 && trip_timer == 0 && ups.active == 0 && ups.enable == 1)) {
+    } else if ((dcdc_mode == DCDC_DISCHARGE && dcdc_reset == 0 && trip_timer == 0) || ups.active == 1 || (hv_v <= 2400 && dcdc_reset == 0 && trip_timer == 0 && ups.active == 0 && ups.enable == 1)) {
         charge_ramp_div = 0;
         charge_ctrl_clear();
         if (grid_connected == 0 && dcdc_reset == 0 && bus_v_adc > 2900 && trip_timer == 0 && hv_v_adc < 2800 && hv_precharge_done == 0) {
@@ -1705,10 +1705,10 @@ interrupt void control_isr(void)
             EPwm7Regs.AQCSFRC.bit.CSFB = 1;
             EPwm8Regs.AQCSFRC.bit.CSFA = 1;
             EPwm8Regs.AQCSFRC.bit.CSFB = 1;
-            EPwm7Regs.CMPA.half.CMPA = 1666;
+            EPwm7Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
             EPwm7Regs.CMPB = 0;
             EPwm5Regs.CMPA.half.CMPA = pwm_period - hv_precharge_duty;
-            EPwm8Regs.CMPA.half.CMPA = 1666;
+            EPwm8Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
             EPwm8Regs.CMPB = 0;
             EPwm5Regs.CMPB = pwm_period;
         } else {
@@ -1717,10 +1717,10 @@ interrupt void control_isr(void)
             GpioDataRegs.GPBCLEAR.bit.GPIO41 = 1;
             if (hv_v_adc >= 2500 && grid_connected == 0) {
                 discharge_ramp_div = 100;
-                if (discharge_lv_duty < 766) {
+                if (discharge_lv_duty < LV_DUTY_FULL) {
                     discharge_lv_duty += 10;
                 } else {
-                    discharge_lv_duty = 766;
+                    discharge_lv_duty = LV_DUTY_FULL;
                 }
             } else if (discharge_ramp_div < 100) {
                 discharge_ramp_div += 1;
@@ -1728,14 +1728,14 @@ interrupt void control_isr(void)
                 discharge_lv_duty++;
                 discharge_ramp_div = 0;
             }
-            if (hv_v_adc < 1500 && discharge_lv_duty < 766 && ups.active != 1 && discharge_lv_duty > 30) {
+            if (hv_v_adc < 1500 && discharge_lv_duty < LV_DUTY_FULL && ups.active != 1 && discharge_lv_duty > 30) {
                 discharge_lv_duty = 30;
             }
-            if (discharge_lv_duty > 766) {
-                discharge_lv_duty = 766;
+            if (discharge_lv_duty > LV_DUTY_FULL) {
+                discharge_lv_duty = LV_DUTY_FULL;
                 var_A726 = 1;
             }
-            if (discharge_lv_duty == 766 && (hv_v < bus_v + 120 || ups.active == 1)) {
+            if (discharge_lv_duty == LV_DUTY_FULL && (hv_v < bus_v + 120 || ups.active == 1)) {
                 if (hv_v < bus_v + 120) {
                     ups.active = 0;
                 }
@@ -1748,9 +1748,9 @@ interrupt void control_isr(void)
                 } else {
                     discharge_v_div = 0;
                 }
-                if (run_mode == 1 && grid_connected == 1 && ups.active != 1) {
+                if (run_mode == RUN_ON && grid_connected == 1 && ups.active != 1) {
                     discharge_i_use = discharge_i_ref;
-                    if (inv_state == 0) {
+                    if (inv_state == INV_OFF) {
                         discharge_i_use = 0;
                         discharge_i_ref = 0;
                     }
@@ -1806,10 +1806,10 @@ interrupt void control_isr(void)
             EPwm8Regs.AQCSFRC.bit.CSFB = 0;
             EPwm7Regs.AQCSFRC.bit.CSFA = 1;
             EPwm7Regs.AQCSFRC.bit.CSFB = 1;
-            EPwm7Regs.CMPA.half.CMPA = 1666;
+            EPwm7Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
             EPwm7Regs.CMPB = 0;
             EPwm5Regs.CMPA.half.CMPA = pwm_period;
-            EPwm8Regs.CMPA.half.CMPA = 1666 - discharge_lv_duty;
+            EPwm8Regs.CMPA.half.CMPA = LV_PWM_PERIOD - discharge_lv_duty;
             EPwm8Regs.CMPB = discharge_lv_duty;
             if (bus_high == 1) {
                 discharge_duty_out = 0;
@@ -1822,7 +1822,7 @@ interrupt void control_isr(void)
         discharge_v_div = 0;
         if (dcdc_reset == 1) {
             dcdc_reset = 0;
-            if (dcdc_mode != 0 && mppt_running == 0) {
+            if (dcdc_mode != DCDC_OFF && mppt_running == 0) {
                 inv_ctrl_clear();
             }
         }
@@ -1836,10 +1836,10 @@ interrupt void control_isr(void)
         EPwm7Regs.AQCSFRC.bit.CSFB = 1;
         EPwm8Regs.AQCSFRC.bit.CSFA = 1;
         EPwm8Regs.AQCSFRC.bit.CSFB = 1;
-        EPwm7Regs.CMPA.half.CMPA = 1666;
+        EPwm7Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
         EPwm7Regs.CMPB = 0;
         EPwm5Regs.CMPA.half.CMPA = pwm_period;
-        EPwm8Regs.CMPA.half.CMPA = 1666;
+        EPwm8Regs.CMPA.half.CMPA = LV_PWM_PERIOD;
         EPwm8Regs.CMPB = 0;
         EPwm5Regs.CMPB = pwm_period;
     }
@@ -1849,7 +1849,7 @@ interrupt void control_isr(void)
     hv_v_sum += (long)hv_v_adc;
     batt_v_sum += (long)batt_v_adc;
     dc_sample_cnt++;
-    if (inv_phase == 96 || inv_phase == 288) {
+    if (inv_phase == PHASE_QUARTER || inv_phase == PHASE_3QUARTER) {
         pv1_v_done = pv1_v_sum;
         pv2_v_done = pv2_v_sum;
         bus_v_done = bus_v_sum;
@@ -1862,7 +1862,7 @@ interrupt void control_isr(void)
         hv_v_sum = 0;
         batt_v_sum = 0;
         dc_sample_cnt = 0;
-        os_post_isr(3, 1);
+        os_post_isr(3, EV_DC_SUMS);
     }
     if (iso_sample_cnt < 1152) {
         iso_sample_cnt++;

@@ -5,10 +5,10 @@
 interrupt void tz_trip_isr(void)
 {
     trip_timer = 1;
-    inv_state = 0;
+    inv_state = INV_OFF;
     pv1_boost_on = 0;
     pv2_boost_on = 0;
-    mppt_state = 1;
+    mppt_state = MPPT_RESTART;
     dcdc_reset = 1;
     PieCtrlRegs.PIEACK.all = 2;
 }
@@ -17,7 +17,7 @@ interrupt void tz_trip_isr(void)
 interrupt void timer2_isr(void)
 {
     os_tick();
-    if (auto_test_state == 2) {
+    if (auto_test_state == AT_RUNNING) {
         auto_test_ms++;
     }
 }

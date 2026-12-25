@@ -9,28 +9,28 @@ extern void warning_clear(unsigned int bits);
 
 // ebss-begin
 unsigned int v_out_cnt = 0;
-unsigned int grid_loss_cnt2 = 0;
-unsigned int freq_high_cnt = 0;
-unsigned int v10min_tripped = 0;
-unsigned int f_in_side = 1;
 unsigned int unused_AC49;
+unsigned int v10min_tripped = 0;
+unsigned int f_in_side = SIDE_INSIDE;
+unsigned int var_AC48 = 0;
 unsigned int v_in_cnt = 0;
-unsigned int f_out_side = 1;
+unsigned int f_out_side = SIDE_INSIDE;
 unsigned int grid_loss_cnt = 0;
 unsigned int f_out_cnt = 0;
-unsigned int var_AC48 = 0;
-unsigned int restart_ramp_on = 0;
+unsigned int grid_loss_cnt2 = 0;
+unsigned int heatsink_cnt = 0;
+unsigned int leak_ok_cnt = 0;
 unsigned int grid_v_hist_idx = 0;
+unsigned int restart_ramp_on = 0;
 unsigned int leak_test_step = 0;
-unsigned int grid_v_avg = 0;
+unsigned int leak_high_cnt = 0;
+unsigned int leak_step250_cnt = 0;
+unsigned int leak_step500_cnt = 0;
+unsigned int leak_zero_cnt = 0;
 unsigned int grid_v_sum_cnt = 0;
 unsigned int leak_rms_zero = 2011;
-unsigned int leak_ok_cnt = 0;
-unsigned int leak_zero_cnt = 0;
-unsigned int leak_high_cnt = 0;
-unsigned int heatsink_cnt = 0;
 unsigned int leak_mean_zero = 2011;
-unsigned int leak_step250_cnt = 0;
+unsigned int grid_v_avg = 0;
 unsigned int grid_v_derate_pct = 0;
 int react_target = 0;
 unsigned int pf_ctrl_on = 0;
@@ -41,26 +41,26 @@ unsigned int reconnect_ramp_div = 0;
 unsigned int grid_v_derate_cnt = 0;
 unsigned int grid_port_max_last = 0;
 unsigned int volt_var_off_cnt = 0;
-unsigned int freq_state = 0;
-unsigned int restart_ramp_div = 0;
-int phase_lead_target = 0;
-unsigned int batt_p_cnt = 0;
-unsigned int phase_lead_first = 1;
+unsigned int freq_state = FREQ_NORMAL;
 unsigned int ff_gain_div = 0;
-unsigned int leak_idx = 0;
-unsigned int phase_lead_div = 0;
-unsigned int f_in_cnt = 0;
+unsigned int grid_check_wait = 0;
 unsigned int freq_ok_cnt = 0;
+unsigned int phase_lead_first = 1;
+unsigned int batt_p_cnt = 0;
+int phase_lead_target = 0;
+unsigned int auto_test_expect_ms = 0;
+unsigned int auto_test_tol_ms = 0;
+unsigned int freq_high_cnt = 0;
 long grid_v_sum = 0;
 unsigned int unused_AC4B;
-unsigned int auto_test_expect_ms = 0;
-unsigned int grid_check_wait = 0;
+unsigned int phase_lead_div = 0;
+unsigned int f_in_cnt = 0;
 unsigned int auto_test_idle_cnt = 0;
-unsigned int auto_test_tol_ms = 0;
+unsigned int leak_idx = 0;
 unsigned int var_AC62 = 0;
 unsigned int bus_min_restored = 0;
 unsigned int bus_v_ref_idle = 0;
-unsigned int leak_step500_cnt = 0;
+unsigned int restart_ramp_div = 0;
 unsigned int bus_floor_cnt = 0;
 unsigned int dci_clear_cnt = 0;
 unsigned int dci_cnt_b = 0;
@@ -68,26 +68,26 @@ int ff_gain_target = 0;
 unsigned int grid_silent_cnt = 0;
 unsigned int dci_settle_cnt = 0;
 unsigned int sensor_bad_cnt = 0;
-unsigned long bus_floor_peak = 0;
 unsigned long bus_floor_rms = 0;
-long fault_word_last = 0;
 long unused_AC7C;
 unsigned long restart_p = 0;
-unsigned long freq_p_target = 0;
-long unused_AC82;
 unsigned long freq_p_start = 0;
 unsigned long leak_rms_zero_sum = 0;
-long grid_v_p = 0;
-unsigned long leak_mean_zero_sum = 0;
-long derate_p = 0;
-unsigned long volt_var_v_sum = 0;
-long batt_p_sum = 0;
-unsigned int dci_cnt = 0;
+unsigned long freq_p = 0;
 unsigned long freq_p_rem = 0;
 long unused_AC8E;
+unsigned long volt_var_v_sum = 0;
 unsigned long ramp_p = 0;
-unsigned long freq_p = 0;
 long temp_p = 0;
+long grid_v_p = 0;
+unsigned long leak_mean_zero_sum = 0;
+long batt_p_sum = 0;
+unsigned int dci_cnt = 0;
+long derate_p = 0;
+long unused_AC82;
+unsigned long freq_p_target = 0;
+long fault_word_last = 0;
+unsigned long bus_floor_peak = 0;
 int leak_rms_ring[4] = {0};
 int leak_mean_ring[4] = {0};
 int leak_mean_hist[20] = {0};
@@ -234,13 +234,13 @@ void volt_var_ctrl(void)
 /* chooses pf_x1000 by HR122 */
 void reactive_mode_update(void)
 {
-    unsigned long s4;
-    if (pf_mode == 0 || grid_code == 11) {
+    unsigned long s_ratio;
+    if (pf_mode == PFM_UNITY || grid_code == 11) {
         reactive_on = 0;
         pf_x1000 = 1000;
         pf_ctrl_on = 0;
-    } else if (pf_mode == 1) {
-        if ((grid_code == 4 && load_percent >= 8) || (grid_code == 7 && load_percent >= 8)) {
+    } else if (pf_mode == PFM_FIXED) {
+        if ((grid_code == GRID_CODE_ITALY && load_percent >= 8) || (grid_code == 7 && load_percent >= 8)) {
             if (pf_setting >= 0 && pf_setting <= 2500) {
                 pf_x1000 = (10000 - pf_setting) / 10;
                 reactive_on = 1;
@@ -256,8 +256,8 @@ void reactive_mode_update(void)
             pf_x1000 = 1000;
         }
         pf_ctrl_on = 0;
-    } else if (pf_mode == 2) {
-        if (grid_code == 4) {
+    } else if (pf_mode == PFM_LOAD) {
+        if (grid_code == GRID_CODE_ITALY) {
             if (grid_v_rms > hr144 && load_percent >= 50) {
                 pf_ctrl_on = 1;
             } else if (grid_v_rms < hr145 || load_percent < 50) {
@@ -276,7 +276,7 @@ void reactive_mode_update(void)
                 if (pf_x1000 < 920) {
                     pf_x1000 = 920;
                 }
-            } else if (grid_code == 4) {
+            } else if (grid_code == GRID_CODE_ITALY) {
                 if (hr126 == 1) {
                     pf_x1000 = 1100 - (load_percent << 1);
                     if (pf_x1000 < 900) {
@@ -294,15 +294,15 @@ void reactive_mode_update(void)
             reactive_on = 0;
             pf_x1000 = 1000;
         }
-    } else if (pf_mode == 3) {
-        if (grid_code == 4) {
+    } else if (pf_mode == PFM_CURVE) {
+        if (grid_code == GRID_CODE_ITALY) {
             if (grid_v_rms > hr144) {
                 pf_ctrl_on = 1;
             } else if (grid_v_rms < hr145) {
                 pf_ctrl_on = 0;
             }
         }
-        if (pf_ctrl_on == 1 || grid_code != 4) {
+        if (pf_ctrl_on == 1 || grid_code != GRID_CODE_ITALY) {
             if (hr130 > 100 || hr132 > 100 || load_percent < 8) {
                 reactive_on = 0;
                 pf_x1000 = 1000;
@@ -350,12 +350,12 @@ void reactive_mode_update(void)
             reactive_on = 0;
             pf_x1000 = 1000;
         }
-    } else if (pf_mode == 4 || pf_mode == 5) {
+    } else if (pf_mode == PFM_RATE_POS || pf_mode == PFM_RATE_NEG) {
         if (reactive_rate != 0 && reactive_rate <= 50) {
             q_target = (unsigned long)fabs((float)inv_p_now) * reactive_rate / 100;
-            s4 = (long)rms32(100 * ((long)reactive_rate * reactive_rate) + 1000000, 1);
-            pf_x1000 = 1000000 / s4;
-            if (pf_mode != 4 && pf_mode == 5) {
+            s_ratio = (long)rms32(100 * ((long)reactive_rate * reactive_rate) + 1000000, 1);
+            pf_x1000 = 1000000 / s_ratio;
+            if (pf_mode != PFM_RATE_POS && pf_mode == PFM_RATE_NEG) {
                 pf_x1000 = -pf_x1000;
             }
             reactive_on = 1;
@@ -367,8 +367,8 @@ void reactive_mode_update(void)
             react_peak_last = 0;
         }
         pf_ctrl_on = 0;
-    } else if (pf_mode == 6) {
-        if (grid_code == 4) {
+    } else if (pf_mode == PFM_VOLT_VAR) {
+        if (grid_code == GRID_CODE_ITALY) {
             if (load_percent > hr142) {
                 volt_var_on = 1;
             } else if (load_percent < hr143 && volt_var_on == 1) {
@@ -398,25 +398,25 @@ void reactive_mode_update(void)
 /* limits from HR50, phase_power_limit and the power factor */
 void rated_limits_update(void)
 {
-    long s4;
-    long s6;
-    s4 = 0;
-    s6 = 0;
-    s4 = rated_power_b;
+    long p_pf;
+    long dead;
+    p_pf = 0;
+    dead = 0;
+    p_pf = rated_power_b;
     active_rate = clamp(0, active_rate, 100);
     limit_active_rate = (long)active_rate * rated_power / 100;
     phase_power_limit = clamp(0, phase_power_limit, 100);
     limit_phase = (long)phase_power_limit * rated_power / 100;
     limit_phase += 200;
-    if (run_mode == 1 && grid_connected == 1 && ct_sign == 1) {
+    if (run_mode == RUN_ON && grid_connected == 1 && ct_sign == 1) {
         reactive_mode_update();
     } else {
         reactive_on = 0;
     }
     if (reactive_on == 1) {
-        s4 = (unsigned long)fabs((float)pf_x1000) * rated_power_b / 1000;
-        if (s4 < rated_power_b) {
-            limit_pf = s4;
+        p_pf = (unsigned long)fabs((float)pf_x1000) * rated_power_b / 1000;
+        if (p_pf < rated_power_b) {
+            limit_pf = p_pf;
         } else {
             limit_pf = rated_power_b;
         }
@@ -428,17 +428,17 @@ void rated_limits_update(void)
 /* halves the limit as the bus nears its maximum */
 void bus_v_derate(void)
 {
-    unsigned long s2;
+    unsigned long cut;
     if (bus_v > bus_v_derate_start) {
         if (bus_v_limit > bus_v_derate_start && bus_v < bus_v_limit) {
-            s2 = 500 * ((unsigned long)bus_v - bus_v_derate_start) / ((long)bus_v_limit - bus_v_derate_start);
+            cut = 500 * ((unsigned long)bus_v - bus_v_derate_start) / ((long)bus_v_limit - bus_v_derate_start);
         } else {
-            s2 = 500;
+            cut = 500;
         }
-        if (s2 > 500) {
-            s2 = 500;
+        if (cut > 500) {
+            cut = 500;
         }
-        limit_bus_v = (1000 - s2) * rated_power / 1000;
+        limit_bus_v = (1000 - cut) * rated_power / 1000;
     } else {
         limit_bus_v = rated_power;
     }
@@ -450,7 +450,7 @@ void grid_v_derate(void)
     if (grid_v_derate_start > v_high_in - 10) {
         grid_v_derate_start = v_high_in - 10;
     }
-    if (run_mode == 1 && grid_v_rms > grid_v_derate_start) {
+    if (run_mode == RUN_ON && grid_v_rms > grid_v_derate_start) {
         grid_v_derate_pct = (unsigned long)(grid_v_rms - grid_v_derate_start) * 100 / (v_high_in - grid_v_derate_start);
         if (grid_v_derate_pct > 50) {
             if (grid_v_derate_pct < 80) {
@@ -509,9 +509,9 @@ void export_limit_update(void)
     step = 0;
     if (meter_link_state == 1) {
         limit_export = (long)(grid_port_max_power * 10);
-    } else if (ct_step_export != 0) {
-        if (ct_step_export == 1) {
-            ct_step_export = 2;
+    } else if (ct_step_export != CT_STEP_OFF) {
+        if (ct_step_export == CT_STEP_NEW) {
+            ct_step_export = CT_STEP_USED;
             if (grid_port_max_last != (long)grid_port_max_power && inv_p_now > 0) {
                 limit_export = inv_p_now;
             }
@@ -599,27 +599,27 @@ void heatsink_protect(void)
 /* power ramp after a fault for grid code 2 */
 void restart_ramp_update(void)
 {
-    long s4;
-    s4 = 0;
+    long step;
+    step = 0;
     if (fault_word != 0 && fault_word_last == 0) {
         restart_after_fault = 1;
     }
     fault_word_last = fault_word;
     if (grid_code == 2) {
-        if (restart_after_fault == 1 && run_mode == 0 && grid_connected == 1) {
+        if (restart_after_fault == 1 && run_mode == RUN_WAIT && grid_connected == 1) {
             restart_p = rated_power / 0x1900;
             restart_ramp_on = 0;
             restart_ramp_div = 0;
-        } else if ((restart_after_fault == 1 || restart_ramp_on == 1) && run_mode == 1 && grid_connected == 1) {
+        } else if ((restart_after_fault == 1 || restart_ramp_on == 1) && run_mode == RUN_ON && grid_connected == 1) {
             restart_after_fault = 0;
             restart_ramp_on = 1;
-            s4 = rated_power / 6000;
-            if (s4 == 0) {
-                s4 = 1;
+            step = rated_power / 6000;
+            if (step == 0) {
+                step = 1;
             }
             if (restart_ramp_div++ >= 5) {
                 restart_ramp_div = 0;
-                restart_p += s4;
+                restart_p += step;
             }
             if (restart_p >= rated_power) {
                 restart_p = rated_power;
@@ -637,8 +637,8 @@ void restart_ramp_update(void)
 /* sets the limit to the rating */
 void spare_limit_update(void)
 {
-    long s2;
-    s2 = 0;
+    long dead;
+    dead = 0;
     limit_spare = rated_power;
 }
 
@@ -650,47 +650,47 @@ void freq_watt_update(void)
     unsigned int low;
     unsigned int high;
     step = 0;
-    if ((grid_code == 4 || grid_code == 7 || grid_code == 8) && hr125 == 1) {
+    if ((grid_code == GRID_CODE_ITALY || grid_code == 7 || grid_code == 8) && hr125 == 1) {
         low = 4990;
         high = 5010;
-        if ((module_h & 128)) {
+        if ((module_h & MODH_WIDE_GRID)) {
             low = 4980;
             high = 5020;
         } else {
             low = 4990;
             high = 5010;
         }
-        if (run_mode == 0) {
-            if (reconnect_ramp != 0) {
-                if (grid_code == 4) {
+        if (run_mode == RUN_WAIT) {
+            if (reconnect_ramp != RAMP_NONE) {
+                if (grid_code == GRID_CODE_ITALY) {
                     ramp_p = rated_power / 3200;
                 } else if (grid_code == 7) {
                     ramp_p = rated_power / 0x1900;
                 } else {
                     ramp_p = rated_power;
-                    reconnect_ramp = 0;
+                    reconnect_ramp = RAMP_NONE;
                 }
             } else {
                 ramp_p = rated_power;
             }
             freq_p = rated_power;
             freq_p_start = 0;
-            freq_state = 0;
+            freq_state = FREQ_NORMAL;
             reconnect_ramp_div = 0;
-        } else if (run_mode == 1 && grid_connected == 1 && freq_watt_div == 0) {
-            if (grid_code == 4) {
+        } else if (run_mode == RUN_ON && grid_connected == 1 && freq_watt_div == 0) {
+            if (grid_code == GRID_CODE_ITALY) {
                 if (grid_freq > 5030 && hr123 != 0) {
                     if (freq_high_cnt < 5) {
                         freq_high_cnt++;
                     }
                     if (freq_high_cnt >= 5) {
-                        if (freq_state < 11) {
+                        if (freq_state < FREQ_HIGH) {
                             freq_p_start = (unsigned long)fabs((float)inverter_p);
                             if (freq_p_start > rated_power) {
                                 freq_p_start = rated_power;
                             }
                         }
-                        freq_state = 11;
+                        freq_state = FREQ_HIGH;
                         percent = (long)((grid_freq * 20 + 30472) / hr123);
                         if (percent > 100) {
                             percent = 100;
@@ -701,8 +701,8 @@ void freq_watt_update(void)
                         }
                     }
                     freq_ok_cnt = 0;
-                } else if (freq_state != 0) {
-                    if (freq_state == 4) {
+                } else if (freq_state != FREQ_NORMAL) {
+                    if (freq_state == FREQ_RECOVER) {
                         step = (freq_p_start << 5) / 3200;
                         if (step == 0) {
                             step = 1;
@@ -711,91 +711,91 @@ void freq_watt_update(void)
                         freq_p += step >> 5;
                         freq_p_rem = step & 31;
                         if (freq_p >= freq_p_start) {
-                            freq_state = 0;
+                            freq_state = FREQ_NORMAL;
                             ramp_p = freq_p;
                             freq_p = rated_power;
-                            reconnect_ramp = 2;
+                            reconnect_ramp = RAMP_ON;
                             reconnect_ramp_div = 0;
                             freq_high_cnt = 0;
                         }
                         freq_ok_cnt = 0;
                     } else if (grid_freq > low && grid_freq < high) {
-                        freq_state = 3;
+                        freq_state = FREQ_WAIT;
                         freq_ok_cnt++;
                         if (freq_ok_cnt >= 3000) {
-                            freq_state = 4;
+                            freq_state = FREQ_RECOVER;
                             freq_ok_cnt = 0;
                             freq_high_cnt = 0;
                         }
                     } else {
-                        freq_state = 2;
+                        freq_state = FREQ_OUTSIDE;
                         freq_ok_cnt = 0;
                     }
                 }
             } else if (grid_code == 7) {
                 if (grid_freq > 5020 && grid_freq <= 5150) {
-                    if (freq_state < 11) {
+                    if (freq_state < FREQ_HIGH) {
                         freq_p_start = (unsigned long)fabs((float)inverter_p);
                         if (freq_p_start > rated_power) {
                             freq_p_start = rated_power;
                         }
                     }
-                    freq_state = 11;
+                    freq_state = FREQ_HIGH;
                     percent = (long)((grid_freq * 20 + 30672) / 50);
                     if (percent > 100) {
                         percent = 100;
                     }
                     freq_p = (100 - percent) * freq_p_start / 100;
                     reconnect_ramp_div = 0;
-                } else if (freq_state == 11) {
+                } else if (freq_state == FREQ_HIGH) {
                     freq_p = rated_power;
                     ramp_p = (unsigned long)fabs((float)inverter_p) + rated_power / 0x1900;
                     if (ramp_p > rated_power) {
                         ramp_p = rated_power;
                     }
-                    reconnect_ramp = 2;
+                    reconnect_ramp = RAMP_ON;
                     reconnect_ramp_div = 0;
-                    freq_state = 0;
+                    freq_state = FREQ_NORMAL;
                 }
             } else if (grid_code == 8) {
                 if (model_code <= 46) {
                     if (grid_freq > 5040) {
-                        if (freq_state < 11) {
+                        if (freq_state < FREQ_HIGH) {
                             freq_p_start = (unsigned long)fabs((float)inverter_p);
                             if (freq_p_start > rated_power) {
                                 freq_p_start = rated_power;
                             }
                             freq_p = freq_p_start;
                         }
-                        freq_state = 11;
+                        freq_state = FREQ_HIGH;
                         percent = ((unsigned long)grid_freq * 200 - 1008000) / 100;
                         if (percent > 1000) {
                             percent = 1000;
                         }
                         freq_p = (1000 - percent) * freq_p_start / 1000;
                         reconnect_ramp_div = 0;
-                    } else if (freq_state == 11) {
+                    } else if (freq_state == FREQ_HIGH) {
                         freq_p = rated_power;
                         var_AC48 = 0;
                         ramp_p = (unsigned long)fabs((float)inverter_p) + (5 * rated_power) / 10000;
                         if (ramp_p > rated_power) {
                             ramp_p = rated_power;
                         }
-                        reconnect_ramp = 2;
+                        reconnect_ramp = RAMP_ON;
                         reconnect_ramp_div = 0;
                         if (grid_freq < 5020) {
-                            freq_state = 0;
+                            freq_state = FREQ_NORMAL;
                         }
                     }
                 } else if (grid_freq > 5040) {
-                    if (freq_state < 11) {
+                    if (freq_state < FREQ_HIGH) {
                         freq_p_start = (unsigned long)fabs((float)inverter_p);
                         if (freq_p_start > rated_power) {
                             freq_p_start = rated_power;
                         }
                         freq_p = freq_p_start;
                     }
-                    freq_state = 11;
+                    freq_state = FREQ_HIGH;
                     percent = ((unsigned long)grid_freq * 10000 - 0x3010B00) / hr123;
                     if (percent >= freq_p_start) {
                         percent = freq_p_start;
@@ -804,20 +804,20 @@ void freq_watt_update(void)
                     ramp_freq = grid_freq;
                     if (ramp_rate_enable == 1) {
                         if (ramp_freq >= 0x1400) {
-                            ramp_rate_mode = 1;
+                            ramp_rate_mode = RAMP_RATE_FAST;
                         } else if (ramp_freq <= 5090) {
-                            ramp_rate_mode = 2;
+                            ramp_rate_mode = RAMP_RATE_SLOW;
                         }
                     } else {
-                        ramp_rate_mode = 0;
+                        ramp_rate_mode = RAMP_RATE_OFF;
                     }
-                    if (ramp_rate_mode == 1) {
+                    if (ramp_rate_mode == RAMP_RATE_FAST) {
                         if (freq_p > freq_p_target) {
                             freq_p -= (6 * rated_power) / 10000;
                         } else {
                             freq_p += (6 * rated_power) / 10000;
                         }
-                    } else if (ramp_rate_mode == 2) {
+                    } else if (ramp_rate_mode == RAMP_RATE_SLOW) {
                         if (freq_p > freq_p_target) {
                             freq_p -= 3 * rated_power / 10000;
                         } else {
@@ -830,34 +830,34 @@ void freq_watt_update(void)
                         freq_p = rated_power;
                     }
                     reconnect_ramp_div = 0;
-                } else if (freq_state == 11) {
+                } else if (freq_state == FREQ_HIGH) {
                     freq_p = rated_power;
                     var_AC48 = 0;
                     ramp_p = (unsigned long)fabs((float)inverter_p);
                     if (ramp_p > freq_p) {
                         ramp_p = freq_p;
                     }
-                    reconnect_ramp = 2;
+                    reconnect_ramp = RAMP_ON;
                     reconnect_ramp_div = 0;
                     if (grid_freq < 5020) {
-                        freq_state = 0;
+                        freq_state = FREQ_NORMAL;
                     }
                 }
             }
         }
-        if (run_mode == 1 && grid_connected == 1) {
+        if (run_mode == RUN_ON && grid_connected == 1) {
             freq_watt_div++;
             if (freq_watt_div >= 5) {
                 freq_watt_div = 0;
             }
         }
         if (ramp_rate_enable == 0) {
-            ramp_rate_mode = 0;
+            ramp_rate_mode = RAMP_RATE_OFF;
         }
-        if (reconnect_ramp == 2) {
+        if (reconnect_ramp == RAMP_ON) {
             reconnect_ramp_div++;
             if (reconnect_ramp_div >= 5) {
-                if (grid_code == 4) {
+                if (grid_code == GRID_CODE_ITALY) {
                     step = rated_power / 3200;
                     if (step == 0) {
                         step = 1;
@@ -870,9 +870,9 @@ void freq_watt_update(void)
                     }
                     ramp_p += step;
                 } else if (grid_code == 8) {
-                    if (ramp_rate_mode == 1) {
+                    if (ramp_rate_mode == RAMP_RATE_FAST) {
                         ramp_p += (6 * rated_power) / 10000;
-                    } else if (ramp_rate_mode == 2) {
+                    } else if (ramp_rate_mode == RAMP_RATE_SLOW) {
                         ramp_p += 3 * rated_power / 10000;
                     } else {
                         ramp_p = rated_power;
@@ -885,7 +885,7 @@ void freq_watt_update(void)
                 }
                 if (ramp_p > rated_power) {
                     ramp_p = rated_power;
-                    reconnect_ramp = 0;
+                    reconnect_ramp = RAMP_NONE;
                 }
                 reconnect_ramp_div = 0;
             }
@@ -904,19 +904,19 @@ void freq_watt_update(void)
 /* limit from the grid voltage and the rated current */
 void current_limit_update(void)
 {
-    long s4;
-    long s6;
+    long p_i;
+    long p_max;
     if (grid_connected == 1) {
-        s4 = (unsigned long)grid_v_rms * rated_i / 100;
+        p_i = (unsigned long)grid_v_rms * rated_i / 100;
         if (grid_v_peak > (unsigned long)grid_v_rms * 142 / 100 + 500) {
-            s6 = rated_power / 2;
+            p_max = rated_power / 2;
         } else {
-            s6 = rated_power;
+            p_max = rated_power;
         }
-        if (s4 <= s6) {
-            limit_current = s4;
+        if (p_i <= p_max) {
+            limit_current = p_i;
         } else {
-            limit_current = s6;
+            limit_current = p_max;
         }
     } else {
         limit_current = rated_power;
@@ -945,28 +945,28 @@ void power_limit_update(void)
 void auto_test_step(void)
 {
     switch (auto_test_item) {
-    case 1:
-    case 5:
+    case AT_V_HIGH_IN:
+    case AT_V_HIGH_OUT:
         if (auto_test_limit < 20) {
             return;
         }
         auto_test_limit -= 20;
         return;
-    case 2:
+    case AT_V_LOW_IN:
         auto_test_limit += 20;
         return;
-    case 6:
+    case AT_V_LOW_OUT:
         auto_test_limit += 50;
         return;
-    case 3:
-    case 7:
+    case AT_F_HIGH_IN:
+    case AT_F_HIGH_OUT:
         if (auto_test_limit < 99) {
             return;
         }
         auto_test_limit -= 5;
         return;
-    case 4:
-    case 8:
+    case AT_F_LOW_IN:
+    case AT_F_LOW_OUT:
         auto_test_limit += 5;
         return;
     }
@@ -975,14 +975,14 @@ void auto_test_step(void)
 /* Italian auto test; called for grid code 4 only */
 void auto_test_run(void)
 {
-    if (auto_test_state == 0) {
+    if (auto_test_state == AT_OFF) {
         auto_test_limit = 0;
         auto_test_item = 0;
-        auto_test_result = 0;
-    } else if (auto_test_state == 1) {
-        auto_test_state = 2;
+        auto_test_result = AT_NO_RESULT;
+    } else if (auto_test_state == AT_REQUESTED) {
+        auto_test_state = AT_RUNNING;
         auto_test_item = 0;
-        auto_test_result = 0;
+        auto_test_result = AT_NO_RESULT;
         auto_test_time = 0;
         auto_test_ms = 0;
         auto_test_trip_ms = 0;
@@ -990,72 +990,72 @@ void auto_test_run(void)
         auto_test_limit = 0;
         auto_test_wait = 0;
         auto_test_idle_cnt = 0;
-    } else if (auto_test_state == 2) {
-        if (run_mode == 1 && grid_connected == 1) {
+    } else if (auto_test_state == AT_RUNNING) {
+        if (run_mode == RUN_ON && grid_connected == 1) {
             auto_test_idle_cnt = 0;
             if (auto_test_wait < 250) {
                 if (auto_test_wait == 0) {
-                    if (auto_test_item <= 8) {
+                    if (auto_test_item <= AT_F_LOW_OUT) {
                         auto_test_item++;
                     }
-                    auto_test_result = 0;
+                    auto_test_result = AT_NO_RESULT;
                     auto_test_ms = 0;
                     auto_test_tol_ms = 27;
                     switch (auto_test_item) {
-                    case 1:
+                    case AT_V_HIGH_IN:
                         auto_test_limit = v_high_in;
                         auto_test_expect_ms = v_high_in_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_high_in;
                         break;
-                    case 2:
+                    case AT_V_LOW_IN:
                         auto_test_limit = v_low_in;
                         auto_test_expect_ms = v_low_in_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_low_in;
                         break;
-                    case 3:
+                    case AT_F_HIGH_IN:
                         auto_test_limit = f_high_in;
                         auto_test_expect_ms = f_high_in_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_high_in;
                         break;
-                    case 4:
+                    case AT_F_LOW_IN:
                         auto_test_limit = f_low_in;
                         auto_test_expect_ms = f_low_in_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_low_in;
                         break;
-                    case 5:
+                    case AT_V_HIGH_OUT:
                         auto_test_limit = v_high_out;
                         auto_test_expect_ms = v_high_out_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_high_out;
                         break;
-                    case 6:
+                    case AT_V_LOW_OUT:
                         auto_test_limit = v_low_out;
                         auto_test_expect_ms = v_low_out_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = v_low_out;
                         break;
-                    case 7:
+                    case AT_F_HIGH_OUT:
                         auto_test_limit = f_high_out;
                         auto_test_expect_ms = f_high_out_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_high_out;
                         break;
-                    case 8:
+                    case AT_F_LOW_OUT:
                         auto_test_limit = f_low_out;
                         auto_test_expect_ms = f_low_out_time * 20;
                         auto_test_set_time = auto_test_expect_ms;
                         auto_test_set_limit = f_low_out;
                         break;
                     default:
-                        auto_test_result = 5;
+                        auto_test_result = AT_FINISHED;
                         break;
                     }
                 } else if (auto_test_wait == 249) {
-                    auto_test_result = 1;
+                    auto_test_result = AT_TESTING;
                 }
                 auto_test_wait++;
                 auto_test_time = 0;
@@ -1064,7 +1064,7 @@ void auto_test_run(void)
                 auto_test_step();
                 auto_test_time++;
                 if (auto_test_time > 300) {
-                    auto_test_result = 4;
+                    auto_test_result = AT_FAILED;
                     auto_test_trip_val = auto_test_limit;
                     auto_test_trip_ms = auto_test_ms;
                 }
@@ -1078,24 +1078,24 @@ void auto_test_run(void)
             if ((fault_word & FAULT_GRID_V) || (fault_word & FAULT_GRID_F)) {
                 if (auto_test_time != 0) {
                     if (auto_test_expect_ms > auto_test_trip_ms + auto_test_tol_ms || auto_test_trip_ms > auto_test_expect_ms + auto_test_tol_ms) {
-                        auto_test_result = 4;
+                        auto_test_result = AT_FAILED;
                     } else {
-                        auto_test_result = 2;
+                        auto_test_result = AT_PASSED;
                     }
                 } else {
-                    auto_test_result = 3;
+                    auto_test_result = AT_NOT_TESTED;
                 }
                 auto_test_idle_cnt++;
                 if (auto_test_idle_cnt > 500) {
-                    auto_test_result = 3;
+                    auto_test_result = AT_NOT_TESTED;
                 }
-            } else if (run_mode == 0) {
+            } else if (run_mode == RUN_WAIT) {
                 auto_test_idle_cnt++;
                 if (auto_test_idle_cnt > 5000) {
-                    auto_test_result = 3;
+                    auto_test_result = AT_NOT_TESTED;
                 }
             } else {
-                auto_test_result = 3;
+                auto_test_result = AT_NOT_TESTED;
             }
         }
     }
@@ -1107,25 +1107,25 @@ void grid_freq_check(void)
     if (grid_lost == 1) {
         fault_clear(FAULT_GRID_V);
         fault_clear(FAULT_GRID_F);
-    } else if (grid_connected == 1 && grid_cycle_cnt >= 10 && (hr128 != 0 || auto_test_state != 0)) {
-        if ((auto_test_item == 3 || auto_test_item == 4 || auto_test_item == 7 || auto_test_item == 8) && run_mode == 1 && grid_connected == 1) {
-            if (auto_test_item == 3) {
+    } else if (grid_connected == 1 && grid_cycle_cnt >= 10 && (hr128 != 0 || auto_test_state != AT_OFF)) {
+        if ((auto_test_item == AT_F_HIGH_IN || auto_test_item == AT_F_LOW_IN || auto_test_item == AT_F_HIGH_OUT || auto_test_item == AT_F_LOW_OUT) && run_mode == RUN_ON && grid_connected == 1) {
+            if (auto_test_item == AT_F_HIGH_IN) {
                 limit_high_in = auto_test_limit;
                 limit_low_in = f_low_in;
                 limit_high_out = f_high_out;
                 limit_low_out = f_low_out;
-            } else if (auto_test_item == 4) {
+            } else if (auto_test_item == AT_F_LOW_IN) {
                 limit_high_in = f_high_in;
                 limit_low_in = auto_test_limit;
                 limit_high_out = f_high_out;
                 limit_low_out = f_low_out;
-            } else if (auto_test_item == 7) {
+            } else if (auto_test_item == AT_F_HIGH_OUT) {
                 limit_high_in = f_high_in;
                 limit_low_in = f_low_in;
                 limit_high_out = auto_test_limit;
                 limit_low_out = f_low_out;
                 hr121 = 3;
-            } else if (auto_test_item == 8) {
+            } else if (auto_test_item == AT_F_LOW_OUT) {
                 limit_high_in = f_high_in;
                 limit_low_in = f_low_in;
                 limit_high_out = f_high_out;
@@ -1137,11 +1137,11 @@ void grid_freq_check(void)
             limit_low_in = f_low_in;
             limit_high_out = f_high_out;
             limit_low_out = f_low_out;
-            if (auto_test_item == 8) {
+            if (auto_test_item == AT_F_LOW_OUT) {
                 hr121 = 0;
             }
         }
-        if (grid_code != 4) {
+        if (grid_code != GRID_CODE_ITALY) {
             hr121 = 0;
         }
         if (fault_test(FAULT_GRID_F) != 0) {
@@ -1156,9 +1156,9 @@ void grid_freq_check(void)
                 f_in_cnt = 0;
                 f_out_cnt = 0;
             }
-            f_in_side = 1;
-            f_out_side = 1;
-            if (auto_test_item == 3 || auto_test_item == 4 || auto_test_item == 7 || auto_test_item == 8) {
+            f_in_side = SIDE_INSIDE;
+            f_out_side = SIDE_INSIDE;
+            if (auto_test_item == AT_F_HIGH_IN || auto_test_item == AT_F_LOW_IN || auto_test_item == AT_F_HIGH_OUT || auto_test_item == AT_F_LOW_OUT) {
                 auto_test_ms = 0;
             }
         } else {
@@ -1166,10 +1166,10 @@ void grid_freq_check(void)
                 if (f_in_cnt < 65530) {
                     f_in_cnt++;
                 }
-                if (f_in_side == 2) {
+                if (f_in_side == SIDE_BELOW) {
                     f_in_cnt = 0;
                 }
-                f_in_side = 0;
+                f_in_side = SIDE_ABOVE;
                 if (f_in_cnt >= f_high_in_time) {
                     f_in_cnt = 0;
                     f_out_cnt = 0;
@@ -1183,10 +1183,10 @@ void grid_freq_check(void)
                 if (f_in_cnt < 65530) {
                     f_in_cnt++;
                 }
-                if (f_in_side == 0) {
+                if (f_in_side == SIDE_ABOVE) {
                     f_in_cnt = 0;
                 }
-                f_in_side = 2;
+                f_in_side = SIDE_BELOW;
                 if (f_in_cnt >= f_low_in_time) {
                     f_in_cnt = 0;
                     f_out_cnt = 0;
@@ -1198,8 +1198,8 @@ void grid_freq_check(void)
                 }
             } else {
                 f_in_cnt = 0;
-                f_in_side = 1;
-                if (auto_test_item == 3 || auto_test_item == 4) {
+                f_in_side = SIDE_INSIDE;
+                if (auto_test_item == AT_F_HIGH_IN || auto_test_item == AT_F_LOW_IN) {
                     auto_test_ms = 0;
                 }
             }
@@ -1207,10 +1207,10 @@ void grid_freq_check(void)
                 if (f_out_cnt < 65530) {
                     f_out_cnt++;
                 }
-                if (f_out_side == 2) {
+                if (f_out_side == SIDE_BELOW) {
                     f_out_cnt = 0;
                 }
-                f_out_side = 0;
+                f_out_side = SIDE_ABOVE;
                 if (f_out_cnt >= f_high_out_time) {
                     f_in_cnt = 0;
                     f_out_cnt = 0;
@@ -1224,10 +1224,10 @@ void grid_freq_check(void)
                 if (f_out_cnt < 65530) {
                     f_out_cnt++;
                 }
-                if (f_out_side == 0) {
+                if (f_out_side == SIDE_ABOVE) {
                     f_out_cnt = 0;
                 }
-                f_out_side = 2;
+                f_out_side = SIDE_BELOW;
                 if (f_out_cnt >= f_low_out_time) {
                     f_in_cnt = 0;
                     f_out_cnt = 0;
@@ -1239,8 +1239,8 @@ void grid_freq_check(void)
                 }
             } else {
                 f_out_cnt = 0;
-                f_out_side = 1;
-                if (auto_test_item == 7 || auto_test_item == 8) {
+                f_out_side = SIDE_INSIDE;
+                if (auto_test_item == AT_F_HIGH_OUT || auto_test_item == AT_F_LOW_OUT) {
                     auto_test_ms = 0;
                 }
             }
@@ -1251,20 +1251,20 @@ void grid_freq_check(void)
 /* sets fault 0x20000000 and clears grid_connected */
 void grid_voltage_check(void)
 {
-    long s2;
-    unsigned int s3;
+    long sum;
+    unsigned int i;
     if (grid_connected == 1 || (grid_connected == 0 && grid_present == 1)) {
-        if (grid_present == 0 && grid_code != 4 && grid_code != 7 && grid_code != 10) {
+        if (grid_present == 0 && grid_code != GRID_CODE_ITALY && grid_code != 7 && grid_code != 10) {
             if (grid_loss_cnt > 22) {
                 grid_v_at_fault = grid_v_rms;
                 v_in_cnt = 0;
                 v_out_cnt = 0;
                 grid_lost = 1;
-                stop_trace |= 0x8000;
+                stop_trace |= STOP_GRID_LOST;
             } else {
                 grid_loss_cnt++;
             }
-        } else if (grid_present == 0 && (grid_code == 4 || grid_code == 7 || grid_code == 10)) {
+        } else if (grid_present == 0 && (grid_code == GRID_CODE_ITALY || grid_code == 7 || grid_code == 10)) {
             if (grid_loss_cnt2 >= 22) {
                 v_in_cnt = 0;
                 v_out_cnt = 0;
@@ -1303,23 +1303,23 @@ void grid_voltage_check(void)
         grid_loss_cnt = 0;
         return;
     }
-    if ((auto_test_item == 1 || auto_test_item == 2 || auto_test_item == 5 || auto_test_item == 6) && run_mode == 1 && grid_connected == 1) {
-        if (auto_test_item == 1) {
+    if ((auto_test_item == AT_V_HIGH_IN || auto_test_item == AT_V_LOW_IN || auto_test_item == AT_V_HIGH_OUT || auto_test_item == AT_V_LOW_OUT) && run_mode == RUN_ON && grid_connected == 1) {
+        if (auto_test_item == AT_V_HIGH_IN) {
             limit_high_in = auto_test_limit;
             limit_low_in = v_low_in;
             limit_high_out = v_high_out;
             limit_low_out = v_low_out;
-        } else if (auto_test_item == 2) {
+        } else if (auto_test_item == AT_V_LOW_IN) {
             limit_high_in = v_high_in;
             limit_low_in = auto_test_limit;
             limit_high_out = v_high_out;
             limit_low_out = v_low_out;
-        } else if (auto_test_item == 5) {
+        } else if (auto_test_item == AT_V_HIGH_OUT) {
             limit_high_in = v_high_in;
             limit_low_in = v_low_in;
             limit_high_out = auto_test_limit;
             limit_low_out = v_low_out;
-        } else if (auto_test_item == 6) {
+        } else if (auto_test_item == AT_V_LOW_OUT) {
             limit_high_in = v_high_in;
             limit_low_in = v_low_in;
             limit_high_out = v_high_out;
@@ -1333,7 +1333,7 @@ void grid_voltage_check(void)
     }
     grid_v_sum += (long)grid_v_rms;
     grid_v_sum_cnt++;
-    if (grid_code == 4) {
+    if (grid_code == GRID_CODE_ITALY) {
         if (grid_v_sum_cnt >= 125) {
             grid_v_hist_idx++;
             if (grid_v_hist_idx >= 200) {
@@ -1342,13 +1342,13 @@ void grid_voltage_check(void)
             grid_v_hist[grid_v_hist_idx] = mean_u(grid_v_sum, grid_v_sum_cnt);
             grid_v_sum = 0;
             grid_v_sum_cnt = 0;
-            s2 = 0;
-            s3 = 0;
-            while (s3 < 200) {
-                s2 = (long)grid_v_hist[s3] + s2;
-                s3++;
+            sum = 0;
+            i = 0;
+            while (i < 200) {
+                sum = (long)grid_v_hist[i] + sum;
+                i++;
             }
-            grid_v_10min = (unsigned long)(100 + s2) / 200;
+            grid_v_10min = (unsigned long)(100 + sum) / 200;
         }
     } else if (grid_v_sum_cnt >= 150) {
         grid_v_hist_idx++;
@@ -1358,15 +1358,15 @@ void grid_voltage_check(void)
         grid_v_hist[grid_v_hist_idx] = mean_u(grid_v_sum, grid_v_sum_cnt);
         grid_v_sum = 0;
         grid_v_sum_cnt = 0;
-        s2 = 0;
-        s3 = 0;
-        while (s3 < 200) {
-            s2 = (long)grid_v_hist[s3] + s2;
-            s3++;
+        sum = 0;
+        i = 0;
+        while (i < 200) {
+            sum = (long)grid_v_hist[i] + sum;
+            i++;
         }
-        grid_v_10min = (unsigned long)(100 + s2) / 200;
+        grid_v_10min = (unsigned long)(100 + sum) / 200;
     }
-    if ((grid_v_10min > v10min_limit && (module_h & 128) == 0) || (grid_v_10min > v10min_limit + 80 && (module_h & 128))) {
+    if ((grid_v_10min > v10min_limit && (module_h & MODH_WIDE_GRID) == 0) || (grid_v_10min > v10min_limit + 80 && (module_h & MODH_WIDE_GRID))) {
         fault_set(FAULT_GRID_V);
         v10min_tripped = 1;
         grid_v_at_fault = grid_v_rms;
@@ -1389,7 +1389,7 @@ void grid_voltage_check(void)
             } else {
                 v_in_cnt = 0;
             }
-            if (auto_test_item == 1 || auto_test_item == 2 || auto_test_item == 5 || auto_test_item == 6) {
+            if (auto_test_item == AT_V_HIGH_IN || auto_test_item == AT_V_LOW_IN || auto_test_item == AT_V_HIGH_OUT || auto_test_item == AT_V_LOW_OUT) {
                 auto_test_ms = 0;
             }
         } else {
@@ -1421,7 +1421,7 @@ void grid_voltage_check(void)
                 }
             } else {
                 v_in_cnt = 0;
-                if (auto_test_item == 1 || auto_test_item == 2) {
+                if (auto_test_item == AT_V_HIGH_IN || auto_test_item == AT_V_LOW_IN) {
                     auto_test_ms = 0;
                 }
             }
@@ -1453,7 +1453,7 @@ void grid_voltage_check(void)
                 }
             } else {
                 v_out_cnt = 0;
-                if (auto_test_item == 5 || auto_test_item == 6) {
+                if (auto_test_item == AT_V_HIGH_OUT || auto_test_item == AT_V_LOW_OUT) {
                     auto_test_ms = 0;
                 }
             }
@@ -1464,10 +1464,10 @@ void grid_voltage_check(void)
 /* DC injection against the HR limits of page 4 */
 void dci_check(void)
 {
-    if ((module_h & 4)) {
+    if ((module_h & MODH_NO_DCI)) {
         fault_clear(FAULT_DCI);
         fault_clear(FAULT_SENSOR);
-    } else if (run_mode == 1) {
+    } else if (run_mode == RUN_ON) {
         dci_clear_cnt = 0;
         sensor_bad_cnt = 0;
         if ((unsigned long)fabs((float)inv_p_now) > 1500) {
@@ -1573,12 +1573,12 @@ void leak_check(void)
     } else {
         leak_mean = -cal_apply(0, (unsigned int)leak_mean, leak_gain);
     }
-    if ((module_h & 2)) {
+    if ((module_h & MODH_NO_LEAK)) {
         fault_clear(FAULT_LEAK);
         fault_clear(FAULT_LEAK_TEST);
         leak_test_step = 0;
         leak_test_ok = 1;
-    } else if (run_mode != 1 && grid_connected == 1) {
+    } else if (run_mode != RUN_ON && grid_connected == 1) {
         if (leak_test_step == 0) {
             leak_test_ok = 0;
         }
@@ -1625,7 +1625,7 @@ void leak_check(void)
                 }
             }
         }
-    } else if (run_mode == 1 && grid_connected == 1) {
+    } else if (run_mode == RUN_ON && grid_connected == 1) {
         leak_test_set(0);
         leak_idx++;
         if (leak_idx > 2) {
@@ -1767,7 +1767,7 @@ void bus_floor_update(void)
         bus_v_floor = 3600;
         bus_v_min_ref = 3600;
     }
-    if (pv_both == 4) {
+    if (pv_both == PV_BOTH_YES) {
         if (pv_both_time < 20) {
             bus_min_restored = 0;
             if (pv1_v >= pv2_v) {
@@ -1787,7 +1787,7 @@ void bus_floor_update(void)
         }
     }
     if (mppt_running == 0) {
-        if (bus_v_min_ref < 4000 && run_mode != 1) {
+        if (bus_v_min_ref < 4000 && run_mode != RUN_ON) {
             bus_v_ref_idle = bus_v_min_ref + 200;
         } else {
             bus_v_ref_idle = bus_v_min_ref;
@@ -1808,7 +1808,7 @@ void bus_floor_update(void)
 /* phase lead by load */
 void phase_lead_update(void)
 {
-    if (run_mode == 1 && grid_connected == 1) {
+    if (run_mode == RUN_ON && grid_connected == 1) {
         if (phase_lead_first == 1) {
             phase_lead = 30;
             phase_lead_first = 0;

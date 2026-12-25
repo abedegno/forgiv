@@ -8,8 +8,8 @@
 
 void app_init(void)
 {
-    set_run_mode(0);
-    set_batt_mode(0);
+    set_run_mode(RUN_WAIT);
+    set_batt_mode(BATT_IDLE);
     leak_test_set(0);
     pv_v_min = 1200;
     pv_v_off = 1000;

@@ -49,7 +49,7 @@ void DisableDog(void)
     EDIS;
 }
 
-void InitPll(unsigned int a1, unsigned int a2)
+void InitPll(unsigned int val, unsigned int divsel)
 {
     if (SysCtrlRegs.PLLSTS.bit.MCLKSTS) {
         EALLOW;
@@ -62,10 +62,10 @@ void InitPll(unsigned int a1, unsigned int a2)
         SysCtrlRegs.PLLSTS.bit.DIVSEL = 0;
         EDIS;
     }
-    if ((SysCtrlRegs.PLLCR.all & 31) != (long)a1) {
+    if ((SysCtrlRegs.PLLCR.all & 31) != (long)val) {
         EALLOW;
         SysCtrlRegs.PLLSTS.bit.MCLKOFF = 1;
-        SysCtrlRegs.PLLCR.bit.DIV = a1;
+        SysCtrlRegs.PLLCR.bit.DIV = val;
         EDIS;
         DisableDog();
         while ((SysCtrlRegs.PLLSTS.all & 1) != 1);
@@ -73,12 +73,12 @@ void InitPll(unsigned int a1, unsigned int a2)
         SysCtrlRegs.PLLSTS.bit.MCLKOFF = 0;
         EDIS;
     }
-    if (a2 == 1 || a2 == 2) {
+    if (divsel == 1 || divsel == 2) {
         EALLOW;
-        SysCtrlRegs.PLLSTS.bit.DIVSEL = a2;
+        SysCtrlRegs.PLLSTS.bit.DIVSEL = divsel;
         EDIS;
     }
-    if (a2 == 3) {
+    if (divsel == 3) {
         EALLOW;
         SysCtrlRegs.PLLSTS.bit.DIVSEL = 2;
         DSP28x_usDelay(17998);
@@ -87,18 +87,18 @@ void InitPll(unsigned int a1, unsigned int a2)
     }
 }
 
-void InitPll2(unsigned int a1, unsigned int a2, unsigned int a3)
+void InitPll2(unsigned int clksrc, unsigned int pllmult, unsigned int clkdiv)
 {
     EALLOW;
     if (DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS) {
         DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS = 0;
     }
     SysCtrlRegs.PLL2CTL.bit.PLL2EN = 1;
-    SysCtrlRegs.PLL2CTL.bit.PLL2CLKSRCSEL = a1;
-    SysCtrlRegs.PLL2MULT.bit.PLL2MULT = a2;
+    SysCtrlRegs.PLL2CTL.bit.PLL2CLKSRCSEL = clksrc;
+    SysCtrlRegs.PLL2MULT.bit.PLL2MULT = pllmult;
     DisableDog();
     while (SysCtrlRegs.PLL2STS.bit.PLL2LOCKS != 1);
-    DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS = a3;
+    DevEmuRegs.DEVICECNF.bit.SYSCLK2DIV2DIS = clkdiv;
     EDIS;
 }
 
