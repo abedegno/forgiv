@@ -155,7 +155,7 @@ void pv_ctrl_reset(void)
    controller. */
 void grid_ctrl_init(void)
 {
-    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare1; /* counts the clearing loop below */
     grid_ictl_blk.kp_i = 4.5f;
     grid_ictl_blk.rep_lead = 5;
     grid_ictl_blk.pi_bus.e = 0.0f;

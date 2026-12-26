@@ -8,9 +8,9 @@ image has it. Works for any source under src/ (a path, or a file name or stem).
 Why. cl2000 (15.12 and 16.9.6) does not keep source order in a file's .ebss. It sorts the
 variables by class (one-word scalars, two-word scalars, aggregates) with a sort that is not
 stable, so inside a class the order is a permutation of the definition order. The permutation
-depends on the slots (position and kind of each definition) and on the other symbols the file
-declares, and identifier spellings take part too (docs/notes.md, "a callee's name can move a
-file's .ebss"). So after any rename the definitions may have to be reordered.
+depends on the slots (position and kind of each definition), on the functions the file defines
+and the externs it uses, and on where those are declared. The spelling of a name has no effect.
+So after a change of declarations the definitions may have to be reordered.
 
 How. The definitions sit between a begin and an end marker, one declaration per item. Three
 marker styles are in the sources, and all are accepted:
@@ -28,7 +28,7 @@ does), reads where each variable landed, and applies the inverse permutation: th
 slot that received the k-th variable by address gets the k-th variable by address. A variable's
 address is its map/data.tsv row, or the address its name spells (var_D8E2, ram_CDC0). The file
 is right when every variable's address minus its offset gives the same section base. When the
-plain iteration cycles (the spellings moved under it), the solver swaps pairs of misplaced items
+plain iteration cycles (the slots moved under it), the solver swaps pairs of misplaced items
 and keeps a swap that lowers the number of misplaced variables.
 
 The file is rewritten only when a solution is found (the original is kept otherwise).

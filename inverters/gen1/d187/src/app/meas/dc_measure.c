@@ -102,7 +102,7 @@ void pv_ref_max_update(void)
 void pv_iso_check(void)
 {
     float den;
-    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare1; /* never used; the image is the same without it */
     float limit;
     den = 0.0f;
     limit = 550.0f;
@@ -547,9 +547,9 @@ void bus_voltage_check(void)
    trips. */
 void ntc_temp_check(void)
 {
-    unsigned int spare5; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare5; /* never used; the image is the same without it */
     float ntc1;
-    unsigned int spare3; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare3; /* never used; the image is the same without it */
     float ntc2;
     float hottest;
     ntc1 = 0.0f;

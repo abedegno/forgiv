@@ -233,11 +233,11 @@ float p_limit_by_q(void)
 float ofr_power_limit(void)
 {
     float f_start;
-    unsigned int spare7; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare7; /* never used; the image is the same without it */
     float f_recover;
-    unsigned int spare5; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare5; /* never used; the image is the same without it */
     float recover_rate;
-    unsigned int spare3; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare3; /* never used; the image is the same without it */
     float droop;
     unsigned int f_high;
     f_start = 0.0f;
@@ -960,9 +960,9 @@ float soft_start_ramp(void)
 /* The lowest of all power limits, as the two current limits of the grid current controller. */
 void power_limits_update(void)
 {
-    unsigned long spare12; /* match: never used, the image keeps its place on the stack */
-    unsigned long spare10; /* match: never used, the image keeps its place on the stack */
-    unsigned long spare8; /* match: never used, the image keeps its place on the stack */
+    unsigned long spare12; /* never used; the image is the same without it */
+    unsigned long spare10; /* never used; the image is the same without it */
+    unsigned long spare8; /* never used; the image is the same without it */
     float amp_max;
     float amp_min;
     float power;
@@ -1181,7 +1181,7 @@ float pf_curve_interp(float x, float x1, float y1, float x2, float y2)
 {
     float y;
     float x_unity;
-    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare1; /* never used; the image is the same without it */
     float y_unity;
     y = 0.0f;
     x_unity = 0.0f;
@@ -1223,7 +1223,7 @@ float pf_curve_interp(float x, float x1, float y1, float x2, float y2)
    for grid code 4 only. Power factors under 0.8 in the settings are taken as 0.8. */
 float q_pf_curve(void)
 {
-    float spare0; /* match: never used, the image keeps its place on the stack */
+    float spare0; /* never used; the image is the same without it */
     if (grid_code == GRID_CODE_ITALY) {
         if (ac.grid_v > (float)cfg2.pfp_lock_in_v) {
             pf_curve_locked_in = 1;

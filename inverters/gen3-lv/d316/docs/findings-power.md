@@ -139,7 +139,7 @@ it stores the new SoC from the same reply. The bit is one reply (240 ms) late on
 - The calibration branch "-1000 W under 4 % SoC" in forced discharge cannot be reached.
 - Not called: `has_fault_cf12_low`, `run_mode_req_get`. `preset_none` fills five table slots;
   `rating_apply` limits the index to 1..6, so slots 0, 7 and 8 are never used.
-- Unused locals in the matched code: `x` in `soc_floor`, `full_current_trim` and
+- Unused locals in the matched code, which the match does not need where tested (notes.md): `x` in `soc_floor`, `full_current_trim` and
   `current_limit_tapers`; `f` in `soc_floor`; `t` in `batt_voltage_monitor`.
 
 ## Open questions

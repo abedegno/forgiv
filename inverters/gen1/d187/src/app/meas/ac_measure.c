@@ -239,9 +239,9 @@ void grid_voltage_rms(void)
    Hz. */
 void grid_freq_measure(void)
 {
-    unsigned int spare3; /* match: never used, the image keeps its place on the stack */
-    unsigned long spare2; /* match: never used, the image keeps its place on the stack */
-    unsigned long spare0; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare3; /* never used; the image is the same without it */
+    unsigned long spare2; /* never used; the image is the same without it */
+    unsigned long spare0; /* never used; the image is the same without it */
     freq_hist_idx++;
     if (freq_hist_idx >= 3) {
         freq_hist_idx = 0;

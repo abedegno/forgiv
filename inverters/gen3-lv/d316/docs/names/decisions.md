@@ -52,7 +52,7 @@ address. A scoped macro row is a_ram.h's alias of one word, used only by a_ctl.c
 | sub_3EFBD7 | grid_freq_setup | B:set_grid_freq_params, C:grid_freq_setup | C's name. It sets the samples per cycle and the relay sync points for 50 or 60 Hz. |
 | sub_3EFD82 | pv_ctrl_reset | B:pv_boost_stop, C:pv_ctrl_reset | C's name. It clears the PV loops, ramps and boost flags, which is more than stopping the boosts. |
 | sub_3F1162 | tz_trip_isr | B:epwm3_tzint_isr, C:tz_trip_isr | C names the job, B names the vector. The vector is in the notes. |
-| sub_3F170C | os_post | B:os_post_delayed | B proposed os_post_delayed, but 0x3F170C is os_post itself (map/functions.tsv). The call is the same function, so it takes os_post. This is the rename that docs/notes.md says moved rating_b.c's .ebss; tools/ebss_solve.py put it back in one round. |
+| sub_3F170C | os_post | B:os_post_delayed | B proposed os_post_delayed, but 0x3F170C is os_post itself (map/functions.tsv). The call is the same function, so it takes os_post. This is the rename after which rating_b.c's .ebss moved (docs/notes.md has why); tools/ebss_solve.py put it back in one round. |
 | sub_3F2F01 | grid_period_isr | B:ecap1_isr, C:grid_period_isr | As above: the job (grid period from ECAP1), not the vector. |
 | sub_3F2F9C | control_isr | B:epwm4_isr, C:control_isr | As above: the 19.2 kHz control interrupt. |
 | var_C004 | inv_on | A:grid_trip_latch, B:eps_vctl_on, C:inv_on | Flagged. ctrl.c sets it to 1 when start bit 12 (grid) or 13 (EPS) is seen; inv_off and the fast fault clear it; the bridge runs while it is 1 (control_isr). So it is neither a trip latch (A) nor EPS only (B). |
