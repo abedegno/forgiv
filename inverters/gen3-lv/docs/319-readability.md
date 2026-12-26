@@ -69,7 +69,7 @@ the map, includes and references. The separate delay and CRC helper units are de
 The board functions remain together because of shared pools and halfword entry addresses.
 See the [compiler-context audit](../a319/docs/compiler-context.md).
 
-For the DSP, changing declarations or names can move `.ebss` and initialization records.
+For the DSP, changing declarations can move `.ebss` and initialization records.
 Its existing descriptive names and compiler boundaries are retained. The HR1 request has
 ordinary startup/writer views and a volatile power-task view; these are intentional.
 

@@ -269,15 +269,17 @@ word address (`origin = 0x7D0000, length = 0x20000` for 0x3E8000 to 0x3F7FFF).
   variables, only on their slots: with n plain `unsigned int` variables it is, by declaration
   index, n=3: 1 0 2; n=4: 2 3 0 1; n=5: 3 4 1 2 0; n=6: 4 5 3 1 2 0; n=8: 5 4 7 6 1 0 3 2 (for
   2^k variables, the index XOR 0b...1010). Types and qualifiers change it.
-- The shuffle also depends on everything else the file declares and on how the variables are
-  used: the functions, the externs from headers. Adding a function or changing a header can move
-  the variables, so after any change to such a file the order has to be solved again.
-- **A callee's name can move a file's .ebss.** Renaming the call `sub_3F170C(0, 4)` to
-  `os_post(0, 4)` in ac_measure.c (same address, same prototype) moved several of that file's
-  .ebss variables, and 43 words differed. So the order depends on more than the sequence of
-  types; identifier spellings in the file take part too. Rename only where it is needed (a
-  ramfunc's `sub_` name resolves to its load address), and solve the file's .ebss again after any
-  rename.
+- The shuffle also depends on the functions the file defines, the externs it uses and where those
+  are declared. Adding a function, using another extern or moving a prototype can move the
+  variables, so after such a change the order has to be solved again. An extern or a prototype
+  that the file does not use moves nothing.
+- **The spelling of a name does not move a file's .ebss.** An earlier version of these notes said
+  that it does, because changing the call `sub_3F170C(0, 4)` to `os_post(0, 4)` in ac_measure.c
+  moved several variables, and 43 words differed. Tested again in the finished file: renaming
+  `os_post` in the source and the header moves nothing, and nor did 17 other renames of functions,
+  externs and the file's own variables. Moving the prototype of `os_post` moves 6 or 7 of the 41
+  variables. So a rename matters only when it changes where the name is declared, as when the
+  header is missed.
 - **One-word structs sort with one-word scalars.** A one-word array or struct goes with the
   one-word scalars. (0xDAD0 is not one: it is arm_link.c's `var_DAD0[10] = {0}`, the last
   aggregate of that file's .ebss, and its record follows the file's others.)
@@ -720,10 +722,12 @@ changes the code well beyond the data page. Most of the hard functions turned on
 
 ### Frames and the stack
 
-- **Unused locals make a frame.** A local that is never used still costs `ADDB SP,#2 ... SUBB
-  SP,#2` (batt_power_blocks; arm_page4, with a flag `c = var_D208 < 1600.0f;` evaluated into AH
-  first). So does a block-local temporary (the saturation macro's `float t_`), and a float local
-  the compiler keeps in a register (pv_iso_check, pv_input_detect).
+- **Locals the code no longer shows can make a frame.** `ADDB SP,#2 ... SUBB SP,#2` around code
+  that does not use the slot came from a flag evaluated into AH first (arm_page4,
+  `c = var_D208 < 1600.0f;`), a block-local temporary (the saturation macro's `float t_`) and a
+  float local the compiler keeps in a register (pv_iso_check, pv_input_detect). A local that is
+  only declared does not make one: batt_power_blocks, soc_floor and full_current_trim are exact
+  without theirs too.
 - **Stack order.** Arrays get the low stack slots and scalars the high ones whatever the
   declaration order; a later-declared array gets a lower slot than an earlier one
   (pv_power_limit_update's `float k[1]` declared after `float a[4]` lands below it; the source has

@@ -22,8 +22,8 @@ saves a signature of each object: the words and relocations of every section and
 before, the linked image is the same, so I ran the full gate only at the end of each batch.
 
 The trap of this compiler is the .ebss order. CGT 16.9.6 lays out a file's variables in an order
-that depends on every symbol the file declares and on their spellings, so a header change moves
-variables even when no code changes. When objsig showed only .ebss offsets and .cinit records
+that depends on the functions the file defines, the externs it uses and where they are declared, so
+a header change can move variables even when no code changes. When objsig showed only .ebss offsets and .cinit records
 moving, `python3 tools/ebss_solve.py --all` put the definitions back in order (one round each).
 
 ## Batch 1: TI's register headers
