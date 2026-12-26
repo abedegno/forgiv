@@ -92,7 +92,7 @@ void soft_start_permit(void)
    discharge of 200 W at least. A battery calibration switches the HR19 bits off. */
 float batt_power_blocks(float p)
 {
-    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare1; /* never used; the image is the same without it */
     if ((fault_words.batt_blocks.bit.force_charge == 1 || dsp_settings.battery_type != BATT_NO_BMS && !(bms.hr19_status.all & HR19_CHARGE_OK_M) && batt_cal_stage == 0) && p <= 3000.0f) {
         p = 3000.0f;
     } else if (fault_words.batt_blocks.bit.no_discharge == 1 && p < 0.0f) {

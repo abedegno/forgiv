@@ -30,10 +30,12 @@
 
 ## Rules when editing
 
-- After any change of declarations or a rename, run `python3 tools/ebss_solve.py --all`. The order of
-  a file's variables in `.ebss` depends on the order of definition, the size and the spelling of the names.
-  `ebss_solve.py` finds the order, in one or two rounds for every file, `globals.c` too. It wants the name in
-  `map/data.tsv` first: a variable without an address there makes the search run for a long time and fail.
+- After any change of declarations, run `python3 tools/ebss_solve.py --all`. The order of a file's variables
+  in `.ebss` depends on their types and definition order, on the functions the file defines and the externs
+  it uses, and on where those are declared. The spelling of a name has no effect, so a rename made
+  everywhere, headers included, moves nothing. `ebss_solve.py` finds the order, in one or two rounds for
+  every file, `globals.c` too. It wants the name in `map/data.tsv` first: a variable without an address
+  there makes the search run for a long time and fail.
 - The headers of `src/include` come in through `globals.h` only. A constant (`#define`) cannot move variables
   or change code if its value is spelled as the number was: 0x8000 is unsigned, 32768 is a long.
 - `match:` in a comment marks a shape that is needed for the original words.

@@ -212,7 +212,7 @@ void mppt_po_pv2(void)
 void mppt_pv1(void)
 {
     float p_mean;
-    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare1; /* never used; the image is the same without it */
     float p_low;
     p_mean = 0.0f;
     p_low = 0.0f;
@@ -318,7 +318,7 @@ if (pv1_start_count++ > 30) { /* match: counted inside the test */
 void mppt_pv2(void)
 {
     float p_mean;
-    unsigned int spare1; /* match: never used, the image keeps its place on the stack */
+    unsigned int spare1; /* never used; the image is the same without it */
     float p_low;
     if (pv_detect_state == PV_DETECTED || pv_detect_state == 2) {
         if (!(mppt_flags.flags.all & PV2_TRACKING_M)) {

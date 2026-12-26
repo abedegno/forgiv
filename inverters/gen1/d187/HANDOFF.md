@@ -35,9 +35,11 @@
 
 ## Rules when editing
 
-- After any change of declarations, also in a header, run `python3 tools/ebss_solve.py --check`. The
-  order of a file's variables in `.ebss` depends on how many symbols the compiler has seen before, so the
-  block between `ebss-begin` and `ebss-end` may need a new order. `ebss_solve.py` finds it.
+- After any change of declarations, also in a header, run `python3 tools/ebss_solve.py --check`. The order
+  of a file's variables in `.ebss` depends on their types and definition order, on the functions the file
+  defines and the externs it uses, and on where those are declared. The block between `ebss-begin` and
+  `ebss-end` may then need a new order, which `ebss_solve.py` finds. The spelling of a name has no effect,
+  so a rename made everywhere, headers included, moves nothing.
 - `dc_unused` (CFC7) and `grid_unused` (CDCF) fill one-word gaps in the layout. Gaps from alignment must not
   get a variable.
 - A name in `src/` needs the same name in `map/data.tsv` or `map/functions.tsv`.
@@ -45,7 +47,8 @@
 - A constant must have the type of the number it replaces, so all are plain `#define`s without a suffix or cast.
 - Keep the form of a bit test. `x.all & NAME_M` and `x.bit.name` give different code, so both exist.
 - Do not add or remove a declaration, a cast or an `else` that looks useless without running the gate.
-- Declarations called `spareN` are locals that the original reserves room for and never uses.
+- The 17 unused locals called `spareN` are not needed: the gate gives the same image without them. The
+  `spare1` in `grid_ctrl_init` is a loop counter and is used.
 
 ## Compiler
 
